@@ -26,7 +26,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ParkOpenQuestionPopover } from '@/components/workspace/park-open-question-popover';
+import { FieldParkButton } from '@/components/workspace/field-park-button';
 import type {
   ActiveStartupPlan,
   ModuleLStep3NarrativeCompilerSavedData,
@@ -788,7 +788,7 @@ export function ModuleLNarrativeCompilerStep({
       )}
 
       {/* Executive Hook / Opening Mandate */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
+      <div id="mod-l-step2-executive-hook" className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Award className="h-4 w-4 text-emerald-700" />
@@ -799,21 +799,33 @@ export function ModuleLNarrativeCompilerStep({
               Header Statement
             </Badge>
           </div>
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            onClick={() =>
-              setExecutiveHook(
-                plan.moduleLData?.step2Audit?.preFlightDefenseSummary ||
-                  `"${plan.title}" is an evidence-backed ${plan.industryCategory || 'venture'} engineered to satisfy statutory underwriting requirements in ${plan.hqCountryCode || 'Ireland'}. Cross-module validation confirms empirical customer willingness-to-pay, defensible unit economics, and verified additionality with zero unmitigated displacement.`
-              )
-            }
-            className="h-7 text-xs text-emerald-700 hover:bg-emerald-50"
-          >
-            <RotateCcw className="mr-1 h-3 w-3" />
-            Reset to Pre-Flight Defense
-          </Button>
+          <div className="flex items-center gap-2">
+            <FieldParkButton
+              moduleCode="MOD_L_BUSINESS_PLAN"
+              stepNumber={2}
+              fieldId="mod-l-step2-executive-hook"
+              questionLabel="Executive Opening Mandate & Underwriter Hook"
+              suggestedAction="Refine executive summary and strategic opening hook."
+              onPark={onParkQuestionInSession}
+              planId={plan.id}
+              disabled={isVaultReadonly}
+            />
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() =>
+                setExecutiveHook(
+                  plan.moduleLData?.step2Audit?.preFlightDefenseSummary ||
+                    `"${plan.title}" is an evidence-backed ${plan.industryCategory || 'venture'} engineered to satisfy statutory underwriting requirements in ${plan.hqCountryCode || 'Ireland'}. Cross-module validation confirms empirical customer willingness-to-pay, defensible unit economics, and verified additionality with zero unmitigated displacement.`
+                )
+              }
+              className="h-7 text-xs text-emerald-700 hover:bg-emerald-50"
+            >
+              <RotateCcw className="mr-1 h-3 w-3" />
+              Reset to Pre-Flight Defense
+            </Button>
+          </div>
         </div>
 
         <p className="text-xs text-slate-500">
@@ -867,6 +879,7 @@ export function ModuleLNarrativeCompilerStep({
           return (
             <div
               key={section.id}
+              id={`mod-l-step2-${section.id}`}
               className={`rounded-xl border transition-all ${
                 isExpanded
                   ? 'border-slate-200 bg-white shadow-xs'
@@ -903,6 +916,18 @@ export function ModuleLNarrativeCompilerStep({
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
+                  <div onClick={(e) => e.stopPropagation()}>
+                    <FieldParkButton
+                      moduleCode="MOD_L_BUSINESS_PLAN"
+                      stepNumber={2}
+                      fieldId={`mod-l-step2-${section.id}`}
+                      questionLabel={`Compiled Narrative: ${section.title}`}
+                      suggestedAction={`Review written response and evidence grounding for ${section.title}.`}
+                      onPark={onParkQuestionInSession}
+                      planId={plan.id}
+                      disabled={isVaultReadonly}
+                    />
+                  </div>
                   <Badge
                     variant="outline"
                     className={`text-[10px] font-medium ${
@@ -1048,16 +1073,6 @@ export function ModuleLNarrativeCompilerStep({
         </Button>
 
         <div className="flex flex-wrap items-center gap-2">
-          <ParkOpenQuestionPopover
-            planId={plan.id}
-            moduleCode="MOD_L_BUSINESS_PLAN"
-            stepNumber={2}
-            suggestedQuestion="Double-check customer quote or commercial assumption in our drafted business plan sections."
-            onParkQuestion={onParkQuestionInSession}
-            disabled={isVaultReadonly}
-            align="end"
-          />
-
           <Button
             type="button"
             size="sm"

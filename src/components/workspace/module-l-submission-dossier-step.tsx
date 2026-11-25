@@ -28,7 +28,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ParkOpenQuestionPopover } from '@/components/workspace/park-open-question-popover';
+import { FieldParkButton } from '@/components/workspace/field-park-button';
 import type {
   ActiveStartupPlan,
   ModuleLStep5SubmissionBriefSavedData,
@@ -573,7 +573,7 @@ export function ModuleLSubmissionDossierStep({
       </div>
 
       {/* Executive Committee Synthesis Callout */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
+      <div id="mod-l-step5-submission-checklist" className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Award className="h-4 w-4 text-emerald-700" />
@@ -584,16 +584,28 @@ export function ModuleLSubmissionDossierStep({
               Boardroom Summary
             </Badge>
           </div>
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            onClick={() => setDossierSummary(defaultSummary)}
-            className="h-7 text-xs text-emerald-700 hover:bg-emerald-50"
-          >
-            <RotateCcw className="mr-1 h-3 w-3" />
-            Reset Summary
-          </Button>
+          <div className="flex items-center gap-2">
+            <FieldParkButton
+              moduleCode="MOD_L_BUSINESS_PLAN"
+              stepNumber={5}
+              fieldId="mod-l-step5-submission-checklist"
+              questionLabel="Executive Committee Evaluation Synthesis & Dossier Brief"
+              suggestedAction="Review committee evaluation synthesis and dossier readiness."
+              onPark={onParkQuestionInSession}
+              planId={plan.id}
+              disabled={isVaultReadonly}
+            />
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() => setDossierSummary(defaultSummary)}
+              className="h-7 text-xs text-emerald-700 hover:bg-emerald-50"
+            >
+              <RotateCcw className="mr-1 h-3 w-3" />
+              Reset Summary
+            </Button>
+          </div>
         </div>
 
         <textarea
@@ -620,48 +632,62 @@ export function ModuleLSubmissionDossierStep({
       )}
 
       {/* Interactive Dossier Reader / Tabbed Preview */}
-      <div className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
-        <div className="flex border-b border-slate-200 bg-slate-50/80 px-4 pt-2">
-          <button
-            onClick={() => setActivePreviewTab('OVERVIEW')}
-            className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all ${
-              activePreviewTab === 'OVERVIEW'
-                ? 'border-emerald-700 text-emerald-700'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            Overview &amp; Mandate
-          </button>
-          <button
-            onClick={() => setActivePreviewTab('QUESTIONS')}
-            className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all ${
-              activePreviewTab === 'QUESTIONS'
-                ? 'border-emerald-700 text-emerald-700'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            Compiled Questions ({sections.length})
-          </button>
-          <button
-            onClick={() => setActivePreviewTab('APPENDICES')}
-            className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all ${
-              activePreviewTab === 'APPENDICES'
-                ? 'border-emerald-700 text-emerald-700'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            Evidence Binder ({appendices.length})
-          </button>
-          <button
-            onClick={() => setActivePreviewTab('CHECKLIST')}
-            className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all ${
-              activePreviewTab === 'CHECKLIST'
-                ? 'border-emerald-700 text-emerald-700'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            Pre-Submission Checklist
-          </button>
+      <div id="mod-l-step5-master-dossier" className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between border-b border-slate-200 bg-slate-50/80 px-4 pt-2">
+          <div className="flex flex-wrap">
+            <button
+              onClick={() => setActivePreviewTab('OVERVIEW')}
+              className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all ${
+                activePreviewTab === 'OVERVIEW'
+                  ? 'border-emerald-700 text-emerald-700'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              Overview &amp; Mandate
+            </button>
+            <button
+              onClick={() => setActivePreviewTab('QUESTIONS')}
+              className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all ${
+                activePreviewTab === 'QUESTIONS'
+                  ? 'border-emerald-700 text-emerald-700'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              Compiled Questions ({sections.length})
+            </button>
+            <button
+              onClick={() => setActivePreviewTab('APPENDICES')}
+              className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all ${
+                activePreviewTab === 'APPENDICES'
+                  ? 'border-emerald-700 text-emerald-700'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              Evidence Binder ({appendices.length})
+            </button>
+            <button
+              onClick={() => setActivePreviewTab('CHECKLIST')}
+              className={`px-3 py-2 text-xs font-semibold border-b-2 transition-all ${
+                activePreviewTab === 'CHECKLIST'
+                  ? 'border-emerald-700 text-emerald-700'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              Pre-Submission Checklist
+            </button>
+          </div>
+          <div className="pb-1.5">
+            <FieldParkButton
+              moduleCode="MOD_L_BUSINESS_PLAN"
+              stepNumber={5}
+              fieldId="mod-l-step5-master-dossier"
+              questionLabel="Master Business Plan & Official Grant Submission Dossier"
+              suggestedAction="Review compiled questions, narrative sections and attached evidence binder."
+              onPark={onParkQuestionInSession}
+              planId={plan.id}
+              disabled={isVaultReadonly}
+            />
+          </div>
         </div>
 
         <div className="p-5">
@@ -810,16 +836,6 @@ export function ModuleLSubmissionDossierStep({
         </Button>
 
         <div className="flex flex-wrap items-center gap-2">
-          <ParkOpenQuestionPopover
-            planId={plan.id}
-            moduleCode="MOD_L_BUSINESS_PLAN"
-            stepNumber={5}
-            suggestedQuestion="Schedule final mentor or advisor walkthrough of our submission dossier before portal upload."
-            onParkQuestion={onParkQuestionInSession}
-            disabled={isVaultReadonly}
-            align="end"
-          />
-
           <Button
             type="button"
             size="sm"

@@ -28,7 +28,7 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ParkOpenQuestionPopover } from '@/components/workspace/park-open-question-popover';
+import { FieldParkButton } from '@/components/workspace/field-park-button';
 import {
   formatPlanCurrency,
   getPlanTrackCapabilities,
@@ -1047,7 +1047,7 @@ export function ModuleLModeSelectorStep({
         {/* =================================================================== */}
         {/* 2. PRIMARY COMPILATION MODE SELECTOR                                */}
         {/* =================================================================== */}
-        <div className="space-y-3">
+        <div id="mod-l-step1-mode-selector" className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <label className="text-xs font-bold uppercase tracking-wider text-slate-700">
@@ -1057,13 +1057,25 @@ export function ModuleLModeSelectorStep({
                 Click any mode card to preview its official question structure and evaluator scoring weights.
               </p>
             </div>
-            <span
-              className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] text-slate-600"
-              title="Jargon Tooltip: Each stakeholder uses a specific scoring rubric. Switching modes reformats your data without erasing anything."
-            >
-              <Info className="h-3 w-3 text-emerald-700" />
-              Non-Destructive Mode Switcher
-            </span>
+            <div className="flex items-center gap-2">
+              <span
+                className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] text-slate-600"
+                title="Jargon Tooltip: Each stakeholder uses a specific scoring rubric. Switching modes reformats your data without erasing anything."
+              >
+                <Info className="h-3 w-3 text-emerald-700" />
+                Non-Destructive Mode Switcher
+              </span>
+              <FieldParkButton
+                moduleCode="MOD_L_BUSINESS_PLAN"
+                stepNumber={1}
+                fieldId="mod-l-step1-mode-selector"
+                questionLabel="Business Plan & Official Grant Compiler Mode"
+                suggestedAction="Confirm target submission committee and compilation rubric."
+                onPark={onParkQuestionInSession}
+                planId={plan.id}
+                disabled={isVaultReadonly}
+              />
+            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -1147,7 +1159,7 @@ export function ModuleLModeSelectorStep({
         {/* =================================================================== */}
         {/* QUICK RECIPIENT & ASK SUMMARY + COMPACT SECTION PREVIEW             */}
         {/* =================================================================== */}
-        <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5 space-y-4">
+        <div id="mod-l-step1-program-prerequisites" className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
@@ -1157,17 +1169,29 @@ export function ModuleLModeSelectorStep({
                 Pre-filled from your plan — confirm who will read this document and how much you&apos;re asking for.
               </p>
             </div>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={isVaultReadonly}
-              onClick={handleApplyIndustryBenchmark}
-              className="h-7 border-slate-300 bg-white text-[11px] font-medium text-slate-700 hover:bg-slate-100"
-            >
-              <Sliders className="mr-1 h-3 w-3 text-emerald-700" />
-              Use Industry Benchmark
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={isVaultReadonly}
+                onClick={handleApplyIndustryBenchmark}
+                className="h-7 border-slate-300 bg-white text-[11px] font-medium text-slate-700 hover:bg-slate-100"
+              >
+                <Sliders className="mr-1 h-3 w-3 text-emerald-700" />
+                Use Industry Benchmark
+              </Button>
+              <FieldParkButton
+                moduleCode="MOD_L_BUSINESS_PLAN"
+                stepNumber={1}
+                fieldId="mod-l-step1-program-prerequisites"
+                questionLabel="Statutory Recipient & Target Funding Ask"
+                suggestedAction="Verify eligible funding ask and recipient entity name."
+                onPark={onParkQuestionInSession}
+                planId={plan.id}
+                disabled={isVaultReadonly}
+              />
+            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -1368,10 +1392,22 @@ export function ModuleLModeSelectorStep({
               </div>
 
               {/* Target Submission Window Pills (with "OTHER") */}
-              <div className="space-y-2">
-                <label className="block text-xs font-semibold text-slate-700">
-                  Target Submission Window / Committee Intake
-                </label>
+              <div id="mod-l-step1-committee-deadline" className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="block text-xs font-semibold text-slate-700">
+                    Target Submission Window / Committee Intake
+                  </label>
+                  <FieldParkButton
+                    moduleCode="MOD_L_BUSINESS_PLAN"
+                    stepNumber={1}
+                    fieldId="mod-l-step1-committee-deadline"
+                    questionLabel="Target Submission Window & Committee Intake"
+                    suggestedAction="Confirm submission window and committee intake deadline."
+                    onPark={onParkQuestionInSession}
+                    planId={plan.id}
+                    disabled={isVaultReadonly}
+                  />
+                </div>
                 <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
                   {SUBMISSION_WINDOW_OPTIONS.map((win) => {
                     const active = submissionWindow === win.value;
@@ -1488,18 +1524,10 @@ export function ModuleLModeSelectorStep({
         </div>
 
         {/* =================================================================== */}
-        {/* BOTTOM STEP TOOLBAR (Single Primary CTA + Park Popover)             */}
+        {/* BOTTOM STEP TOOLBAR (Single Primary CTA)                            */}
         {/* =================================================================== */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
           <div className="flex flex-wrap items-center gap-2">
-            <ParkOpenQuestionPopover
-              planId={plan.id}
-              moduleCode="MOD_L_BUSINESS_PLAN"
-              stepNumber={1}
-              suggestedQuestion={`Confirm exact submission window and committee ceiling for ${targetAgencyOrCommitteeName} (${formatPlanCurrency(targetFundingAskAmount, currency)} target).`}
-              onParkQuestion={onParkQuestionInSession}
-              disabled={isVaultReadonly}
-            />
             {!isVaultReadonly && (
               <Button
                 type="button"

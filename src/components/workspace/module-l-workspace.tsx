@@ -92,6 +92,8 @@ export interface ModuleLWorkspaceProps {
     highlightId?: string
   ) => void;
   initialStep?: number;
+  highlightTarget?: string;
+  navToken?: number;
 }
 
 export function ModuleLWorkspace({
@@ -111,6 +113,8 @@ export function ModuleLWorkspace({
   onOpenMasterBlueprint,
   onNavigateToModule,
   initialStep,
+  highlightTarget,
+  navToken,
 }: ModuleLWorkspaceProps) {
   const [activeViewMode, setActiveViewMode] = useState<'COMPILER' | 'STUDIO'>('COMPILER');
   const isStep1Complete = Boolean(plan.moduleLData?.step1Mode?.lastSavedAt);
@@ -134,6 +138,26 @@ export function ModuleLWorkspace({
             : 5);
 
   const [openStep, setOpenStep] = useState<number | 'ALL'>(defaultOpenStep);
+
+  // Deep-linking effect for highlightTarget navigation
+  React.useEffect(() => {
+    if (initialStep !== undefined && initialStep !== null) {
+      setOpenStep(initialStep);
+    }
+    if (highlightTarget) {
+      const timer = setTimeout(() => {
+        const el = document.getElementById(highlightTarget);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.add('ring-2', 'ring-emerald-500', 'ring-offset-2', 'transition-all');
+          setTimeout(() => {
+            el.classList.remove('ring-2', 'ring-emerald-500', 'ring-offset-2', 'transition-all');
+          }, 3000);
+        }
+      }, 150);
+      return () => clearTimeout(timer);
+    }
+  }, [initialStep, highlightTarget, navToken]);
 
   const trackCaps = getPlanTrackCapabilities(
     plan.hqCountryCode,

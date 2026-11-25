@@ -104,6 +104,74 @@ async function buildSessionFromDbUser(
     .where(eq(startupPlans.ownerUserId, dbUser.id))
     .orderBy(desc(startupPlans.createdAt));
 
+  // Auto-provision an initial active startup plan if user currently has 0 plans in DB
+  if (userPlans.length === 0 && dbUser.role === 'FOUNDER') {
+    try {
+      const profile = (dbUser.founderProfileJson || {}) as Record<string, unknown>;
+      const userCountry: SupportedCountryCode =
+        profile.hqCountryCode === 'GB' || profile.regionOrCounty === 'UK'
+          ? 'GB'
+          : 'IE';
+      const countryPack = getCountryRulePack(userCountry);
+      const planTitle = dbUser.name ? `${dbUser.name}'s Startup Plan` : 'My Startup Plan';
+
+      const [autoPlan] = await db
+        .insert(startupPlans)
+        .values({
+          ownerUserId: dbUser.id,
+          tenantId: dbUser.tenantId || 'default',
+          cohortId: dbUser.cohortId || null,
+          title: planTitle,
+          oneLinerSummary: '',
+          industryCategory: 'B2B SaaS / AI App',
+          hqCountryCode: userCountry,
+          baseCurrency: countryPack.defaultCurrency,
+          targetMarketsArray: [userCountry],
+          grantComplianceMetadataJson: {
+            fundingTrackMode: 'GRANT_AND_INVESTOR',
+          },
+          currentModuleStep: 'MOD_A_STEP_1',
+          status: 'ACTIVE',
+        })
+        .returning();
+
+      if (autoPlan) {
+        await db.insert(planModulesData).values({
+          planId: autoPlan.id,
+          moduleCode: 'MOD_A_IDEATION',
+          structuredInputsJsonb: {
+            brainDumpText: '',
+            exportPotential: 'DOMESTIC_ONLY',
+            fundingTrackMode: 'GRANT_AND_INVESTOR',
+            teamAndBudget: {
+              teamStructureType: 'SOLO_FOUNDER',
+              skillCoverage: 'BUILD_IN_HOUSE',
+              startingBudgetBracket: '1K_TO_5K',
+              teamAndFundingNotes: '',
+            },
+          },
+          aiThingsToConsiderJsonb: [],
+          completionPercentage: 0,
+        });
+
+        await db
+          .update(users)
+          .set({
+            founderProfileJson: {
+              ...profile,
+              lastActivePlanId: autoPlan.id,
+            },
+            updatedAt: new Date(),
+          })
+          .where(eq(users.id, dbUser.id));
+
+        userPlans.push(autoPlan);
+      }
+    } catch (provisionErr) {
+      console.warn('[SPF Auth] Non-fatal error auto-provisioning initial plan:', provisionErr);
+    }
+  }
+
   let userVouchers: Array<typeof vouchers.$inferSelect> = [];
   try {
     userVouchers = await db
@@ -1409,47 +1477,123 @@ export async function completeOnboardingAction(input: {
         .where(eq(startupPlans.ownerUserId, dbUser.id));
 
       const maxAllowed = lockedEntRow?.maxStartupPlans ?? 1;
+      let targetPlanId: string;
+
       if (existingPlans.length >= maxAllowed) {
-        return dbUser;
-      }
+        // User already has an existing plan (e.g. auto-provisioned or created earlier).
+        // Update that plan with the onboarding details rather than ignoring the user's input.
+        targetPlanId = existingPlans[0].id;
 
-      const [createdPlan] = await tx
-        .insert(startupPlans)
-        .values({
-          ownerUserId: dbUser.id,
-          tenantId: dbUser.tenantId,
-          cohortId: dbUser.cohortId,
-          title: cleanTitle,
-          oneLinerSummary: cleanSummary,
-          industryCategory: input.industryCategory,
-          hqCountryCode: input.hqCountryCode,
-          baseCurrency: countryPack.defaultCurrency,
-          targetMarketsArray: targetMarkets,
-          grantComplianceMetadataJson: {
+        await tx
+          .update(startupPlans)
+          .set({
+            title: cleanTitle,
+            oneLinerSummary: cleanSummary,
+            industryCategory: input.industryCategory,
+            hqCountryCode: input.hqCountryCode,
+            baseCurrency: countryPack.defaultCurrency,
+            targetMarketsArray: targetMarkets,
+            grantComplianceMetadataJson: {
+              fundingTrackMode: resolvedTrack,
+            },
+            updatedAt: new Date(),
+          })
+          .where(eq(startupPlans.id, targetPlanId));
+
+        const [existingModA] = await tx
+          .select({
+            id: planModulesData.id,
+            structuredInputsJsonb: planModulesData.structuredInputsJsonb,
+          })
+          .from(planModulesData)
+          .where(
+            and(
+              eq(planModulesData.planId, targetPlanId),
+              eq(planModulesData.moduleCode, 'MOD_A_IDEATION')
+            )
+          )
+          .limit(1);
+
+        if (existingModA) {
+          const currentInputs =
+            (existingModA.structuredInputsJsonb || {}) as Record<string, unknown>;
+          await tx
+            .update(planModulesData)
+            .set({
+              structuredInputsJsonb: {
+                ...currentInputs,
+                brainDumpText:
+                  cleanSummary || (currentInputs.brainDumpText as string) || '',
+                exportPotential: input.exportPotential,
+                fundingTrackMode: resolvedTrack,
+                teamAndBudget: {
+                  ...((currentInputs.teamAndBudget as Record<string, unknown>) || {}),
+                  teamStructureType: initialTeamType,
+                },
+              },
+              updatedAt: new Date(),
+            })
+            .where(eq(planModulesData.id, existingModA.id));
+        } else {
+          await tx.insert(planModulesData).values({
+            planId: targetPlanId,
+            moduleCode: 'MOD_A_IDEATION',
+            structuredInputsJsonb: {
+              brainDumpText: cleanSummary,
+              exportPotential: input.exportPotential,
+              fundingTrackMode: resolvedTrack,
+              teamAndBudget: {
+                teamStructureType: initialTeamType,
+                skillCoverage: 'BUILD_IN_HOUSE',
+                startingBudgetBracket: '1K_TO_5K',
+                teamAndFundingNotes: '',
+              },
+            },
+            aiThingsToConsiderJsonb: [],
+            completionPercentage: cleanSummary ? 15 : 0,
+          });
+        }
+      } else {
+        const [createdPlan] = await tx
+          .insert(startupPlans)
+          .values({
+            ownerUserId: dbUser.id,
+            tenantId: dbUser.tenantId,
+            cohortId: dbUser.cohortId,
+            title: cleanTitle,
+            oneLinerSummary: cleanSummary,
+            industryCategory: input.industryCategory,
+            hqCountryCode: input.hqCountryCode,
+            baseCurrency: countryPack.defaultCurrency,
+            targetMarketsArray: targetMarkets,
+            grantComplianceMetadataJson: {
+              fundingTrackMode: resolvedTrack,
+            },
+            currentModuleStep: 'MOD_A_STEP_1',
+            status: 'ACTIVE',
+          })
+          .returning();
+
+        targetPlanId = createdPlan.id;
+
+        await tx.insert(planModulesData).values({
+          planId: createdPlan.id,
+          moduleCode: 'MOD_A_IDEATION',
+          structuredInputsJsonb: {
+            brainDumpText: cleanSummary,
+            exportPotential: input.exportPotential,
             fundingTrackMode: resolvedTrack,
+            teamAndBudget: {
+              teamStructureType: initialTeamType,
+              skillCoverage: 'BUILD_IN_HOUSE',
+              startingBudgetBracket: '1K_TO_5K',
+              teamAndFundingNotes: '',
+            },
           },
-          currentModuleStep: 'MOD_A_STEP_1',
-          status: 'ACTIVE',
-        })
-        .returning();
-
-      await tx.insert(planModulesData).values({
-        planId: createdPlan.id,
-        moduleCode: 'MOD_A_IDEATION',
-        structuredInputsJsonb: {
-          brainDumpText: cleanSummary,
-          exportPotential: input.exportPotential,
-          fundingTrackMode: resolvedTrack,
-          teamAndBudget: {
-            teamStructureType: initialTeamType,
-            skillCoverage: 'BUILD_IN_HOUSE',
-            startingBudgetBracket: '1K_TO_5K',
-            teamAndFundingNotes: '',
-          },
-        },
-        aiThingsToConsiderJsonb: [],
-        completionPercentage: cleanSummary ? 15 : 0,
-      });
+          aiThingsToConsiderJsonb: [],
+          completionPercentage: cleanSummary ? 15 : 0,
+        });
+      }
 
       const [savedUser] = await tx
         .update(users)
@@ -1460,7 +1604,7 @@ export async function completeOnboardingAction(input: {
             teamStructure: input.teamStructure,
             primaryHat: input.primaryHat,
             regionOrCounty: input.regionOrCounty.trim(),
-            lastActivePlanId: createdPlan.id,
+            lastActivePlanId: targetPlanId,
           },
           updatedAt: new Date(),
         })

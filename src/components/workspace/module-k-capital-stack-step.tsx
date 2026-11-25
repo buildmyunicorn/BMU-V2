@@ -18,7 +18,6 @@ import {
   Plus,
   Trash2,
   Info,
-  BookmarkPlus,
   SlidersHorizontal,
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -36,12 +35,13 @@ import { SUPPORTED_GRANT_PROGRAMS } from '@/lib/grants/module-k-grant-audit';
 import { getPlanTrackCapabilities } from '@/lib/localization';
 import {
   generateModuleKCapitalStackNarrativeAction,
-  parkModuleKOpenQuestionAction,
 } from '@/app/actions/module-k';
+import { FieldParkButton } from '@/components/workspace/field-park-button';
 
 export interface ModuleKCapitalStackStepProps {
   plan: ActiveStartupPlan;
   isVaultReadonly?: boolean;
+  onParkOpenQuestion?: (questionText: string) => Promise<void> | void;
   onSaveStep2?: (data: ModuleKStep2CapitalStackSavedData, progress?: number) => Promise<void> | void;
   onBackToStep1?: () => void;
   onContinueToNextStep?: () => void;
@@ -50,6 +50,7 @@ export interface ModuleKCapitalStackStepProps {
 export function ModuleKCapitalStackStep({
   plan,
   isVaultReadonly,
+  onParkOpenQuestion,
   onSaveStep2,
   onBackToStep1,
   onContinueToNextStep,
@@ -189,9 +190,7 @@ export function ModuleKCapitalStackStep({
   const [fundingSources, setFundingSources] = useState<CapitalAllocationTierItem[]>(initialSources);
   const [activeWhyCard, setActiveWhyCard] = useState<boolean>(false);
   const [activeExampleCard, setActiveExampleCard] = useState<boolean>(false);
-  const [showParkInput, setShowParkInput] = useState<boolean>(false);
-  const [parkQuestionText, setParkQuestionText] = useState<string>('');
-  const [parkSavedNotice, setParkSavedNotice] = useState<boolean>(false);
+
   const [fundingStrategyNarrative, setFundingStrategyNarrative] = useState<string>(
     existingStep2?.fundingStrategyNarrative || ''
   );
@@ -518,53 +517,7 @@ export function ModuleKCapitalStackStep({
           <SlidersHorizontal className="mr-1 h-3.5 w-3.5 text-emerald-700" />
           {isGeneratingAi ? 'Synthesizing...' : 'Calibrate Capital Narrative'}
         </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={() => setShowParkInput((prev) => !prev)}
-          disabled={isVaultReadonly}
-          className="h-7 border-slate-200 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
-        >
-          <BookmarkPlus className="mr-1 h-3.5 w-3.5 text-slate-500" />
-          Park It
-        </Button>
-        {parkSavedNotice && (
-          <span className="text-[11px] font-semibold text-emerald-700">
-            ✓ Parked in Open Questions
-          </span>
-        )}
       </div>
-
-      {showParkInput && (
-        <div className="flex flex-col gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 sm:flex-row sm:items-center">
-          <Input
-            type="text"
-            value={parkQuestionText}
-            onChange={(e) => setParkQuestionText(e.target.value)}
-            placeholder="e.g., Confirm exact Microfinance Ireland vs personal savings split with co-founder..."
-            className="flex-1 bg-white text-base sm:text-xs"
-          />
-          <Button
-            type="button"
-            size="sm"
-            onClick={async () => {
-              if (!parkQuestionText.trim()) return;
-              await parkModuleKOpenQuestionAction({
-                planId: plan.id,
-                questionText: `[Step 2 - Capital Stack] ${parkQuestionText.trim()}`,
-              });
-              setParkQuestionText('');
-              setShowParkInput(false);
-              setParkSavedNotice(true);
-              setTimeout(() => setParkSavedNotice(false), 3500);
-            }}
-            className="bg-slate-900 text-xs text-white hover:bg-slate-800"
-          >
-            Save to Parking Lot
-          </Button>
-        </div>
-      )}
 
       {activeWhyCard && (
         <div className="relative rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-900">
@@ -604,7 +557,7 @@ export function ModuleKCapitalStackStep({
       {/* ========================================================================= */}
       {/* 1. TOP SECTION: CAPITAL STACK DIAGNOSTIC SCORECARD                          */}
       {/* ========================================================================= */}
-      <Card className="rounded-2xl border border-slate-200/90 bg-gradient-to-b from-slate-50/80 via-white to-slate-50/40 p-5 shadow-xs">
+      <Card id="mod-k-step2-diagnostic-scorecard" className="rounded-2xl border border-slate-200/90 bg-gradient-to-b from-slate-50/80 via-white to-slate-50/40 p-5 shadow-xs">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -617,6 +570,15 @@ export function ModuleKCapitalStackStep({
               <Badge variant="outline" className="border-emerald-200 bg-emerald-50 text-[10px] font-semibold text-emerald-700">
                 Co-Funding Architect
               </Badge>
+              <FieldParkButton
+                moduleCode="MOD_K_GRANTS_FUNDING"
+                stepNumber={2}
+                fieldId="mod-k-step2-diagnostic-scorecard"
+                questionLabel="Capital Stack Diagnostic & Funding Blend Balance"
+                planId={plan.id}
+                onPark={onParkOpenQuestion}
+                disabled={isVaultReadonly}
+              />
             </div>
             <p className="text-xs text-slate-600 max-w-2xl">
               Target Funding Gap inherited from Module J:{' '}
@@ -729,11 +691,22 @@ export function ModuleKCapitalStackStep({
       {/* ========================================================================= */}
       {/* 2. PRESET SELECTION TILES (ONE-CLICK CALIBRATION)                         */}
       {/* ========================================================================= */}
-      <div className="space-y-3">
+      <div id="mod-k-step2-preset-tiles" className="space-y-3">
         <div className="flex items-center justify-between">
-          <h4 className="text-sm font-bold text-slate-900">
-            Funding Stack Strategy Presets
-          </h4>
+          <div className="flex items-center gap-2">
+            <h4 className="text-sm font-bold text-slate-900">
+              Funding Stack Strategy Presets
+            </h4>
+            <FieldParkButton
+              moduleCode="MOD_K_GRANTS_FUNDING"
+              stepNumber={2}
+              fieldId="mod-k-step2-preset-tiles"
+              questionLabel="Capital Stack Architecture Preset"
+              planId={plan.id}
+              onPark={onParkOpenQuestion}
+              disabled={isVaultReadonly}
+            />
+          </div>
           <span className="text-xs text-slate-500">
             One-click presets tailored for {isUK ? 'UK' : 'Irish'} early-stage ventures
           </span>
@@ -864,12 +837,23 @@ export function ModuleKCapitalStackStep({
       {/* ========================================================================= */}
       {/* 3. INTERACTIVE ALLOCATION SLIDERS / INPUTS                                 */}
       {/* ========================================================================= */}
-      <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
+      <div id="mod-k-step2-allocation-inputs" className="space-y-4 rounded-xl border border-slate-200 bg-white p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
-            <h4 className="text-sm font-bold text-slate-900">
-              Interactive Funding Allocation
-            </h4>
+            <div className="flex items-center gap-2">
+              <h4 className="text-sm font-bold text-slate-900">
+                Interactive Funding Allocation
+              </h4>
+              <FieldParkButton
+                moduleCode="MOD_K_GRANTS_FUNDING"
+                stepNumber={2}
+                fieldId="mod-k-step2-allocation-inputs"
+                questionLabel="Capital Allocation by Source (Equity, Grants, Debt, Bootstrapping)"
+                planId={plan.id}
+                onPark={onParkOpenQuestion}
+                disabled={isVaultReadonly}
+              />
+            </div>
             <p className="text-xs text-slate-500">
               Adjust each capital line to calibrate your exact funding blend.
             </p>
@@ -932,12 +916,23 @@ export function ModuleKCapitalStackStep({
       {/* ========================================================================= */}
       {/* 4. WRITTEN STRATEGY & ASSESSOR EXPLANATION                                 */}
       {/* ========================================================================= */}
-      <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+      <div id="mod-k-step2-written-strategy" className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <label className="text-xs font-bold text-slate-800">
-              Underwriter Strategy &amp; Matching Funds Narrative
-            </label>
+            <div className="flex items-center gap-2">
+              <label className="text-xs font-bold text-slate-800">
+                Underwriter Strategy &amp; Matching Funds Narrative
+              </label>
+              <FieldParkButton
+                moduleCode="MOD_K_GRANTS_FUNDING"
+                stepNumber={2}
+                fieldId="mod-k-step2-written-strategy"
+                questionLabel="Skin-in-the-Game & Match Funding Justification Narrative"
+                planId={plan.id}
+                onPark={onParkOpenQuestion}
+                disabled={isVaultReadonly}
+              />
+            </div>
             <p className="text-[11px] text-slate-500">
               Feeds directly into Module L Appendices A &amp; B, explaining to grant assessors how your co-funding capital will be drawn down safely without cashflow defaults.
             </p>

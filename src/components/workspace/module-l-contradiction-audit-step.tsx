@@ -23,7 +23,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ParkOpenQuestionPopover } from '@/components/workspace/park-open-question-popover';
+import { FieldParkButton } from '@/components/workspace/field-park-button';
 import type {
   ActiveStartupPlan,
   ModuleLStep2ContradictionAuditSavedData,
@@ -549,7 +549,7 @@ export function ModuleLContradictionAuditStep({
       )}
 
       {/* Hero Diagnostic Readiness Scorecard */}
-      <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-b from-slate-50/70 via-white to-slate-50/40 p-5 sm:p-6 shadow-xs space-y-5">
+      <div id="mod-l-step3-readiness-radar" className="rounded-2xl border border-slate-200/90 bg-gradient-to-b from-slate-50/70 via-white to-slate-50/40 p-5 sm:p-6 shadow-xs space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 border border-slate-200/60 text-emerald-800">
@@ -564,21 +564,33 @@ export function ModuleLContradictionAuditStep({
               </p>
             </div>
           </div>
-          <Badge
-            className={
-              overallScore >= 80
-                ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+          <div className="flex items-center gap-2">
+            <FieldParkButton
+              moduleCode="MOD_L_BUSINESS_PLAN"
+              stepNumber={3}
+              fieldId="mod-l-step3-readiness-radar"
+              questionLabel="Pre-Flight Institutional Alignment Scorecard"
+              suggestedAction="Reconcile institutional alignment and assessor readiness checks."
+              onPark={onParkQuestionInSession}
+              planId={plan.id}
+              disabled={isVaultReadonly}
+            />
+            <Badge
+              className={
+                overallScore >= 80
+                  ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                  : overallScore >= 60
+                    ? 'bg-amber-100 text-amber-800 border-amber-300'
+                    : 'bg-rose-100 text-rose-800 border-rose-300'
+              }
+            >
+              {overallScore >= 80
+                ? 'Submission Ready'
                 : overallScore >= 60
-                  ? 'bg-amber-100 text-amber-800 border-amber-300'
-                  : 'bg-rose-100 text-rose-800 border-rose-300'
-            }
-          >
-            {overallScore >= 80
-              ? 'Submission Ready'
-              : overallScore >= 60
-                ? 'Reconciliations Advised'
-                : 'High Refusal Risk'}
-          </Badge>
+                  ? 'Reconciliations Advised'
+                  : 'High Refusal Risk'}
+            </Badge>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -711,13 +723,25 @@ export function ModuleLContradictionAuditStep({
           </Button>
         </div>
 
-        <span className="text-xs text-slate-500">
-          Showing {filteredItems.length} check(s)
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-slate-500">
+            Showing {filteredItems.length} check(s)
+          </span>
+          <FieldParkButton
+            moduleCode="MOD_L_BUSINESS_PLAN"
+            stepNumber={3}
+            fieldId="mod-l-step3-contradiction-table"
+            questionLabel="Cross-Module Narrative vs. Financial Contradictions"
+            suggestedAction="Resolve specific contradictory assertions between narrative and financials."
+            onPark={onParkQuestionInSession}
+            planId={plan.id}
+            disabled={isVaultReadonly}
+          />
+        </div>
       </div>
 
       {/* Audit Items List */}
-      <div className="space-y-3.5">
+      <div id="mod-l-step3-contradiction-table" className="space-y-3.5">
         {filteredItems.map((item) => {
           const isAcknowledged = acknowledgedItemIds.includes(item.id);
 
@@ -825,7 +849,7 @@ export function ModuleLContradictionAuditStep({
       </div>
 
       {/* 1-Page Pre-Flight Defense Statement */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
+      <div id="mod-l-step3-defense-statement" className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <FileCheck2 className="h-4 w-4 text-emerald-700" />
@@ -837,6 +861,16 @@ export function ModuleLContradictionAuditStep({
             </Badge>
           </div>
           <div className="flex items-center gap-2">
+            <FieldParkButton
+              moduleCode="MOD_L_BUSINESS_PLAN"
+              stepNumber={3}
+              fieldId="mod-l-step3-defense-statement"
+              questionLabel="Consolidated Pre-Flight Defense Statement"
+              suggestedAction="Refine defense statement against prospective underwriter objections."
+              onPark={onParkQuestionInSession}
+              planId={plan.id}
+              disabled={isVaultReadonly}
+            />
             <Button
               type="button"
               size="sm"
@@ -902,16 +936,6 @@ export function ModuleLContradictionAuditStep({
         </Button>
 
         <div className="flex flex-wrap items-center gap-2">
-          <ParkOpenQuestionPopover
-            planId={plan.id}
-            moduleCode="MOD_L_BUSINESS_PLAN"
-            stepNumber={3}
-            suggestedQuestion="Reconcile pre-flight audit flag between our narrative claims and upstream financial/survey assumptions."
-            onParkQuestion={onParkQuestionInSession}
-            disabled={isVaultReadonly}
-            align="end"
-          />
-
           <Button
             type="button"
             size="sm"

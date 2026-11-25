@@ -24,7 +24,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ParkOpenQuestionPopover } from '@/components/workspace/park-open-question-popover';
+import { FieldParkButton } from '@/components/workspace/field-park-button';
 import type {
   ActiveStartupPlan,
   ModuleKStep5FundingBriefSavedData,
@@ -46,9 +46,10 @@ import {
   formatAdvanceAssuranceStatusLabel,
 } from '@/lib/export/enum-labels';
 
-interface ModuleKFundingBriefStepProps {
+export interface ModuleKFundingBriefStepProps {
   plan: ActiveStartupPlan;
   isVaultReadonly?: boolean;
+  onParkOpenQuestion?: (questionText: string) => Promise<void> | void;
   onSaveStep5: (data: ModuleKStep5FundingBriefSavedData, progress?: number) => Promise<void> | void;
   onBackToStep4: () => void;
   onContinueToModuleL: () => void;
@@ -57,6 +58,7 @@ interface ModuleKFundingBriefStepProps {
 export function ModuleKFundingBriefStep({
   plan,
   isVaultReadonly = false,
+  onParkOpenQuestion,
   onSaveStep5,
   onBackToStep4,
   onContinueToModuleL,
@@ -567,7 +569,7 @@ ${aiAssessorTip}
       )}
 
       {/* Hero Diagnostic Grid */}
-      <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-b from-slate-50/70 via-white to-slate-50/40 p-5 sm:p-6 shadow-xs space-y-5">
+      <div id="mod-k-step5-metrics-scorecard" className="rounded-2xl border border-slate-200/90 bg-gradient-to-b from-slate-50/70 via-white to-slate-50/40 p-5 sm:p-6 shadow-xs space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 border border-slate-200/60 text-emerald-800">
@@ -582,17 +584,28 @@ ${aiAssessorTip}
               </p>
             </div>
           </div>
-          <Badge
-            className={
-              assessorReadinessScore >= 80
-                ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
-                : assessorReadinessScore >= 60
-                  ? 'bg-amber-100 text-amber-800 border-amber-300'
-                  : 'bg-rose-100 text-rose-800 border-rose-300'
-            }
-          >
-            {assessorReadinessScore >= 80 ? 'Committee Ready' : 'Optimization Required'}
-          </Badge>
+          <div className="flex items-center gap-2">
+            <Badge
+              className={
+                assessorReadinessScore >= 80
+                  ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                  : assessorReadinessScore >= 60
+                    ? 'bg-amber-100 text-amber-800 border-amber-300'
+                    : 'bg-rose-100 text-rose-800 border-rose-300'
+              }
+            >
+              {assessorReadinessScore >= 80 ? 'Committee Ready' : 'Optimization Required'}
+            </Badge>
+            <FieldParkButton
+              moduleCode="MOD_K_GRANTS_FUNDING"
+              stepNumber={5}
+              fieldId="mod-k-step5-metrics-scorecard"
+              questionLabel="Readiness Score & Capital Stack Diagnostic"
+              planId={plan.id}
+              onPark={onParkOpenQuestion}
+              disabled={isVaultReadonly}
+            />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -693,7 +706,7 @@ ${aiAssessorTip}
       </div>
 
       {/* Phased Grant & Funding Application Roadmap */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-5">
+      <div id="mod-k-step5-phased-roadmap" className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 border border-slate-200/60 text-emerald-800">
@@ -708,9 +721,20 @@ ${aiAssessorTip}
               </p>
             </div>
           </div>
-          <Badge variant="outline" className="border-emerald-300 text-emerald-800 bg-slate-50 text-[10px] font-semibold">
-            {fundingRoadmap.length} Phased Funding Milestones
-          </Badge>
+          <div className="flex items-center gap-2">
+            <Badge variant="outline" className="border-emerald-300 text-emerald-800 bg-slate-50 text-[10px] font-semibold">
+              {fundingRoadmap.length} Phased Funding Milestones
+            </Badge>
+            <FieldParkButton
+              moduleCode="MOD_K_GRANTS_FUNDING"
+              stepNumber={5}
+              fieldId="mod-k-step5-phased-roadmap"
+              questionLabel="Phased Grant & Funding Application Roadmap"
+              planId={plan.id}
+              onPark={onParkOpenQuestion}
+              disabled={isVaultReadonly}
+            />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -774,7 +798,7 @@ ${aiAssessorTip}
       </div>
 
       {/* Underwriter Strategy Narrative Dossier */}
-      <div className="space-y-4">
+      <div id="mod-k-step5-executive-dossier" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
@@ -784,6 +808,15 @@ ${aiAssessorTip}
               <Badge variant="outline" className="border-slate-200 bg-slate-50 text-[10px] font-medium text-emerald-800">
                 Committee &amp; Investor Ready
               </Badge>
+              <FieldParkButton
+                moduleCode="MOD_K_GRANTS_FUNDING"
+                stepNumber={5}
+                fieldId="mod-k-step5-executive-dossier"
+                questionLabel="1-Page Executive Funding Strategy Dossier"
+                planId={plan.id}
+                onPark={onParkOpenQuestion}
+                disabled={isVaultReadonly}
+              />
             </div>
             <p className="text-xs text-slate-500">
               The master narrative presented to grant committees, bank lenders, and angel investors.
@@ -857,12 +890,23 @@ ${aiAssessorTip}
       </div>
 
       {/* Pre-Flight Contradiction & Underwriter Audit Checks */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4 text-emerald-700" />
-          <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-            Pre-Flight Evaluator Contradiction Flags
-          </h4>
+      <div id="mod-k-step5-contradiction-flags" className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 text-emerald-700" />
+            <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+              Pre-Flight Evaluator Contradiction Flags
+            </h4>
+          </div>
+          <FieldParkButton
+            moduleCode="MOD_K_GRANTS_FUNDING"
+            stepNumber={5}
+            fieldId="mod-k-step5-contradiction-flags"
+            questionLabel="Pre-Flight Evaluator Contradiction Flags"
+            planId={plan.id}
+            onPark={onParkOpenQuestion}
+            disabled={isVaultReadonly}
+          />
         </div>
         <p className="text-xs text-slate-600">
           Our automated underwriter scan detected the following alignment checkpoints across your capital stack and cashflow models:
@@ -887,12 +931,23 @@ ${aiAssessorTip}
       </div>
 
       {/* Pre-Submission Action Checklist */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
-        <div className="flex items-center gap-2">
-          <FileCheck2 className="h-4 w-4 text-emerald-600" />
-          <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
-            Pre-Submission Action Checklist (Before Filing in Module L)
-          </h4>
+      <div id="mod-k-step5-presubmission-checklist" className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <FileCheck2 className="h-4 w-4 text-emerald-600" />
+            <h4 className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+              Pre-Submission Action Checklist (Before Filing in Module L)
+            </h4>
+          </div>
+          <FieldParkButton
+            moduleCode="MOD_K_GRANTS_FUNDING"
+            stepNumber={5}
+            fieldId="mod-k-step5-presubmission-checklist"
+            questionLabel="Pre-Submission Action Checklist"
+            planId={plan.id}
+            onPark={onParkOpenQuestion}
+            disabled={isVaultReadonly}
+          />
         </div>
 
         <div className="space-y-2">
@@ -913,13 +968,22 @@ ${aiAssessorTip}
       </div>
 
       {/* Target Module L Compiler Mode Recommendation */}
-      <div className="rounded-xl border border-slate-200 bg-gradient-to-r from-slate-50 via-white to-slate-50 via-white to-slate-50/50 p-5 shadow-xs flex flex-wrap items-center justify-between gap-4">
+      <div id="mod-k-step5-compiler-mode" className="rounded-xl border border-slate-200 bg-gradient-to-r from-slate-50 via-white to-slate-50 via-white to-slate-50/50 p-5 shadow-xs flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <Landmark className="h-4 w-4 text-emerald-800" />
             <span className="text-xs font-bold text-slate-950 uppercase tracking-wider">
               {isGrantsEnabled ? 'Recommended Module L Grant Compiler Mode' : 'Recommended Module L Business Plan Mode'}
             </span>
+            <FieldParkButton
+              moduleCode="MOD_K_GRANTS_FUNDING"
+              stepNumber={5}
+              fieldId="mod-k-step5-compiler-mode"
+              questionLabel="Target Business Plan & Grant Compiler Mode"
+              planId={plan.id}
+              onPark={onParkOpenQuestion}
+              disabled={isVaultReadonly}
+            />
           </div>
           <p className="text-xs text-slate-900">
             Based on your selected track ({!isGrantsEnabled ? `${plan.hqCountryCode} Commercial Track` : isUK ? 'United Kingdom' : 'Ireland'}), your business plan compiler will automatically format into:
@@ -1019,14 +1083,6 @@ ${aiAssessorTip}
         </Button>
 
         <div className="flex flex-wrap items-center gap-2">
-          <ParkOpenQuestionPopover
-            planId={plan.id}
-            moduleCode="MOD_K_GRANTS_FUNDING"
-            stepLabel="Module K • Funding Overview Brief"
-            defaultQuestion="Confirm final grant application sequence and closing dates before compiling our official business plan."
-            disabled={isVaultReadonly}
-            align="end"
-          />
           <Button
             type="button"
             variant="outline"

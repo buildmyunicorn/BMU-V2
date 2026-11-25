@@ -31,7 +31,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { PlanQuotesTrackerCard } from '@/components/workspace/three-quote-concierge-modal';
-import { ParkOpenQuestionPopover } from '@/components/workspace/park-open-question-popover';
+import { FieldParkButton } from '@/components/workspace/field-park-button';
 import { JargonTooltip } from '@/components/workspace/jargon-tooltip';
 import type {
   ActiveStartupPlan,
@@ -491,7 +491,7 @@ export function ModuleLAppendicesBinderStep({
       )}
 
       {/* Executive Binder Assessment Summary */}
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
+      <div id="mod-l-step4-statutory-evidence" className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-emerald-700" />
@@ -502,20 +502,32 @@ export function ModuleLAppendicesBinderStep({
               Assessor Binder Note
             </Badge>
           </div>
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            onClick={() =>
-              setAiAuditText(
-                `All mandatory statutory appendices (A through F) are attached and cross-referenced to their respective operational source modules. All quotes for capital items conform to statutory ${isUK ? 'Innovate UK asset depreciation' : 'LEO 3-quote competitive procurement'} standards.`
-              )
-            }
-            className="h-7 text-xs text-emerald-700 hover:bg-emerald-50"
-          >
-            <RotateCcw className="mr-1 h-3 w-3" />
-            Reset to Standard Note
-          </Button>
+          <div className="flex items-center gap-2">
+            <FieldParkButton
+              moduleCode="MOD_L_BUSINESS_PLAN"
+              stepNumber={4}
+              fieldId="mod-l-step4-statutory-evidence"
+              questionLabel="Statutory Evidence & Compliance Synthesis"
+              suggestedAction="Synthesize statutory evidence notes and procurement compliance."
+              onPark={onParkQuestionInSession}
+              planId={plan.id}
+              disabled={isVaultReadonly}
+            />
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() =>
+                setAiAuditText(
+                  `All mandatory statutory appendices (A through F) are attached and cross-referenced to their respective operational source modules. All quotes for capital items conform to statutory ${isUK ? 'Innovate UK asset depreciation' : 'LEO 3-quote competitive procurement'} standards.`
+                )
+              }
+              className="h-7 text-xs text-emerald-700 hover:bg-emerald-50"
+            >
+              <RotateCcw className="mr-1 h-3 w-3" />
+              Reset to Standard Note
+            </Button>
+          </div>
         </div>
 
         <textarea
@@ -547,6 +559,7 @@ export function ModuleLAppendicesBinderStep({
             return (
               <div
                 key={appendix.code}
+                id={`mod-l-step4-${appendix.code.toLowerCase().replace('_', '-')}`}
                 className={`rounded-xl border p-4.5 transition-all shadow-xs ${
                   appendix.included
                     ? 'border-slate-200 bg-white'
@@ -611,6 +624,16 @@ export function ModuleLAppendicesBinderStep({
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
+                    <FieldParkButton
+                      moduleCode="MOD_L_BUSINESS_PLAN"
+                      stepNumber={4}
+                      fieldId={`mod-l-step4-${appendix.code.toLowerCase().replace('_', '-')}`}
+                      questionLabel={`Official Grant Appendix: ${appendix.title}`}
+                      suggestedAction={`Review required evidence and documentation for ${appendix.title}.`}
+                      onPark={onParkQuestionInSession}
+                      planId={plan.id}
+                      disabled={isVaultReadonly}
+                    />
                     <label className="flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer select-none">
                       <input
                         type="checkbox"
@@ -735,16 +758,6 @@ export function ModuleLAppendicesBinderStep({
         </Button>
 
         <div className="flex flex-wrap items-center gap-2">
-          <ParkOpenQuestionPopover
-            planId={plan.id}
-            moduleCode="MOD_L_BUSINESS_PLAN"
-            stepNumber={4}
-            suggestedQuestion="Gather remaining independent supplier quote or updated promoter CV for Appendices A–F."
-            onParkQuestion={onParkQuestionInSession}
-            disabled={isVaultReadonly}
-            align="end"
-          />
-
           <Button
             type="button"
             size="sm"

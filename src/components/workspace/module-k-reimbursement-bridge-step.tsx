@@ -18,9 +18,9 @@ import {
   DollarSign,
   Briefcase,
   Layers,
-  BookmarkPlus,
   SlidersHorizontal,
 } from 'lucide-react';
+import { FieldParkButton } from '@/components/workspace/field-park-button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -40,6 +40,7 @@ import {
 export interface ModuleKReimbursementBridgeStepProps {
   plan: ActiveStartupPlan;
   isVaultReadonly?: boolean;
+  onParkOpenQuestion?: (questionText: string) => Promise<void> | void;
   onSaveStep3?: (data: ModuleKStep3ReimbursementBridgeSavedData, progress?: number) => Promise<void> | void;
   onBackToStep2?: () => void;
   onContinueToNextStep?: () => void;
@@ -48,6 +49,7 @@ export interface ModuleKReimbursementBridgeStepProps {
 export function ModuleKReimbursementBridgeStep({
   plan,
   isVaultReadonly,
+  onParkOpenQuestion,
   onSaveStep3,
   onBackToStep2,
   onContinueToNextStep,
@@ -116,9 +118,7 @@ export function ModuleKReimbursementBridgeStep({
 
   const [activeWhyCard, setActiveWhyCard] = useState<boolean>(false);
   const [activeExampleCard, setActiveExampleCard] = useState<boolean>(false);
-  const [showParkInput, setShowParkInput] = useState<boolean>(false);
-  const [parkQuestionText, setParkQuestionText] = useState<string>('');
-  const [parkSavedNotice, setParkSavedNotice] = useState<boolean>(false);
+
   const [isGeneratingAi, setIsGeneratingAi] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
 
@@ -311,53 +311,7 @@ export function ModuleKReimbursementBridgeStep({
           <SlidersHorizontal className="mr-1 h-3.5 w-3.5 text-emerald-700" />
           {isGeneratingAi ? 'Synthesizing Bridge Plan...' : 'Calibrate Bridge Plan'}
         </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={() => setShowParkInput((prev) => !prev)}
-          disabled={isVaultReadonly}
-          className="h-7 border-slate-200 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
-        >
-          <BookmarkPlus className="mr-1 h-3.5 w-3.5 text-slate-500" />
-          Park It
-        </Button>
-        {parkSavedNotice && (
-          <span className="text-[11px] font-semibold text-emerald-700">
-            ✓ Parked in Open Questions
-          </span>
-        )}
       </div>
-
-      {showParkInput && (
-        <div className="flex flex-col gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 sm:flex-row sm:items-center">
-          <Input
-            type="text"
-            value={parkQuestionText}
-            onChange={(e) => setParkQuestionText(e.target.value)}
-            placeholder="e.g., Check if supplier will accept 60-day staged milestone terms..."
-            className="flex-1 bg-white text-base sm:text-xs"
-          />
-          <Button
-            type="button"
-            size="sm"
-            onClick={async () => {
-              if (!parkQuestionText.trim()) return;
-              await parkModuleKOpenQuestionAction({
-                planId: plan.id,
-                questionText: `[Step 3 - Reimbursement Bridge] ${parkQuestionText.trim()}`,
-              });
-              setParkQuestionText('');
-              setShowParkInput(false);
-              setParkSavedNotice(true);
-              setTimeout(() => setParkSavedNotice(false), 3500);
-            }}
-            className="bg-slate-900 text-xs text-white hover:bg-slate-800"
-          >
-            Save to Parking Lot
-          </Button>
-        </div>
-      )}
 
       {activeWhyCard && (
         <div className="relative rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-900">
@@ -401,7 +355,7 @@ export function ModuleKReimbursementBridgeStep({
       {/* ========================================================================= */}
       {/* 1. VISUAL REIMBURSEMENT TIMING TIMELINE (THE CASH CHASM)                   */}
       {/* ========================================================================= */}
-      <Card className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+      <Card id="mod-k-step3-reimbursement-timeline" className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
           <div className="space-y-0.5">
             <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
@@ -412,16 +366,27 @@ export function ModuleKReimbursementBridgeStep({
               Visualizing the cash-float gap between incurring milestone invoices and receiving cleared state grant funds.
             </p>
           </div>
-          <Badge
-            variant="outline"
-            className={
-              isAssessorLiquidityCompliant
-                ? 'border-emerald-300 bg-emerald-50 text-emerald-800 text-[11px]'
-                : 'border-rose-300 bg-rose-50 text-rose-800 text-[11px]'
-            }
-          >
-            {isAssessorLiquidityCompliant ? '✓ Liquidity Bridge Solvent' : '⚠ Cash Pinch-Point Risk'}
-          </Badge>
+          <div className="flex items-center gap-2">
+            <Badge
+              variant="outline"
+              className={
+                isAssessorLiquidityCompliant
+                  ? 'border-emerald-300 bg-emerald-50 text-emerald-800 text-[11px]'
+                  : 'border-rose-300 bg-rose-50 text-rose-800 text-[11px]'
+              }
+            >
+              {isAssessorLiquidityCompliant ? '✓ Liquidity Bridge Solvent' : '⚠ Cash Pinch-Point Risk'}
+            </Badge>
+            <FieldParkButton
+              moduleCode="MOD_K_GRANTS_FUNDING"
+              stepNumber={3}
+              fieldId="mod-k-step3-reimbursement-timeline"
+              questionLabel="Grant Drawdown Timeline & 60-120 Day Arrears Cash Lag"
+              planId={plan.id}
+              onPark={onParkOpenQuestion}
+              disabled={isVaultReadonly}
+            />
+          </div>
         </div>
 
         {/* 4-Stage Horizontal Flow */}
@@ -481,19 +446,30 @@ export function ModuleKReimbursementBridgeStep({
       {/* ========================================================================= */}
       {/* 2. UNDERWRITING LIQUIDITY METRICS GRID                                    */}
       {/* ========================================================================= */}
-      <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-b from-slate-50/70 via-white to-slate-50/40 p-5 sm:p-6 shadow-xs space-y-5">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 border border-slate-200/60 text-emerald-800">
-            <Layers className="h-4 w-4" />
+      <div id="mod-k-step3-liquidity-metrics" className="rounded-2xl border border-slate-200/90 bg-gradient-to-b from-slate-50/70 via-white to-slate-50/40 p-5 sm:p-6 shadow-xs space-y-5">
+        <div className="flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 border border-slate-200/60 text-emerald-800">
+              <Layers className="h-4 w-4" />
+            </div>
+            <div>
+              <h4 className="text-sm font-bold text-slate-900">
+                Assessor Working Capital &amp; Liquidity Diagnostics
+              </h4>
+              <p className="text-xs text-slate-500">
+                Underwriting checks verified by evaluation committees prior to grant sanction.
+              </p>
+            </div>
           </div>
-          <div>
-            <h4 className="text-sm font-bold text-slate-900">
-              Assessor Working Capital &amp; Liquidity Diagnostics
-            </h4>
-            <p className="text-xs text-slate-500">
-              Underwriting checks verified by evaluation committees prior to grant sanction.
-            </p>
-          </div>
+          <FieldParkButton
+            moduleCode="MOD_K_GRANTS_FUNDING"
+            stepNumber={3}
+            fieldId="mod-k-step3-liquidity-metrics"
+            questionLabel="Liquidity Trough & Working Capital Solvency Buffer"
+            planId={plan.id}
+            onPark={onParkOpenQuestion}
+            disabled={isVaultReadonly}
+          />
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -581,10 +557,21 @@ export function ModuleKReimbursementBridgeStep({
       {/* ========================================================================= */}
       {/* 3. INPUT CONFIGURATION: BUDGET, TURNAROUND & STRATEGY                     */}
       {/* ========================================================================= */}
-      <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
-        <h4 className="text-sm font-bold text-slate-900">
-          Reimbursement Bridge Configuration &amp; Vendor Terms
-        </h4>
+      <div id="mod-k-step3-bridge-inputs" className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div className="flex items-center justify-between gap-2">
+          <h4 className="text-sm font-bold text-slate-900">
+            Reimbursement Bridge Configuration &amp; Vendor Terms
+          </h4>
+          <FieldParkButton
+            moduleCode="MOD_K_GRANTS_FUNDING"
+            stepNumber={3}
+            fieldId="mod-k-step3-bridge-inputs"
+            questionLabel="Voucher Claim Turnaround & Bridge Financing Mechanism"
+            planId={plan.id}
+            onPark={onParkOpenQuestion}
+            disabled={isVaultReadonly}
+          />
+        </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {/* Vouched Project Budget */}
@@ -741,12 +728,23 @@ export function ModuleKReimbursementBridgeStep({
       {/* ========================================================================= */}
       {/* 4. AI BRIDGE PLAN NARRATIVE & ASSESSOR MITIGATION                         */}
       {/* ========================================================================= */}
-      <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+      <div id="mod-k-step3-bridge-narrative" className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <label className="text-xs font-bold text-slate-800">
-              Grant Reimbursement Bridge &amp; Liquidity Survival Narrative
-            </label>
+            <div className="flex items-center gap-2">
+              <label className="text-xs font-bold text-slate-800">
+                Grant Reimbursement Bridge &amp; Liquidity Survival Narrative
+              </label>
+              <FieldParkButton
+                moduleCode="MOD_K_GRANTS_FUNDING"
+                stepNumber={3}
+                fieldId="mod-k-step3-bridge-narrative"
+                questionLabel="Written Grant Arrears Cashflow Bridge Justification"
+                planId={plan.id}
+                onPark={onParkOpenQuestion}
+                disabled={isVaultReadonly}
+              />
+            </div>
             <p className="text-[11px] text-slate-500">
               Feeds directly into Module L Appendix D, providing the formal underwriter justification that this business will not fail during claim reimbursement lag.
             </p>

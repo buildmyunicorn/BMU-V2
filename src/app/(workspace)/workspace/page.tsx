@@ -638,9 +638,13 @@ function parseParkedQuestionTarget(
         targetMod = 'MOD_I_MARKETING';
       } else if (/cashflow|sensitivity|funding gap|overhead|vat strategy|operating cost|working capital|capital stack|debtor/i.test(text)) {
         targetMod = 'MOD_J_FINANCE';
-      } else if (/grant|leo|enterprise ireland|innovate uk|seis|eis/i.test(text)) {
+      } else if (
+        /grant|leo|enterprise ireland|innovate uk|seis|eis|reimbursement bridge|capital stack|sure|eii/i.test(text)
+      ) {
         targetMod = 'MOD_K_GRANTS_FUNDING';
-      } else if (/business plan|grant compiler|executive summary/i.test(text)) {
+      } else if (
+        /business plan|grant compiler|executive summary|compiler mode|narrative compiler|contradiction audit|appendices binder|submission dossier/i.test(text)
+      ) {
         targetMod = 'MOD_L_BUSINESS_PLAN';
       } else if (/brain dump|concept canvas|founder motivations|founder-idea fit/i.test(text)) {
         targetMod = 'MOD_A_IDEATION';
@@ -658,6 +662,8 @@ function parseParkedQuestionTarget(
     else if (targetMod === 'MOD_H_REVENUE') stepNum = 5;
     else if (targetMod === 'MOD_I_MARKETING') stepNum = 5;
     else if (targetMod === 'MOD_J_FINANCE') stepNum = 5;
+    else if (targetMod === 'MOD_K_GRANTS_FUNDING') stepNum = 5;
+    else if (targetMod === 'MOD_L_BUSINESS_PLAN') stepNum = 5;
   }
 
   // Construct targetId for DOM scroll & attention-highlight fallback
@@ -1179,9 +1185,17 @@ export default function WorkspacePage() {
                 : loadBmuSessionForEmail(cloudEmail)?.plans || [];
 
             const mergedPlans = res.session!.plans.map((dbPlan) => {
-              const localPlan = localSourcePlans.find(
-                (lp) => lp.id === dbPlan.id
-              );
+              const localPlan =
+                localSourcePlans.find((lp) => lp.id === dbPlan.id) ||
+                (localSourcePlans.length === 1 &&
+                (localSourcePlans[0].id === 'plan-default' ||
+                  localSourcePlans[0].id === 'plan-greencart-1')
+                  ? localSourcePlans[0]
+                  : localSourcePlans.find(
+                      (lp) =>
+                        lp.id === 'plan-default' ||
+                        lp.id === 'plan-greencart-1'
+                    ));
               if (!localPlan) return dbPlan;
 
               // Merge moduleCData surveys & responses by publicSlug so neither local nor cloud loses questions or responses
@@ -1768,10 +1782,19 @@ export default function WorkspacePage() {
               mergedPlans.find((p) => p.id === candidatePlanId) ||
               mergedPlans[0];
 
+            const safePlans =
+              mergedPlans.length > 0
+                ? mergedPlans
+                : res.session?.plans && res.session.plans.length > 0
+                  ? res.session.plans
+                  : prev.plans.length > 0
+                    ? prev.plans
+                    : [];
+
             const next: BmuLocalSession = {
               ...res.session!,
-              plans: mergedPlans,
-              activePlanId: candidatePlanId,
+              plans: safePlans,
+              activePlanId: candidatePlanId || safePlans[0]?.id || '',
             };
             saveBmuSession(next);
             if (typeof window !== 'undefined' && candidatePlanId) {
@@ -2421,6 +2444,22 @@ export default function WorkspacePage() {
       currentModuleStep: 'MOD_A_STEP_1',
       openQuestions: [],
     };
+
+  // Defensive auto-healing: Ensure session.plans is never empty in workspace state
+  useEffect(() => {
+    if (session.plans.length === 0 && currentPlan) {
+      setSession((prev) => {
+        if (prev.plans.length > 0) return prev;
+        const next = {
+          ...prev,
+          plans: [currentPlan],
+          activePlanId: currentPlan.id,
+        };
+        saveBmuSession(next);
+        return next;
+      });
+    }
+  }, [session.plans.length, currentPlan]);
 
   // Build interactive EntitlementSnapshot from either the logged-in user's session or footer simulator override
   const activeEntitlement: EntitlementSnapshot = (() => {
@@ -8620,6 +8659,8 @@ export default function WorkspacePage() {
               isVaultReadonly={activeEntitlement.isVaultReadonly}
               initialStep={moduleNavTarget?.step}
               highlightTarget={moduleNavTarget?.highlightTarget}
+              navToken={moduleNavTarget?.navToken}
+              onParkOpenQuestion={handleParkSpecificQuestion}
               onSaveStep1Audit={async (step1Data, progress = 25) => {
                 return runWithAutosaveTracking(async () => {
                   const nowIso = new Date().toISOString();
@@ -8858,6 +8899,8 @@ export default function WorkspacePage() {
               whiteLabelEnabled={activeEntitlement.whiteLabelExportEnabled}
               isVaultReadonly={activeEntitlement.isVaultReadonly}
               initialStep={moduleNavTarget?.step}
+              highlightTarget={moduleNavTarget?.highlightTarget}
+              navToken={moduleNavTarget?.navToken}
               onUpdatePlanModuleLData={(updatedModuleL) => {
                 void runWithAutosaveTracking(async () => {
                   const nowIso = new Date().toISOString();

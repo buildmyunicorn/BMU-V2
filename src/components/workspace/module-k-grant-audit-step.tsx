@@ -27,7 +27,7 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ParkOpenQuestionPopover } from '@/components/workspace/park-open-question-popover';
+import { FieldParkButton } from '@/components/workspace/field-park-button';
 import type {
   ActiveStartupPlan,
   ModuleKGrantKey,
@@ -46,6 +46,7 @@ import { generateModuleKStep1AuditOverviewAction } from '@/app/actions/module-k'
 export interface ModuleKGrantAuditStepProps {
   plan: ActiveStartupPlan;
   isVaultReadonly?: boolean;
+  onParkOpenQuestion?: (questionText: string) => Promise<void> | void;
   onSaveStep1?: (data: ModuleKStep1AuditSavedData, progress?: number) => Promise<void> | void;
   onContinueToNextStep?: () => void;
   onNavigateToModule?: (
@@ -70,6 +71,7 @@ export interface ModuleKGrantAuditStepProps {
 export function ModuleKGrantAuditStep({
   plan,
   isVaultReadonly,
+  onParkOpenQuestion,
   onSaveStep1,
   onContinueToNextStep,
   onNavigateToModule,
@@ -293,7 +295,7 @@ export function ModuleKGrantAuditStep({
       {/* ========================================================================= */}
       {/* 1. TOP SECTION: MULTI-GRANT COMPARISON CAROUSEL / GRID                     */}
       {/* ========================================================================= */}
-      <div className="space-y-3">
+      <div id="mod-k-step1-program-selector" className="space-y-3 scroll-mt-24">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-bold text-slate-900">
@@ -303,9 +305,20 @@ export function ModuleKGrantAuditStep({
               Select any program below to run the live 10-point cross-platform underwriting audit.
             </p>
           </div>
-          <Badge variant="outline" className="border-slate-200 bg-slate-50 text-[11px] font-semibold text-emerald-800">
-            {allEvaluations.length} Programs Evaluated
-          </Badge>
+          <div className="flex items-center gap-2">
+            <FieldParkButton
+              fieldId="mod-k-step1-program-selector"
+              questionLabel="Target Government Grant Program & Eligibility Matcher"
+              moduleCode="MOD_K_GRANTS_FUNDING"
+              stepNumber={1}
+              planId={plan.id}
+              onPark={onParkOpenQuestion}
+              disabled={isVaultReadonly}
+            />
+            <Badge variant="outline" className="border-slate-200 bg-slate-50 text-[11px] font-semibold text-emerald-800">
+              {allEvaluations.length} Programs Evaluated
+            </Badge>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -385,7 +398,7 @@ export function ModuleKGrantAuditStep({
       {/* ========================================================================= */}
       {/* 2. MIDDLE SECTION: AUDIT HERO CARD FOR ACTIVE PROGRAM                     */}
       {/* ========================================================================= */}
-      <Card className="rounded-2xl border border-slate-200/90 bg-gradient-to-b from-slate-50/80 via-white to-slate-50/40 p-5 shadow-xs">
+      <Card id="mod-k-step1-readiness-hero" className="scroll-mt-24 rounded-2xl border border-slate-200/90 bg-gradient-to-b from-slate-50/80 via-white to-slate-50/40 p-5 shadow-xs">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -398,6 +411,15 @@ export function ModuleKGrantAuditStep({
               <Badge variant="outline" className="border-slate-200 bg-emerald-50 text-[10px] font-semibold text-emerald-800">
                 {activeAudit.programDefinition.fundingBadge}
               </Badge>
+              <FieldParkButton
+                fieldId="mod-k-step1-readiness-hero"
+                questionLabel="Grant Assessor Readiness Score & Underwriting Diagnostic"
+                moduleCode="MOD_K_GRANTS_FUNDING"
+                stepNumber={1}
+                planId={plan.id}
+                onPark={onParkOpenQuestion}
+                disabled={isVaultReadonly}
+              />
             </div>
             <p className="text-xs text-slate-600 max-w-2xl">
               {activeAudit.programDefinition.underwritingSummary}
@@ -455,7 +477,7 @@ export function ModuleKGrantAuditStep({
       {/* ========================================================================= */}
       {/* 3. CHECKPOINTS AUDIT TABLE & FIX-IT ACTIONS                                */}
       {/* ========================================================================= */}
-      <div className="space-y-3">
+      <div id="mod-k-step1-checkpoints-table" className="space-y-3 scroll-mt-24">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <h4 className="text-sm font-bold text-slate-900">
@@ -466,7 +488,17 @@ export function ModuleKGrantAuditStep({
             </span>
           </div>
 
-          {/* Filter Tabs */}
+          <div className="flex items-center gap-2">
+            <FieldParkButton
+              fieldId="mod-k-step1-checkpoints-table"
+              questionLabel="Multi-Grant Statutory Eligibility & Assessor Checkpoints"
+              moduleCode="MOD_K_GRANTS_FUNDING"
+              stepNumber={1}
+              planId={plan.id}
+              onPark={onParkOpenQuestion}
+              disabled={isVaultReadonly}
+            />
+            {/* Filter Tabs */}
           <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs">
             <button
               type="button"
@@ -501,6 +533,7 @@ export function ModuleKGrantAuditStep({
             >
               Passed ({activeAudit.passCount})
             </button>
+          </div>
           </div>
         </div>
 
@@ -612,7 +645,7 @@ export function ModuleKGrantAuditStep({
       {/* ========================================================================= */}
       {/* 4. AI AUDIT OVERVIEW & PRE-FLIGHT ROADMAP                                  */}
       {/* ========================================================================= */}
-      <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+      <div id="mod-k-step1-ai-roadmap" className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 scroll-mt-24">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <label className="text-xs font-bold text-slate-800">
@@ -622,7 +655,17 @@ export function ModuleKGrantAuditStep({
               Assessor-grade diagnostic synthesizing your venture's strengths, critical compliance blockers, and remediation priority.
             </p>
           </div>
-          <Button
+          <div className="flex items-center gap-2">
+            <FieldParkButton
+              fieldId="mod-k-step1-ai-roadmap"
+              questionLabel="AI Assessor Pre-Flight Synthesis & Underwriting Roadmap"
+              moduleCode="MOD_K_GRANTS_FUNDING"
+              stepNumber={1}
+              planId={plan.id}
+              onPark={onParkOpenQuestion}
+              disabled={isVaultReadonly}
+            />
+            <Button
             type="button"
             size="sm"
             variant="outline"
@@ -633,6 +676,7 @@ export function ModuleKGrantAuditStep({
             <SlidersHorizontal className="mr-1 h-3.5 w-3.5 text-emerald-700" />
             {isGeneratingAi ? 'Synthesizing...' : 'Calibrate Audit Overview'}
           </Button>
+          </div>
         </div>
 
         <textarea
@@ -657,13 +701,26 @@ export function ModuleKGrantAuditStep({
       {/* ========================================================================= */}
       {/* 5. FOUNDER NOTES & CUSTOM CONTEXT                                         */}
       {/* ========================================================================= */}
-      <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-4">
-        <label className="text-xs font-bold text-slate-800">
-          Founder Grant Strategy Notes (Optional)
-        </label>
-        <p className="text-[11px] text-slate-500">
-          Record any preliminary conversations with your local LEO Development Advisor, Innovate UK Innovation Champion, or university tech-transfer office.
-        </p>
+      <div id="mod-k-step1-founder-notes" className="space-y-2 rounded-xl border border-slate-200 bg-white p-4 scroll-mt-24">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <label className="text-xs font-bold text-slate-800">
+              Founder Grant Strategy Notes (Optional)
+            </label>
+            <p className="text-[11px] text-slate-500">
+              Record any preliminary conversations with your local LEO Development Advisor, Innovate UK Innovation Champion, or university tech-transfer office.
+            </p>
+          </div>
+          <FieldParkButton
+            fieldId="mod-k-step1-founder-notes"
+            questionLabel="Founder Grant Strategy & Local Advisor Notes"
+            moduleCode="MOD_K_GRANTS_FUNDING"
+            stepNumber={1}
+            planId={plan.id}
+            onPark={onParkOpenQuestion}
+            disabled={isVaultReadonly}
+          />
+        </div>
         <textarea
           value={founderNotes}
           onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setFounderNotes(e.target.value)}
@@ -686,14 +743,6 @@ export function ModuleKGrantAuditStep({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <ParkOpenQuestionPopover
-            planId={plan.id}
-            moduleCode="MOD_K_GRANTS_FUNDING"
-            stepLabel="Module K • Step 1: Grant Audit"
-            defaultQuestion={`Check eligibility prerequisites for ${activeAudit.programDefinition.name} with our local advisor before applying.`}
-            disabled={isVaultReadonly}
-            align="end"
-          />
           <Button
             type="button"
             variant="outline"

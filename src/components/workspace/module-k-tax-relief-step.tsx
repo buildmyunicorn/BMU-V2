@@ -17,9 +17,9 @@ import {
   Check,
   Building2,
   RotateCcw,
-  BookmarkPlus,
   SlidersHorizontal,
 } from 'lucide-react';
+import { FieldParkButton } from '@/components/workspace/field-park-button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -39,6 +39,7 @@ import {
 export interface ModuleKTaxReliefStepProps {
   plan: ActiveStartupPlan;
   isVaultReadonly?: boolean;
+  onParkOpenQuestion?: (questionText: string) => Promise<void> | void;
   onSaveStep4?: (data: ModuleKStep4TaxReliefSavedData, progress?: number) => Promise<void> | void;
   onBackToStep3?: () => void;
   onContinueToNextStep?: () => void;
@@ -47,6 +48,7 @@ export interface ModuleKTaxReliefStepProps {
 export function ModuleKTaxReliefStep({
   plan,
   isVaultReadonly,
+  onParkOpenQuestion,
   onSaveStep4,
   onBackToStep3,
   onContinueToNextStep,
@@ -161,9 +163,7 @@ export function ModuleKTaxReliefStep({
 
   const [activeWhyCard, setActiveWhyCard] = useState<boolean>(false);
   const [activeExampleCard, setActiveExampleCard] = useState<boolean>(false);
-  const [showParkInput, setShowParkInput] = useState<boolean>(false);
-  const [parkQuestionText, setParkQuestionText] = useState<string>('');
-  const [parkSavedNotice, setParkSavedNotice] = useState<boolean>(false);
+
   const [isGeneratingAi, setIsGeneratingAi] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
 
@@ -319,53 +319,7 @@ export function ModuleKTaxReliefStep({
           <SlidersHorizontal className="mr-1 h-3.5 w-3.5 text-emerald-700" />
           {isGeneratingAi ? 'Synthesizing Tax Strategy...' : 'Calibrate Tax Strategy'}
         </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={() => setShowParkInput((prev) => !prev)}
-          disabled={isVaultReadonly}
-          className="h-7 border-slate-200 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
-        >
-          <BookmarkPlus className="mr-1 h-3.5 w-3.5 text-slate-500" />
-          Park It
-        </Button>
-        {parkSavedNotice && (
-          <span className="text-[11px] font-semibold text-emerald-700">
-            ✓ Parked in Open Questions
-          </span>
-        )}
       </div>
-
-      {showParkInput && (
-        <div className="flex flex-col gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 sm:flex-row sm:items-center">
-          <Input
-            type="text"
-            value={parkQuestionText}
-            onChange={(e) => setParkQuestionText(e.target.value)}
-            placeholder="e.g., Ask accountant whether we qualify for Revenue SURE or EII..."
-            className="flex-1 bg-white text-base sm:text-xs"
-          />
-          <Button
-            type="button"
-            size="sm"
-            onClick={async () => {
-              if (!parkQuestionText.trim()) return;
-              await parkModuleKOpenQuestionAction({
-                planId: plan.id,
-                questionText: `[Step 4 - Tax Relief] ${parkQuestionText.trim()}`,
-              });
-              setParkQuestionText('');
-              setShowParkInput(false);
-              setParkSavedNotice(true);
-              setTimeout(() => setParkSavedNotice(false), 3500);
-            }}
-            className="bg-slate-900 text-xs text-white hover:bg-slate-800"
-          >
-            Save to Parking Lot
-          </Button>
-        </div>
-      )}
 
       {/* Bootstrapped / Zero-Angel Reassurance Banner */}
       {!hasPlannedAngelEquity && (
@@ -448,11 +402,22 @@ export function ModuleKTaxReliefStep({
       {/* ========================================================================= */}
       {/* 1. INVESTOR TAX RELIEF SCHEME SELECTOR TILES                               */}
       {/* ========================================================================= */}
-      <div className="space-y-3">
+      <div id="mod-k-step4-scheme-selector" className="space-y-3">
         <div className="flex items-center justify-between">
-          <h4 className="text-sm font-bold text-slate-900">
-            Target Tax Relief Scheme ({isUK ? 'HMRC United Kingdom' : 'Revenue Commissioners Ireland'})
-          </h4>
+          <div className="flex items-center gap-2">
+            <h4 className="text-sm font-bold text-slate-900">
+              Target Tax Relief Scheme ({isUK ? 'HMRC United Kingdom' : 'Revenue Commissioners Ireland'})
+            </h4>
+            <FieldParkButton
+              moduleCode="MOD_K_GRANTS_FUNDING"
+              stepNumber={4}
+              fieldId="mod-k-step4-scheme-selector"
+              questionLabel="Investor Tax Relief Scheme (SEIS/EIS or SURE/EII)"
+              planId={plan.id}
+              onPark={onParkOpenQuestion}
+              disabled={isVaultReadonly}
+            />
+          </div>
           <span className="text-xs text-slate-500">
             Statutory schemes recognized by early-stage investors
           </span>
@@ -563,7 +528,7 @@ export function ModuleKTaxReliefStep({
       {/* ========================================================================= */}
       {/* 2. VALUE CALCULATOR & UNDERWRITING HERO METRICS                           */}
       {/* ========================================================================= */}
-      <div className="rounded-2xl border border-slate-200/90 bg-gradient-to-b from-slate-50/70 via-white to-slate-50/40 p-5 sm:p-6 shadow-xs space-y-5">
+      <div id="mod-k-step4-relief-calculator" className="rounded-2xl border border-slate-200/90 bg-gradient-to-b from-slate-50/70 via-white to-slate-50/40 p-5 sm:p-6 shadow-xs space-y-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 border border-emerald-200/60 text-emerald-700">
@@ -580,9 +545,20 @@ export function ModuleKTaxReliefStep({
               </p>
             </div>
           </div>
-          <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300 text-xs font-bold">
-            {investorReliefPercentage}% Tax Relief Rate
-          </Badge>
+          <div className="flex items-center gap-2">
+            <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300 text-xs font-bold">
+              {investorReliefPercentage}% Tax Relief Rate
+            </Badge>
+            <FieldParkButton
+              moduleCode="MOD_K_GRANTS_FUNDING"
+              stepNumber={4}
+              fieldId="mod-k-step4-relief-calculator"
+              questionLabel="Target Equity Raise & Angel Tax Write-Off Calculator"
+              planId={plan.id}
+              onPark={onParkOpenQuestion}
+              disabled={isVaultReadonly}
+            />
+          </div>
         </div>
 
         {primaryTaxScheme === 'IE_SURE_FOUNDER_PAYE_REFUND' ? (
@@ -690,13 +666,24 @@ export function ModuleKTaxReliefStep({
       {/* ========================================================================= */}
       {/* 3. STATUTORY COMPLIANCE & ADVANCE ASSURANCE AUDIT CHECKLIST               */}
       {/* ========================================================================= */}
-      <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+      <div id="mod-k-step4-compliance-checklist" className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="space-y-0.5">
-            <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-emerald-600" />
-              Statutory Eligibility &amp; Advance Assurance Audit
-            </h4>
+            <div className="flex items-center gap-2">
+              <h4 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                Statutory Eligibility &amp; Advance Assurance Audit
+              </h4>
+              <FieldParkButton
+                moduleCode="MOD_K_GRANTS_FUNDING"
+                stepNumber={4}
+                fieldId="mod-k-step4-compliance-checklist"
+                questionLabel="Statutory HMRC / Revenue Advance Assurance Checklist"
+                planId={plan.id}
+                onPark={onParkOpenQuestion}
+                disabled={isVaultReadonly}
+              />
+            </div>
             <p className="text-xs text-slate-500">
               Assessor verification gates required by {isUK ? 'HMRC' : 'Revenue'} before issuing certificates.
             </p>
@@ -816,12 +803,23 @@ export function ModuleKTaxReliefStep({
       {/* ========================================================================= */}
       {/* 4. AI INVESTOR PITCH NARRATIVE & ASSESSOR TIP                             */}
       {/* ========================================================================= */}
-      <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+      <div id="mod-k-step4-pitch-narrative" className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <label className="text-xs font-bold text-slate-800">
-              Investor Tax Relief Strategy &amp; Angel Catalyst Narrative
-            </label>
+            <div className="flex items-center gap-2">
+              <label className="text-xs font-bold text-slate-800">
+                Investor Tax Relief Strategy &amp; Angel Catalyst Narrative
+              </label>
+              <FieldParkButton
+                moduleCode="MOD_K_GRANTS_FUNDING"
+                stepNumber={4}
+                fieldId="mod-k-step4-pitch-narrative"
+                questionLabel="Written Angel Investor Tax Relief Incentive Narrative"
+                planId={plan.id}
+                onPark={onParkOpenQuestion}
+                disabled={isVaultReadonly}
+              />
+            </div>
             <p className="text-[11px] text-slate-500">
               Feeds directly into Module L Appendix E and angel investor pitch decks, showcasing verified tax efficiency.
             </p>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Landmark,
   Check,
@@ -89,6 +89,8 @@ export interface ModuleKWorkspaceProps {
   ) => void;
   initialStep?: number;
   highlightTarget?: string;
+  navToken?: number;
+  onParkOpenQuestion?: (questionText: string) => Promise<void> | void;
 }
 
 export function ModuleKWorkspace({
@@ -105,6 +107,8 @@ export function ModuleKWorkspace({
   onNavigateToModule,
   initialStep = 0,
   highlightTarget,
+  navToken,
+  onParkOpenQuestion,
 }: ModuleKWorkspaceProps) {
   const trackCaps = getPlanTrackCapabilities(
     plan.hqCountryCode || selectedCountry,
@@ -121,6 +125,27 @@ export function ModuleKWorkspace({
     }
     return isGrantsEnabled ? 1 : 2;
   });
+
+  useEffect(() => {
+    if (initialStep && initialStep >= 1 && initialStep <= 5) {
+      setOpenStep(initialStep);
+    }
+  }, [initialStep, navToken]);
+
+  useEffect(() => {
+    if (!highlightTarget) return;
+    const timer = setTimeout(() => {
+      const el = document.getElementById(highlightTarget);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.add('ring-2', 'ring-emerald-500', 'ring-offset-2', 'transition-all');
+        setTimeout(() => {
+          el.classList.remove('ring-2', 'ring-emerald-500', 'ring-offset-2', 'transition-all');
+        }, 3000);
+      }
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [highlightTarget, navToken]);
 
   const isStep1Complete = !!plan.moduleKData?.step1Audit?.lastAuditedAt;
   const isStep2Complete = !!plan.moduleKData?.step2CapitalStack?.lastSavedAt;
@@ -416,6 +441,7 @@ export function ModuleKWorkspace({
               <ModuleKGrantAuditStep
                 plan={plan}
                 isVaultReadonly={isVaultReadonly}
+                onParkOpenQuestion={onParkOpenQuestion}
                 onSaveStep1={async (step1Data, progress) => {
                   if (onSaveStep1Audit) {
                     await onSaveStep1Audit(step1Data, progress);
@@ -530,6 +556,7 @@ export function ModuleKWorkspace({
               <ModuleKCapitalStackStep
                 plan={plan}
                 isVaultReadonly={isVaultReadonly}
+                onParkOpenQuestion={onParkOpenQuestion}
                 onSaveStep2={async (step2Data, progress) => {
                   if (onSaveStep2CapitalStack) {
                     await onSaveStep2CapitalStack(step2Data, progress);
@@ -636,6 +663,7 @@ export function ModuleKWorkspace({
               <ModuleKReimbursementBridgeStep
                 plan={plan}
                 isVaultReadonly={isVaultReadonly}
+                onParkOpenQuestion={onParkOpenQuestion}
                 onSaveStep3={async (step3Data, progress) => {
                   if (onSaveStep3Bridge) {
                     await onSaveStep3Bridge(step3Data, progress);
@@ -751,6 +779,7 @@ export function ModuleKWorkspace({
               <ModuleKTaxReliefStep
                 plan={plan}
                 isVaultReadonly={isVaultReadonly}
+                onParkOpenQuestion={onParkOpenQuestion}
                 onSaveStep4={async (step4Data, progress) => {
                   if (onSaveStep4TaxRelief) {
                     await onSaveStep4TaxRelief(step4Data, progress);
@@ -875,6 +904,7 @@ export function ModuleKWorkspace({
               <ModuleKFundingBriefStep
                 plan={plan}
                 isVaultReadonly={isVaultReadonly}
+                onParkOpenQuestion={onParkOpenQuestion}
                 onSaveStep5={async (step5Data, progress) => {
                   if (onSaveStep5Brief) {
                     await onSaveStep5Brief(step5Data, progress);
