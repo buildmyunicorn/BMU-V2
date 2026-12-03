@@ -2903,6 +2903,9 @@ export interface ActiveStartupPlan {
   masterDocumentData?: SavedMasterDocumentData;
   openQuestions: string[];
   updatedAtIso?: string;
+  collaboratorRole?: 'OWNER' | 'CO_FOUNDER';
+  ownerEntitlement?: EntitlementSnapshot;
+  activeSeatsCount?: number;
 }
 
 export interface BmuLocalSession {

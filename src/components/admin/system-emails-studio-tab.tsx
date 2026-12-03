@@ -18,7 +18,9 @@ import {
   Loader2,
   Bell,
   BellOff,
+  Megaphone,
 } from 'lucide-react';
+import { PlatformUpdatesBroadcastPanel } from '@/components/admin/platform-updates-broadcast-panel';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -71,15 +73,20 @@ const TEMPLATE_OPTIONS: { id: EmailTemplateType; name: string; desc: string }[] 
     name: 'Co-Founder Invitation',
     desc: 'Workspace invitation with Module F Blind-Reveal explanation.',
   },
+  {
+    id: 'PLATFORM_UPDATE',
+    name: 'Platform Update & Feature Release',
+    desc: 'Branded release announcement with feature highlights for testers & founders.',
+  },
 ];
 
 export const SystemEmailsStudioTab: React.FC<SystemEmailsStudioTabProps> = ({
   adminEmail,
   onNotify,
 }) => {
-  const [activeSubTab, setActiveSubTab] = useState<'LOGS' | 'PREVIEW' | 'TESTER'>(
-    'LOGS'
-  );
+  const [activeSubTab, setActiveSubTab] = useState<
+    'LOGS' | 'BROADCAST' | 'PREVIEW' | 'TESTER'
+  >('LOGS');
 
   // Email Logs State
   const [logs, setLogs] = useState<EmailLogSummary[]>([]);
@@ -245,7 +252,7 @@ export const SystemEmailsStudioTab: React.FC<SystemEmailsStudioTabProps> = ({
         </div>
 
         {/* Sub-Tabs */}
-        <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-lg">
+        <div className="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-lg">
           <Button
             size="sm"
             variant={activeSubTab === 'LOGS' ? 'default' : 'ghost'}
@@ -256,6 +263,15 @@ export const SystemEmailsStudioTab: React.FC<SystemEmailsStudioTabProps> = ({
             }}
           >
             Audit Logs ({stats.totalSent})
+          </Button>
+          <Button
+            size="sm"
+            variant={activeSubTab === 'BROADCAST' ? 'default' : 'ghost'}
+            className="h-8 text-xs font-semibold"
+            onClick={() => setActiveSubTab('BROADCAST')}
+          >
+            <Megaphone className="mr-1.5 h-3.5 w-3.5" />
+            Platform Updates
           </Button>
           <Button
             size="sm"
@@ -701,6 +717,17 @@ export const SystemEmailsStudioTab: React.FC<SystemEmailsStudioTabProps> = ({
             </Button>
           </CardContent>
         </Card>
+      )}
+
+      {/* ====================================================== */}
+      {/* SUB-TAB 4: PLATFORM UPDATES & BROADCAST COMPOSER       */}
+      {/* ====================================================== */}
+      {activeSubTab === 'BROADCAST' && (
+        <PlatformUpdatesBroadcastPanel
+          adminEmail={adminEmail}
+          onNotify={onNotify}
+          onBroadcastComplete={fetchLogs}
+        />
       )}
     </div>
   );

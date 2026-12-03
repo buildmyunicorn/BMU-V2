@@ -5,7 +5,7 @@ import { LandingSeoJsonLd } from '@/components/marketing/seo-json-ld';
 
 export const metadata: Metadata = {
   title:
-    'Startup Preflight UK — Start Up Loans, Innovate UK & SEIS Plans',
+    'Startup Preflight UK — 6-Month Program for Start Up Loans, Innovate UK & SEIS',
   description:
     'Plain questions in; a British Business Bank Start Up Loans workbook, Personal Survival Budget, Innovate UK 9-question answers, and HMRC SEIS/EIS pack out.',
   keywords: [

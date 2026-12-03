@@ -1,6 +1,6 @@
 'use server';
 
-import { eq, desc, and, lt, sql } from 'drizzle-orm';
+import { eq, desc, and, lt, sql, inArray } from 'drizzle-orm';
 import {
   db,
   ensureDatabaseSchemaSynced,
@@ -10,6 +10,7 @@ import {
   userEntitlements,
   vouchers,
   startupPlans,
+  planCollaborators,
   planModulesData,
   validationSurveys,
   surveyResponses,
@@ -98,11 +99,104 @@ async function buildSessionFromDbUser(
     .where(eq(userEntitlements.userId, dbUser.id))
     .limit(1);
 
-  const userPlans = await db
+  const ownedPlans = await db
     .select()
     .from(startupPlans)
     .where(eq(startupPlans.ownerUserId, dbUser.id))
     .orderBy(desc(startupPlans.createdAt));
+
+  // Also load shared ventures where this user is an accepted co-founder collaborator
+  const collabMemberships = await db
+    .select({
+      planId: planCollaborators.planId,
+    })
+    .from(planCollaborators)
+    .where(
+      and(
+        eq(planCollaborators.userId, dbUser.id),
+        eq(planCollaborators.inviteAccepted, true)
+      )
+    );
+
+  const ownedIds = new Set(ownedPlans.map((p) => p.id));
+  const sharedPlanIds = collabMemberships
+    .map((m) => m.planId)
+    .filter((id) => !ownedIds.has(id));
+
+  const sharedPlans =
+    sharedPlanIds.length > 0
+      ? await db
+          .select()
+          .from(startupPlans)
+          .where(inArray(startupPlans.id, sharedPlanIds))
+          .orderBy(desc(startupPlans.createdAt))
+      : [];
+
+  const userPlans = [...ownedPlans, ...sharedPlans];
+
+  // Preload owner entitlements for any shared ventures so invited co-founders inherit the owner's program
+  const ownerEntitlementByUserId = new Map<string, EntitlementSnapshot>();
+  const sharedOwnerIds = Array.from(
+    new Set(sharedPlans.map((p) => p.ownerUserId))
+  );
+  if (sharedOwnerIds.length > 0) {
+    const ownerEntRows = await db
+      .select()
+      .from(userEntitlements)
+      .where(inArray(userEntitlements.userId, sharedOwnerIds));
+    for (const row of ownerEntRows) {
+      ownerEntitlementByUserId.set(row.userId, {
+        userId: row.userId,
+        planType: row.planType,
+        stackedCodesCount: row.stackedCodesCount,
+        maxStartupPlans: row.maxStartupPlans,
+        maxSeatsPerPlan: row.maxSeatsPerPlan,
+        monthlyAiCreditsLimit: row.monthlyAiCreditsLimit,
+        aiCreditsUsedThisMonth: row.aiCreditsUsedThisMonth,
+        whiteLabelExportEnabled: row.whiteLabelExportEnabled,
+        customApiKeyEncrypted: row.customApiKeyEncrypted
+          ? 'enc_gemini_byok_active'
+          : null,
+        accessExpiresAt: row.accessExpiresAt,
+        isVaultReadonly: isEntitlementInVaultMode({
+          planType: row.planType,
+          accessExpiresAt: row.accessExpiresAt,
+          isVaultReadonly: row.isVaultReadonly,
+        }),
+      });
+    }
+  }
+
+  // Count active + pending seats per plan so dashboard & field-lock know when a venture is collaborative
+  const seatCountByPlanId = new Map<string, number>();
+  const allPlanIds = userPlans.map((p) => p.id);
+  if (allPlanIds.length > 0) {
+    try {
+      const collabRows = await db
+        .select({
+          planId: planCollaborators.planId,
+          inviteAccepted: planCollaborators.inviteAccepted,
+          inviteExpiresAt: planCollaborators.inviteExpiresAt,
+        })
+        .from(planCollaborators)
+        .where(inArray(planCollaborators.planId, allPlanIds));
+      const nowMs = Date.now();
+      for (const row of collabRows) {
+        const isOccupied =
+          row.inviteAccepted ||
+          !row.inviteExpiresAt ||
+          row.inviteExpiresAt.getTime() > nowMs;
+        if (isOccupied) {
+          seatCountByPlanId.set(
+            row.planId,
+            (seatCountByPlanId.get(row.planId) || 1) + 1
+          );
+        }
+      }
+    } catch {
+      // Non-fatal
+    }
+  }
 
   // Auto-provision an initial active startup plan if user currently has 0 plans in DB
   if (userPlans.length === 0 && dbUser.role === 'FOUNDER') {
@@ -667,6 +761,13 @@ async function buildSessionFromDbUser(
       masterDocumentData:
         modLInputs.masterDocumentData || structuredInputs.masterDocumentData,
       openQuestions: questionRows.map((q) => q.questionText),
+      collaboratorRole:
+        plan.ownerUserId === dbUser.id ? 'OWNER' : 'CO_FOUNDER',
+      ownerEntitlement:
+        plan.ownerUserId !== dbUser.id
+          ? ownerEntitlementByUserId.get(plan.ownerUserId)
+          : undefined,
+      activeSeatsCount: seatCountByPlanId.get(plan.id) || 1,
     });
   }
 

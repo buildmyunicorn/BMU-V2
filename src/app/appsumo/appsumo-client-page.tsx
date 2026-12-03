@@ -23,11 +23,11 @@ const APPSUMO_TIERS = [
     price: 59,
     featured: false,
     features: [
-      '1 plan · 1 seat',
+      '1 venture · 1 seat',
       'All 12 modules',
       'Hosted survey & waitlist page',
       '150 AI credits / month',
-      'Standard, IE & UK plan formats',
+      'Standard, IE & UK grant & plan formats',
     ],
   },
   {
@@ -36,7 +36,7 @@ const APPSUMO_TIERS = [
     price: 118,
     featured: true,
     features: [
-      '3 plans · 3 seats',
+      '3 ventures · 3 seats',
       'Everything in Tier 1',
       'Co-founder alignment survey',
       '450 AI credits / month',
@@ -47,14 +47,14 @@ const APPSUMO_TIERS = [
 
 const APPSUMO_FAQS = [
   {
-    question: 'How is this different from the 6-month pass?',
+    question: 'How is this different from the 6-month program?',
     answer:
-      'The standard pass costs $139–$219 for six months. This deal gives you lifetime access across all 12 modules for a one-off price.',
+      'The standard 6-month program costs $89–$139 for six months. This deal gives you lifetime access across all 12 modules for a one-off price.',
   },
   {
     question: 'Can I stack codes?',
     answer:
-      'Yes. Two codes unlock Tier 2 (3 plans, 3 seats, and Co-Founder Alignment). Three or more codes unlock 10 plans, 5 seats, white-label exports, and BYOK.',
+      'Yes. Two codes unlock Tier 2 (3 ventures, 3 seats, and Co-Founder Alignment). Three or more codes unlock 10 ventures, 5 seats, white-label exports, and BYOK.',
   },
   {
     question: 'Do AI credits roll over?',

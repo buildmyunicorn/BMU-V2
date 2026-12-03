@@ -33,10 +33,10 @@ export function LandingSeoJsonLd({ edition }: { edition: LandingEdition }) {
     '@type': 'SoftwareApplication',
     name:
       edition === 'IE'
-        ? 'Startup Preflight Ireland — LEO & Enterprise Ireland Business Plan Builder'
+        ? 'Startup Preflight Ireland — 6-Month LEO & Enterprise Ireland Grant Program'
         : edition === 'UK'
-          ? 'Startup Preflight UK — Start Up Loans, Innovate UK & SEIS Plan Builder'
-          : 'Startup Preflight — AI Co-Founder & No-Spreadsheet Business Plan Builder',
+          ? 'Startup Preflight UK — 6-Month Start Up Loans, Innovate UK & SEIS Program'
+          : 'Startup Preflight — 6-Month Startup Readiness & Grant Program',
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web',
     url: pageUrl,

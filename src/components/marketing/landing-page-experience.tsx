@@ -248,14 +248,14 @@ export function LandingPageExperience({
         ? { symbol: '£', solo: '69', cofounder: '109' }
         : { symbol: '$', solo: '89', cofounder: '139' };
 
-  const plans = [
+  const programs = [
     {
       name: 'Solo',
       desc: 'For one founder, one idea.',
       price: `${pricing.symbol}${pricing.solo}`,
       featured: false,
       features: [
-        '1 plan · 1 seat',
+        '1 venture · 1 seat',
         'All 12 modules',
         'Grant matcher & official formats',
         'Public survey & waitlist page',
@@ -268,11 +268,11 @@ export function LandingPageExperience({
       price: `${pricing.symbol}${pricing.cofounder}`,
       featured: true,
       features: [
-        '3 plans · 3 seats',
+        '3 ventures · 3 seats',
         'Everything in Solo',
         'Co-founder alignment survey',
         'Equity split calculator',
-        'Clone & pivot plans',
+        'Clone & pivot ventures',
       ],
     },
   ];
@@ -345,7 +345,7 @@ export function LandingPageExperience({
         {/* 2. THE 4-STAGE JOURNEY */}
         <section id="journey" className={`${FC_CONTAINER} py-20 sm:py-24`}>
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <EditorialSectionHeading title="Four stages. Twelve modules. One plan." />
+            <EditorialSectionHeading title="Four stages. Twelve modules. One 6-month program." />
             <button
               type="button"
               onClick={() => setShowModulesModal(true)}
@@ -510,7 +510,7 @@ export function LandingPageExperience({
           <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
             <div>
               <EditorialSectionHeading
-                title="Pay once. Keep it for six months."
+                title="A 6-month program. Pay once."
                 subtitle="No subscription to start."
               />
               <p className="mt-8 text-sm leading-relaxed text-slate-500">
@@ -526,28 +526,30 @@ export function LandingPageExperience({
             </div>
 
             <div className="grid gap-5 sm:grid-cols-2">
-              {plans.map((plan) => (
+              {programs.map((program) => (
                 <div
-                  key={plan.name}
+                  key={program.name}
                   className={`flex flex-col rounded-2xl border ${
-                    plan.featured ? 'border-slate-900' : 'border-[#E8EAE8]'
+                    program.featured ? 'border-slate-900' : 'border-[#E8EAE8]'
                   } bg-white p-6 sm:p-8`}
                 >
                   <div className="flex items-baseline justify-between gap-4">
                     <h3 className="text-base font-semibold text-slate-900">
-                      {plan.name}
+                      {program.name}
                     </h3>
-                    <span className="text-xs text-slate-500">6-month pass</span>
+                    <span className="text-xs text-slate-500">
+                      6-month program
+                    </span>
                   </div>
-                  <p className="mt-1 text-sm text-slate-500">{plan.desc}</p>
+                  <p className="mt-1 text-sm text-slate-500">{program.desc}</p>
                   <div className="mt-6 flex items-baseline gap-2">
                     <span className="fc-num text-4xl font-semibold tracking-tight text-slate-900">
-                      {plan.price}
+                      {program.price}
                     </span>
                     <span className="text-sm text-slate-500">once</span>
                   </div>
                   <ul className="mt-6 space-y-3 text-sm text-slate-700">
-                    {plan.features.map((feat) => (
+                    {program.features.map((feat) => (
                       <li key={feat} className="flex items-start gap-3">
                         <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
                         <span>{feat}</span>
@@ -557,12 +559,12 @@ export function LandingPageExperience({
                   <Link
                     href="/register"
                     className={`mt-8 rounded-xl px-4 py-3 text-center text-sm font-semibold transition ${
-                      plan.featured
+                      program.featured
                         ? 'bg-slate-900 text-white hover:bg-slate-800'
                         : 'border border-[#E8EAE8] text-slate-900 hover:bg-[#F6F7F6]'
                     }`}
                   >
-                    Choose {plan.name}
+                    Join {program.name}
                   </Link>
                 </div>
               ))}
@@ -601,7 +603,8 @@ export function LandingPageExperience({
                   All 12 modules
                 </h3>
                 <p className="mt-1 text-sm text-slate-500">
-                  Module A is free. Modules B through L unlock with any pass.
+                  Module A is free. Modules B through L unlock with the 6-month
+                  program.
                 </p>
               </div>
               <button

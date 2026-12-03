@@ -8,6 +8,7 @@ export interface CofounderInviteEmailProps {
   inviteeEmail: string;
   roleTitle?: string;
   acceptUrl: string;
+  personalNote?: string;
 }
 
 export const CofounderInviteEmail: React.FC<CofounderInviteEmailProps> = ({
@@ -16,43 +17,49 @@ export const CofounderInviteEmail: React.FC<CofounderInviteEmailProps> = ({
   inviteeEmail,
   roleTitle = 'Co-Founder',
   acceptUrl,
+  personalNote,
 }) => {
   return (
     <EmailLayout previewText={`${inviterName} invited you to join "${planTitle}" on Startup Preflight`}>
-      <Heading style={headingStyle}>Co-Founder Workspace Invitation 🤝</Heading>
+      <Heading style={headingStyle}>Co-Founder Workspace Invitation</Heading>
 
       <Text style={paragraphStyle}>
         <strong>{inviterName}</strong> has invited you to collaborate as a{' '}
-        <strong>{roleTitle}</strong> on their startup plan:{' '}
+        <strong>{roleTitle}</strong> on{' '}
         <span style={planBadgeStyle}>{planTitle}</span>.
       </Text>
 
+      {personalNote ? (
+        <Section style={noteCardStyle}>
+          <Text style={infoTitleStyle}>Note from {inviterName}</Text>
+          <Text style={infoTextStyle}>&ldquo;{personalNote}&rdquo;</Text>
+        </Section>
+      ) : null}
+
       <Text style={paragraphStyle}>
-        Startup Preflight is an interactive venture planning & grant underwriting
-        workspace. Once you accept, you will be able to review the concept, contribute
-        to financial schedules, and complete the{' '}
-        <strong>Module F Blind-Reveal Alignment Survey (12 Awkward Questions)</strong>.
+        Startup Preflight is an interactive 6-month venture readiness &amp; grant
+        underwriting workspace. Once you accept, you can create your account with
+        any email address you prefer and jump straight into the shared dashboard.
       </Text>
 
       <Section style={ctaSectionStyle}>
         <Button style={buttonStyle} href={acceptUrl}>
-          Accept Invitation & Open Plan →
+          Accept Invitation &amp; Open Workspace →
         </Button>
       </Section>
 
       <Section style={infoCardStyle}>
-        <Text style={infoTitleStyle}>About Blind-Reveal Alignment</Text>
+        <Text style={infoTitleStyle}>Shared Venture Workspace</Text>
         <Text style={infoTextStyle}>
-          Before committing equity and personal savings, you and {inviterName} will
-          independently answer 12 critical questions on equity expectations, runway,
-          decision rights, and exit goals. Your individual answers remain hidden until
-          both of you finish!
+          You&rsquo;ll have full edit access across all 12 modules, live field
+          locking so you and {inviterName} never overwrite each other&rsquo;s edits,
+          and your own private Module F profile &amp; Blind-Reveal Alignment survey.
         </Text>
       </Section>
 
       <Text style={footerNoteStyle}>
-        Invitation sent to {inviteeEmail}. If you were not expecting this, you can
-        safely ignore this email.
+        Invitation sent to {inviteeEmail}. This link expires in 7 days. If you were
+        not expecting this, you can safely ignore this email.
       </Text>
     </EmailLayout>
   );
@@ -74,11 +81,19 @@ const paragraphStyle: React.CSSProperties = {
 };
 
 const planBadgeStyle: React.CSSProperties = {
-  backgroundColor: '#ede9fe',
-  color: '#5b21b6',
+  backgroundColor: '#ecfdf5',
+  color: '#065f46',
   padding: '2px 8px',
   borderRadius: '4px',
   fontWeight: 700,
+};
+
+const noteCardStyle: React.CSSProperties = {
+  backgroundColor: '#f8fafc',
+  borderLeft: '3px solid #047857',
+  borderRadius: '6px',
+  padding: '12px 16px',
+  margin: '16px 0',
 };
 
 const ctaSectionStyle: React.CSSProperties = {
@@ -87,7 +102,7 @@ const ctaSectionStyle: React.CSSProperties = {
 };
 
 const buttonStyle: React.CSSProperties = {
-  backgroundColor: '#4f46e5',
+  backgroundColor: '#047857',
   borderRadius: '8px',
   color: '#ffffff',
   fontSize: '14px',
@@ -96,7 +111,6 @@ const buttonStyle: React.CSSProperties = {
   textAlign: 'center',
   display: 'inline-block',
   padding: '12px 24px',
-  boxShadow: '0 2px 4px rgba(79, 70, 229, 0.25)',
 };
 
 const infoCardStyle: React.CSSProperties = {

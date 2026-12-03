@@ -29,9 +29,9 @@ export function getFaqsForEdition(edition: LandingEdition): FaqItem[] {
           'No. You answer plain questions with Irish Employer PRSI and VAT built in, and we suggest an industry benchmark whenever you are unsure.',
       },
       {
-        question: 'What happens after six months?',
+        question: 'What happens after the 6-month program?',
         answer:
-          'Your plan stays readable and exportable in your vault. Keep editing and receiving Grant Radar alerts with the Living Vault for €7 a month.',
+          'Your work stays readable and exportable in your vault. Keep editing and receiving Grant Radar alerts with the Living Vault for €7 a month.',
       },
     ];
   }
@@ -59,9 +59,9 @@ export function getFaqsForEdition(edition: LandingEdition): FaqItem[] {
           'No. You answer plain questions with UK Employer NIC, workplace pension, and VAT thresholds built in, with industry benchmarks ready when you need them.',
       },
       {
-        question: 'What happens after six months?',
+        question: 'What happens after the 6-month program?',
         answer:
-          'Your plan stays readable and exportable in your vault. Keep editing and receiving Grant Radar alerts with the Living Vault for £6 a month.',
+          'Your work stays readable and exportable in your vault. Keep editing and receiving Grant Radar alerts with the Living Vault for £6 a month.',
       },
     ];
   }
@@ -83,12 +83,12 @@ export function getFaqsForEdition(edition: LandingEdition): FaqItem[] {
         'No. You answer plain questions, and we suggest an industry benchmark whenever you are unsure.',
     },
     {
-      question: 'What happens after six months?',
+      question: 'What happens after the 6-month program?',
       answer:
-        'Your plan stays readable and exportable. Keep editing with the Living Vault for €7 / £6 / $8 a month.',
+        'Your work stays readable and exportable. Keep editing with the Living Vault for €7 / £6 / $8 a month.',
     },
     {
-      question: 'Who can see my plan?',
+      question: 'Who can see my workspace?',
       answer:
         'Only you and the co-founders you invite. Export or delete it at any time.',
     },

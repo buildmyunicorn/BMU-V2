@@ -8,6 +8,7 @@ import {
   jsonb,
   pgEnum,
   numeric,
+  index,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
@@ -433,6 +434,13 @@ export const planCollaborators = pgTable(
     userId: uuid('user_id').references(() => users.id, { onDelete: 'cascade' }),
     invitedEmail: text('invited_email').notNull(),
     inviteAccepted: boolean('invite_accepted').default(false).notNull(),
+    inviteTokenHash: text('invite_token_hash'),
+    inviteExpiresAt: timestamp('invite_expires_at'),
+    invitedByUserId: uuid('invited_by_user_id').references(() => users.id, {
+      onDelete: 'set null',
+    }),
+    inviteNote: text('invite_note'),
+    acceptedAt: timestamp('accepted_at'),
     role: collaboratorRoleEnum('role').default('CO_FOUNDER').notNull(),
     // Module F Step 2: Promoter Background Profile (IE LEO Min 150 words + UK Innovate UK Q8 Team Capability)
     promoterBackgroundProfileJson: jsonb('promoter_background_profile_json')
@@ -493,6 +501,38 @@ export const planCollaborators = pgTable(
     planCollaboratorUniqueIdx: uniqueIndex('plan_collab_email_idx').on(
       table.planId,
       table.invitedEmail
+    ),
+    planCollaboratorTokenHashIdx: index('plan_collab_token_hash_idx').on(
+      table.inviteTokenHash
+    ),
+  })
+);
+
+export const planFieldLocks = pgTable(
+  'plan_field_locks',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    planId: uuid('plan_id')
+      .references(() => startupPlans.id, { onDelete: 'cascade' })
+      .notNull(),
+    moduleCode: text('module_code').notNull(),
+    fieldKey: text('field_key').notNull(),
+    lockedByUserId: uuid('locked_by_user_id')
+      .references(() => users.id, { onDelete: 'cascade' })
+      .notNull(),
+    lockedByName: text('locked_by_name').notNull(),
+    lockedAt: timestamp('locked_at').defaultNow().notNull(),
+    expiresAt: timestamp('expires_at').notNull(),
+  },
+  (table) => ({
+    planFieldLockUniqueIdx: uniqueIndex('plan_field_locks_unique_idx').on(
+      table.planId,
+      table.moduleCode,
+      table.fieldKey
+    ),
+    planFieldLockLookupIdx: index('plan_field_locks_lookup_idx').on(
+      table.planId,
+      table.moduleCode
     ),
   })
 );

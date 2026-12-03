@@ -35,6 +35,10 @@ import {
   AdminNewUserSignupEmail,
   AdminNewUserSignupEmailProps,
 } from './templates/admin-new-user-signup';
+import {
+  PlatformUpdateEmail,
+  PlatformUpdateEmailProps,
+} from './templates/platform-update';
 
 export type EmailTemplateType =
   | 'WELCOME_FOUNDER'
@@ -44,7 +48,8 @@ export type EmailTemplateType =
   | 'QUOTE_RFP_PARTNER_INVITE'
   | 'QUOTE_RFP_FOUNDER_RECEIPT'
   | 'QUOTE_RECEIVED_FOUNDER'
-  | 'ADMIN_NEW_SIGNUP';
+  | 'ADMIN_NEW_SIGNUP'
+  | 'PLATFORM_UPDATE';
 
 export type TemplatePropsMap = {
   WELCOME_FOUNDER: WelcomeFounderEmailProps;
@@ -55,6 +60,7 @@ export type TemplatePropsMap = {
   QUOTE_RFP_FOUNDER_RECEIPT: QuoteRfpDispatchedFounderReceiptProps;
   QUOTE_RECEIVED_FOUNDER: QuoteReceivedFounderEmailProps;
   ADMIN_NEW_SIGNUP: AdminNewUserSignupEmailProps;
+  PLATFORM_UPDATE: PlatformUpdateEmailProps;
 };
 
 export interface SendSystemEmailParams<T extends EmailTemplateType> {
@@ -107,6 +113,9 @@ export async function renderEmailHtml<T extends EmailTemplateType>(
       break;
     case 'ADMIN_NEW_SIGNUP':
       element = <AdminNewUserSignupEmail {...(props as AdminNewUserSignupEmailProps)} />;
+      break;
+    case 'PLATFORM_UPDATE':
+      element = <PlatformUpdateEmail {...(props as PlatformUpdateEmailProps)} />;
       break;
     default:
       throw new Error(`Unknown email template: ${template}`);

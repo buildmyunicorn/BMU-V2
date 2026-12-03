@@ -365,6 +365,8 @@ import { FocusModuleJView } from '@/components/focus-canvas/focus-module-j-view'
 import { FocusModuleKView } from '@/components/focus-canvas/focus-module-k-view';
 import { FocusModuleLView } from '@/components/focus-canvas/focus-module-l-view';
 import { FocusTeamCanvasView } from '@/components/focus-canvas/focus-team-canvas-view';
+import { FocusTeamInvitesView } from '@/components/focus-canvas/focus-team-invites-view';
+import { FocusFieldLockSurface } from '@/components/focus-canvas/field-lock-surface';
 import { FocusIdeaShootoutView } from '@/components/focus-canvas/focus-idea-shootout-view';
 import { FocusBmcReferencePanel } from '@/components/focus-canvas/focus-bmc-reference-panel';
 import {
@@ -773,6 +775,7 @@ export default function WorkspacePage() {
   const [isGrantCenterOpen, setIsGrantCenterOpen] = useState(false);
   const [isAskStartupOpen, setIsAskStartupOpen] = useState(false);
   const [isTeamCanvasOpen, setIsTeamCanvasOpen] = useState(false);
+  const [isTeamInvitesOpen, setIsTeamInvitesOpen] = useState(false);
   const [teamLabTool, setTeamLabTool] = useState<'bmc' | 'shootout'>('bmc');
   const [isBmcReferenceOpen, setIsBmcReferenceOpen] = useState(false);
   const [askStartupInitialPrompt, setAskStartupInitialPrompt] = useState<string | undefined>(undefined);
@@ -1960,6 +1963,11 @@ export default function WorkspacePage() {
       url.searchParams.delete('step');
       url.searchParams.delete('view');
       url.searchParams.delete('q');
+    } else if (isTeamInvitesOpen) {
+      url.searchParams.delete('module');
+      url.searchParams.delete('step');
+      url.searchParams.delete('q');
+      url.searchParams.set('view', 'team_invites');
     } else if (isTeamCanvasOpen) {
       url.searchParams.delete('module');
       url.searchParams.delete('step');
@@ -2019,6 +2027,11 @@ export default function WorkspacePage() {
         if (activePlanId) {
           localStorage.setItem(`spf_active_view_${activePlanId}`, 'dashboard');
         }
+      } else if (isTeamInvitesOpen) {
+        localStorage.setItem('spf_last_active_view', 'team_invites');
+        if (activePlanId) {
+          localStorage.setItem(`spf_active_view_${activePlanId}`, 'team_invites');
+        }
       } else if (isTeamCanvasOpen) {
         localStorage.setItem('spf_last_active_view', 'team_canvas');
         if (activePlanId) {
@@ -2069,6 +2082,7 @@ export default function WorkspacePage() {
     isGrantCenterOpen,
     isAskStartupOpen,
     isTeamCanvasOpen,
+    isTeamInvitesOpen,
     teamLabTool,
     askStartupInitialPrompt,
     session?.activePlanId,
@@ -2378,6 +2392,31 @@ export default function WorkspacePage() {
     setIsMasterDocumentOpen(false);
     setIsAskStartupOpen(false);
     setIsTeamCanvasOpen(false);
+    setIsTeamInvitesOpen(false);
+    setMobileSidebarOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function openTeamInvitesWithHistory() {
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('module');
+      url.searchParams.delete('step');
+      url.searchParams.set('view', 'team_invites');
+      const activeId = sessionRef.current?.activePlanId || session.activePlanId;
+      if (activeId) {
+        url.searchParams.set('planId', activeId);
+      }
+      window.history.pushState(null, '', url.toString());
+    }
+    setIsDashboardOpen(false);
+    setIsGrantCenterOpen(false);
+    setIsBusinessPlanStudioOpen(false);
+    setIsMasterDocumentOpen(false);
+    setIsAskStartupOpen(false);
+    setIsTeamCanvasOpen(false);
+    setIsBmcReferenceOpen(false);
+    setIsTeamInvitesOpen(true);
     setMobileSidebarOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -2405,6 +2444,7 @@ export default function WorkspacePage() {
     setIsAskStartupOpen(false);
     setIsBmcReferenceOpen(false);
     setIsTeamCanvasOpen(true);
+    setIsTeamInvitesOpen(false);
     setMobileSidebarOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -2427,6 +2467,7 @@ export default function WorkspacePage() {
     setIsBusinessPlanStudioOpen(false);
     setIsAskStartupOpen(false);
     setIsTeamCanvasOpen(false);
+    setIsTeamInvitesOpen(false);
     setMobileSidebarOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -2449,6 +2490,7 @@ export default function WorkspacePage() {
     setIsMasterDocumentOpen(false);
     setIsAskStartupOpen(false);
     setIsTeamCanvasOpen(false);
+    setIsTeamInvitesOpen(false);
     setMobileSidebarOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -2477,6 +2519,7 @@ export default function WorkspacePage() {
     setIsMasterDocumentOpen(false);
     setIsAskStartupOpen(false);
     setIsTeamCanvasOpen(false);
+    setIsTeamInvitesOpen(false);
     setMobileSidebarOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -2504,6 +2547,7 @@ export default function WorkspacePage() {
     setIsMasterDocumentOpen(false);
     setIsAskStartupOpen(true);
     setIsTeamCanvasOpen(false);
+    setIsTeamInvitesOpen(false);
     if (initialPrompt !== undefined) {
       setAskStartupInitialPrompt(initialPrompt);
     }
@@ -2543,6 +2587,7 @@ export default function WorkspacePage() {
     setIsMasterDocumentOpen(false);
     setIsAskStartupOpen(false);
     setIsTeamCanvasOpen(false);
+    setIsTeamInvitesOpen(false);
     setMobileSidebarOpen(false);
     setActiveModule(modCode);
 
@@ -2614,10 +2659,10 @@ export default function WorkspacePage() {
     }
   }, [session.plans.length, currentPlan]);
 
-  // Build interactive EntitlementSnapshot from either the logged-in user's session or footer simulator override
+  // Build interactive EntitlementSnapshot from either the logged-in user's session (inheriting owner's entitlement on shared ventures) or footer simulator override
   const activeEntitlement: EntitlementSnapshot = (() => {
     if (selectedTierPreset === 'SESSION_ACTIVE') {
-      return session.entitlement;
+      return currentPlan?.ownerEntitlement ?? session.entitlement;
     }
     switch (selectedTierPreset) {
       case 'FREE_HOOK': {
@@ -7254,12 +7299,17 @@ export default function WorkspacePage() {
         onClonePivotPlan={() => void handleClonePlan()}
         isCloningPlan={isCloningPlan}
         onInviteCofounder={() => {
-          if (!coFounderCheck.allowed) {
+          const isCollaboratorOnPlan = currentPlan.collaboratorRole === 'CO_FOUNDER';
+          if (
+            !isCollaboratorOnPlan &&
+            (activeEntitlement.maxSeatsPerPlan || 1) <= 1 &&
+            !coFounderCheck.allowed
+          ) {
             setPaywallModalFeature(
               `Invite Co-Founder Seat (${coFounderCheck.reason})`
             );
           } else {
-            window.location.href = '/account';
+            openTeamInvitesWithHistory();
           }
         }}
         onOpenPlanSettings={openPlanSettingsModal}
@@ -7484,7 +7534,7 @@ export default function WorkspacePage() {
                       .toUpperCase()
                   : 'SP',
               ]}
-              seatsUsed={1}
+              seatsUsed={currentPlan.activeSeatsCount || 1}
               maxSeats={activeEntitlement.maxSeatsPerPlan || 1}
               onSelectModule={handleFocusSelectModule}
               onOpenMasterDocument={openMasterDocumentWithHistory}
@@ -7497,14 +7547,40 @@ export default function WorkspacePage() {
               onOpenTeamCanvas={() => openTeamCanvasWithHistory('shootout')}
               onOpenParkedQuestions={handleScrollToOpenQuestions}
               onAskStartup={(prompt) => openAskStartupWithHistory(prompt)}
-                    onInviteCofounder={() => {
-                if (!coFounderCheck.allowed) {
+              onInviteCofounder={() => {
+                const isCollaboratorOnPlan =
+                  currentPlan.collaboratorRole === 'CO_FOUNDER';
+                if (
+                  !isCollaboratorOnPlan &&
+                  (activeEntitlement.maxSeatsPerPlan || 1) <= 1 &&
+                  !coFounderCheck.allowed
+                ) {
                   setPaywallModalFeature(
                     `Invite Co-Founder Seat (${coFounderCheck.reason})`
                   );
                 } else {
-                  window.location.href = '/account';
+                  openTeamInvitesWithHistory();
                 }
+              }}
+            />
+          </div>
+        ) : isTeamInvitesOpen ? (
+          <div className="h-full overflow-y-auto bg-surface scroll-thin print:h-auto print:overflow-visible print:bg-white">
+            <FocusTeamInvitesView
+              key={`team-invites-${currentPlan.id}`}
+              planId={currentPlan.id}
+              planTitle={currentPlan.title}
+              onBackToDashboard={openProjectDashboardWithHistory}
+              onOpenUpgradeModal={(reason) => setPaywallModalFeature(reason)}
+              onTeamChanged={(nextSeatsUsed) => {
+                setSession((prev) => ({
+                  ...prev,
+                  plans: prev.plans.map((pl) =>
+                    pl.id === currentPlan.id
+                      ? { ...pl, activeSeatsCount: nextSeatsUsed }
+                      : pl
+                  ),
+                }));
               }}
             />
           </div>
@@ -7699,8 +7775,17 @@ export default function WorkspacePage() {
               openBusinessPlanStudioWithHistory();
             }}
           />
-        ) : activeModule === 'MOD_A_IDEATION' ? (
-          <FocusModuleAView
+        ) : (
+          <FocusFieldLockSurface
+            planId={currentPlan.id}
+            moduleCode={activeModule}
+            enabled={
+              (currentPlan.activeSeatsCount ?? 1) > 1 ||
+              currentPlan.collaboratorRole === 'CO_FOUNDER'
+            }
+          >
+            {activeModule === 'MOD_A_IDEATION' ? (
+              <FocusModuleAView
             key={`focus-a-${currentPlan.id}-${cloudHydrationEpoch}`}
             plan={{
               ...currentPlan,
@@ -9196,6 +9281,8 @@ export default function WorkspacePage() {
             onBackToDashboard={openProjectDashboardWithHistory}
             onSelectModule={(mod) => handleFocusSelectModule(mod, 0)}
           />
+        )}
+          </FocusFieldLockSurface>
         )}
       </FocusShell>
 

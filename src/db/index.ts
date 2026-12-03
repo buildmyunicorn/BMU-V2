@@ -590,6 +590,33 @@ export function ensureDatabaseSchemaSynced(): Promise<void> {
 
           CREATE UNIQUE INDEX IF NOT EXISTS shootout_scores_idea_participant_idx
             ON shootout_scores(idea_id, participant_id);
+
+          ALTER TABLE plan_collaborators
+            ADD COLUMN IF NOT EXISTS invite_token_hash text,
+            ADD COLUMN IF NOT EXISTS invite_expires_at timestamp,
+            ADD COLUMN IF NOT EXISTS invited_by_user_id uuid REFERENCES users(id) ON DELETE SET NULL,
+            ADD COLUMN IF NOT EXISTS invite_note text,
+            ADD COLUMN IF NOT EXISTS accepted_at timestamp;
+
+          CREATE INDEX IF NOT EXISTS plan_collab_token_hash_idx
+            ON plan_collaborators(invite_token_hash);
+
+          CREATE TABLE IF NOT EXISTS plan_field_locks (
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+            plan_id uuid NOT NULL REFERENCES startup_plans(id) ON DELETE CASCADE,
+            module_code text NOT NULL,
+            field_key text NOT NULL,
+            locked_by_user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            locked_by_name text NOT NULL,
+            locked_at timestamp DEFAULT now() NOT NULL,
+            expires_at timestamp NOT NULL
+          );
+
+          CREATE UNIQUE INDEX IF NOT EXISTS plan_field_locks_unique_idx
+            ON plan_field_locks(plan_id, module_code, field_key);
+
+          CREATE INDEX IF NOT EXISTS plan_field_locks_lookup_idx
+            ON plan_field_locks(plan_id, module_code);
         `);
       } catch (err) {
         // Reset promise so a transient connection issue can retry on next request
