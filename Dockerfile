@@ -1,17 +1,14 @@
 # ============================================================
 # Build My Unicorn (BMU) 2.0 — Google Cloud Run Dockerfile
 # ============================================================
-FROM node:22-bookworm-slim AS base
+FROM node:22-slim AS base
 
 # 1. Install dependencies
 FROM base AS deps
 WORKDIR /app
 
-# Force IPv4 in Node to prevent dual-stack IPv6 DNS hangs in container networks
-ENV NODE_OPTIONS="--no-network-family-autoselection"
-
-COPY package.json package-lock.json* ./
-RUN npm ci || npm install --no-audit --no-fund
+COPY package.json ./
+RUN npm install --no-audit --no-fund
 
 # 2. Build the Next.js Standalone application
 FROM base AS builder
@@ -20,6 +17,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 ENV NEXT_TELEMETRY_DISABLED=1
+ENV NODE_ENV=production
 RUN npm run build
 
 # 3. Production Runner for Google Cloud Run (PORT=8080)
