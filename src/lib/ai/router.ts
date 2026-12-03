@@ -1,13 +1,17 @@
 import { GoogleGenAI } from '@google/genai';
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import {
   db,
   ensureDatabaseSchemaSynced,
   users,
   userEntitlements,
+  startupPlans,
+  planCollaborators,
   aiPrompts,
   aiUsageLogs,
   type BlindSpotItem,
+  type BmcBlockKey,
+  type BmcSynthesizedBrief,
 } from '@/db';
 import {
   VALID_BYOK_GEMINI_KEY_REGEX,
@@ -533,7 +537,8 @@ export interface AuthorizedGeminiCallContext {
  */
 export async function authorizeAndPrepareGeminiCall(
   promptKey: string,
-  defaultSystemInstruction: string = DEFAULT_SYSTEM_PROMPT
+  defaultSystemInstruction: string = DEFAULT_SYSTEM_PROMPT,
+  options?: { planId?: string }
 ): Promise<AuthorizedGeminiCallContext> {
   const founderSession = await getServerSessionCookie();
   const adminSession = await getAdminSessionCookie();
@@ -721,11 +726,102 @@ export async function authorizeAndPrepareGeminiCall(
       isVaultReadonly: effectiveVaultReadonly,
     };
 
+    let effectiveModuleSnapshot = snapshot;
+
+    // If a specific planId is provided, verify ownership/collaboration and inherit the plan owner's module tier
+    if (options?.planId && isValidUuid(options.planId)) {
+      const [planRow] = await db
+        .select({ ownerUserId: startupPlans.ownerUserId })
+        .from(startupPlans)
+        .where(eq(startupPlans.id, options.planId))
+        .limit(1);
+
+      if (planRow && planRow.ownerUserId !== verifiedUserId && dbUser.role !== 'SUPER_ADMIN') {
+        const [collabRow] = await db
+          .select({ id: planCollaborators.id })
+          .from(planCollaborators)
+          .where(
+            and(
+              eq(planCollaborators.planId, options.planId),
+              eq(planCollaborators.userId, verifiedUserId)
+            )
+          )
+          .limit(1);
+
+        if (!collabRow) {
+          return {
+            canCallLiveGemini: false,
+            creditCheckBlocked: true,
+            blockReason: 'Unauthorized access to startup plan.',
+            activeApiKey: null,
+            verifiedUserId,
+            usedByokKey: false,
+            planType: entRow.planType,
+            currentCreditsUsed: entRow.aiCreditsUsedThisMonth,
+            systemInstruction: defaultSystemInstruction,
+          };
+        }
+
+        const [ownerEnt] = await db
+          .select()
+          .from(userEntitlements)
+          .where(eq(userEntitlements.userId, planRow.ownerUserId))
+          .limit(1);
+        if (ownerEnt) {
+          effectiveModuleSnapshot = {
+            ...snapshot,
+            planType: ownerEnt.planType,
+            stackedCodesCount: ownerEnt.stackedCodesCount,
+            accessExpiresAt: ownerEnt.accessExpiresAt,
+            isVaultReadonly: isEntitlementInVaultMode({
+              planType: ownerEnt.planType,
+              accessExpiresAt: ownerEnt.accessExpiresAt,
+              isVaultReadonly: ownerEnt.isVaultReadonly,
+            }),
+          };
+        }
+      }
+    }
+
     const isPaidModulePrompt =
       /^MOD_[BCDEFGHIJKL]_/i.test(promptKey) ||
       /^(MASTER_DOC|STUDIO_|BUSINESS_PLAN)/i.test(promptKey);
     if (isPaidModulePrompt && dbUser.role !== 'SUPER_ADMIN') {
-      const modAccess = canAccessModule(snapshot, 'MOD_B_MARKET');
+      let modAccess = canAccessModule(effectiveModuleSnapshot, 'MOD_B_MARKET');
+      // If caller's personal account is FREE_HOOK and planId wasn't passed, check if they collaborate on an active paid plan
+      if (!modAccess.allowed && !options?.planId) {
+        const collabPlans = await db
+          .select({
+            planType: userEntitlements.planType,
+            stackedCodesCount: userEntitlements.stackedCodesCount,
+            accessExpiresAt: userEntitlements.accessExpiresAt,
+            isVaultReadonly: userEntitlements.isVaultReadonly,
+          })
+          .from(planCollaborators)
+          .innerJoin(startupPlans, eq(planCollaborators.planId, startupPlans.id))
+          .innerJoin(userEntitlements, eq(startupPlans.ownerUserId, userEntitlements.userId))
+          .where(eq(planCollaborators.userId, verifiedUserId))
+          .limit(10);
+
+        for (const cp of collabPlans) {
+          const cpSnapshot: EntitlementSnapshot = {
+            ...snapshot,
+            planType: cp.planType,
+            stackedCodesCount: cp.stackedCodesCount,
+            accessExpiresAt: cp.accessExpiresAt,
+            isVaultReadonly: isEntitlementInVaultMode({
+              planType: cp.planType,
+              accessExpiresAt: cp.accessExpiresAt,
+              isVaultReadonly: cp.isVaultReadonly,
+            }),
+          };
+          const check = canAccessModule(cpSnapshot, 'MOD_B_MARKET');
+          if (check.allowed) {
+            modAccess = check;
+            break;
+          }
+        }
+      }
       if (!modAccess.allowed) {
         return {
           canCallLiveGemini: false,
@@ -949,9 +1045,37 @@ export async function recordGeminiUsageAndIncrementCredits(params: {
       }
     }
 
+    let verifiedPlanIdForLog: string | null = null;
+    if (isValidUuid(params.planId)) {
+      const [ownedOrTargetPlan] = await db
+        .select({ ownerUserId: startupPlans.ownerUserId })
+        .from(startupPlans)
+        .where(eq(startupPlans.id, params.planId))
+        .limit(1);
+      if (ownedOrTargetPlan) {
+        if (ownedOrTargetPlan.ownerUserId === params.verifiedUserId) {
+          verifiedPlanIdForLog = params.planId;
+        } else {
+          const [collab] = await db
+            .select({ id: planCollaborators.id })
+            .from(planCollaborators)
+            .where(
+              and(
+                eq(planCollaborators.planId, params.planId),
+                eq(planCollaborators.userId, params.verifiedUserId)
+              )
+            )
+            .limit(1);
+          if (collab) {
+            verifiedPlanIdForLog = params.planId;
+          }
+        }
+      }
+    }
+
     await db.insert(aiUsageLogs).values({
       userId: params.verifiedUserId,
-      planId: isValidUuid(params.planId) ? params.planId : null,
+      planId: verifiedPlanIdForLog,
       promptKey: params.promptKey,
       modelUsed: params.modelUsed,
       inputTokens: params.inputTokens,
@@ -4659,13 +4783,85 @@ export async function generateModuleDScopeFilterViaRouter(params: {
     .map((i) => i.title.trim())
     .filter(Boolean);
 
+  const buildFallbackSuggestions = (track: ProductTrackType): ScopeFilterItem[] => {
+    const existingLower = new Set(
+      userItems.map((u) => (u.title || '').trim().toLowerCase())
+    );
+    const candidates: Array<{
+      title: string;
+      bucket: ScopeFilterItem['bucket'];
+      categoryTag: ScopeFilterItem['categoryTag'];
+      rationaleOrNote: string;
+    }> =
+      track === 'PHYSICAL_PRODUCT_ECOM'
+        ? [
+            {
+              title: 'Food-safe / protective finish & care instruction card',
+              bucket: 'MUST_HAVE_V1',
+              categoryTag: 'PACKAGING_COMPLIANCE',
+              rationaleOrNote: 'Reduces returns, proves quality, and drives gift referrals.',
+            },
+            {
+              title: 'Protective courier box & branded insert with reorder QR',
+              bucket: 'MUST_HAVE_V1',
+              categoryTag: 'FULFILLMENT_OPS',
+              rationaleOrNote: 'Prevents transit damage on heavy parcels and captures direct repeat buyers.',
+            },
+            {
+              title: 'Initial raw material & consumables buffer batch',
+              bucket: 'MUST_HAVE_V1',
+              categoryTag: 'CORE_WORKFLOW',
+              rationaleOrNote: 'Allows repeatable batch production without stockouts.',
+            },
+            {
+              title: 'Corporate / trade wholesale lookbook & pricing sheet',
+              bucket: 'FAST_FOLLOW_V1_5',
+              categoryTag: 'GROWTH_CHANNEL',
+              rationaleOrNote: 'Unlocks higher-volume stockist and corporate gifting orders in Phase 2.',
+            },
+          ]
+        : [
+            {
+              title: 'Core customer checkout & payment confirmation',
+              bucket: 'MUST_HAVE_V1',
+              categoryTag: 'BILLING_PAYMENTS',
+              rationaleOrNote: 'Collects real revenue from Day 1 without manual invoicing.',
+            },
+            {
+              title: 'Simple first-time customer welcome & quick-start guide',
+              bucket: 'MUST_HAVE_V1',
+              categoryTag: 'ONBOARDING_UX',
+              rationaleOrNote: 'Helps early buyers get value immediately without 1-on-1 handholding.',
+            },
+            {
+              title: 'Customer feedback & referral follow-up prompt',
+              bucket: 'FAST_FOLLOW_V1_5',
+              categoryTag: 'GROWTH_CHANNEL',
+              rationaleOrNote: 'Captures testimonials and word-of-mouth referrals automatically.',
+            },
+          ];
+
+    return candidates
+      .filter((c) => !existingLower.has(c.title.toLowerCase()))
+      .slice(0, 4)
+      .map((c, idx) => ({
+        id: `ai-sc-${Date.now()}-${idx}`,
+        title: c.title,
+        bucket: c.bucket,
+        categoryTag: c.categoryTag,
+        effortImpact: 'MEDIUM',
+        rationaleOrNote: c.rationaleOrNote,
+      }));
+  };
+
   const buildSmartFallback = (): Omit<
     ModuleDScopeFilterGenerationResult,
     'allowed' | 'reason' | 'creditsUsedAfter' | 'engineMode'
   > => {
     const track = params.selectedTrack || 'SAAS_SOFTWARE_AI';
+    const suggestedNew = buildFallbackSuggestions(track);
 
-    // If the founder has entered their own items on the Scope Board, synthesize the Charter directly from their items
+    // If the founder has entered their own items on the Scope Board, synthesize the Charter + append missing suggestions
     if (userItems.length > 0) {
       const refuseParts: string[] = [];
       if (v2Titles.length > 0) {
@@ -4679,7 +4875,7 @@ export async function generateModuleDScopeFilterViaRouter(params: {
       }
       if (v15Titles.length > 0) {
         refuseParts.push(
-          `We are also deferring (${v15Titles.join('; ')}) to our Version 1.5 Fast-Follow roadmap until our Day-1 core is live with paying customers.`
+          `We are also deferring (${v15Titles.join('; ')}) to our Phase 2 roadmap until our Day-1 core is live with paying customers.`
         );
       }
 
@@ -4692,7 +4888,7 @@ export async function generateModuleDScopeFilterViaRouter(params: {
 
       return {
         scopeDisciplineRule: '',
-        items: userItems,
+        items: [...userItems, ...suggestedNew],
         whatWeRefuseToBuildInV1Narrative: refuseParts.join(' '),
         whyThisLeanV1WinsFasterNarrative: whyLeanText,
       };
@@ -4794,25 +4990,43 @@ CRITICAL RULES:
 
 Return strictly valid JSON with:
 {
-  "whatWeRefuseToBuildInV1Narrative": "2 concrete sentences stating what the founder explicitly refuses to build or stock in Version 1 (and what is deferred to V1.5/V2) to prevent scope creep or inventory bloat.",
-  "whyThisLeanV1WinsFasterNarrative": "2 concrete sentences explaining why launching with the founder's non-negotiable V1 scope gets to paying customers faster and protects unit margins."
-}`;
+  "whatWeRefuseToBuildInV1Narrative": "2 concrete sentences stating what the founder explicitly refuses to build or stock in Version 1 (and what is deferred to Phase 2/Later) to prevent scope creep or inventory bloat.",
+  "whyThisLeanV1WinsFasterNarrative": "2 concrete sentences explaining why launching with the founder's non-negotiable V1 scope gets to paying customers faster and protects unit margins.",
+  "suggestedItems": [
+    {
+      "title": "Concrete missing part, packaging/care kit, compliance step, or phase-2 item tailored to this exact business",
+      "bucket": "MUST_HAVE_V1",
+      "rationaleOrNote": "1 short plain-English reason why founders often forget this part."
+    }
+  ]
+}
+Include 3 tailored missing items in "suggestedItems" that do not duplicate the founder's saved scope items.`;
 
-      const response = await ai.models.generateContent({
-        model: 'gemini-2.5-flash',
-        contents: prompt,
-        config: {
-          responseMimeType: 'application/json',
-          temperature: 0.35,
-          maxOutputTokens: MAX_OUTPUT_TOKENS_PER_CALL,
-        },
-      });
+      const response = await Promise.race([
+        ai.models.generateContent({
+          model: 'gemini-2.5-flash',
+          contents: prompt,
+          config: {
+            responseMimeType: 'application/json',
+            temperature: 0.35,
+            maxOutputTokens: MAX_OUTPUT_TOKENS_PER_CALL,
+          },
+        }),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error('SCOPE_AI_TIMEOUT')), 10000)
+        ),
+      ]);
 
       const text = response.text;
       if (text) {
         const parsed = JSON.parse(text) as {
           whatWeRefuseToBuildInV1Narrative?: string;
           whyThisLeanV1WinsFasterNarrative?: string;
+          suggestedItems?: Array<{
+            title?: string;
+            bucket?: string;
+            rationaleOrNote?: string;
+          }>;
         };
 
         if (
@@ -4830,10 +5044,27 @@ Return strictly valid JSON with:
             fallbackCreditsUsed: authCtx.currentCreditsUsed,
           });
 
+          const aiSuggestions: ScopeFilterItem[] = Array.isArray(parsed.suggestedItems)
+            ? parsed.suggestedItems
+                .filter((s) => s?.title?.trim())
+                .slice(0, 4)
+                .map((s, idx) => ({
+                  id: `ai-sc-${Date.now()}-${idx}`,
+                  title: sanitizePromptInput(s.title, 120),
+                  bucket:
+                    s.bucket === 'FAST_FOLLOW_V1_5' || s.bucket === 'PARKING_LOT_V2'
+                      ? s.bucket
+                      : 'MUST_HAVE_V1',
+                  categoryTag: 'CORE_WORKFLOW',
+                  effortImpact: 'MEDIUM',
+                  rationaleOrNote: sanitizePromptInput(s.rationaleOrNote, 180),
+                }))
+            : buildFallbackSuggestions(params.selectedTrack || 'SAAS_SOFTWARE_AI');
+
           return {
             allowed: true,
             scopeDisciplineRule: '',
-            items: userItems,
+            items: [...userItems, ...aiSuggestions],
             whatWeRefuseToBuildInV1Narrative:
               parsed.whatWeRefuseToBuildInV1Narrative.trim(),
             whyThisLeanV1WinsFasterNarrative:
@@ -5107,10 +5338,23 @@ Return strictly valid JSON with:
 
 
 
+export interface ModuleDGuidedPartRecommendation {
+  id: string;
+  recommendedChoice: 'Build' | 'Buy' | 'Rent';
+  estimatedUpfront: number;
+  estimatedMonthly: number;
+  isGrantEligibleCapital: boolean;
+  plainEnglishWhy: string;
+  whatItIs: string;
+  typicalRange: string;
+  smartTip: string;
+}
+
 export interface ModuleDBuildVsBuyGenerationResult {
   allowed: boolean;
   reason?: string;
   items: BuildVsBuyItem[];
+  guidedParts?: ModuleDGuidedPartRecommendation[];
   coreIpOwnershipRule: CoreIpOwnershipRuleType | '';
   secretSauceInHouseNarrative: string;
   whyBuyAndPartnerSavesTimeNarrative: string;
@@ -5123,9 +5367,12 @@ export async function generateModuleDBuildVsBuyViaRouter(params: {
   planTitle: string;
   industryCategory: string;
   hqCountryCode: SupportedCountryCode;
+  baseCurrency?: string;
   selectedTrack: ProductTrackType;
   otherProductTrackText?: string;
   formFactor?: ProductFormFactorType;
+  productDescription?: string;
+  buildMethodsSummary?: string;
   primaryChannel?: SalesChannelOptionType;
   brainDumpText?: string;
   coreProblem?: string;
@@ -5135,7 +5382,7 @@ export async function generateModuleDBuildVsBuyViaRouter(params: {
   validatedPainSummary?: string;
   v1MustHaveTitles?: string[];
   currentBoardItems?: BuildVsBuyItem[];
-  mode?: 'POPULATE_BOARD_AND_CHARTER' | 'CHARTER_ONLY';
+  mode?: 'POPULATE_BOARD_AND_CHARTER' | 'CHARTER_ONLY' | 'GUIDE_EXISTING_PARTS';
 }): Promise<ModuleDBuildVsBuyGenerationResult> {
   const authCtx = await authorizeAndPrepareGeminiCall(
     'MOD_D_STEP4_BUILD_VS_BUY'
@@ -5145,6 +5392,76 @@ export async function generateModuleDBuildVsBuyViaRouter(params: {
   const existingItems = Array.isArray(params.currentBoardItems)
     ? params.currentBoardItems
     : [];
+
+  const buildDeterministicGuidedParts = (): ModuleDGuidedPartRecommendation[] =>
+    existingItems.map((it) => {
+      const lower = (it.title || '').toLowerCase();
+      const isStoreOrSoftware =
+        /shopify|website|store|stripe|hosting|email|klaviyo|software|domain|app/i.test(
+          lower
+        );
+      const isRawStockOrPackaging =
+        /timber|wood|stock|packaging|box|wax|oil|material|label|sheet|print|sample|equipment|tool|jig/i.test(
+          lower
+        );
+      if (isStoreOrSoftware) {
+        return {
+          id: it.id,
+          recommendedChoice: 'Rent',
+          estimatedUpfront: 0,
+          estimatedMonthly: Number(it.estimatedCostAmount) > 0 && it.costModel === 'MONTHLY_SUBSCRIPTION' ? Number(it.estimatedCostAmount) : 39,
+          isGrantEligibleCapital: false,
+          plainEnglishWhy: 'Renting proven store/checkout tools avoids upfront dev bills.',
+          whatItIs: 'Off-the-shelf monthly ecommerce or software platform.',
+          typicalRange: '€29–€79/month',
+          smartTip: 'Eligible for LEO Grow Digital / Trading Online support after trading milestones.',
+        };
+      }
+      if (isRawStockOrPackaging) {
+        const up = Number(it.estimatedCostAmount) > 0 ? Number(it.estimatedCostAmount) : 650;
+        return {
+          id: it.id,
+          recommendedChoice: 'Buy',
+          estimatedUpfront: up,
+          estimatedMonthly: 0,
+          isGrantEligibleCapital: up >= 500 && !/stock|timber|material|box/i.test(lower),
+          plainEnglishWhy: 'Buy trade batches from specialist suppliers to protect unit margin.',
+          whatItIs: 'Direct supplier batch or production setup item.',
+          typicalRange: '€250–€1,500 per initial batch',
+          smartTip: 'Keep 3 written letterhead quotes for any capital item ≥ €1,000 ex-VAT.',
+        };
+      }
+      return {
+        id: it.id,
+        recommendedChoice: 'Build',
+        estimatedUpfront: 0,
+        estimatedMonthly: 0,
+        isGrantEligibleCapital: false,
+        plainEnglishWhy: 'Keep core craftsmanship and flagship SKU production 100% in-house.',
+        whatItIs: 'Core in-house product made by the founder.',
+        typicalRange: '€0 upfront build fee (track per-unit materials & maker hours in Ops/Pricing)',
+        smartTip: 'Count your own hands-on maker hours and 20%–25% material wastage in Pricing.',
+      };
+    });
+
+  if (mode === 'GUIDE_EXISTING_PARTS' && existingItems.length > 0) {
+    return {
+      allowed: true,
+      coreIpOwnershipRule: /physical|craft|hardware|food|retail|product/i.test(
+        `${params.industryCategory || ''} ${params.formFactor || ''}`
+      )
+        ? 'IN_HOUSE_CRAFT_AND_FINISHING_BUY_STOCK_PACKAGING'
+        : 'OWN_PROPRIETARY_WORKFLOW_RENT_PLUMBING',
+      items: existingItems,
+      guidedParts: buildDeterministicGuidedParts(),
+      secretSauceInHouseNarrative:
+        'Core product craftsmanship and flagship designs stay 100% in-house while off-the-shelf tools and specialist suppliers handle storefront and raw materials.',
+      whyBuyAndPartnerSavesTimeNarrative:
+        'Renting storefront infrastructure and buying trade-grade material batches keeps upfront cash lean and gets Version 1 to market faster.',
+      creditsUsedAfter: authCtx.currentCreditsUsed,
+      engineMode: 'smart-synthesizer',
+    };
+  }
 
   const buildSmartFallback = (): Omit<
     ModuleDBuildVsBuyGenerationResult,
@@ -5615,10 +5932,22 @@ Include 2 items in "BUILD_IN_HOUSE", 2 items in "BUY_RENT_OFF_SHELF", and 1 to 2
 
 
 
+export interface ModuleDGanttWorkPackageItem {
+  wpCode: string;
+  title: string;
+  deliverable: string;
+  owner: string;
+  phase: 'Phase 1' | 'Phase 2';
+  budget: number;
+  startM: number;
+  endM: number;
+}
+
 export interface ModuleDWorkPackagesGenerationResult {
   allowed: boolean;
   reason?: string;
   workPackages: ProductWorkPackageItem[];
+  ganttWorkPackages?: ModuleDGanttWorkPackageItem[];
   flowStages: ProductFlowStageItem[];
   executionCadenceRule: WorkPackageCadenceRuleType | '';
   technicalMeritAndInnovationNarrative: string;
@@ -5632,9 +5961,14 @@ export async function generateModuleDWorkPackagesViaRouter(params: {
   planTitle: string;
   industryCategory: string;
   hqCountryCode: SupportedCountryCode;
+  baseCurrency?: string;
   selectedTrack: ProductTrackType;
   otherProductTrackText?: string;
   formFactor?: ProductFormFactorType;
+  productDescription?: string;
+  buildMethodsSummary?: string;
+  launchTimelineSummary?: string;
+  sowSummary?: string;
   primaryChannel?: SalesChannelOptionType;
   brainDumpText?: string;
   coreProblem?: string;
@@ -5642,11 +5976,12 @@ export async function generateModuleDWorkPackagesViaRouter(params: {
   proposedSolution?: string;
   beachheadSegment?: string;
   validatedPainSummary?: string;
+  v1MustHaveTitles?: string[];
   currentScopeItems?: ScopeFilterItem[];
   currentBuildVsBuyItems?: BuildVsBuyItem[];
   currentWorkPackages?: ProductWorkPackageItem[];
   currentFlowStages?: ProductFlowStageItem[];
-  mode?: 'POPULATE_WPS_AND_FLOW' | 'CHARTER_ONLY';
+  mode?: 'POPULATE_WPS_AND_FLOW' | 'CHARTER_ONLY' | 'GANTT_FROM_BUILD_OR_BUY';
 }): Promise<ModuleDWorkPackagesGenerationResult> {
   const authCtx = await authorizeAndPrepareGeminiCall(
     'MOD_D_STEP5_WORK_PACKAGES'
@@ -15511,19 +15846,41 @@ export async function generateModuleKStep5FundingBriefViaRouter(
   if (authCtx.canCallLiveGemini && authCtx.activeApiKey) {
     try {
       const ai = getGenAiClient(authCtx.activeApiKey);
+      const activeSourcesSummary = Array.isArray(
+        params.step2CapitalStack?.fundingSources
+      )
+        ? params.step2CapitalStack.fundingSources
+            .map(
+              (f: any) =>
+                `${f.label || f.sourceType}: ${params.baseCurrency} ${(Number(f.amount) || 0).toLocaleString()}`
+            )
+            .join(' | ')
+        : 'Founder Ordinary Share Equity + Public Grant Match';
+      const loansAllocated = Number(
+        (params.step2CapitalStack as any)?.totalLoansAllocated || 0
+      );
+      const isSureOrSeis = /SURE|SEIS|EIS|EII/i.test(taxScheme);
+
       const prompt = `You are a Senior Public Grant Evaluator, Commercial Bank Underwriter, and Startup Financing Specialist for ${grantAgency}.
 Analyze the following founder funding strategy across public grants, matched founder equity, reimbursement bridge timing, and investor tax relief:
 
-STARTUP CONTEXT:
+STARTUP CONTEXT (STRICT FACTUAL GROUNDING — DO NOT INVENT NUMBERS OR SCHEMES):
 - Company Name: "${sanitizePromptInput(params.planTitle, 100)}"
 - Target Jurisdiction: ${isUK ? 'United Kingdom (Innovate UK / BBB / HMRC)' : 'Ireland (LEO / Enterprise Ireland / Revenue)'}
-- Sector: ${sanitizePromptInput(params.industryCategory || 'Technology / Commercial Innovation', 100)}
+- Sector: ${sanitizePromptInput(params.industryCategory || 'Commercial Venture', 100)}
 - Target Funding Gap: ${params.baseCurrency} ${totalGap.toLocaleString()}
-- Founder Skin-In-The-Game Cash: ${params.baseCurrency} ${skin.toLocaleString()}
+- Founder Skin-In-The-Game Cash (Ordinary Shares): ${params.baseCurrency} ${skin.toLocaleString()}
+- Active Committed Funding Sources: ${sanitizePromptInput(activeSourcesSummary, 500)}
+- Repayable Loans Selected: ${loansAllocated > 0 ? `${params.baseCurrency} ${loansAllocated.toLocaleString()}` : 'NONE (0 — Loans and Convertible Loan Notes such as EI PSSF are switched OFF)'}
 - Primary Grant Track: ${primaryGrant}
-- Working Capital Bridge Strategy: ${bridgeStrategy}
+- Working Capital Bridge Strategy: ${isSureOrSeis ? bridgeStrategy.replace(/director.?s?\s*loan/gi, 'Founder Ordinary Share Capital') : bridgeStrategy}
 - Reimbursement Liquidity Surplus/Deficit: ${params.step3Bridge?.liquiditySafetySurplusOrDeficit ?? 'Balanced'}
 - Tax Relief Vehicle: ${taxScheme} (Advance Assurance: ${params.step4TaxRelief?.advanceAssuranceStatus || 'Not Started'})
+
+CRITICAL STATUTORY RULES:
+1. NEVER state or imply that founder funds are injected via "Director's Loans" when Revenue SURE or HMRC SEIS/EIS/EII is referenced — under statutory law, SURE/SEIS/EIS strictly require newly subscribed Ordinary Share Capital (Director's Loans are disqualified).
+2. If Repayable Loans Selected is NONE (0), NEVER claim the startup is applying for or leveraging Enterprise Ireland PSSF, Microfinance Ireland loans, or debt facilities.
+3. Quote ONLY the exact currency amounts provided above — never invent a different funding gap.
 
 Generate an assessor-grade funding strategy brief, phased grant application roadmap, and pre-flight contradiction audit. Return strictly a JSON object with:
 {
@@ -16328,7 +16685,7 @@ export function resolveBusinessPlanLengthAndStyleProfile(
       hardLimitWords: limit,
       paragraphGuidance: "3 evidence-led evaluation committee paragraphs",
       styleMandate:
-        "Write an evidence-led evaluation committee response for Local Enterprise Office (LEO) and Enterprise Ireland assessors. Emphasize promoter full-time commitment, technical innovation & work packages, bottom-up TAM/SAM/SOM & international export additionality, statutory non-displacement defense, Mom-Test customer validation, 3-quote procurement compliance (items >= €1,000), and 3-year Irish FTE job creation.",
+        "Write an evidence-led evaluation committee response for Local Enterprise Office (LEO) and Enterprise Ireland assessors. State the promoter's ACTUAL weekly commitment hours accurately (never claim full-time if the fact pack states evenings/weekends or part-time — instead explain how part-time execution transitions to full-time as revenue milestones are hit), and emphasize product/process merit & work packages, bottom-up TAM/SAM/SOM & export additionality, statutory non-displacement defense, customer validation, 3-quote procurement compliance (items >= €1,000), and 3-year Irish job creation.",
       isLeanBrief: false,
     };
   }
@@ -17822,4 +18179,275 @@ Return strictly a JSON object:
   }
 
   return fallback;
+}
+
+// ============================================================================
+// MULTIPLAYER BUSINESS MODEL CANVAS BRIEF SYNTHESIZER (AIR-GAPPED SANDBOX)
+// ============================================================================
+const BMC_BLOCK_LABELS: Record<BmcBlockKey, string> = {
+  partners: 'Key Partners',
+  activities: 'Key Activities',
+  resources: 'Key Resources',
+  value: 'Value Propositions',
+  relationships: 'Customer Relationships',
+  channels: 'Channels',
+  segments: 'Customer Segments',
+  costs: 'Cost Structure',
+  revenue: 'Revenue Streams',
+};
+
+export interface BmcStickyInputForSynthesis {
+  blockKey: BmcBlockKey;
+  content: string;
+  authorName: string;
+  votesCount: number;
+  downvotesCount?: number;
+  isMentorNote: boolean;
+}
+
+function buildDeterministicBmcBriefFallback(params: {
+  boardTitle: string;
+  planTitle: string;
+  notes: BmcStickyInputForSynthesis[];
+}): BmcSynthesizedBrief {
+  const teamNotes = params.notes.filter((n) => !n.isMentorNote);
+  const mentorNotes = params.notes.filter((n) => n.isMentorNote);
+  const netScore = (n: BmcStickyInputForSynthesis) =>
+    n.votesCount - (n.downvotesCount || 0);
+
+  const topForBlock = (block: BmcBlockKey) =>
+    [...teamNotes]
+      .filter((n) => n.blockKey === block && netScore(n) >= 0)
+      .sort((a, b) => netScore(b) - netScore(a) || b.votesCount - a.votesCount)[0]
+      ?.content;
+
+  const topSegment = topForBlock('segments') || 'early target customers';
+  const topValue = topForBlock('value') || 'a focused value proposition';
+  const topRevenue = topForBlock('revenue') || 'a repeatable revenue model';
+  const topChannel = topForBlock('channels');
+
+  const conceptSummary =
+    teamNotes.length === 0
+      ? `No sticky notes have been placed on "${params.boardTitle}" yet. Add sticky notes across Customer Segments, Value Propositions, and Revenue Streams to generate a synthesized readout.`
+      : `On "${params.boardTitle}" (${params.planTitle}), the team’s strongest consensus centers on serving "${topSegment}" with "${topValue}", monetized through "${topRevenue}"${
+          topChannel ? ` and delivered via "${topChannel}"` : ''
+        }. Across the board, contributors mapped ${teamNotes.length} team sticky note${
+          teamNotes.length === 1 ? '' : 's'
+        }${
+          mentorNotes.length > 0
+            ? ` plus ${mentorNotes.length} mentor feedback note${mentorNotes.length === 1 ? '' : 's'}`
+            : ''
+        }.`;
+
+  const consensusBets = [...teamNotes]
+    .filter((n) => netScore(n) >= 0)
+    .sort((a, b) => netScore(b) - netScore(a) || b.votesCount - a.votesCount)
+    .slice(0, 5)
+    .map((n) => ({
+      blockKey: n.blockKey,
+      blockTitle: BMC_BLOCK_LABELS[n.blockKey] || 'Canvas',
+      text: n.content,
+      authorName: n.authorName,
+      votesCount: n.votesCount,
+    }));
+
+  const competingDebates: string[] = [];
+  teamNotes
+    .filter((n) => (n.downvotesCount || 0) > 0)
+    .slice(0, 2)
+    .forEach((n) => {
+      competingDebates.push(
+        `Contested note in ${BMC_BLOCK_LABELS[n.blockKey]} ("${n.content.slice(0, 65)}") received ${n.downvotesCount} thumbs-down vs. ${n.votesCount} thumbs-up — decide whether to refine or rule it out.`
+      );
+    });
+  (['segments', 'revenue', 'channels'] as BmcBlockKey[]).forEach((blk) => {
+    const items = teamNotes.filter((n) => n.blockKey === blk);
+    if (items.length >= 2) {
+      competingDebates.push(
+        `${BMC_BLOCK_LABELS[blk]} has ${items.length} candidate angles (top two: "${items[0].content.slice(0, 70)}" vs. "${items[1].content.slice(0, 70)}") — pick one primary beachhead to test first.`
+      );
+    }
+  });
+
+  const emptyBlocks = (Object.keys(BMC_BLOCK_LABELS) as BmcBlockKey[])
+    .filter((k) => !teamNotes.some((n) => n.blockKey === k))
+    .map((k) => BMC_BLOCK_LABELS[k]);
+
+  const blindSpots: string[] = [];
+  if (emptyBlocks.length > 0) {
+    blindSpots.push(
+      `Unmapped blocks: ${emptyBlocks.join(', ')} currently have zero sticky notes — run a quick 3-minute round with the team so costs and operational dependencies aren’t missed.`
+    );
+  }
+  if (
+    teamNotes.some((n) => n.blockKey === 'activities' || n.blockKey === 'resources') &&
+    !teamNotes.some((n) => n.blockKey === 'costs')
+  ) {
+    blindSpots.push(
+      'Cost alignment check: You listed Key Activities/Resources on the left side of the canvas, but Cost Structure does not yet capture what those operations cost per month.'
+    );
+  }
+  if (blindSpots.length < 2) {
+    blindSpots.push(
+      'Customer willingness-to-pay check: Before treating your top-voted Revenue Stream as locked, test the price point in 5 real buyer conversations without leading questions.'
+    );
+  }
+  if (blindSpots.length < 3) {
+    blindSpots.push(
+      'Channel-to-margin fit: Verify whether your chosen acquisition and delivery channels leave healthy gross margin after fulfilment and partner fees.'
+    );
+  }
+
+  return {
+    conceptSummary,
+    consensusBets,
+    competingDebates,
+    blindSpots: blindSpots.slice(0, 4),
+    synthesizedFromNotesCount: params.notes.length,
+    engineMode: 'smart-synthesizer',
+    synthesizedAtIso: new Date().toISOString(),
+  };
+}
+
+export async function synthesizeBmcBoardBriefViaRouter(params: {
+  planId?: string;
+  boardTitle: string;
+  planTitle: string;
+  notes: BmcStickyInputForSynthesis[];
+}): Promise<{
+  allowed: boolean;
+  reason?: string;
+  brief: BmcSynthesizedBrief;
+}> {
+  const fallbackBrief = buildDeterministicBmcBriefFallback(params);
+
+  if (params.notes.length === 0) {
+    return {
+      allowed: true,
+      brief: fallbackBrief,
+    };
+  }
+
+  const authCtx = await authorizeAndPrepareGeminiCall(
+    'BMC_BOARD_BRIEF',
+    `You are the Startup Preflight Team Canvas Synthesizer.
+Follow the "Capture First, Expand Second" coaching standard:
+1. Distill the team's 9-block Business Model Canvas sticky notes into a clear, plain-English 1-paragraph summary, weighting higher-voted notes first.
+2. Highlight any competing hypotheses where teammates proposed different directions in the same block.
+3. Surface 3 constructive, specific cross-block blind spots ("Things to Consider") checking whether the right side of the canvas (Segments, Value, Channels, Revenue) aligns with the left side (Activities, Resources, Partners, Costs).`
+  );
+
+  if (authCtx.creditCheckBlocked) {
+    return {
+      allowed: false,
+      reason: authCtx.blockReason,
+      brief: fallbackBrief,
+    };
+  }
+
+  if (authCtx.canCallLiveGemini && authCtx.activeApiKey) {
+    try {
+      const ai = getGenAiClient(authCtx.activeApiKey);
+      const groupedText = (Object.keys(BMC_BLOCK_LABELS) as BmcBlockKey[])
+        .map((blk) => {
+          const items = params.notes
+            .filter((n) => n.blockKey === blk)
+            .sort(
+              (a, b) =>
+                b.votesCount -
+                (b.downvotesCount || 0) -
+                (a.votesCount - (a.downvotesCount || 0))
+            )
+            .slice(0, 15)
+            .map(
+              (n) =>
+                `  - [${n.isMentorNote ? 'MENTOR' : sanitizePromptInput(n.authorName, 40)} | 👍:${n.votesCount} 👎:${n.downvotesCount || 0}] ${sanitizePromptInput(n.content, 240)}`
+            )
+            .join('\n');
+          return `${BMC_BLOCK_LABELS[blk]}:\n${items || '  (empty)'}`;
+        })
+        .join('\n\n');
+
+      const prompt = `
+Startup / Project: ${sanitizePromptInput(params.planTitle, 140)}
+Board Name: ${sanitizePromptInput(params.boardTitle, 140)}
+
+Sticky Notes Across the 9 Business Model Canvas Blocks:
+${groupedText}
+
+Return STRICT JSON matching this exact schema (no markdown code fences):
+{
+  "conceptSummary": "Clear 3-4 sentence plain-English executive summary of what this business model proposes, weighted by highest-voted sticky notes.",
+  "competingDebates": [
+    "1-sentence observation where teammates proposed competing customer segments, channels, or revenue models that need a decision."
+  ],
+  "blindSpots": [
+    "Specific cross-block blind spot #1 (e.g. mismatch between Customer Segment, Channel, Cost Structure, or Revenue Stream).",
+    "Specific cross-block blind spot #2.",
+    "Specific cross-block blind spot #3."
+  ]
+}`.trim();
+
+      const response = await ai.models.generateContent({
+        model: 'gemini-2.5-flash',
+        contents: prompt,
+        config: {
+          systemInstruction: authCtx.systemInstruction,
+          responseMimeType: 'application/json',
+          temperature: 0.3,
+          maxOutputTokens: MAX_OUTPUT_TOKENS_PER_CALL,
+        },
+      });
+
+      const rawText = response.text?.trim() || '';
+      if (rawText) {
+        const parsed = JSON.parse(stripJsonCodeFences(rawText)) as {
+          conceptSummary?: string;
+          competingDebates?: string[];
+          blindSpots?: string[];
+        };
+
+        if (parsed.conceptSummary && parsed.conceptSummary.trim().length > 20) {
+          await recordGeminiUsageAndIncrementCredits({
+            verifiedUserId: authCtx.verifiedUserId,
+            planId: params.planId,
+            promptKey: 'BMC_BOARD_BRIEF',
+            modelUsed: 'gemini-2.5-flash',
+            inputTokens: response.usageMetadata?.promptTokenCount || 360,
+            outputTokens: response.usageMetadata?.candidatesTokenCount || 320,
+            usedByokKey: authCtx.usedByokKey,
+            fallbackCreditsUsed: authCtx.currentCreditsUsed,
+          });
+
+          return {
+            allowed: true,
+            brief: {
+              conceptSummary: parsed.conceptSummary.trim(),
+              consensusBets: fallbackBrief.consensusBets,
+              competingDebates: Array.isArray(parsed.competingDebates)
+                ? parsed.competingDebates.map((s) => String(s).trim()).filter(Boolean).slice(0, 4)
+                : fallbackBrief.competingDebates,
+              blindSpots:
+                Array.isArray(parsed.blindSpots) && parsed.blindSpots.length > 0
+                  ? parsed.blindSpots.map((s) => String(s).trim()).filter(Boolean).slice(0, 4)
+                  : fallbackBrief.blindSpots,
+              synthesizedFromNotesCount: params.notes.length,
+              engineMode: 'gemini-2.5-flash',
+              synthesizedAtIso: new Date().toISOString(),
+            },
+          };
+        }
+      }
+    } catch (err) {
+      console.warn(
+        '[SPF AI Router] BMC Board Brief fallback:',
+        err instanceof Error ? err.message : err
+      );
+    }
+  }
+
+  return {
+    allowed: true,
+    brief: fallbackBrief,
+  };
 }

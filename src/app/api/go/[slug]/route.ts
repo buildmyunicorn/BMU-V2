@@ -14,8 +14,10 @@ import { checkRateLimit } from '@/lib/auth/server-auth';
 import { getTrustedAppOrigin } from '@/lib/auth/oauth-helpers';
 
 function extractClientIpFromRequest(request: NextRequest): string {
-  const cfIp = request.headers.get('cf-connecting-ip')?.trim();
-  if (cfIp) return cfIp;
+  if (process.env.TRUST_CLOUDFLARE_HEADERS === 'true') {
+    const cfIp = request.headers.get('cf-connecting-ip')?.trim();
+    if (cfIp) return cfIp;
+  }
   const xff = request.headers.get('x-forwarded-for');
   if (xff) {
     const hops = xff.split(',').map((h) => h.trim()).filter(Boolean);

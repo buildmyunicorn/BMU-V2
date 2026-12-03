@@ -7,7 +7,6 @@ import {
   ExternalLink,
   Mail,
   CheckCircle2,
-  Sparkles,
   Copy,
   Check,
   Search,
@@ -542,155 +541,142 @@ export function PartnersReferralsStudioTab({
   return (
     <div className="space-y-6">
       {/* ===================================================================== */}
-      {/* TOP KPI BAR */}
+      {/* TOP KPI BAR (Focus Canvas Standard) */}
       {/* ===================================================================== */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="border-slate-800 bg-slate-900/90 text-slate-100">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Active Partner Offers
-              </span>
-              <Handshake className="h-4 w-4 text-emerald-500" />
-            </div>
-            <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-2xl font-extrabold text-white">
-                {stats.activeOffers}
-              </span>
-              <span className="text-xs text-slate-400">
-                of {stats.totalOffers} configured
-              </span>
-            </div>
-            <p className="mt-1 text-[11px] text-emerald-400">
-              {stats.warmIntroPartnersCount} Warm Intro Concierges •{' '}
-              {stats.totalOffers - stats.warmIntroPartnersCount} Affiliate Links
-            </p>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-2xl border border-line bg-white p-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-slate-500">
+              Active partner offers
+            </span>
+            <Handshake className="h-4 w-4 text-emerald-700" />
+          </div>
+          <div className="mt-1.5 flex items-baseline gap-2">
+            <span className="font-mono text-2xl font-bold tabular-nums text-slate-900">
+              {stats.activeOffers}
+            </span>
+            <span className="text-xs text-slate-400">
+              of {stats.totalOffers} configured
+            </span>
+          </div>
+          <p className="mt-1 text-[11px] text-slate-500">
+            {stats.warmIntroPartnersCount} Warm Intros •{' '}
+            {stats.totalOffers - stats.warmIntroPartnersCount} Affiliate Links
+          </p>
+        </div>
 
-        <Card className="border-slate-800 bg-slate-900/90 text-slate-100">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Step Slots Assigned
-              </span>
-              <Layers className="h-4 w-4 text-emerald-400" />
-            </div>
-            <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-2xl font-extrabold text-emerald-400">
-                {stats.slotsCovered} / {stats.totalSlots}
-              </span>
-              <span className="text-xs text-slate-400">Module steps live</span>
-            </div>
-            <p className="mt-1 text-[11px] text-slate-400">
-              Covers Module G Steps 1–6 + Modules A, C, D, E, J, K
-            </p>
-          </CardContent>
-        </Card>
+        <div className="rounded-2xl border border-line bg-white p-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-slate-500">Step slots assigned</span>
+            <Layers className="h-4 w-4 text-emerald-700" />
+          </div>
+          <div className="mt-1.5 flex items-baseline gap-2">
+            <span className="font-mono text-2xl font-bold tabular-nums text-emerald-800">
+              {stats.slotsCovered} / {stats.totalSlots}
+            </span>
+            <span className="text-xs text-slate-400">Module steps live</span>
+          </div>
+          <p className="mt-1 text-[11px] text-slate-400">
+            Covers Module G Steps 1–6 + Modules A, C, D, E, J, K
+          </p>
+        </div>
 
-        <Card className="border-slate-800 bg-slate-900/90 text-slate-100">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Outbound Link Clicks
-              </span>
-              <ArrowUpRight className="h-4 w-4 text-sky-400" />
-            </div>
-            <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-2xl font-extrabold text-sky-400">
-                {stats.totalClicks}
-              </span>
-              <span className="text-xs text-slate-400">via /api/go/[slug]</span>
-            </div>
-            <p className="mt-1 text-[11px] text-slate-400">
-              Tracks plan ID, country &amp; claimed domain names
-            </p>
-          </CardContent>
-        </Card>
+        <div className="rounded-2xl border border-line bg-white p-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-slate-500">Outbound link clicks</span>
+            <ArrowUpRight className="h-4 w-4 text-slate-600" />
+          </div>
+          <div className="mt-1.5 flex items-baseline gap-2">
+            <span className="font-mono text-2xl font-bold tabular-nums text-slate-900">
+              {stats.totalClicks}
+            </span>
+            <span className="text-xs text-slate-400">via /api/go/[slug]</span>
+          </div>
+          <p className="mt-1 text-[11px] text-slate-400">
+            Tracks plan ID, country &amp; claimed domain names
+          </p>
+        </div>
 
-        <Card className="border-slate-800 bg-slate-900/90 text-slate-100">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Warm Intro Leads Sent
-              </span>
-              <DollarSign className="h-4 w-4 text-amber-400" />
-            </div>
-            <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-2xl font-extrabold text-amber-300">
-                {stats.totalWarmLeads}
-              </span>
-              <span className="text-xs text-emerald-400">
-                ({stats.bountiesDueOrPaid} converted)
-              </span>
-            </div>
-            <p className="mt-1 text-[11px] text-slate-400">
-              Structured intake dossiers emailed to partners
-            </p>
-          </CardContent>
-        </Card>
+        <div className="rounded-2xl border border-line bg-white p-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-slate-500">
+              Warm intro leads sent
+            </span>
+            <DollarSign className="h-4 w-4 text-emerald-700" />
+          </div>
+          <div className="mt-1.5 flex items-baseline gap-2">
+            <span className="font-mono text-2xl font-bold tabular-nums text-slate-900">
+              {stats.totalWarmLeads}
+            </span>
+            <span className="text-xs font-medium text-emerald-800">
+              ({stats.bountiesDueOrPaid} converted)
+            </span>
+          </div>
+          <p className="mt-1 text-[11px] text-slate-400">
+            Structured intake dossiers emailed to partners
+          </p>
+        </div>
       </div>
 
       {/* ===================================================================== */}
       {/* SUB-NAVIGATION BAR */}
       {/* ===================================================================== */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/90 p-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white p-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
             type="button"
-            size="sm"
             onClick={() => setSubTab('DIRECTORY_BY_STEP')}
-            className={
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
               subTab === 'DIRECTORY_BY_STEP'
-                ? 'bg-emerald-700 text-white hover:bg-emerald-600 text-xs'
-                : 'bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs'
-            }
+                ? 'border-slate-900 bg-slate-900 text-white'
+                : 'border-line bg-surface text-slate-600 hover:bg-slate-200/60'
+            }`}
           >
-            <Layers className="mr-1.5 h-3.5 w-3.5" />
-            1. Partner Directory &amp; Step Slot Mapper ({offers.length})
-          </Button>
+            <Layers className="h-3.5 w-3.5" />
+            <span>1. Partner Directory &amp; Slots ({offers.length})</span>
+          </button>
 
-          <Button
+          <button
             type="button"
-            size="sm"
             onClick={() => setSubTab('WARM_INTRO_SIMULATOR')}
-            className={
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
               subTab === 'WARM_INTRO_SIMULATOR'
-                ? 'bg-emerald-700 text-white hover:bg-emerald-600 text-xs'
-                : 'bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs'
-            }
+                ? 'border-slate-900 bg-slate-900 text-white'
+                : 'border-line bg-surface text-slate-600 hover:bg-slate-200/60'
+            }`}
           >
-            <Mail className="mr-1.5 h-3.5 w-3.5" />
-            2. Warm Intro Question &amp; Email Simulator
-          </Button>
+            <Mail className="h-3.5 w-3.5" />
+            <span>2. Warm Intro Simulator</span>
+          </button>
 
-          <Button
+          <button
             type="button"
-            size="sm"
             onClick={() => setSubTab('LEADS_AND_CLICKS_LEDGER')}
-            className={
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
               subTab === 'LEADS_AND_CLICKS_LEDGER'
-                ? 'bg-emerald-700 text-white hover:bg-emerald-600 text-xs'
-                : 'bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs'
-            }
+                ? 'border-slate-900 bg-slate-900 text-white'
+                : 'border-line bg-surface text-slate-600 hover:bg-slate-200/60'
+            }`}
           >
-            <DollarSign className="mr-1.5 h-3.5 w-3.5" />
-            3. Clicks, Warm Intro Leads &amp; Bounty Ledger ({events.length})
-          </Button>
+            <DollarSign className="h-3.5 w-3.5" />
+            <span>3. Clicks &amp; Bounty Ledger ({events.length})</span>
+          </button>
 
-          <Button
+          <button
             type="button"
-            size="sm"
             onClick={() => setSubTab('THREE_QUOTE_CONCIERGE')}
-            className={
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
               subTab === 'THREE_QUOTE_CONCIERGE'
-                ? 'bg-amber-600 text-white hover:bg-amber-500 text-xs shadow-sm font-semibold'
-                : 'bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs'
-            }
+                ? 'border-emerald-700 bg-emerald-700 text-white'
+                : 'border-line bg-surface text-slate-600 hover:bg-slate-200/60'
+            }`}
           >
-            <Sparkles className="mr-1.5 h-3.5 w-3.5 text-amber-300" />
-            4. ⚡ 3-Quote Concierge Network ({offers.filter((o) => o.isSupplierPartner).length} Suppliers)
-          </Button>
+            <FileCheck2 className="h-3.5 w-3.5" />
+            <span>
+              4. 3-Quote Concierge (
+              {offers.filter((o) => o.isSupplierPartner).length} Suppliers)
+            </span>
+          </button>
         </div>
 
         <div className="flex items-center gap-2">
@@ -699,19 +685,19 @@ export function PartnersReferralsStudioTab({
             size="sm"
             variant="outline"
             onClick={handleRestoreDefaults}
-            className="border-slate-700 bg-slate-800/80 text-xs text-slate-300 hover:bg-slate-700"
+            className="h-8 border-line bg-white text-xs text-slate-700 hover:bg-surface"
           >
             <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
-            Restore Default Partners
+            Restore Defaults
           </Button>
           <Button
             type="button"
             size="sm"
             onClick={() => handleOpenNewPartnerModal()}
-            className="bg-emerald-600 text-xs font-semibold text-white hover:bg-emerald-500"
+            className="h-8 bg-emerald-700 text-xs font-semibold text-white hover:bg-emerald-800"
           >
             <PlusCircle className="mr-1.5 h-3.5 w-3.5" />
-            + Add New Referral Partner
+            Add Partner
           </Button>
         </div>
       </div>
@@ -722,32 +708,32 @@ export function PartnersReferralsStudioTab({
       {subTab === 'DIRECTORY_BY_STEP' && (
         <div className="space-y-5">
           {/* Filter Bar */}
-          <Card className="border-slate-800 bg-slate-900/80 text-slate-100">
+          <Card className="border-line bg-white text-slate-900">
             <CardContent className="p-4">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-slate-400">
+                  <Label className="text-[11px] text-slate-500">
                     Search Partner, Slug or Bounty Note
                   </Label>
                   <div className="relative">
-                    <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-500" />
+                    <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
                     <Input
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="e.g. Blacknight, Revolut, Company Bureau..."
-                      className="border-slate-700 bg-slate-950 pl-8 text-xs text-slate-100"
+                      className="border-line bg-white pl-8 text-xs text-slate-900"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-slate-400">
+                  <Label className="text-[11px] text-slate-500">
                     Filter by Module &amp; Step Slot
                   </Label>
                   <select
                     value={slotFilter}
                     onChange={(e) => setSlotFilter(e.target.value as any)}
-                    className="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100"
+                    className="h-9 w-full rounded-lg border border-line bg-white px-3 text-xs text-slate-900 outline-none focus:border-emerald-700"
                   >
                     <option value="ALL">All 15 Module &amp; Launchpad Slots</option>
                     {PARTNER_SLOT_DEFINITIONS.map((slot) => (
@@ -759,13 +745,13 @@ export function PartnersReferralsStudioTab({
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-slate-400">
+                  <Label className="text-[11px] text-slate-500">
                     Filter by Country Scope
                   </Label>
                   <select
                     value={countryFilter}
                     onChange={(e) => setCountryFilter(e.target.value as any)}
-                    className="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100"
+                    className="h-9 w-full rounded-lg border border-line bg-white px-3 text-xs text-slate-900 outline-none focus:border-emerald-700"
                   >
                     <option value="ALL_COUNTRIES">All Countries (IE, UK &amp; Global)</option>
                     <option value="ALL">🌍 ALL (Shown in Both IE &amp; UK)</option>
@@ -775,13 +761,13 @@ export function PartnersReferralsStudioTab({
                 </div>
 
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-slate-400">
+                  <Label className="text-[11px] text-slate-500">
                     Filter by Referral Action Mode
                   </Label>
                   <select
                     value={actionFilter}
                     onChange={(e) => setActionFilter(e.target.value as any)}
-                    className="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100"
+                    className="h-9 w-full rounded-lg border border-line bg-white px-3 text-xs text-slate-900 outline-none focus:border-emerald-700"
                   >
                     <option value="ALL">All Referral Modes</option>
                     <option value="PAID_STRIPE_CONCIERGE">
@@ -807,7 +793,6 @@ export function PartnersReferralsStudioTab({
               (o) => o.slotKey === slotDef.slotKey
             );
 
-            // If user is searching text and this slot has 0 matches, hide empty slot to keep view clean
             if (
               (searchQuery.trim() ||
                 countryFilter !== 'ALL_COUNTRIES' ||
@@ -820,33 +805,30 @@ export function PartnersReferralsStudioTab({
             return (
               <Card
                 key={slotDef.slotKey}
-                className="border-slate-800 bg-slate-900/90 text-slate-100 overflow-hidden"
+                className="overflow-hidden border-line bg-white text-slate-900"
               >
-                <CardHeader className="border-b border-slate-800 bg-slate-950/60 py-3.5 px-5">
+                <CardHeader className="border-b border-line bg-surface/60 px-5 py-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <Badge className="border-emerald-600/40 bg-emerald-500/20 text-[10px] font-bold text-emerald-400">
+                        <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
                           {slotDef.moduleBadge}
-                        </Badge>
-                        <span className="font-mono text-[11px] text-slate-400">
+                        </span>
+                        <span className="font-mono text-[11px] text-slate-500">
                           {slotDef.slotKey}
                         </span>
-                        <Badge
-                          variant="outline"
-                          className="border-slate-700 text-[10px] text-slate-300"
-                        >
+                        <span className="rounded-full border border-line bg-white px-2 py-0.5 text-[10px] font-medium text-slate-600">
                           {slotOffers.length} Partner
                           {slotOffers.length === 1 ? '' : 's'} Assigned
-                        </Badge>
+                        </span>
                       </div>
-                      <CardTitle className="text-sm font-bold text-white">
+                      <CardTitle className="text-sm font-bold text-slate-900">
                         {slotDef.stepNumberLabel} — {slotDef.title}
                       </CardTitle>
-                      <CardDescription className="text-xs text-slate-400">
+                      <CardDescription className="text-xs text-slate-500">
                         {slotDef.whereItAppears}{' '}
-                        <span className="text-emerald-400/90">
-                          • 💡 {slotDef.monetizationTip}
+                        <span className="font-medium text-emerald-800">
+                          • {slotDef.monetizationTip}
                         </span>
                       </CardDescription>
                     </div>
@@ -855,20 +837,20 @@ export function PartnersReferralsStudioTab({
                       type="button"
                       size="sm"
                       onClick={() => handleOpenNewPartnerModal(slotDef.slotKey)}
-                      className="bg-emerald-700/90 text-xs text-white hover:bg-emerald-600 shrink-0"
+                      className="h-8 shrink-0 bg-emerald-700 text-xs text-white hover:bg-emerald-800"
                     >
                       <Plus className="mr-1 h-3.5 w-3.5" />
-                      Add Partner to This Step
+                      Add Partner to Step
                     </Button>
                   </div>
                 </CardHeader>
 
                 <CardContent className="p-4">
                   {slotOffers.length === 0 ? (
-                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed border-slate-800 bg-slate-950/40 p-4 text-xs text-slate-400">
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-line bg-surface/50 p-4 text-xs text-slate-500">
                       <span>
                         No referral partners currently assigned to{' '}
-                        <strong className="text-slate-200">
+                        <strong className="text-slate-800">
                           {slotDef.stepNumberLabel}
                         </strong>
                         .
@@ -880,7 +862,7 @@ export function PartnersReferralsStudioTab({
                         onClick={() =>
                           handleOpenNewPartnerModal(slotDef.slotKey)
                         }
-                        className="border-slate-700 bg-slate-900 text-xs text-emerald-400 hover:bg-slate-800"
+                        className="border-emerald-200 bg-white text-xs text-emerald-800 hover:bg-emerald-50"
                       >
                         + Assign First Partner to {slotDef.moduleBadge}
                       </Button>
@@ -898,67 +880,67 @@ export function PartnersReferralsStudioTab({
                             key={offer.id}
                             className={`flex flex-col justify-between rounded-xl border p-4 transition-all ${
                               offer.isActive
-                                ? 'border-slate-700/90 bg-slate-950/80'
-                                : 'border-slate-800/60 bg-slate-950/30 opacity-60'
+                                ? 'border-line bg-white'
+                                : 'border-line bg-surface/60 opacity-65'
                             }`}
                           >
                             <div className="space-y-2.5">
                               {/* Top row: Icon, Name, Badges */}
                               <div className="flex items-start justify-between gap-2">
                                 <div className="flex items-center gap-2.5">
-                                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-lg">
+                                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-lg">
                                     {offer.logoEmoji}
                                   </span>
                                   <div>
                                     <div className="flex flex-wrap items-center gap-1.5">
-                                      <h4 className="text-xs font-bold text-white">
+                                      <h4 className="text-xs font-bold text-slate-900">
                                         {offer.name}
                                       </h4>
-                                      <Badge
-                                        variant="outline"
-                                        className="border-slate-700 text-[10px] text-slate-300"
-                                      >
+                                      <span className="rounded-full border border-line bg-surface px-2 py-0.5 text-[10px] font-medium text-slate-600">
                                         {offer.countryScope === 'IE'
                                           ? '🇮🇪 IE Only'
                                           : offer.countryScope === 'GB'
                                             ? '🇬🇧 UK Only'
                                             : '🌍 IE + UK'}
-                                      </Badge>
+                                      </span>
                                     </div>
-                                    <div className="text-[11px] text-slate-400">
+                                    <div className="text-[11px] text-slate-500">
                                       {offer.category}
                                     </div>
                                   </div>
                                 </div>
 
                                 <div className="flex flex-col items-end gap-1">
-                                  <Badge
-                                    className={
-                                      offer.actionType === 'PAID_STRIPE_CONCIERGE'
-                                        ? 'border-emerald-500/40 bg-emerald-500/20 text-[10px] font-bold text-emerald-200'
-                                        : offer.actionType === 'WARM_INTRO_MODAL'
-                                          ? 'border-amber-500/40 bg-amber-500/20 text-[10px] text-amber-200'
-                                          : 'border-sky-500/40 bg-sky-500/20 text-[10px] text-sky-200'
-                                    }
+                                  <span
+                                    className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                                      offer.actionType ===
+                                      'PAID_STRIPE_CONCIERGE'
+                                        ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                                        : offer.actionType ===
+                                            'WARM_INTRO_MODAL'
+                                          ? 'border-amber-200 bg-amber-50 text-amber-900'
+                                          : 'border-slate-200 bg-surface text-slate-700'
+                                    }`}
                                   >
-                                    {offer.actionType === 'PAID_STRIPE_CONCIERGE'
-                                      ? `💳 Stripe Checkout (${offer.checkoutCurrency === 'GBP' ? '£' : '€'}${offer.checkoutPriceAmount || 150} + ${offer.checkoutAddonsJson?.length || 0} Add-Ons)`
+                                    {offer.actionType ===
+                                    'PAID_STRIPE_CONCIERGE'
+                                      ? `💳 Stripe (${offer.checkoutCurrency === 'GBP' ? '£' : '€'}${offer.checkoutPriceAmount || 150} + ${offer.checkoutAddonsJson?.length || 0} Add-Ons)`
                                       : offer.actionType === 'WARM_INTRO_MODAL'
                                         ? `🤝 Warm Intro (${questionCount} Qs)`
                                         : '🔗 Affiliate Link'}
-                                  </Badge>
-                                  <Badge className="border-emerald-500/30 bg-emerald-500/15 text-[10px] text-emerald-300">
+                                  </span>
+                                  <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-800">
                                     {offer.badgeText}
-                                  </Badge>
+                                  </span>
                                 </div>
                               </div>
 
                               {/* Headline & Description */}
-                              <div className="rounded-lg border border-slate-800/90 bg-slate-900/70 p-2.5 space-y-1">
-                                <div className="text-xs font-semibold text-slate-100">
+                              <div className="space-y-1 rounded-lg border border-line bg-surface/60 p-2.5">
+                                <div className="text-xs font-semibold text-slate-900">
                                   {offer.headline}
                                 </div>
-                                <p className="text-[11px] text-slate-400 leading-relaxed">
+                                <p className="text-[11px] leading-relaxed text-slate-600">
                                   {offer.perkDescription}
                                 </p>
                               </div>
@@ -966,16 +948,16 @@ export function PartnersReferralsStudioTab({
                               {/* Referral Tracking / Warm Intro Routing Details */}
                               <div className="space-y-1.5 text-[11px]">
                                 {offer.actionType === 'AFFILIATE_LINK' ? (
-                                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-slate-800 bg-slate-900/50 px-2.5 py-1.5">
-                                    <div className="truncate text-slate-300">
-                                      <span className="text-slate-500">
+                                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-surface/40 px-2.5 py-1.5">
+                                    <div className="truncate text-slate-700">
+                                      <span className="text-slate-400">
                                         Tracking Route:{' '}
                                       </span>
-                                      <code className="text-emerald-400">
+                                      <code className="font-semibold text-emerald-800">
                                         {goShortlink}
                                       </code>
                                     </div>
-                                    <div className="flex items-center gap-1.5 shrink-0">
+                                    <div className="flex shrink-0 items-center gap-1.5">
                                       <button
                                         type="button"
                                         onClick={() => {
@@ -988,11 +970,11 @@ export function PartnersReferralsStudioTab({
                                             1800
                                           );
                                         }}
-                                        className="inline-flex items-center gap-1 rounded bg-slate-800 px-2 py-0.5 text-[10px] text-slate-200 hover:bg-slate-700"
+                                        className="inline-flex items-center gap-1 rounded border border-line bg-white px-2 py-0.5 text-[10px] font-medium text-slate-700 hover:bg-surface"
                                       >
                                         {copiedSlug === offer.slug ? (
                                           <>
-                                            <Check className="h-3 w-3 text-emerald-400" />
+                                            <Check className="h-3 w-3 text-emerald-700" />
                                             Copied
                                           </>
                                         ) : (
@@ -1006,7 +988,7 @@ export function PartnersReferralsStudioTab({
                                         href={`${goShortlink}?planId=admin-test&domain=example.ie`}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-1 rounded bg-slate-950/80 border border-slate-200 px-2 py-0.5 text-[10px] text-slate-300 hover:bg-slate-900"
+                                        className="inline-flex items-center gap-1 rounded border border-line bg-white px-2 py-0.5 text-[10px] font-medium text-slate-700 hover:bg-surface"
                                       >
                                         Test Redirect
                                         <ExternalLink className="h-2.5 w-2.5" />
@@ -1014,12 +996,12 @@ export function PartnersReferralsStudioTab({
                                     </div>
                                   </div>
                                 ) : (
-                                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-500/20 bg-amber-950/20 px-2.5 py-1.5">
-                                    <div className="truncate text-amber-200/90">
-                                      <span className="text-amber-400/80">
+                                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50/60 px-2.5 py-1.5">
+                                    <div className="truncate text-amber-950">
+                                      <span className="text-amber-800">
                                         Warm Intro Email:{' '}
                                       </span>
-                                      <code>
+                                      <code className="font-semibold">
                                         {offer.warmIntroRecipientEmail ||
                                           'partners@startuppreflight.com'}
                                       </code>
@@ -1030,25 +1012,25 @@ export function PartnersReferralsStudioTab({
                                         setSelectedSimPartnerId(offer.id);
                                         setSubTab('WARM_INTRO_SIMULATOR');
                                       }}
-                                      className="inline-flex items-center gap-1 rounded bg-amber-500/20 border border-amber-500/40 px-2 py-0.5 text-[10px] text-amber-200 hover:bg-amber-500/30"
+                                      className="inline-flex items-center gap-1 rounded border border-amber-300 bg-white px-2 py-0.5 text-[10px] font-semibold text-amber-900 hover:bg-amber-50"
                                     >
                                       <Eye className="h-3 w-3" />
-                                      Test Intake Questions ({questionCount})
+                                      Test Intake ({questionCount})
                                     </button>
                                   </div>
                                 )}
 
                                 {/* Admin Private Deal / Commission Note */}
                                 {offer.commissionBountySummary && (
-                                  <div className="flex items-center justify-between rounded-md bg-emerald-950/30 border border-emerald-800/40 px-2.5 py-1 text-[11px] text-emerald-300">
+                                  <div className="flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50/60 px-2.5 py-1 text-[11px] text-emerald-900">
                                     <span>
-                                      💰 <strong>Admin Bounty / Terms:</strong>{' '}
+                                      <strong>Admin Bounty / Terms:</strong>{' '}
                                       {offer.commissionBountySummary}
                                     </span>
                                     {offer.promoCode && (
-                                      <Badge className="bg-slate-900 text-[10px] font-mono text-amber-300 border-slate-700">
+                                      <span className="rounded border border-emerald-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-emerald-800">
                                         Code: {offer.promoCode}
-                                      </Badge>
+                                      </span>
                                     )}
                                   </div>
                                 )}
@@ -1056,14 +1038,14 @@ export function PartnersReferralsStudioTab({
                             </div>
 
                             {/* Bottom Actions Row */}
-                            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/80 pt-2.5">
+                            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
                               <button
                                 type="button"
                                 onClick={() => handleToggleActive(offer)}
-                                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                                   offer.isActive
-                                    ? 'bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25'
-                                    : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
+                                    ? 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                                    : 'bg-surface text-slate-500 hover:bg-slate-200/70'
                                 }`}
                               >
                                 <CheckCircle2 className="h-3.5 w-3.5" />
@@ -1086,7 +1068,7 @@ export function PartnersReferralsStudioTab({
                                             ],
                                     })
                                   }
-                                  className="h-7 border-slate-700 bg-slate-900 px-2.5 text-[11px] text-slate-200 hover:bg-slate-800"
+                                  className="h-7 border-line bg-white px-2.5 text-[11px] text-slate-700 hover:bg-surface"
                                 >
                                   <Edit3 className="mr-1 h-3 w-3" />
                                   Edit Partner &amp; Questions
@@ -1097,7 +1079,7 @@ export function PartnersReferralsStudioTab({
                                   size="sm"
                                   variant="ghost"
                                   onClick={() => handleDeleteOffer(offer)}
-                                  className="h-7 px-2 text-[11px] text-rose-400 hover:bg-rose-950/50 hover:text-rose-300"
+                                  className="h-7 px-2 text-[11px] text-rose-600 hover:bg-rose-50 hover:text-rose-700"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </Button>
@@ -1121,22 +1103,22 @@ export function PartnersReferralsStudioTab({
       {subTab === 'WARM_INTRO_SIMULATOR' && (
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left Column: Intake Form Simulator */}
-          <Card className="border-slate-800 bg-slate-900/90 text-slate-100 lg:col-span-6">
-            <CardHeader className="border-b border-slate-800 pb-4">
-              <Badge className="w-fit border-amber-500/40 bg-amber-500/20 text-[10px] text-amber-200">
+          <Card className="border-line bg-white text-slate-900 lg:col-span-6">
+            <CardHeader className="border-b border-line pb-4">
+              <span className="w-fit rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[10px] font-semibold text-amber-900">
                 Interactive Intake Modal Preview
-              </Badge>
-              <CardTitle className="text-base font-bold text-white mt-1">
+              </span>
+              <CardTitle className="mt-1 text-base font-bold text-slate-900">
                 Test What Founders See When Requesting a Warm Intro
               </CardTitle>
-              <CardDescription className="text-xs text-slate-400">
+              <CardDescription className="text-xs text-slate-500">
                 Select any partner below to inspect or test the step-specific
                 questions asked before our system emails the partner.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4 pt-4">
               <div className="space-y-1.5">
-                <Label className="text-xs text-slate-300">
+                <Label className="text-xs text-slate-700">
                   Select Partner to Preview / Simulate
                 </Label>
                 <select
@@ -1145,7 +1127,7 @@ export function PartnersReferralsStudioTab({
                     setSelectedSimPartnerId(e.target.value);
                     setSimAnswers({});
                   }}
-                  className="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                  className="h-9 w-full rounded-lg border border-line bg-white px-3 text-xs text-slate-900 outline-none focus:border-emerald-700"
                 >
                   {offers.map((o) => (
                     <option key={o.id} value={o.id}>
@@ -1161,17 +1143,17 @@ export function PartnersReferralsStudioTab({
               {simPartner && (
                 <form
                   onSubmit={handleSendSimulatedWarmIntro}
-                  className="space-y-4 rounded-xl border border-slate-800 bg-slate-950/90 p-4"
+                  className="space-y-4 rounded-xl border border-line bg-surface/50 p-4"
                 >
-                  <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <div className="flex items-center justify-between border-b border-line pb-3">
                     <div>
-                      <div className="text-xs font-bold text-white">
+                      <div className="text-xs font-bold text-slate-900">
                         {simPartner.logoEmoji} {simPartner.name}
                       </div>
-                      <div className="text-[11px] text-slate-400">
+                      <div className="text-[11px] text-slate-500">
                         {getSlotDefinition(simPartner.slotKey).stepNumberLabel} •
                         Routes to:{' '}
-                        <span className="text-amber-300 font-mono">
+                        <span className="font-mono font-semibold text-emerald-800">
                           {simPartner.warmIntroRecipientEmail ||
                             'partners@startuppreflight.com'}
                         </span>
@@ -1187,7 +1169,7 @@ export function PartnersReferralsStudioTab({
                           warmIntroQuestionsJson: [...simQuestions],
                         })
                       }
-                      className="h-7 border-slate-700 bg-slate-900 text-[11px] text-emerald-400"
+                      className="h-7 border-line bg-white text-[11px] text-emerald-800 hover:bg-surface"
                     >
                       <Edit3 className="mr-1 h-3 w-3" />
                       Customize Questions
@@ -1195,33 +1177,33 @@ export function PartnersReferralsStudioTab({
                   </div>
 
                   {/* Auto-Pulled Founder Context */}
-                  <div className="rounded-lg border border-emerald-600/20 bg-slate-950/20 p-3 space-y-2.5">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                  <div className="space-y-2.5 rounded-lg border border-emerald-200 bg-emerald-50/50 p-3">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">
                       Auto-Pulled from Founder’s Plan (Zero Typing Required)
                     </div>
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                       <div>
-                        <Label className="text-[10px] text-slate-400">
+                        <Label className="text-[10px] text-slate-600">
                           Founder Name
                         </Label>
                         <Input
                           value={simFounderName}
                           onChange={(e) => setSimFounderName(e.target.value)}
-                          className="h-8 border-slate-700 bg-slate-900 text-xs text-white mt-0.5"
+                          className="mt-0.5 h-8 border-line bg-white text-xs text-slate-900"
                         />
                       </div>
                       <div>
-                        <Label className="text-[10px] text-slate-400">
+                        <Label className="text-[10px] text-slate-600">
                           Founder Email (CC’d)
                         </Label>
                         <Input
                           value={simFounderEmail}
                           onChange={(e) => setSimFounderEmail(e.target.value)}
-                          className="h-8 border-slate-700 bg-slate-900 text-xs text-white mt-0.5"
+                          className="mt-0.5 h-8 border-line bg-white text-xs text-slate-900"
                         />
                       </div>
                       <div>
-                        <Label className="text-[10px] text-slate-400">
+                        <Label className="text-[10px] text-slate-600">
                           HQ Jurisdiction
                         </Label>
                         <select
@@ -1229,7 +1211,7 @@ export function PartnersReferralsStudioTab({
                           onChange={(e) =>
                             setSimCountry(e.target.value as 'IE' | 'GB')
                           }
-                          className="mt-0.5 h-8 w-full rounded-md border border-slate-700 bg-slate-900 px-2 text-xs text-white"
+                          className="mt-0.5 h-8 w-full rounded-md border border-line bg-white px-2 text-xs text-slate-900"
                         >
                           <option value="IE">🇮🇪 Ireland (CRO)</option>
                           <option value="GB">🇬🇧 UK (Companies House)</option>
@@ -1240,11 +1222,11 @@ export function PartnersReferralsStudioTab({
 
                   {/* Step-Specific Intake Questions */}
                   <div className="space-y-3">
-                    <div className="text-xs font-bold text-slate-200">
+                    <div className="text-xs font-bold text-slate-900">
                       Step-Specific Intake Questions ({simQuestions.length})
                     </div>
                     {simQuestions.length === 0 ? (
-                      <div className="rounded-lg border border-slate-800 p-3 text-xs text-slate-400">
+                      <div className="rounded-lg border border-line bg-white p-3 text-xs text-slate-500">
                         This partner currently uses direct link mode. Click{' '}
                         <strong>Customize Questions</strong> above to add intake
                         questions if switching to Warm Intro mode.
@@ -1252,10 +1234,10 @@ export function PartnersReferralsStudioTab({
                     ) : (
                       simQuestions.map((q, idx) => (
                         <div key={q.id} className="space-y-1">
-                          <Label className="text-xs text-slate-300">
+                          <Label className="text-xs text-slate-700">
                             {idx + 1}. {q.label}
                             {q.required && (
-                              <span className="ml-1 text-amber-400">*</span>
+                              <span className="ml-1 text-amber-600">*</span>
                             )}
                           </Label>
                           {q.type === 'SELECT' && Array.isArray(q.options) ? (
@@ -1267,7 +1249,7 @@ export function PartnersReferralsStudioTab({
                                   [q.id]: e.target.value,
                                 })
                               }
-                              className="w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
+                              className="h-9 w-full rounded-md border border-line bg-white px-3 text-xs text-slate-900"
                             >
                               {q.options.map((opt) => (
                                 <option key={opt} value={opt}>
@@ -1287,7 +1269,7 @@ export function PartnersReferralsStudioTab({
                               placeholder={
                                 q.placeholder || 'Enter founder response...'
                               }
-                              className="border-slate-700 bg-slate-900 text-xs text-white"
+                              className="border-line bg-white text-xs text-slate-900"
                             />
                           )}
                         </div>
@@ -1298,7 +1280,7 @@ export function PartnersReferralsStudioTab({
                   <Button
                     type="submit"
                     disabled={isSendingSimIntro}
-                    className="w-full bg-emerald-700 text-xs font-semibold text-white hover:bg-emerald-600"
+                    className="w-full bg-emerald-700 text-xs font-semibold text-white hover:bg-emerald-800"
                   >
                     <Send className="mr-1.5 h-3.5 w-3.5" />
                     {isSendingSimIntro
@@ -1311,15 +1293,15 @@ export function PartnersReferralsStudioTab({
           </Card>
 
           {/* Right Column: Live Outbound Partner Email Dossier Preview */}
-          <Card className="border-slate-800 bg-slate-900/90 text-slate-100 lg:col-span-6">
-            <CardHeader className="border-b border-slate-800 pb-4">
-              <Badge className="w-fit border-emerald-500/40 bg-emerald-500/20 text-[10px] text-emerald-300">
+          <Card className="border-line bg-white text-slate-900 lg:col-span-6">
+            <CardHeader className="border-b border-line pb-4">
+              <span className="w-fit rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-800">
                 Live Outbound Email Preview
-              </Badge>
-              <CardTitle className="text-base font-bold text-white mt-1">
+              </span>
+              <CardTitle className="mt-1 text-base font-bold text-slate-900">
                 What the Partner &amp; Founder Receive via Email
               </CardTitle>
-              <CardDescription className="text-xs text-slate-400">
+              <CardDescription className="text-xs text-slate-500">
                 Sent via Resend from{' '}
                 <code>Startup Preflight &lt;noreply@startuppreflight.com&gt;</code>{' '}
                 with Reply-To &amp; CC set to the founder.
@@ -1327,8 +1309,8 @@ export function PartnersReferralsStudioTab({
             </CardHeader>
             <CardContent className="pt-4">
               {simPartner && (
-                <div className="rounded-xl border border-slate-300 bg-white p-5 text-slate-900 shadow-sm space-y-4">
-                  <div className="border-b border-slate-200 pb-3 text-xs space-y-1">
+                <div className="space-y-4 rounded-xl border border-line bg-surface/50 p-5 text-slate-900">
+                  <div className="space-y-1 border-b border-line pb-3 text-xs">
                     <div>
                       <span className="font-semibold text-slate-500">To:</span>{' '}
                       <span className="font-mono text-slate-900">
@@ -1355,7 +1337,7 @@ export function PartnersReferralsStudioTab({
                     </div>
                   </div>
 
-                  <div className="rounded-lg bg-slate-950 p-4 text-white">
+                  <div className="rounded-lg bg-slate-900 p-4 text-white">
                     <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
                       Startup Preflight • Verified Partner Warm Intro
                     </div>
@@ -1364,7 +1346,7 @@ export function PartnersReferralsStudioTab({
                     </div>
                   </div>
 
-                  <p className="text-xs text-slate-700 leading-relaxed">
+                  <p className="text-xs leading-relaxed text-slate-700">
                     Hi <strong>{simPartner.name}</strong> team,
                     <br />
                     <br />
@@ -1379,19 +1361,19 @@ export function PartnersReferralsStudioTab({
                     and requested a fast-track warm introduction.
                   </p>
 
-                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs space-y-1">
+                  <div className="space-y-1 rounded-lg border border-line bg-white p-3 text-xs">
                     <div className="text-[10px] font-bold uppercase text-slate-500">
                       Submitted Setup Intake Dossier
                     </div>
                     {simQuestions.map((q) => (
                       <div
                         key={q.id}
-                        className="flex justify-between gap-3 border-b border-slate-200/70 py-1.5 last:border-0"
+                        className="flex justify-between gap-3 border-b border-slate-100 py-1.5 last:border-0"
                       >
                         <span className="font-medium text-slate-600">
                           {q.label}:
                         </span>
-                        <span className="font-bold text-slate-900 text-right">
+                        <span className="text-right font-bold text-slate-900">
                           {simAnswers[q.id] ||
                             (q.options && q.options[0]) ||
                             q.placeholder ||
@@ -1401,7 +1383,7 @@ export function PartnersReferralsStudioTab({
                     ))}
                   </div>
 
-                  <div className="border-t border-slate-100 pt-2 text-[11px] text-slate-500">
+                  <div className="border-t border-line pt-2 text-[11px] text-slate-500">
                     Reply-All to this email to connect directly with{' '}
                     {simFounderName}.
                   </div>
@@ -1416,29 +1398,29 @@ export function PartnersReferralsStudioTab({
       {/* SUB-TAB 3: CLICKS, WARM INTRO LEADS & BOUNTY LEDGER */}
       {/* ===================================================================== */}
       {subTab === 'LEADS_AND_CLICKS_LEDGER' && (
-        <Card className="border-slate-800 bg-slate-900/90 text-slate-100">
-          <CardHeader className="border-b border-slate-800 pb-4">
+        <Card className="border-line bg-white text-slate-900">
+          <CardHeader className="border-b border-line pb-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <CardTitle className="text-base font-bold text-white">
+                <CardTitle className="text-base font-bold text-slate-900">
                   Partner Referral Clicks, Warm Intro Leads &amp; CPA Bounty
                   Ledger
                 </CardTitle>
-                <CardDescription className="text-xs text-slate-400">
+                <CardDescription className="text-xs text-slate-500">
                   Track every founder warm intro and outbound `/api/go/[slug]`
                   click, inspect submitted company formation details, and mark
                   bounties paid.
                 </CardDescription>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <div className="flex rounded-lg border border-slate-700 bg-slate-950 p-0.5 text-xs">
+                <div className="flex rounded-full border border-line bg-surface p-0.5 text-xs">
                   <button
                     type="button"
                     onClick={() => setLedgerFilter('ALL')}
-                    className={`rounded-md px-2.5 py-1 text-xs ${
+                    className={`rounded-full px-3 py-1 text-xs font-medium ${
                       ledgerFilter === 'ALL'
-                        ? 'bg-emerald-700 text-white'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-slate-900 text-white'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
                     All ({events.length})
@@ -1446,35 +1428,35 @@ export function PartnersReferralsStudioTab({
                   <button
                     type="button"
                     onClick={() => setLedgerFilter('PAID_CONCIERGE_ORDER')}
-                    className={`rounded-md px-2.5 py-1 text-xs ${
+                    className={`rounded-full px-3 py-1 text-xs font-medium ${
                       ledgerFilter === 'PAID_CONCIERGE_ORDER'
-                        ? 'bg-emerald-600 text-white'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-slate-900 text-white'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    💳 Paid Orders ({stats.totalPaidOrders})
+                    Paid Orders ({stats.totalPaidOrders})
                   </button>
                   <button
                     type="button"
                     onClick={() => setLedgerFilter('WARM_INTRO_LEAD')}
-                    className={`rounded-md px-2.5 py-1 text-xs ${
+                    className={`rounded-full px-3 py-1 text-xs font-medium ${
                       ledgerFilter === 'WARM_INTRO_LEAD'
-                        ? 'bg-emerald-700 text-white'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-slate-900 text-white'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    🤝 Warm Intros ({stats.totalWarmLeads})
+                    Warm Intros ({stats.totalWarmLeads})
                   </button>
                   <button
                     type="button"
                     onClick={() => setLedgerFilter('AFFILIATE_CLICK')}
-                    className={`rounded-md px-2.5 py-1 text-xs ${
+                    className={`rounded-full px-3 py-1 text-xs font-medium ${
                       ledgerFilter === 'AFFILIATE_CLICK'
-                        ? 'bg-emerald-700 text-white'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-slate-900 text-white'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
-                    🔗 Link Clicks ({stats.totalClicks})
+                    Link Clicks ({stats.totalClicks})
                   </button>
                 </div>
 
@@ -1483,7 +1465,7 @@ export function PartnersReferralsStudioTab({
                   size="sm"
                   variant="outline"
                   onClick={handleExportLedgerCsv}
-                  className="border-slate-700 bg-slate-800 text-xs text-slate-200 hover:bg-slate-700"
+                  className="h-8 border-line bg-white text-xs text-slate-700 hover:bg-surface"
                 >
                   <Download className="mr-1.5 h-3.5 w-3.5" />
                   Export CSV
@@ -1494,15 +1476,15 @@ export function PartnersReferralsStudioTab({
 
           <CardContent className="p-4">
             {events.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center space-y-2">
-                <p className="text-xs text-slate-400">
+              <div className="space-y-2 rounded-xl border border-dashed border-line bg-surface/50 p-8 text-center">
+                <p className="text-xs text-slate-500">
                   No referral clicks or warm intro leads recorded yet.
                 </p>
                 <Button
                   type="button"
                   size="sm"
                   onClick={() => setSubTab('WARM_INTRO_SIMULATOR')}
-                  className="bg-emerald-700 text-xs text-white hover:bg-emerald-600"
+                  className="bg-emerald-700 text-xs text-white hover:bg-emerald-800"
                 >
                   Send a Test Warm Intro in the Simulator
                 </Button>
@@ -1518,59 +1500,53 @@ export function PartnersReferralsStudioTab({
                     const answerEntries = Object.entries(
                       ev.intakeAnswersJson || {}
                     );
-                    const statusMeta =
-                      LEAD_STATUS_LABELS[ev.leadStatus] ||
-                      LEAD_STATUS_LABELS.CLICKED;
 
                     return (
                       <div
                         key={ev.id}
-                        className="rounded-xl border border-slate-800 bg-slate-950/80 p-4 space-y-3"
+                        className="space-y-3 rounded-xl border border-line bg-surface/40 p-4"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div className="space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
-                              <Badge
-                                className={
+                              <span
+                                className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
                                   ev.eventType === 'PAID_CONCIERGE_ORDER'
-                                    ? 'border-emerald-500/40 bg-emerald-500/20 text-[10px] font-bold text-emerald-200'
+                                    ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
                                     : ev.eventType === 'WARM_INTRO_LEAD'
-                                      ? 'border-amber-500/40 bg-amber-500/20 text-[10px] text-amber-200'
-                                      : 'border-sky-500/40 bg-sky-500/20 text-[10px] text-sky-200'
-                                }
+                                      ? 'border-amber-200 bg-amber-50 text-amber-900'
+                                      : 'border-line bg-white text-slate-700'
+                                }`}
                               >
                                 {ev.eventType === 'PAID_CONCIERGE_ORDER'
                                   ? '💳 Paid Stripe Concierge Order'
                                   : ev.eventType === 'WARM_INTRO_LEAD'
                                     ? '🤝 Warm Intro Dossier'
                                     : '🔗 Outbound Affiliate Click'}
-                              </Badge>
-                              <span className="text-xs font-bold text-white">
+                              </span>
+                              <span className="text-xs font-bold text-slate-900">
                                 {ev.partnerName}
                               </span>
-                              <Badge
-                                variant="outline"
-                                className="border-slate-700 text-[10px] text-slate-300"
-                              >
+                              <span className="rounded-full border border-line bg-white px-2 py-0.5 text-[10px] font-medium text-slate-600">
                                 {getSlotDefinition(ev.slotKey).moduleBadge}
-                              </Badge>
+                              </span>
                               {ev.selectedDomain && (
-                                <Badge className="border-emerald-500/40 bg-emerald-500/20 text-[10px] font-mono text-emerald-300">
+                                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono text-[10px] text-emerald-800">
                                   Domain: {ev.selectedDomain}
-                                </Badge>
+                                </span>
                               )}
                             </div>
 
-                            <div className="text-xs text-slate-300">
+                            <div className="text-xs text-slate-700">
                               <strong>
                                 {ev.founderName || 'Anonymous Founder'}
                               </strong>{' '}
                               {ev.founderEmail ? `(${ev.founderEmail})` : ''} •{' '}
-                              <span className="text-slate-400">
+                              <span className="text-slate-500">
                                 Plan: {ev.planTitle || ev.planId || 'Direct'}
                               </span>{' '}
                               •{' '}
-                              <span className="text-slate-500">
+                              <span className="text-slate-400">
                                 {new Date(ev.createdAt).toLocaleString()}
                               </span>
                             </div>
@@ -1585,7 +1561,7 @@ export function PartnersReferralsStudioTab({
                                   e.target.value as ReferralLeadStatus
                                 )
                               }
-                              className="rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white"
+                              className="rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800"
                             >
                               <option value="CLICKED">Link Clicked</option>
                               <option value="INTRO_SENT">
@@ -1595,7 +1571,7 @@ export function PartnersReferralsStudioTab({
                                 Partner Contacted Founder
                               </option>
                               <option value="CONVERTED_BOUNTY_DUE">
-                                Converted • Bounty Due 💰
+                                Converted • Bounty Due
                               </option>
                               <option value="BOUNTY_PAID">
                                 Bounty Paid ✅
@@ -1611,7 +1587,7 @@ export function PartnersReferralsStudioTab({
                                 onClick={() =>
                                   setExpandedEventId(isExpanded ? null : ev.id)
                                 }
-                                className="h-8 border-slate-700 bg-slate-900 text-xs text-emerald-400"
+                                className="h-8 border-line bg-white text-xs text-emerald-800 hover:bg-surface"
                               >
                                 {isExpanded
                                   ? 'Hide Intake Answers'
@@ -1622,27 +1598,27 @@ export function PartnersReferralsStudioTab({
                         </div>
 
                         {ev.estimatedBountyAmount && (
-                          <div className="text-[11px] text-emerald-400">
-                            💰 Expected Bounty / Commission:{' '}
+                          <div className="text-[11px] text-emerald-800">
+                            Expected Bounty / Commission:{' '}
                             <strong>{ev.estimatedBountyAmount}</strong>
                           </div>
                         )}
 
                         {isExpanded && answerEntries.length > 0 && (
-                          <div className="rounded-lg border border-slate-800 bg-slate-900 p-3 space-y-1.5">
-                            <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                          <div className="space-y-1.5 rounded-lg border border-line bg-white p-3">
+                            <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">
                               Submitted Founder Intake Answers
                             </div>
                             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                               {answerEntries.map(([k, v]) => (
                                 <div
                                   key={k}
-                                  className="rounded border border-slate-800 bg-slate-950 p-2 text-xs"
+                                  className="rounded border border-line bg-surface/60 p-2 text-xs"
                                 >
-                                  <div className="text-[10px] text-slate-400 uppercase">
+                                  <div className="text-[10px] uppercase text-slate-400">
                                     {k.replace(/_/g, ' ')}
                                   </div>
-                                  <div className="font-semibold text-white mt-0.5">
+                                  <div className="mt-0.5 font-semibold text-slate-900">
                                     {v}
                                   </div>
                                 </div>
@@ -1665,17 +1641,17 @@ export function PartnersReferralsStudioTab({
       {subTab === 'THREE_QUOTE_CONCIERGE' && (
         <div className="space-y-6">
           {/* Top Info Banner */}
-          <div className="rounded-xl border border-amber-500/30 bg-gradient-to-r from-amber-950/40 via-slate-900 to-slate-950 p-5">
+          <div className="rounded-2xl border border-line bg-white p-5">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="h-5 w-5 text-amber-400" />
-                  <h3 className="text-base font-bold text-white">
+                  <FileCheck2 className="h-4 w-4 text-emerald-700" />
+                  <h3 className="text-base font-bold text-slate-900">
                     3-Quote Concierge Supplier Network &amp; RFP Dispatch Queue
                   </h3>
                 </div>
-                <p className="max-w-3xl text-xs text-slate-300">
-                  Irish LEO requires 3 written quotes for items $\ge$ €5,000. When a founder requests quotes in Module D (Dev/Build) or Module E (Equipment), our automated engine matches the top 3 vetted suppliers, generates cryptographic magic links, and emails them. Suppliers submit quotes directly without passwords, automatically attaching into the founder&apos;s Module L grant pack.
+                <p className="max-w-3xl text-xs leading-relaxed text-slate-500">
+                  Irish LEO requires 3 written quotes for items ≥ €1,000. When a founder requests quotes in Module D (Dev/Build) or Module E (Equipment), our automated engine matches the top 3 vetted suppliers, generates cryptographic magic links, and emails them. Suppliers submit quotes directly without passwords, automatically attaching into the founder&apos;s Module L grant pack.
                 </p>
               </div>
 
@@ -1696,30 +1672,30 @@ export function PartnersReferralsStudioTab({
                         : null
                     );
                   }}
-                  className="bg-amber-600 text-xs font-semibold text-white hover:bg-amber-500"
+                  className="bg-emerald-700 text-xs font-semibold text-white hover:bg-emerald-800"
                 >
                   <PlusCircle className="mr-1.5 h-3.5 w-3.5" />
-                  + Enroll New Supplier Partner
+                  Enroll New Supplier Partner
                 </Button>
               </div>
             </div>
 
             {/* Quick Supplier Stats */}
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 border-t border-amber-500/20 pt-4">
-              <div className="rounded-lg bg-slate-950/60 p-2.5">
-                <div className="text-[10px] font-semibold text-slate-400 uppercase">
-                  Active Suppliers
+            <div className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-4 sm:grid-cols-4">
+              <div className="rounded-xl border border-line bg-surface/60 p-3">
+                <div className="text-[11px] text-slate-500">
+                  Active suppliers
                 </div>
-                <div className="text-xl font-bold text-amber-300">
+                <div className="mt-0.5 font-mono text-xl font-bold tabular-nums text-slate-900">
                   {offers.filter((o) => o.isSupplierPartner && o.isActive).length}
                 </div>
               </div>
 
-              <div className="rounded-lg bg-slate-950/60 p-2.5">
-                <div className="text-[10px] font-semibold text-slate-400 uppercase">
-                  Dev &amp; Tech Agencies
+              <div className="rounded-xl border border-line bg-surface/60 p-3">
+                <div className="text-[11px] text-slate-500">
+                  Dev &amp; tech agencies
                 </div>
-                <div className="text-xl font-bold text-emerald-400">
+                <div className="mt-0.5 font-mono text-xl font-bold tabular-nums text-emerald-800">
                   {
                     offers.filter(
                       (o) =>
@@ -1730,11 +1706,11 @@ export function PartnersReferralsStudioTab({
                 </div>
               </div>
 
-              <div className="rounded-lg bg-slate-950/60 p-2.5">
-                <div className="text-[10px] font-semibold text-slate-400 uppercase">
-                  Equipment Suppliers
+              <div className="rounded-xl border border-line bg-surface/60 p-3">
+                <div className="text-[11px] text-slate-500">
+                  Equipment suppliers
                 </div>
-                <div className="text-xl font-bold text-emerald-300">
+                <div className="mt-0.5 font-mono text-xl font-bold tabular-nums text-slate-900">
                   {
                     offers.filter(
                       (o) =>
@@ -1745,11 +1721,11 @@ export function PartnersReferralsStudioTab({
                 </div>
               </div>
 
-              <div className="rounded-lg bg-slate-950/60 p-2.5">
-                <div className="text-[10px] font-semibold text-slate-400 uppercase">
-                  Total RFPs Dispatched
+              <div className="rounded-xl border border-line bg-surface/60 p-3">
+                <div className="text-[11px] text-slate-500">
+                  Total RFPs dispatched
                 </div>
-                <div className="text-xl font-bold text-sky-300">
+                <div className="mt-0.5 font-mono text-xl font-bold tabular-nums text-slate-900">
                   {quoteRfps.length}
                 </div>
               </div>
@@ -1757,81 +1733,79 @@ export function PartnersReferralsStudioTab({
           </div>
 
           {/* Enrolled Suppliers Table */}
-          <Card className="border-slate-800 bg-slate-900/90 text-slate-100">
-            <CardHeader className="border-b border-slate-800 pb-3">
+          <Card className="border-line bg-white text-slate-900">
+            <CardHeader className="border-b border-line pb-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <CardTitle className="text-sm font-bold text-white">
+                  <CardTitle className="text-sm font-bold text-slate-900">
                     Enrolled Supplier Directory
                   </CardTitle>
-                  <CardDescription className="text-xs text-slate-400">
+                  <CardDescription className="text-xs text-slate-500">
                     Partners configured with RFPs inbox and active category matching.
                   </CardDescription>
                 </div>
-                <Badge className="border-amber-500/40 bg-amber-500/20 text-xs text-amber-300">
+                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
                   {offers.filter((o) => o.isSupplierPartner).length} Enrolled
-                </Badge>
+                </span>
               </div>
             </CardHeader>
             <CardContent className="p-0">
-              <div className="divide-y divide-slate-800">
+              <div className="divide-y divide-slate-100">
                 {offers
                   .filter((o) => o.isSupplierPartner)
                   .map((sup) => (
                     <div
                       key={sup.id}
-                      className="flex flex-wrap items-center justify-between gap-3 p-3.5 hover:bg-slate-800/40 transition-colors"
+                      className="flex flex-wrap items-center justify-between gap-3 p-4 transition-colors hover:bg-surface/50"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="text-2xl">{sup.logoEmoji || '🏢'}</span>
+                        <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-surface text-lg">
+                          {sup.logoEmoji || '🏢'}
+                        </span>
                         <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-semibold text-white text-xs">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-xs font-semibold text-slate-900">
                               {sup.name}
                             </span>
-                            <Badge
-                              variant="outline"
-                              className="border-slate-700 text-[10px] font-mono text-slate-300"
-                            >
+                            <span className="rounded-full border border-line bg-surface px-2 py-0.5 font-mono text-[10px] text-slate-700">
                               {sup.supplierCategory || 'DEV_AGENCY'}
-                            </Badge>
-                            <Badge
-                              variant="outline"
-                              className="border-slate-700 text-[10px] text-slate-400"
-                            >
+                            </span>
+                            <span className="rounded-full border border-line bg-white px-2 py-0.5 text-[10px] text-slate-500">
                               {sup.countryScope === 'ALL'
                                 ? '🌍 All'
                                 : sup.countryScope === 'IE'
                                   ? '🇮🇪 Ireland'
                                   : '🇬🇧 UK'}
-                            </Badge>
+                            </span>
                             {sup.isActive ? (
-                              <Badge className="border-emerald-500/40 bg-emerald-500/20 text-[10px] text-emerald-300">
+                              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
                                 Active in Pool
-                              </Badge>
+                              </span>
                             ) : (
-                              <Badge className="border-slate-700 bg-slate-800 text-[10px] text-slate-400">
+                              <span className="rounded-full bg-surface px-2 py-0.5 text-[10px] text-slate-500">
                                 Paused
-                              </Badge>
+                              </span>
                             )}
                           </div>
-                          <div className="mt-1 flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
+                          <div className="mt-1 flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
                             <span>
                               Quotes Inbox:{' '}
-                              <strong className="text-amber-300 font-mono">
+                              <strong className="font-mono text-slate-800">
                                 {sup.dispatchEmail || 'None configured'}
                               </strong>
                             </span>
                             <span>•</span>
                             <span>
                               Dispatched this month:{' '}
-                              <strong>{sup.rfpsDispatchedThisMonth || 0}</strong> /{' '}
-                              {sup.monthlyRfpCap || 10} cap
+                              <strong className="text-slate-800">
+                                {sup.rfpsDispatchedThisMonth || 0}
+                              </strong>{' '}
+                              / {sup.monthlyRfpCap || 10} cap
                             </span>
                             {sup.commissionBountySummary && (
                               <>
                                 <span>•</span>
-                                <span className="text-emerald-400">
+                                <span className="font-medium text-emerald-800">
                                   Bounty: {sup.commissionBountySummary}
                                 </span>
                               </>
@@ -1846,7 +1820,7 @@ export function PartnersReferralsStudioTab({
                           size="sm"
                           variant="outline"
                           onClick={() => setEditingOffer(sup)}
-                          className="h-7 border-slate-700 bg-slate-800 text-xs text-slate-300 hover:bg-slate-700"
+                          className="h-7 border-line bg-white text-xs text-slate-700 hover:bg-surface"
                         >
                           <Edit3 className="mr-1 h-3 w-3" />
                           Edit Supplier
@@ -1858,8 +1832,8 @@ export function PartnersReferralsStudioTab({
                           onClick={() => handleToggleActive(sup)}
                           className={`h-7 text-xs ${
                             sup.isActive
-                              ? 'text-amber-400 hover:bg-amber-950/50'
-                              : 'text-emerald-400 hover:bg-emerald-950/50'
+                              ? 'text-amber-800 hover:bg-amber-50'
+                              : 'text-emerald-800 hover:bg-emerald-50'
                           }`}
                         >
                           {sup.isActive ? 'Pause' : 'Activate'}
@@ -1870,7 +1844,7 @@ export function PartnersReferralsStudioTab({
 
                 {offers.filter((o) => o.isSupplierPartner).length === 0 && (
                   <div className="p-8 text-center text-xs text-slate-400">
-                    No partners have been enrolled in the 3-Quote Supplier Network yet. Click &quot;+ Enroll New Supplier Partner&quot; or edit an existing partner to enroll them.
+                    No partners have been enrolled in the 3-Quote Supplier Network yet. Click &quot;Enroll New Supplier Partner&quot; or edit an existing partner to enroll them.
                   </div>
                 )}
               </div>
@@ -1878,14 +1852,14 @@ export function PartnersReferralsStudioTab({
           </Card>
 
           {/* Inbound Dispatched RFPs & Live Magic Links */}
-          <Card className="border-slate-800 bg-slate-900/90 text-slate-100">
-            <CardHeader className="border-b border-slate-800 pb-3">
+          <Card className="border-line bg-white text-slate-900">
+            <CardHeader className="border-b border-line pb-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <CardTitle className="text-sm font-bold text-white">
+                  <CardTitle className="text-sm font-bold text-slate-900">
                     Live Inbound RFPs &amp; Supplier Response Queue
                   </CardTitle>
-                  <CardDescription className="text-xs text-slate-400">
+                  <CardDescription className="text-xs text-slate-500">
                     Real-time tracking of quote requests dispatched by founders and partner magic links.
                   </CardDescription>
                 </div>
@@ -1901,7 +1875,7 @@ export function PartnersReferralsStudioTab({
                       })
                       .finally(() => setIsLoadingRfps(false));
                   }}
-                  className="h-7 border-slate-700 bg-slate-800 text-xs text-slate-300"
+                  className="h-7 border-line bg-white text-xs text-slate-700 hover:bg-surface"
                 >
                   <RotateCcw className="mr-1 h-3 w-3" />
                   Refresh RFPs
@@ -1914,9 +1888,9 @@ export function PartnersReferralsStudioTab({
                   Loading dispatched quote requests...
                 </div>
               ) : quoteRfps.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-800 p-8 text-center">
-                  <Sparkles className="mx-auto h-8 w-8 text-amber-400/50" />
-                  <p className="mt-2 text-xs font-semibold text-slate-300">
+                <div className="rounded-xl border border-dashed border-line bg-surface/50 p-8 text-center">
+                  <FileCheck2 className="mx-auto h-7 w-7 text-slate-400" />
+                  <p className="mt-2 text-xs font-semibold text-slate-700">
                     No quote requests dispatched yet.
                   </p>
                   <p className="mt-1 text-[11px] text-slate-500">
@@ -1928,41 +1902,38 @@ export function PartnersReferralsStudioTab({
                   {quoteRfps.map((rfp) => (
                     <div
                       key={rfp.id}
-                      className="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-3"
+                      className="space-y-3 rounded-xl border border-line bg-surface/40 p-4"
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-bold text-sm text-white">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-sm font-bold text-slate-900">
                               {rfp.projectTitle}
                             </span>
-                            <Badge className="border-emerald-600/40 bg-emerald-500/20 text-[10px] text-emerald-400">
+                            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
                               {rfp.rfpCategory}
-                            </Badge>
-                            <Badge
-                              variant="outline"
-                              className="border-slate-700 text-[10px] text-slate-300"
-                            >
+                            </span>
+                            <span className="rounded-full border border-line bg-white px-2 py-0.5 text-[10px] text-slate-600">
                               {rfp.targetCountryCode} • {rfp.currency}
-                            </Badge>
-                            <Badge
-                              className={`text-[10px] ${
+                            </span>
+                            <span
+                              className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
                                 rfp.quotesReceivedCount >= 3
-                                  ? 'border-emerald-500/40 bg-emerald-500/20 text-emerald-300'
-                                  : 'border-amber-500/40 bg-amber-500/20 text-amber-300'
+                                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                                  : 'border-amber-200 bg-amber-50 text-amber-900'
                               }`}
                             >
                               {rfp.quotesReceivedCount} of 3 Quotes Uploaded
-                            </Badge>
+                            </span>
                           </div>
-                          <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-slate-400">
+                          <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-slate-500">
                             <span>
-                              Founder: <strong className="text-white">{rfp.founderContactInfo.name}</strong> ({rfp.founderContactInfo.companyName})
+                              Founder: <strong className="text-slate-900">{rfp.founderContactInfo.name}</strong> ({rfp.founderContactInfo.companyName})
                             </span>
                             <span>•</span>
                             <span>{rfp.founderContactInfo.email}</span>
                             <span>•</span>
-                            <span>Budget: <strong className="text-emerald-400">{rfp.budgetRange}</strong></span>
+                            <span>Budget: <strong className="text-emerald-800">{rfp.budgetRange}</strong></span>
                             <span>•</span>
                             <span>Timeline: {rfp.targetDeliveryTimeline}</span>
                             <span>•</span>
@@ -1972,14 +1943,14 @@ export function PartnersReferralsStudioTab({
                       </div>
 
                       {/* Scope Summary Preview */}
-                      <div className="rounded-lg border border-slate-800/80 bg-slate-900/60 p-2.5 text-xs text-slate-300">
-                        <span className="font-semibold text-slate-200">Scope: </span>
+                      <div className="rounded-lg border border-line bg-white p-2.5 text-xs text-slate-700">
+                        <span className="font-semibold text-slate-900">Scope: </span>
                         {rfp.scopeSummary}
                       </div>
 
                       {/* Dispatched Partners & Magic Link Tokens */}
-                      <div className="space-y-2 pt-1 border-t border-slate-800/80">
-                        <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                      <div className="space-y-2 border-t border-line pt-2">
+                        <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                           Dispatched Partners &amp; Magic Links
                         </div>
                         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -1990,33 +1961,33 @@ export function PartnersReferralsStudioTab({
                             return (
                               <div
                                 key={resp.id}
-                                className={`rounded-lg border p-3 space-y-2 ${
+                                className={`space-y-2 rounded-lg border p-3 ${
                                   isSubmitted
-                                    ? 'border-emerald-500/40 bg-emerald-950/20'
-                                    : 'border-slate-800 bg-slate-900/50'
+                                    ? 'border-emerald-200 bg-emerald-50/50'
+                                    : 'border-line bg-white'
                                 }`}
                               >
                                 <div className="flex items-center justify-between">
                                   <div className="flex items-center gap-1.5">
                                     <span>{resp.partnerLogo}</span>
-                                    <span className="font-semibold text-xs text-white">
+                                    <span className="text-xs font-semibold text-slate-900">
                                       {resp.partnerName}
                                     </span>
                                   </div>
-                                  <Badge
-                                    className={`text-[9px] ${
+                                  <span
+                                    className={`rounded-full px-2 py-0.5 text-[9px] font-semibold ${
                                       isSubmitted
-                                        ? 'border-emerald-500/40 bg-emerald-500/20 text-emerald-300'
-                                        : 'border-slate-700 bg-slate-800 text-slate-400'
+                                        ? 'bg-emerald-100 text-emerald-800'
+                                        : 'bg-surface text-slate-500'
                                     }`}
                                   >
                                     {resp.status}
-                                  </Badge>
+                                  </span>
                                 </div>
 
                                 {isSubmitted ? (
                                   <div className="space-y-1 text-xs">
-                                    <div className="font-bold text-emerald-300">
+                                    <div className="font-bold text-emerald-800">
                                       Net Quote: {resp.quoteCurrency} {resp.quoteAmountNet}
                                       {resp.estimatedWeeks && ` (${resp.estimatedWeeks} wks)`}
                                     </div>
@@ -2025,7 +1996,7 @@ export function PartnersReferralsStudioTab({
                                         href={resp.quoteFileUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="inline-flex items-center text-[11px] text-sky-400 hover:underline"
+                                        className="inline-flex items-center text-[11px] font-medium text-emerald-800 hover:underline"
                                       >
                                         <ExternalLink className="mr-1 h-3 w-3" />
                                         View Quote PDF ({resp.quoteFileName || 'Document'})
@@ -2034,7 +2005,7 @@ export function PartnersReferralsStudioTab({
                                   </div>
                                 ) : (
                                   <div className="flex items-center justify-between pt-1">
-                                    <span className="text-[10px] text-slate-500 font-mono truncate max-w-[140px]">
+                                    <span className="max-w-[140px] truncate font-mono text-[10px] text-slate-400">
                                       Token: {resp.magicToken.slice(0, 10)}...
                                     </span>
                                     <Button
@@ -2047,11 +2018,11 @@ export function PartnersReferralsStudioTab({
                                         setTimeout(() => setCopiedMagicLink(null), 2000);
                                         onNotify('success', 'Magic Link copied to clipboard!');
                                       }}
-                                      className="h-6 px-1.5 text-[10px] text-emerald-400 hover:bg-slate-800"
+                                      className="h-6 px-1.5 text-[10px] text-emerald-800 hover:bg-emerald-50"
                                     >
                                       {copiedMagicLink === resp.magicToken ? (
                                         <>
-                                          <Check className="mr-1 h-3 w-3 text-emerald-400" />
+                                          <Check className="mr-1 h-3 w-3 text-emerald-700" />
                                           Copied!
                                         </>
                                       ) : (
@@ -2081,14 +2052,14 @@ export function PartnersReferralsStudioTab({
       {/* CREATE / EDIT PARTNER OFFER MODAL (WITH WARM INTRO QUESTION BUILDER) */}
       {/* ===================================================================== */}
       {editingOffer && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 overflow-y-auto">
-          <div className="my-8 w-full max-w-4xl rounded-2xl border border-slate-700 bg-slate-900 p-6 text-slate-100 shadow-2xl max-h-[90vh] overflow-y-auto space-y-6">
-            <div className="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/40 p-4">
+          <div className="my-8 max-h-[90vh] w-full max-w-4xl space-y-6 overflow-y-auto rounded-2xl border border-line bg-white p-6 text-slate-900 shadow-2xl scroll-thin">
+            <div className="flex items-start justify-between gap-4 border-b border-line pb-4">
               <div>
-                <Badge className="border-emerald-600/40 bg-emerald-500/20 text-[10px] text-emerald-400">
+                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-800">
                   Partner Referral &amp; Slot Configurator
-                </Badge>
-                <h3 className="mt-1 text-lg font-bold text-white">
+                </span>
+                <h3 className="mt-1.5 text-lg font-bold text-slate-900">
                   {editingOffer.id
                     ? `Edit Partner: ${editingOffer.name}`
                     : 'Add New Partner Offer to Module Step'}
@@ -2099,7 +2070,7 @@ export function PartnersReferralsStudioTab({
                 size="sm"
                 variant="ghost"
                 onClick={() => setEditingOffer(null)}
-                className="text-slate-400 hover:text-white"
+                className="text-slate-400 hover:bg-surface hover:text-slate-900"
               >
                 <X className="h-4 w-4" />
               </Button>
@@ -2107,13 +2078,13 @@ export function PartnersReferralsStudioTab({
 
             <form onSubmit={handleSavePartnerOffer} className="space-y-6">
               {/* SECTION 1: WHERE DOES THIS PARTNER GO? */}
-              <div className="rounded-xl border border-emerald-600/30 bg-slate-950/20 p-4 space-y-4">
-                <div className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+              <div className="space-y-4 rounded-xl border border-line bg-surface/50 p-4">
+                <div className="text-xs font-bold uppercase tracking-wider text-emerald-800">
                   1. Step Placement &amp; Country Targeting
                 </div>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                  <div className="sm:col-span-2 space-y-1.5">
-                    <Label className="text-xs text-slate-200">
+                  <div className="space-y-1.5 sm:col-span-2">
+                    <Label className="text-xs text-slate-700">
                       Which Module &amp; Step Should This Partner Appear In?
                     </Label>
                     <select
@@ -2130,7 +2101,7 @@ export function PartnersReferralsStudioTab({
                               : [...slotDef.defaultWarmIntroQuestions],
                         });
                       }}
-                      className="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                      className="h-9 w-full rounded-lg border border-line bg-white px-3 text-xs text-slate-900"
                     >
                       {PARTNER_SLOT_DEFINITIONS.map((slot) => (
                         <option key={slot.slotKey} value={slot.slotKey}>
@@ -2139,14 +2110,14 @@ export function PartnersReferralsStudioTab({
                         </option>
                       ))}
                     </select>
-                    <p className="text-[11px] text-emerald-400/90">
+                    <p className="text-[11px] text-emerald-800">
                       📍{' '}
                       {getSlotDefinition(editingOffer.slotKey).whereItAppears}
                     </p>
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label className="text-xs text-slate-200">
+                    <Label className="text-xs text-slate-700">
                       Country Visibility Scope
                     </Label>
                     <select
@@ -2157,7 +2128,7 @@ export function PartnersReferralsStudioTab({
                           countryScope: e.target.value as PartnerCountryScope,
                         })
                       }
-                      className="w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                      className="h-9 w-full rounded-lg border border-line bg-white px-3 text-xs text-slate-900"
                     >
                       <option value="ALL">🌍 ALL (Ireland, UK &amp; Global)</option>
                       <option value="IE">🇮🇪 Ireland Founders Only (IE)</option>
@@ -2167,20 +2138,20 @@ export function PartnersReferralsStudioTab({
                 </div>
 
                 {/* 3-Quote Supplier Network Assignment */}
-                <div className="rounded-lg border border-amber-500/30 bg-amber-950/20 p-3.5 space-y-3">
+                <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50/50 p-3.5">
                   <div className="flex items-center justify-between">
                     <div>
                       <div className="flex items-center gap-2">
-                        <Sparkles className="h-4 w-4 text-amber-400" />
-                        <span className="text-xs font-bold text-amber-200">
+                        <FileCheck2 className="h-4 w-4 text-amber-800" />
+                        <span className="text-xs font-bold text-amber-950">
                           3-Quote Concierge Automated Supplier Network
                         </span>
                       </div>
-                      <p className="text-[11px] text-slate-400 mt-0.5">
+                      <p className="mt-0.5 text-[11px] text-slate-600">
                         When enabled, this partner is enrolled in the automated 3-quote dispatch algorithm for grant candidates.
                       </p>
                     </div>
-                    <label className="flex items-center gap-2 text-xs font-semibold text-white cursor-pointer">
+                    <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-900">
                       <input
                         type="checkbox"
                         checked={editingOffer.isSupplierPartner || false}
@@ -2190,16 +2161,16 @@ export function PartnersReferralsStudioTab({
                             isSupplierPartner: e.target.checked,
                           })
                         }
-                        className="h-4 w-4 rounded border-slate-700 bg-slate-900 text-amber-600 focus:ring-amber-500"
+                        className="h-4 w-4 accent-emerald-700"
                       />
                       <span>Active Supplier</span>
                     </label>
                   </div>
 
                   {editingOffer.isSupplierPartner && (
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 pt-2 border-t border-amber-500/20">
+                    <div className="grid grid-cols-1 gap-3 border-t border-amber-200/70 pt-3 sm:grid-cols-3">
                       <div className="space-y-1">
-                        <Label className="text-xs text-slate-300">Supplier Category</Label>
+                        <Label className="text-xs text-slate-700">Supplier Category</Label>
                         <select
                           value={editingOffer.supplierCategory || 'DEV_AGENCY'}
                           onChange={(e) =>
@@ -2208,7 +2179,7 @@ export function PartnersReferralsStudioTab({
                               supplierCategory: e.target.value as QuoteSupplierCategory,
                             })
                           }
-                          className="w-full rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white"
+                          className="h-9 w-full rounded-lg border border-line bg-white px-2.5 text-xs text-slate-900"
                         >
                           <option value="DEV_AGENCY">💻 Dev &amp; Tech Agency (Full-Stack / Mobile)</option>
                           <option value="NO_CODE_STUDIO">⚡ No-Code Studio (Webflow / Bubble / Shopify)</option>
@@ -2219,7 +2190,7 @@ export function PartnersReferralsStudioTab({
                       </div>
 
                       <div className="space-y-1">
-                        <Label className="text-xs text-slate-300">RFPs Inbox Email *</Label>
+                        <Label className="text-xs text-slate-700">RFPs Inbox Email *</Label>
                         <Input
                           value={editingOffer.dispatchEmail || ''}
                           onChange={(e) =>
@@ -2229,12 +2200,12 @@ export function PartnersReferralsStudioTab({
                             })
                           }
                           placeholder="e.g. quotes@agency.ie"
-                          className="border-slate-700 bg-slate-900 text-xs font-mono text-amber-300"
+                          className="border-line bg-white font-mono text-xs text-slate-900"
                         />
                       </div>
 
                       <div className="space-y-1">
-                        <Label className="text-xs text-slate-300">Monthly RFP Cap</Label>
+                        <Label className="text-xs text-slate-700">Monthly RFP Cap</Label>
                         <Input
                           type="number"
                           min={1}
@@ -2246,7 +2217,7 @@ export function PartnersReferralsStudioTab({
                               monthlyRfpCap: Number(e.target.value) || 10,
                             })
                           }
-                          className="border-slate-700 bg-slate-900 text-xs text-white"
+                          className="border-line bg-white text-xs text-slate-900"
                         />
                       </div>
                     </div>
@@ -2255,14 +2226,14 @@ export function PartnersReferralsStudioTab({
               </div>
 
               {/* SECTION 2: PARTNER CARD DISPLAY DETAILS */}
-              <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4 space-y-4">
-                <div className="text-xs font-bold uppercase tracking-wider text-slate-300">
+              <div className="space-y-4 rounded-xl border border-line bg-surface/50 p-4">
+                <div className="text-xs font-bold uppercase tracking-wider text-slate-700">
                   2. Partner Card Copy &amp; Founder Perk Info
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
                   <div className="space-y-1.5">
-                    <Label className="text-xs text-slate-300">Logo Emoji</Label>
+                    <Label className="text-xs text-slate-700">Logo Emoji</Label>
                     <Input
                       value={editingOffer.logoEmoji}
                       onChange={(e) =>
@@ -2272,12 +2243,12 @@ export function PartnersReferralsStudioTab({
                         })
                       }
                       placeholder="⚡"
-                      className="border-slate-700 bg-slate-900 text-xs text-white"
+                      className="border-line bg-white text-xs text-slate-900"
                     />
                   </div>
 
-                  <div className="sm:col-span-2 space-y-1.5">
-                    <Label className="text-xs text-slate-300">
+                  <div className="space-y-1.5 sm:col-span-2">
+                    <Label className="text-xs text-slate-700">
                       Partner Name *
                     </Label>
                     <Input
@@ -2289,12 +2260,12 @@ export function PartnersReferralsStudioTab({
                         })
                       }
                       placeholder="e.g. Company Bureau Formations / Blacknight"
-                      className="border-slate-700 bg-slate-900 text-xs text-white"
+                      className="border-line bg-white text-xs text-slate-900"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label className="text-xs text-slate-300">
+                    <Label className="text-xs text-slate-700">
                       Tracking Slug (/api/go/[slug])
                     </Label>
                     <Input
@@ -2306,14 +2277,14 @@ export function PartnersReferralsStudioTab({
                         })
                       }
                       placeholder="auto-generated-from-name"
-                      className="border-slate-700 bg-slate-900 text-xs font-mono text-emerald-400"
+                      className="border-line bg-white font-mono text-xs text-emerald-800"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <div className="space-y-1.5">
-                    <Label className="text-xs text-slate-300">
+                    <Label className="text-xs text-slate-700">
                       Category Label
                     </Label>
                     <Input
@@ -2325,12 +2296,12 @@ export function PartnersReferralsStudioTab({
                         })
                       }
                       placeholder="e.g. Accredited Domain Registrar"
-                      className="border-slate-700 bg-slate-900 text-xs text-white"
+                      className="border-line bg-white text-xs text-slate-900"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label className="text-xs text-slate-300">
+                    <Label className="text-xs text-slate-700">
                       Green Perk Badge Text
                     </Label>
                     <Input
@@ -2342,12 +2313,12 @@ export function PartnersReferralsStudioTab({
                         })
                       }
                       placeholder="e.g. 90% Off for 6 Months"
-                      className="border-slate-700 bg-slate-900 text-xs text-white"
+                      className="border-line bg-white text-xs text-slate-900"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label className="text-xs text-slate-300">
+                    <Label className="text-xs text-slate-700">
                       Optional Promo Code to Copy
                     </Label>
                     <Input
@@ -2359,13 +2330,13 @@ export function PartnersReferralsStudioTab({
                         })
                       }
                       placeholder="e.g. PREFLIGHT2026"
-                      className="border-slate-700 bg-slate-900 text-xs font-mono text-amber-300"
+                      className="border-line bg-white font-mono text-xs text-slate-900"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="text-xs text-slate-300">
+                  <Label className="text-xs text-slate-700">
                     Headline Hook *
                   </Label>
                   <Input
@@ -2377,12 +2348,12 @@ export function PartnersReferralsStudioTab({
                       })
                     }
                     placeholder="e.g. Fast-Track LTD Incorporation + Revenue Tax Registration"
-                    className="border-slate-700 bg-slate-900 text-xs text-white"
+                    className="border-line bg-white text-xs text-slate-900"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="text-xs text-slate-300">
+                  <Label className="text-xs text-slate-700">
                     Perk &amp; Benefit Description
                   </Label>
                   <textarea
@@ -2395,13 +2366,13 @@ export function PartnersReferralsStudioTab({
                       })
                     }
                     placeholder="Explain why founders should use this partner and what perk they unlock..."
-                    className="w-full rounded-md border border-slate-700 bg-slate-900 p-2.5 text-xs text-white"
+                    className="w-full rounded-lg border border-line bg-white p-2.5 text-xs text-slate-900"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="space-y-1.5">
-                    <Label className="text-xs text-slate-300">
+                    <Label className="text-xs text-slate-700">
                       Trust Factor Footnote
                     </Label>
                     <Input
@@ -2413,12 +2384,12 @@ export function PartnersReferralsStudioTab({
                         })
                       }
                       placeholder="e.g. Central Bank of Ireland & FCA Regulated"
-                      className="border-slate-700 bg-slate-900 text-xs text-white"
+                      className="border-line bg-white text-xs text-slate-900"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label className="text-xs text-slate-300">
+                    <Label className="text-xs text-slate-700">
                       CTA Button Label
                     </Label>
                     <Input
@@ -2430,16 +2401,16 @@ export function PartnersReferralsStudioTab({
                         })
                       }
                       placeholder="e.g. Claim Domain on Blacknight"
-                      className="border-slate-700 bg-slate-900 text-xs text-white"
+                      className="border-line bg-white text-xs text-slate-900"
                     />
                   </div>
                 </div>
               </div>
 
               {/* SECTION 3: REFERRAL MODE (AFFILIATE LINK vs WARM INTRO MODAL vs PAID STRIPE CONCIERGE) */}
-              <div className="rounded-xl border border-amber-500/30 bg-amber-950/15 p-4 space-y-4">
+              <div className="space-y-4 rounded-xl border border-line bg-surface/50 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                  <div className="text-xs font-bold uppercase tracking-wider text-slate-700">
                     3. Referral Action Mode, Stripe Checkout Pricing &amp; Intake Questions
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -2451,10 +2422,10 @@ export function PartnersReferralsStudioTab({
                           actionType: 'AFFILIATE_LINK',
                         })
                       }
-                      className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-all ${
                         editingOffer.actionType === 'AFFILIATE_LINK'
-                          ? 'bg-sky-600 text-white'
-                          : 'bg-slate-800 text-slate-400'
+                          ? 'border-slate-900 bg-slate-900 text-white'
+                          : 'border-line bg-white text-slate-600'
                       }`}
                     >
                       🔗 External Affiliate Link (/api/go/[slug])
@@ -2474,10 +2445,10 @@ export function PartnersReferralsStudioTab({
                               : [...defaultQs],
                         });
                       }}
-                      className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-all ${
                         editingOffer.actionType === 'WARM_INTRO_MODAL'
-                          ? 'bg-amber-600 text-white'
-                          : 'bg-slate-800 text-slate-400'
+                          ? 'border-slate-900 bg-slate-900 text-white'
+                          : 'border-line bg-white text-slate-600'
                       }`}
                     >
                       🤝 Free Warm Intro Modal
@@ -2503,25 +2474,25 @@ export function PartnersReferralsStudioTab({
                               : [...defaultQs],
                         });
                       }}
-                      className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-all ${
                         editingOffer.actionType === 'PAID_STRIPE_CONCIERGE'
-                          ? 'bg-emerald-600 text-white shadow-sm'
-                          : 'bg-slate-800 text-slate-400'
+                          ? 'border-emerald-700 bg-emerald-700 text-white'
+                          : 'border-line bg-white text-slate-600'
                       }`}
                     >
-                      💳 Paid Stripe Concierge (Flow B: Questions → Stripe → Auto-Email)
+                      💳 Paid Stripe Concierge (Questions → Stripe → Auto-Email)
                     </button>
                   </div>
                 </div>
 
                 {editingOffer.actionType === 'PAID_STRIPE_CONCIERGE' && (
-                  <div className="rounded-lg border border-emerald-500/30 bg-emerald-950/20 p-4 space-y-4">
-                    <div className="text-xs font-bold text-emerald-300">
-                      💳 Stripe Checkout Package Pricing &amp; Optional Add-Ons (Flow B)
+                  <div className="space-y-4 rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
+                    <div className="text-xs font-bold text-emerald-900">
+                      Stripe Checkout Package Pricing &amp; Optional Add-Ons
                     </div>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                       <div className="space-y-1">
-                        <Label className="text-xs text-slate-200">
+                        <Label className="text-xs text-slate-700">
                           Base Checkout Price (Whole Units, e.g. 150) *
                         </Label>
                         <Input
@@ -2534,11 +2505,11 @@ export function PartnersReferralsStudioTab({
                               checkoutPriceAmount: Number(e.target.value) || 0,
                             })
                           }
-                          className="border-slate-700 bg-slate-900 text-xs font-bold text-emerald-300"
+                          className="border-line bg-white font-mono text-xs font-bold text-emerald-800"
                         />
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-xs text-slate-200">
+                        <Label className="text-xs text-slate-700">
                           Checkout Currency
                         </Label>
                         <select
@@ -2549,7 +2520,7 @@ export function PartnersReferralsStudioTab({
                               checkoutCurrency: e.target.value,
                             })
                           }
-                          className="w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
+                          className="h-9 w-full rounded-lg border border-line bg-white px-3 text-xs text-slate-900"
                         >
                           <option value="EUR">EUR (€ Euro)</option>
                           <option value="GBP">GBP (£ British Pound)</option>
@@ -2557,7 +2528,7 @@ export function PartnersReferralsStudioTab({
                         </select>
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-xs text-slate-200">
+                        <Label className="text-xs text-slate-700">
                           Primary Checkout Button Label
                         </Label>
                         <Input
@@ -2569,15 +2540,15 @@ export function PartnersReferralsStudioTab({
                             })
                           }
                           placeholder="Incorporate My Company — €150"
-                          className="border-slate-700 bg-slate-900 text-xs text-white"
+                          className="border-line bg-white text-xs text-slate-900"
                         />
                       </div>
                     </div>
 
                     {/* Optional Add-Ons Builder */}
-                    <div className="space-y-2 border-t border-emerald-500/20 pt-3">
+                    <div className="space-y-2 border-t border-emerald-200/70 pt-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <Label className="text-xs font-semibold text-emerald-200">
+                        <Label className="text-xs font-semibold text-emerald-900">
                           Optional Checkout Add-Ons ({(editingOffer.checkoutAddonsJson || []).length})
                         </Label>
                         <Button
@@ -2597,7 +2568,7 @@ export function PartnersReferralsStudioTab({
                               ],
                             })
                           }
-                          className="h-7 bg-emerald-600 text-[11px] text-white hover:bg-emerald-500"
+                          className="h-7 bg-emerald-700 text-[11px] text-white hover:bg-emerald-800"
                         >
                           + Add Optional Upsell Add-On
                         </Button>
@@ -2608,10 +2579,10 @@ export function PartnersReferralsStudioTab({
                           (addon, aIdx) => (
                             <div
                               key={addon.id}
-                              className="grid grid-cols-1 gap-2 rounded-lg border border-slate-800 bg-slate-950 p-3 sm:grid-cols-12 items-center"
+                              className="grid grid-cols-1 items-center gap-2 rounded-lg border border-line bg-white p-3 sm:grid-cols-12"
                             >
                               <div className="sm:col-span-4">
-                                <Label className="text-[10px] text-slate-400">
+                                <Label className="text-[10px] text-slate-500">
                                   Add-On Title
                                 </Label>
                                 <Input
@@ -2629,11 +2600,11 @@ export function PartnersReferralsStudioTab({
                                       checkoutAddonsJson: nextAddons,
                                     });
                                   }}
-                                  className="h-8 border-slate-700 bg-slate-900 text-xs text-white mt-0.5"
+                                  className="mt-0.5 h-8 border-line bg-white text-xs text-slate-900"
                                 />
                               </div>
                               <div className="sm:col-span-5">
-                                <Label className="text-[10px] text-slate-400">
+                                <Label className="text-[10px] text-slate-500">
                                   Description
                                 </Label>
                                 <Input
@@ -2651,11 +2622,11 @@ export function PartnersReferralsStudioTab({
                                       checkoutAddonsJson: nextAddons,
                                     });
                                   }}
-                                  className="h-8 border-slate-700 bg-slate-900 text-xs text-white mt-0.5"
+                                  className="mt-0.5 h-8 border-line bg-white text-xs text-slate-900"
                                 />
                               </div>
                               <div className="sm:col-span-2">
-                                <Label className="text-[10px] text-slate-400">
+                                <Label className="text-[10px] text-slate-500">
                                   + Price ({editingOffer.checkoutCurrency || 'EUR'})
                                 </Label>
                                 <Input
@@ -2675,10 +2646,10 @@ export function PartnersReferralsStudioTab({
                                       checkoutAddonsJson: nextAddons,
                                     });
                                   }}
-                                  className="h-8 border-slate-700 bg-slate-900 text-xs font-bold text-emerald-300 mt-0.5"
+                                  className="mt-0.5 h-8 border-line bg-white font-mono text-xs font-bold text-emerald-800"
                                 />
                               </div>
-                              <div className="sm:col-span-1 flex justify-end pt-4">
+                              <div className="flex justify-end pt-4 sm:col-span-1">
                                 <Button
                                   type="button"
                                   size="sm"
@@ -2692,7 +2663,7 @@ export function PartnersReferralsStudioTab({
                                       checkoutAddonsJson: nextAddons,
                                     });
                                   }}
-                                  className="h-8 px-2 text-rose-400 hover:bg-rose-950/50"
+                                  className="h-8 px-2 text-rose-600 hover:bg-rose-50"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </Button>
@@ -2706,11 +2677,11 @@ export function PartnersReferralsStudioTab({
                 )}
 
                 <div className="space-y-1.5">
-                  <Label className="text-xs text-slate-200">
+                  <Label className="text-xs text-slate-700">
                     Destination Referral URL (Supports{' '}
-                    <code className="text-emerald-300">{'{domain}'}</code>,{' '}
-                    <code className="text-emerald-300">{'{planId}'}</code>,{' '}
-                    <code className="text-emerald-300">{'{country}'}</code>{' '}
+                    <code className="text-emerald-800">{'{domain}'}</code>,{' '}
+                    <code className="text-emerald-800">{'{planId}'}</code>,{' '}
+                    <code className="text-emerald-800">{'{country}'}</code>{' '}
                     macros)
                   </Label>
                   <Input
@@ -2722,15 +2693,15 @@ export function PartnersReferralsStudioTab({
                       })
                     }
                     placeholder="https://www.blacknight.com/domain-registration/?domain={domain}&subid={planId}"
-                    className="border-slate-700 bg-slate-900 text-xs font-mono text-white"
+                    className="border-line bg-white font-mono text-xs text-slate-900"
                   />
                 </div>
 
                 {(editingOffer.actionType === 'WARM_INTRO_MODAL' ||
                   editingOffer.actionType === 'PAID_STRIPE_CONCIERGE') && (
-                  <div className="space-y-4 border-t border-amber-500/20 pt-4">
+                  <div className="space-y-4 border-t border-line pt-4">
                     <div className="space-y-1.5">
-                      <Label className="text-xs text-amber-200">
+                      <Label className="text-xs text-slate-700">
                         Partner Recipient Email (Where the Warm Intro Dossier is
                         Sent)
                       </Label>
@@ -2743,14 +2714,14 @@ export function PartnersReferralsStudioTab({
                           })
                         }
                         placeholder="e.g. newbusiness@companyformations.ie"
-                        className="border-slate-700 bg-slate-900 text-xs font-mono text-amber-200"
+                        className="border-line bg-white font-mono text-xs text-slate-900"
                       />
                     </div>
 
                     {/* Question Builder */}
                     <div className="space-y-2.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <Label className="text-xs font-bold text-white">
+                        <Label className="text-xs font-bold text-slate-900">
                           Questions Asked to Founder Before Sending Warm Intro (
                           {editingOffer.warmIntroQuestionsJson.length})
                         </Label>
@@ -2768,7 +2739,7 @@ export function PartnersReferralsStudioTab({
                                 ],
                               })
                             }
-                            className="h-7 border-slate-700 bg-slate-800 text-[11px] text-slate-200"
+                            className="h-7 border-line bg-white text-[11px] text-slate-700 hover:bg-surface"
                           >
                             Load Step Defaults
                           </Button>
@@ -2790,7 +2761,7 @@ export function PartnersReferralsStudioTab({
                                 ],
                               })
                             }
-                            className="h-7 bg-amber-600 text-[11px] text-white hover:bg-amber-500"
+                            className="h-7 bg-slate-900 text-[11px] text-white hover:bg-slate-800"
                           >
                             + Add Question
                           </Button>
@@ -2801,10 +2772,10 @@ export function PartnersReferralsStudioTab({
                         {editingOffer.warmIntroQuestionsJson.map((q, qIdx) => (
                           <div
                             key={q.id}
-                            className="grid grid-cols-1 gap-2 rounded-lg border border-slate-800 bg-slate-950 p-3 sm:grid-cols-12 items-center"
+                            className="grid grid-cols-1 items-center gap-2 rounded-lg border border-line bg-white p-3 sm:grid-cols-12"
                           >
                             <div className="sm:col-span-6">
-                              <Label className="text-[10px] text-slate-400">
+                              <Label className="text-[10px] text-slate-500">
                                 Question Label
                               </Label>
                               <Input
@@ -2822,12 +2793,12 @@ export function PartnersReferralsStudioTab({
                                     warmIntroQuestionsJson: nextQs,
                                   });
                                 }}
-                                className="h-8 border-slate-700 bg-slate-900 text-xs text-white mt-0.5"
+                                className="mt-0.5 h-8 border-line bg-white text-xs text-slate-900"
                               />
                             </div>
 
                             <div className="sm:col-span-2">
-                              <Label className="text-[10px] text-slate-400">
+                              <Label className="text-[10px] text-slate-500">
                                 Input Type
                               </Label>
                               <select
@@ -2849,7 +2820,7 @@ export function PartnersReferralsStudioTab({
                                     warmIntroQuestionsJson: nextQs,
                                   });
                                 }}
-                                className="mt-0.5 h-8 w-full rounded-md border border-slate-700 bg-slate-900 px-2 text-xs text-white"
+                                className="mt-0.5 h-8 w-full rounded-md border border-line bg-white px-2 text-xs text-slate-900"
                               >
                                 <option value="TEXT">Text Input</option>
                                 <option value="SELECT">Dropdown</option>
@@ -2857,7 +2828,7 @@ export function PartnersReferralsStudioTab({
                             </div>
 
                             <div className="sm:col-span-3">
-                              <Label className="text-[10px] text-slate-400">
+                              <Label className="text-[10px] text-slate-500">
                                 {q.type === 'SELECT'
                                   ? 'Options (comma-separated)'
                                   : 'Placeholder'}
@@ -2891,11 +2862,11 @@ export function PartnersReferralsStudioTab({
                                     warmIntroQuestionsJson: nextQs,
                                   });
                                 }}
-                                className="h-8 border-slate-700 bg-slate-900 text-xs text-white mt-0.5"
+                                className="mt-0.5 h-8 border-line bg-white text-xs text-slate-900"
                               />
                             </div>
 
-                            <div className="sm:col-span-1 flex justify-end pt-4">
+                            <div className="flex justify-end pt-4 sm:col-span-1">
                               <Button
                                 type="button"
                                 size="sm"
@@ -2910,7 +2881,7 @@ export function PartnersReferralsStudioTab({
                                     warmIntroQuestionsJson: nextQs,
                                   });
                                 }}
-                                className="h-8 px-2 text-rose-400 hover:bg-rose-950/50"
+                                className="h-8 px-2 text-rose-600 hover:bg-rose-50"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </Button>
@@ -2924,14 +2895,14 @@ export function PartnersReferralsStudioTab({
               </div>
 
               {/* SECTION 4: PRIVATE ADMIN COMMISSION / BOUNTY NOTES */}
-              <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/15 p-4 space-y-3">
-                <div className="text-xs font-bold uppercase tracking-wider text-emerald-300">
+              <div className="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
+                <div className="text-xs font-bold uppercase tracking-wider text-emerald-900">
                   4. Private Admin Deal Terms &amp; Commission Notes (Hidden
                   from Users)
                 </div>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div className="space-y-1.5">
-                    <Label className="text-xs text-slate-300">
+                    <Label className="text-xs text-slate-700">
                       Commission / Bounty Structure
                     </Label>
                     <Input
@@ -2943,11 +2914,11 @@ export function PartnersReferralsStudioTab({
                         })
                       }
                       placeholder="e.g. €85 CPA per completed LTD incorporation"
-                      className="border-slate-700 bg-slate-900 text-xs text-emerald-300"
+                      className="border-line bg-white text-xs text-emerald-800"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-xs text-slate-300">
+                    <Label className="text-xs text-slate-700">
                       Partner Account Manager / Internal Notes
                     </Label>
                     <Input
@@ -2959,26 +2930,26 @@ export function PartnersReferralsStudioTab({
                         })
                       }
                       placeholder="e.g. Contact Sarah at sarah@partner.ie — Net 30 payout"
-                      className="border-slate-700 bg-slate-900 text-xs text-white"
+                      className="border-line bg-white text-xs text-slate-900"
                     />
                   </div>
                 </div>
               </div>
 
               {/* MODAL FOOTER */}
-              <div className="flex items-center justify-end gap-3 border-t border-slate-800 pt-4">
+              <div className="flex items-center justify-end gap-3 border-t border-line pt-4">
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => setEditingOffer(null)}
-                  className="border-slate-700 bg-slate-800 text-xs text-slate-300"
+                  className="border-line bg-white text-xs text-slate-700 hover:bg-surface"
                 >
                   Cancel
                 </Button>
                 <Button
                   type="submit"
                   disabled={isSavingOffer}
-                  className="bg-emerald-600 text-xs font-semibold text-white hover:bg-emerald-500"
+                  className="bg-emerald-700 text-xs font-semibold text-white hover:bg-emerald-800"
                 >
                   {isSavingOffer
                     ? 'Saving Partner...'

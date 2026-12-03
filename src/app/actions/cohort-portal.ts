@@ -1,6 +1,7 @@
 'use server';
 
-import { eq, and, sql, inArray, desc } from 'drizzle-orm';
+import crypto from 'crypto';
+import { eq, and, sql, inArray, desc, asc } from 'drizzle-orm';
 import {
   db,
   ensureDatabaseSchemaSynced,
@@ -14,6 +15,8 @@ import {
   surveyResponses,
   openQuestionsParkingLot,
   emailLogs,
+  bmcBoards,
+  bmcParticipants,
   type CohortMilestoneConfig,
 } from '@/db';
 import {
@@ -476,7 +479,7 @@ export async function getCohortPortalDataAction(cohortIdOrCode: string): Promise
         .where(eq(startupPlans.cohortId, cohortRecord.id))
         .orderBy(desc(startupPlans.createdAt));
 
-      // Also find users with cohortId whose plans might not have had cohortId backfilled
+      // Fetch enrolled cohort users to surface students who have not yet created a cohort plan
       const cohortUsers = await db
         .select({
           id: users.id,
@@ -488,35 +491,7 @@ export async function getCohortPortalDataAction(cohortIdOrCode: string): Promise
         .from(users)
         .where(eq(users.cohortId, cohortRecord.id));
 
-      const existingPlanIds = new Set(plans.map((p) => p.plan.id));
-      const orphanUserIds = cohortUsers
-        .map((u) => u.id)
-        .filter((uid) => !plans.some((p) => p.user?.id === uid));
-
-      if (orphanUserIds.length > 0) {
-        const orphanPlans = await db
-          .select({
-            plan: startupPlans,
-            user: {
-              id: users.id,
-              name: users.name,
-              email: users.email,
-              lastActiveAt: users.lastActiveAt,
-            },
-          })
-          .from(startupPlans)
-          .leftJoin(users, eq(startupPlans.ownerUserId, users.id))
-          .where(inArray(startupPlans.ownerUserId, orphanUserIds));
-
-        for (const op of orphanPlans) {
-          if (!existingPlanIds.has(op.plan.id)) {
-            plans.push(op);
-            existingPlanIds.add(op.plan.id);
-          }
-        }
-      }
-
-      // Identify enrolled cohort users who have registered but not created a startup plan yet
+      // Identify enrolled cohort users who have registered but not created a cohort-tagged startup plan yet
       const userIdsWithPlans = new Set(
         plans.map((p) => p.user?.id).filter(Boolean)
       );
@@ -1288,7 +1263,34 @@ async function hydratePlanFromDb(planId: string): Promise<{
     },
     moduleDData: modD ? { ...modDInputs, thingsToConsider: modD.aiThingsToConsiderJsonb as any } : undefined,
     moduleEData: modE ? { ...modEInputs, thingsToConsider: modE.aiThingsToConsiderJsonb as any } : undefined,
-    moduleFData: modF ? { ...modFInputs, thingsToConsider: modF.aiThingsToConsiderJsonb as any } : undefined,
+    moduleFData: modF
+      ? (() => {
+          const rawStep4 = (modFInputs as any).step4AlignmentData;
+          const redactedStep4 =
+            rawStep4 && !rawStep4.isRevealed && Array.isArray(rawStep4.responses)
+              ? {
+                  ...rawStep4,
+                  responses: rawStep4.responses.map((resp: any) => ({
+                    ...resp,
+                    answers: Object.fromEntries(
+                      Object.entries(resp?.answers || {}).map(([qKey, ans]: [string, any]) => [
+                        qKey,
+                        {
+                          questionKey: ans?.questionKey ?? qKey,
+                          selectedOption: '[LOCKED_UNTIL_REVEAL]',
+                        },
+                      ])
+                    ),
+                  })),
+                }
+              : rawStep4;
+          return {
+            ...modFInputs,
+            ...(redactedStep4 ? { step4AlignmentData: redactedStep4 } : {}),
+            thingsToConsider: modF.aiThingsToConsiderJsonb as any,
+          };
+        })()
+      : undefined,
     moduleGData: modG ? { ...modGInputs, thingsToConsider: modG.aiThingsToConsiderJsonb as any } : undefined,
     moduleHData: modH ? { ...modHInputs, thingsToConsider: modH.aiThingsToConsiderJsonb as any } : undefined,
     moduleIData: modI ? { ...modIInputs, thingsToConsider: modI.aiThingsToConsiderJsonb as any } : undefined,
@@ -1986,5 +1988,123 @@ export async function getCohortStartupMasterDocumentAction(params: {
   } catch (error: any) {
     console.error('[getCohortStartupMasterDocumentAction] Error:', error);
     return { success: false, error: error?.message || 'Failed to load master document.' };
+  }
+}
+
+/**
+ * Resolves (or initializes Board 1 of) a cohort startup's shared Team Business Model Canvas URL
+ * for a verified Cohort Director/Mentor or Super Admin so they can drop 🎓 Mentor sticky notes.
+ */
+export async function openCohortStartupTeamCanvasAction(input: {
+  cohortId: string;
+  planId: string;
+}): Promise<{ ok: boolean; error?: string; canvasUrl?: string }> {
+  try {
+    if (!UUID_REGEX.test(input.cohortId) || !UUID_REGEX.test(input.planId)) {
+      return {
+        ok: false,
+        error: 'Live Team Canvas links are only available for real registered cohort startups.',
+      };
+    }
+
+    await ensureDatabaseSchemaSynced();
+
+    let authorized = false;
+    const adminSession = await requireVerifiedSuperAdminSession();
+    if (adminSession && adminSession.role === 'SUPER_ADMIN') {
+      authorized = true;
+    } else {
+      const activeUser = await getVerifiedActiveFounderFromCookie();
+      if (activeUser) {
+        if (activeUser.role === 'SUPER_ADMIN') {
+          authorized = true;
+        } else {
+          const staffRows = await db
+            .select({ id: cohortStaff.id })
+            .from(cohortStaff)
+            .where(
+              and(
+                eq(cohortStaff.cohortId, input.cohortId),
+                activeUser.emailVerified
+                  ? sql`(${cohortStaff.userId} = ${activeUser.userId} OR LOWER(${cohortStaff.email}) = LOWER(${activeUser.email}))`
+                  : eq(cohortStaff.userId, activeUser.userId)
+              )
+            )
+            .limit(1);
+          if (staffRows.length > 0) {
+            authorized = true;
+          }
+        }
+      }
+    }
+
+    if (!authorized) {
+      return { ok: false, error: 'Cohort staff authorization required.' };
+    }
+
+    const [planRow] = await db
+      .select()
+      .from(startupPlans)
+      .where(eq(startupPlans.id, input.planId))
+      .limit(1);
+
+    if (!planRow) {
+      return { ok: false, error: 'Startup plan not found.' };
+    }
+
+    const [ownerRow] = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, planRow.ownerUserId))
+      .limit(1);
+
+    if (
+      planRow.cohortId !== input.cohortId &&
+      ownerRow?.cohortId !== input.cohortId
+    ) {
+      return {
+        ok: false,
+        error: 'Startup plan does not belong to this cohort.',
+      };
+    }
+
+    const existing = await db
+      .select()
+      .from(bmcBoards)
+      .where(eq(bmcBoards.planId, planRow.id))
+      .orderBy(asc(bmcBoards.createdAt))
+      .limit(1);
+
+    if (existing.length > 0) {
+      return { ok: true, canvasUrl: `/canvas/${existing[0].shareToken}` };
+    }
+
+    const shareToken = crypto.randomBytes(16).toString('base64url');
+    const [created] = await db
+      .insert(bmcBoards)
+      .values({
+        planId: planRow.id,
+        ownerUserId: planRow.ownerUserId,
+        title: 'Board 1: Team Business Model Canvas',
+        shareToken,
+        isLocked: false,
+      })
+      .returning();
+
+    await db.insert(bmcParticipants).values({
+      boardId: created.id,
+      userId: planRow.ownerUserId,
+      displayName: (ownerRow?.name || 'Founder').slice(0, 40),
+      colourKey: 'canary',
+      isOwner: true,
+      isMentor: false,
+    });
+
+    return { ok: true, canvasUrl: `/canvas/${created.shareToken}` };
+  } catch (err: any) {
+    return {
+      ok: false,
+      error: err?.message || 'Could not open Team Canvas.',
+    };
   }
 }

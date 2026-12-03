@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Startup Preflight — Business plan (Focus Canvas)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="shared.js?v=3"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="shared.css" />
+</head>
+<body class="h-screen overflow-hidden bg-white text-slate-900">
+<div class="flex h-full">
+  <nav id="rail"></nav>
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header id="topbar"></header>
+    <div id="view" class="min-h-0 flex-1"></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   STATE
+   ========================================================= */
+const READERS = [
+  { k: 'LEO', n: 'LEO / Enterprise Ireland', s: 'Grant application', ic: 'landmark' },
+  { k: 'IUK', n: 'Innovate UK', s: 'UK only', ic: 'flask-conical', muted: true },
+  { k: 'SUL', n: 'Start Up Loans', s: 'UK only', ic: 'hand-coins', muted: true },
+  { k: 'INV', n: 'Investors', s: 'EII / SEIS / EIS', ic: 'trending-up' },
+  { k: 'BANK', n: 'Bank or partner', s: 'Loan, lease, landlord', ic: 'building' },
+  { k: 'OTHER', n: 'Other', s: 'Accelerator, tender…', ic: 'more-horizontal' },
+];
+const OUTLINES = {
+  LEO: ['Promoter background', 'Product & innovation', 'Market & export', 'Customer evidence', 'Operations & risk', 'Jobs plan', 'Financials & grant ask'],
+  IUK: ['Need or challenge', 'Approach & innovation', 'Team & resources', 'Market & route to market', 'Project plan', 'Risks', 'Impact', 'Value for money', 'Added value'],
+  SUL: ['The business', 'Your market', 'Personal survival budget', '12-month cashflow'],
+  INV: ['Problem', 'Solution', 'Market', 'Traction', 'Team', 'Use of funds', 'Tax relief'],
+  BANK: ['Summary', 'Operations', 'Financials', 'Risks & cover'],
+  OTHER: ['Summary', 'Your sections…'],
+};
+const S = {
+  reader: 'LEO', when: 'Next 30–60 days', tone: 'Evidence-led', readerQ: 0,
+  sec: 3,
+  fixed: [],
+};
+// status: done | draft | editing | empty | blocked
+const SECTIONS = [
+  { n: 'Promoter background', st: 'done', w: 410, max: 500 },
+  { n: 'Product & innovation', st: 'done', w: 466, max: 500 },
+  { n: 'Market & export', st: 'done', w: 388, max: 500 },
+  { n: 'Customer evidence', st: 'editing', w: 312, max: 500 },
+  { n: 'Operations & risk', st: 'draft', w: 140, max: 500 },
+  { n: 'Jobs plan', st: 'empty', w: 0, max: 300 },
+  { n: 'Financials & grant ask', st: 'blocked', w: 0, max: 600, needs: 'Finance' },
+];
+
+/* =========================================================
+   ROUTING
+   ========================================================= */
+const VIEWS = ['reader', 'write', 'audit', 'appendices', 'export'];
+let view = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'write';
+let _bpNav = false;
+if (location.hash !== '#' + view) {
+  try { history.replaceState({ view }, '', '#' + view); } catch (_) { _bpNav = true; location.hash = '#' + view; }
+}
+function goStep(i) {
+  view = VIEWS[i];
+  if (location.hash !== '#' + view) { _bpNav = true; location.hash = '#' + view; }
+  draw();
+}
+window.addEventListener('hashchange', () => {
+  if (_bpNav) { _bpNav = false; return; }
+  const next = location.hash.slice(1);
+  if (VIEWS.includes(next)) { view = next; draw(); }
+});
+function draw() {
+  renderTopbar({
+    title: 'Business plan', current: VIEWS.indexOf(view),
+    steps: [{ label: 'Reader', done: true }, { label: 'Write' }, { label: 'Audit' }, { label: 'Appendices' }, { label: 'Export' }],
+  });
+  $('view').innerHTML = ({ reader: vReader, write: vWrite, audit: vAudit, appendices: vAppendices, export: vExport })[view]();
+  refreshIcons();
+}
+
+/* ---------- 1. READER: who is this plan for? ---------- */
+function vReader() {
+  const H2 = t => `<h2 class="text-[28px] font-semibold leading-tight tracking-tight">${t}</h2>`;
+  const qs = [
+    () => H2('Who will read this plan?') + `<p class="mt-3 text-[15px] text-slate-500">We’ll shape every section for them.</p>
+      <div class="mt-10 grid grid-cols-2 gap-3">
+        ${READERS.map(r => `
+          <button onclick="S.reader='${r.k}'; draw()" class="flex items-center gap-4 rounded-2xl border p-4 text-left ${S.reader === r.k ? 'border-emerald-700 bg-emerald-50' : 'border-line hover:bg-surface'} ${r.muted ? 'opacity-60' : ''}">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${S.reader === r.k ? 'bg-white text-emerald-700' : 'bg-surface text-slate-500'}">${icon(r.ic, 'h-5 w-5')}</span>
+            <span><span class="block text-[15px] font-medium">${r.n}</span><span class="block text-xs text-slate-500">${r.s}</span></span>
+          </button>`).join('')}
+      </div>
+      ${S.reader === 'OTHER' ? `<input placeholder="Who is it for?" class="mt-4 w-full rounded-xl border border-line px-4 py-3 text-[15px] outline-none focus:border-emerald-600" />` : ''}
+      ${helpChips('A LEO assessor and an angel investor look for completely different things.', 'LEO wants jobs and evidence. Investors want growth and a big market.')}`,
+    () => H2('When are you submitting?') + `<p class="mt-3 text-[15px] text-slate-500">We’ll warn you about anything slow to get.</p>
+      <div class="mt-10 flex flex-wrap gap-2">${pillGroup(['This month', 'Next 30–60 days', 'Next quarter', 'No date yet', 'Other'], S.when, 'setWhen', false)}</div>
+      <div class="mt-8 flex items-center gap-3 rounded-2xl border border-line p-4 text-sm">
+        ${icon('calendar', 'h-5 w-5 text-slate-400')}<span class="flex-1">LEO Galway · next committee</span><span class="num font-medium">12 Dec</span>
+      </div>
+      ${helpChips('Tax clearance and supplier quotes can take 2–3 weeks.')}`,
+    () => H2('How should it sound?') + `<p class="mt-3 text-[15px] text-slate-500">We picked one for your reader.</p>
+      <div class="mt-10 space-y-2">
+        ${[['Evidence-led', 'Facts first. No hype.'], ['Careful', 'Shows you can repay.'], ['Ambitious', 'Growth and big markets.'], ['Plain English', 'Short and direct.'], ['Other', 'Describe your own.']].map(([t, d]) => `
+          <button onclick="S.tone='${t}'; draw()" class="flex w-full items-center justify-between rounded-2xl border p-4 text-left ${S.tone === t ? 'border-emerald-700 bg-emerald-50' : 'border-line hover:bg-surface'}">
+            <span><span class="text-[15px] font-medium">${t}</span><span class="ml-3 text-sm text-slate-500">${d}</span></span>
+            ${t === 'Evidence-led' ? '<span class="text-xs text-emerald-700">Suggested</span>' : ''}
+          </button>`).join('')}
+      </div>`,
+  ];
+  const last = S.readerQ === qs.length - 1;
+  const outline = OUTLINES[S.reader];
+  return `
+  <div class="grid h-full grid-cols-2">
+    <div class="flex flex-col overflow-y-auto px-14 pb-20 pt-12 scroll-thin">
+      <div class="mb-8 text-sm text-slate-500"><span class="num">${S.readerQ + 1}</span> of <span class="num">${qs.length}</span></div>
+      <div class="q flex-1">${qs[S.readerQ]()}</div>
+      <div class="mt-10 flex items-center justify-between">
+        <button onclick="S.readerQ=Math.max(0,S.readerQ-1); draw()" class="${S.readerQ ? '' : 'invisible'} flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium text-slate-600 hover:bg-surface">${icon('arrow-left')} Back</button>
+        <button onclick="${last ? 'goStep(1)' : 'S.readerQ++; draw()'}" class="flex items-center gap-2 rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-800">${last ? 'Start writing ' + icon('arrow-right') : 'Next ' + icon('arrow-right')}</button>
+      </div>
+    </div>
+    <aside class="overflow-y-auto border-l border-line bg-surface px-10 pb-20 pt-12 scroll-thin">
+      <div class="text-sm text-slate-500">Your plan will have</div>
+      <div class="mt-1 text-2xl font-semibold"><span class="num">${outline.length}</span> sections</div>
+      <div class="mx-auto mt-8 max-w-md rounded-2xl border border-line bg-white p-8">
+        <div class="doc text-xl font-semibold">Kiln &amp; Co. Ceramics Studio</div>
+        <div class="mt-1 text-sm text-slate-500">${READERS.find(r => r.k === S.reader).n}</div>
+        <div class="mt-6 space-y-3">
+          ${outline.map((o, i) => `<div class="doc flex items-baseline gap-3 text-[15px]"><span class="num text-xs text-slate-400">${i + 1}</span><span class="flex-1 border-b border-dotted border-slate-200 pb-1">${o}</span></div>`).join('')}
+        </div>
+        <div class="mt-6 text-xs text-slate-400">+ Appendices A–F</div>
+      </div>
+    </aside>
+  </div>`;
+}
+function setWhen(w) { S.when = w; draw(); }
+
+/* ---------- 2. WRITE: outline · document · sources ---------- */
+const stIcon = st => ({
+  done: icon('check-circle-2', 'h-4 w-4 text-emerald-700'),
+  editing: '<span class="flex h-4 w-4 items-center justify-center"><span class="h-2.5 w-2.5 rounded-full bg-slate-900"></span></span>',
+  draft: icon('circle-dashed', 'h-4 w-4 text-slate-400'),
+  empty: icon('circle', 'h-4 w-4 text-slate-300'),
+  blocked: icon('lock', 'h-4 w-4 text-slate-300'),
+})[st];
+
+function docBody(i) {
+  if (i === 3) return `
+    <p>Between October and November 2026 we surveyed <span class="chip" title="From Surveys">37 people</span> in Galway and held <span class="chip" title="From Interviews">8 interviews</span>. Respondents came from WhatsApp groups, in-person conversations at the Saturday market, and LinkedIn — <span class="chip">29 of 37</span> had no prior connection to the founder.</p>
+    <p><span class="chip">68%</span> already pay for craft or pottery classes, typically <span class="chip">€35</span> per session. The main barrier is availability, not price: <span class="chip">54%</span> said classes are booked out or only run in fixed weekend blocks.</p>
+    <div class="my-6 rounded-xl border border-slate-200 bg-slate-50 p-5 font-sans">
+      <div class="flex items-center justify-between text-xs text-slate-500"><span>Paid for last class · n=37</span><span class="flex items-center gap-1">${icon('link', 'h-3 w-3')} Live from Surveys</span></div>
+      <div class="mt-4 flex h-24 items-end gap-3">
+        ${[['<€20', 5], ['€20–40', 19], ['€40–60', 10], ['>€60', 3]].map(([l, v], k) => `<div class="flex flex-1 flex-col items-center gap-1.5"><div class="w-full rounded-t ${k === 1 ? 'bg-emerald-700' : 'bg-slate-300'}" style="height:${v / 19 * 80}px"></div><span class="num text-[11px] text-slate-500">${l}</span></div>`).join('')}
+      </div>
+    </div>
+    <p>Two interviewees asked to pre-book the opening workshop, and one HR manager introduced us to colleagues planning team events — early evidence of demand beyond individual hobbyists.</p>
+    <p class="text-slate-300">Add a sentence on what you’ll do with the 112 waitlist sign-ups…</p>`;
+  if (i < 3) return `<p>${SECTIONS[i].n} is written. <span class="chip">${SECTIONS[i].w} words</span></p><p class="text-slate-400">Open this section to edit it.</p>`;
+  if (i === 6) return '';
+  return '';
+}
+function vWrite() {
+  const sec = SECTIONS[S.sec];
+  const empty = sec.st === 'empty' || sec.st === 'blocked';
+  return `
+  <div class="grid h-full" style="grid-template-columns: 260px 1fr 340px">
+    <!-- outline -->
+    <div class="overflow-y-auto border-r border-line p-4 pb-20 scroll-thin">
+      <div class="mb-3 flex items-center justify-between px-2"><span class="text-sm font-medium">Sections</span><span class="num text-xs text-slate-500">4/7</span></div>
+      <div class="space-y-0.5">
+        ${SECTIONS.map((s, i) => `
+          <button onclick="S.sec=${i}; draw()" class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm ${i === S.sec ? 'bg-emerald-50 font-medium text-slate-900' : 'text-slate-700 hover:bg-surface'}">
+            ${stIcon(s.st)}<span class="flex-1 truncate">${s.n}</span>
+          </button>`).join('')}
+      </div>
+      <div class="mt-6 border-t border-line pt-4">
+        <button onclick="goStep(3)" class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-slate-700 hover:bg-surface">${icon('paperclip', 'h-4 w-4 text-slate-400')}<span class="flex-1">Appendices</span><span class="num text-xs text-slate-500">3/6</span></button>
+      </div>
+    </div>
+
+    <!-- document -->
+    <div class="overflow-y-auto bg-surface px-10 pb-24 pt-8 scroll-thin">
+      <div class="mx-auto max-w-[720px]">
+        <div class="mb-4 flex items-center justify-between">
+          <div class="flex items-center gap-1 rounded-xl border border-line bg-white p-1 text-sm">
+            <button onclick="toast('Drafted from your answers')" class="flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium text-slate-800 hover:bg-surface">${icon('file-check-2', 'h-4 w-4 text-emerald-700')} Draft from my answers</button>
+            <span class="h-5 w-px bg-line"></span>
+            <button class="rounded-lg px-3 py-1.5 text-slate-600 hover:bg-surface">Shorter</button>
+            <button class="rounded-lg px-3 py-1.5 text-slate-600 hover:bg-surface">Plainer</button>
+          </div>
+          ${sec.max ? `<div class="flex items-center gap-2 text-xs text-slate-500"><div class="h-1.5 w-24 rounded-full bg-line"><div class="h-1.5 rounded-full bg-emerald-700" style="width:${sec.w / sec.max * 100}%"></div></div><span class="num">${sec.w} / ${sec.max}</span></div>` : ''}
+        </div>
+
+        <article class="min-h-[640px] rounded-2xl border border-line bg-white px-14 py-12">
+          <div class="num text-xs text-slate-400">Section ${S.sec + 1}</div>
+          <h1 class="doc mt-1 text-[28px] font-semibold tracking-tight">${sec.n}</h1>
+          ${empty ? `
+            <div class="mt-16 flex flex-col items-center text-center font-sans">
+              <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-surface">${icon(sec.st === 'blocked' ? 'lock' : 'file-text', 'h-6 w-6 text-slate-400')}</div>
+              ${sec.st === 'blocked'
+                ? `<div class="mt-5 text-lg font-semibold">Finish Finance first</div><div class="mt-1 text-sm text-slate-500">This section uses your 3-year numbers.</div>
+                   <button class="mt-6 rounded-xl border border-line px-5 py-2.5 text-sm font-medium hover:bg-surface">Go to Finance</button>`
+                : `<div class="mt-5 text-lg font-semibold">Nothing here yet</div><div class="mt-1 text-sm text-slate-500">We have enough from Team to write a first draft.</div>
+                   <button onclick="toast('Drafted from Team')" class="mt-6 flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white">${icon('file-check-2')} Draft from my answers</button>`}
+            </div>` : `<div contenteditable="true" class="doc mt-6 space-y-4 text-[17px] leading-[1.75] text-slate-800">${docBody(S.sec) || '<p class="text-slate-400">Start writing…</p>'}</div>`}
+        </article>
+      </div>
+    </div>
+
+    <!-- sources -->
+    <aside class="overflow-y-auto border-l border-line px-6 pb-20 pt-8 scroll-thin">
+      <div class="text-sm font-medium">Built from</div>
+      <div class="mt-4 space-y-2">
+        ${[['message-square', 'Surveys', '37 answers', 'survey.html#results', false], ['mic', 'Interviews', '8 chats', 'survey.html#interviews', false], ['trending-up', 'Pricing', '€35 typical spend', 'pricing.html', true], ['compass', 'Market', 'Customer profile', '#', false]].map(([ic, n, d, h, stale]) => `
+          <a href="${h}" class="flex items-center gap-3 rounded-xl border ${stale ? 'border-amber-200 bg-amber-50' : 'border-line'} p-3 hover:bg-surface">
+            ${icon(ic, 'h-4 w-4 ' + (stale ? 'text-amber-700' : 'text-slate-400'))}
+            <span class="flex-1"><span class="block text-sm font-medium">${n}</span><span class="block text-xs ${stale ? 'text-amber-800' : 'text-slate-500'}">${stale ? 'Changed since written' : d}</span></span>
+            ${stale ? `<span class="text-xs font-medium text-amber-800">Refresh</span>` : icon('check', 'h-4 w-4 text-emerald-700')}
+          </a>`).join('')}
+      </div>
+
+      <div class="mt-8 text-sm font-medium">What LEO looks for</div>
+      <div class="mt-4 space-y-3 text-sm">
+        ${[['How many people you asked', true], ['Proof they’ll pay', true], ['People who aren’t friends', true], ['A clear next step', false]].map(([t, ok]) => `
+          <div class="flex items-center gap-3">${ok ? icon('check-circle-2', 'h-4 w-4 text-emerald-700') : icon('circle', 'h-4 w-4 text-slate-300')}<span class="${ok ? 'text-slate-700' : 'text-slate-900 font-medium'}">${t}</span></div>`).join('')}
+      </div>
+
+      <div class="mt-8 rounded-2xl bg-surface p-4">
+        <div class="flex items-center gap-2 text-sm font-medium">${icon('message-circle', 'h-4 w-4 text-slate-500')} Ask about this section</div>
+        <input placeholder="e.g. Is 37 answers enough?" class="mt-3 w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm outline-none focus:border-emerald-600" />
+      </div>
+    </aside>
+  </div>`;
+}
+
+/* ---------- 3. AUDIT ---------- */
+const ISSUES = [
+  { k: 'clash', t: 'Jobs plan says 3 hires in year 1. Team says 2.', where: 'Jobs plan · Team' },
+  { k: 'clash', t: 'Breakeven is month 15 in Pricing but month 12 in Operations.', where: 'Operations · Pricing' },
+  { k: 'missing', t: 'No tax clearance certificate.', where: 'Appendix E' },
+  { k: 'missing', t: 'Only 2 of 3 quotes for the kiln.', where: 'Appendix B' },
+  { k: 'missing', t: 'Financials need your 3-year numbers.', where: 'Finance' },
+];
+function vAudit() {
+  const open = ISSUES.filter((_, i) => !S.fixed.includes(i));
+  const score = 72 + S.fixed.length * 5;
+  const group = (k, title, ic, tone) => {
+    const rows = ISSUES.map((x, i) => ({ ...x, i })).filter(x => x.k === k);
+    return `<div class="mt-8">
+      <div class="mb-3 flex items-center gap-2 text-sm font-medium ${tone}">${icon(ic, 'h-4 w-4')} ${title}</div>
+      <div class="divide-y divide-line rounded-2xl border border-line bg-white">
+        ${rows.map(x => S.fixed.includes(x.i)
+          ? `<div class="flex items-center gap-4 px-5 py-4 text-sm text-slate-400">${icon('check', 'h-4 w-4 text-emerald-600')}<span class="flex-1 line-through">${x.t}</span></div>`
+          : `<div class="flex items-center gap-4 px-5 py-4">
+              <span class="flex-1"><span class="block text-[15px]">${x.t}</span><span class="block text-xs text-slate-500">${x.where}</span></span>
+              <button onclick="S.fixed.push(${x.i}); draw(); toast('Fixed')" class="rounded-xl border border-line px-4 py-2 text-sm font-medium hover:bg-surface">Fix</button>
+            </div>`).join('')}
+      </div></div>`;
+  };
+  return `
+  <div class="h-full overflow-y-auto bg-surface scroll-thin">
+    <div class="mx-auto max-w-4xl px-10 pb-24 pt-10">
+      <div class="flex items-center gap-10 rounded-2xl bg-white p-8">
+        ${bigRing(score, 'out of 100', 140).replace(score + '%', score)}
+        <div class="flex-1">
+          <div class="text-sm text-slate-500">Pre-flight audit · LEO</div>
+          <h2 class="mt-1 text-[28px] font-semibold leading-tight tracking-tight">${open.length ? `<span class="num">${open.length}</span> things to fix before you submit` : 'Ready to submit'}</h2>
+          <div class="mt-4 flex gap-6 text-sm">
+            <span class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-red-500"></span><span class="num">${open.filter(x => x.k === 'clash').length}</span> don’t match</span>
+            <span class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-amber-500"></span><span class="num">${open.filter(x => x.k === 'missing').length}</span> missing</span>
+            <span class="flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-emerald-600"></span><span class="num">${9 + S.fixed.length}</span> strong</span>
+          </div>
+        </div>
+        <button onclick="toast('Audit re-run')" class="flex items-center gap-2 self-start rounded-xl border border-line px-4 py-2.5 text-sm font-medium hover:bg-surface">${icon('rotate-cw')} Re-run</button>
+      </div>
+      ${group('clash', 'Numbers that don’t match', 'git-compare', 'text-red-700')}
+      ${group('missing', 'Missing', 'circle-dashed', 'text-amber-700')}
+      <details class="mt-8">
+        <summary class="flex cursor-pointer list-none items-center gap-2 text-sm font-medium text-emerald-800">${icon('check-circle-2', 'h-4 w-4')} <span class="num">9</span> things look strong</summary>
+        <div class="mt-3 divide-y divide-line rounded-2xl border border-line bg-white text-sm text-slate-600">
+          ${['Customer evidence from 37 people', 'Clear price and margin', 'Founder track record', 'Export potential shown', 'Risks have owners'].map(t => `<div class="flex items-center gap-3 px-5 py-3">${icon('check', 'h-4 w-4 text-emerald-600')}${t}</div>`).join('')}
+        </div>
+      </details>
+    </div>
+  </div>`;
+}
+
+/* ---------- 4. APPENDICES ---------- */
+function vAppendices() {
+  const A = [
+    ['A', 'Financial projections', 'line-chart', 'wait', 'Waiting on Finance'],
+    ['B', 'Supplier quotes', 'receipt', 'part', '2 of 3'],
+    ['C', 'Founder CVs', 'user', 'ok', '2 attached'],
+    ['D', 'Survey evidence', 'message-square', 'ok', 'Auto · 37 answers'],
+    ['E', 'Tax clearance', 'shield-check', 'missing', 'Missing'],
+    ['F', 'Company registration', 'building-2', 'ok', 'CRO certificate'],
+  ];
+  return `
+  <div class="h-full overflow-y-auto bg-surface scroll-thin">
+    <div class="mx-auto max-w-5xl px-10 pb-24 pt-10">
+      <div class="text-sm text-slate-500">Appendices</div>
+      <h2 class="mt-1 text-[28px] font-semibold tracking-tight"><span class="num">3</span> of <span class="num">6</span> ready</h2>
+      <div class="mt-8 grid grid-cols-3 gap-4">
+        ${A.map(([l, n, ic, st, d]) => `
+          <div class="flex flex-col rounded-2xl border ${st === 'missing' ? 'border-dashed border-slate-300' : 'border-line'} bg-white p-6">
+            <div class="flex items-center justify-between">
+              <span class="flex h-10 w-10 items-center justify-center rounded-xl ${st === 'ok' ? 'bg-emerald-50 text-emerald-700' : 'bg-surface text-slate-400'}">${icon(ic, 'h-5 w-5')}</span>
+              <span class="num text-sm text-slate-400">${l}</span>
+            </div>
+            <div class="mt-5 text-[15px] font-medium">${n}</div>
+            <div class="mt-1 flex items-center gap-1.5 text-sm ${st === 'ok' ? 'text-emerald-700' : st === 'missing' ? 'text-amber-700' : 'text-slate-500'}">
+              ${st === 'ok' ? icon('check', 'h-3.5 w-3.5') : ''}${d}
+            </div>
+            <div class="mt-6 flex-1"></div>
+            ${st === 'ok' ? `<button class="rounded-xl border border-line py-2.5 text-sm font-medium text-slate-700 hover:bg-surface">View</button>` :
+              st === 'missing' ? `<button onclick="toast('Upload dialog')" class="flex items-center justify-center gap-2 rounded-xl bg-slate-900 py-2.5 text-sm font-medium text-white">${icon('upload', 'h-4 w-4')} Upload</button>` :
+              st === 'part' ? `<button onclick="toast('Quote request sent to 3 suppliers')" class="flex items-center justify-center gap-2 rounded-xl bg-emerald-700 py-2.5 text-sm font-medium text-white">${icon('send', 'h-4 w-4')} Get a 3rd quote</button>` :
+              `<a href="#" class="rounded-xl border border-line py-2.5 text-center text-sm font-medium text-slate-700 hover:bg-surface">Go to Finance</a>`}
+          </div>`).join('')}
+      </div>
+      <div class="mt-6 flex items-center gap-3 rounded-2xl border border-line bg-white p-5 text-sm text-slate-600">
+        ${icon('info', 'h-4 w-4 text-slate-400')} Tax clearance usually takes <span class="num font-medium text-slate-900">5–10</span> working days. Your committee date is <span class="num font-medium text-slate-900">12 Dec</span>.
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- 5. EXPORT ---------- */
+function vExport() {
+  return `
+  <div class="grid h-full grid-cols-2">
+    <div class="flex items-start justify-center overflow-y-auto bg-surface px-10 pb-24 pt-10 scroll-thin">
+      <div class="aspect-[1/1.414] w-full max-w-[460px] rounded-lg border border-line bg-white p-12 shadow-sm">
+        <div class="flex h-full flex-col">
+          <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-900 text-xs font-bold text-white">K</div>
+          <div class="mt-auto">
+            <div class="text-xs uppercase tracking-widest text-slate-400">Business plan</div>
+            <div class="doc mt-3 text-[32px] font-semibold leading-tight">Kiln &amp; Co.<br/>Ceramics Studio</div>
+            <div class="doc mt-4 text-[15px] italic text-slate-600">Priming Grant application · LEO Galway</div>
+          </div>
+          <div class="mt-auto flex justify-between border-t border-slate-200 pt-4 text-xs text-slate-500">
+            <span>Aoife Brennan, Founder</span><span class="num">December 2026</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="overflow-y-auto px-14 pb-24 pt-12 scroll-thin">
+      <h2 class="text-[28px] font-semibold leading-tight tracking-tight">Almost ready to send</h2>
+      <p class="mt-3 text-[15px] text-slate-500">You can export now and update later.</p>
+      <div class="mt-10 divide-y divide-line rounded-2xl border border-line">
+        ${[['Sections', '4 / 7', false, 1], ['Audit score', '72', false, 2], ['Appendices', '3 / 6', false, 3]].map(([l, v, ok, s]) => `
+          <button onclick="goStep(${s})" class="flex w-full items-center justify-between px-5 py-4 text-left hover:bg-surface">
+            <span class="flex items-center gap-3 text-[15px]">${icon('circle-dashed', 'h-4 w-4 text-amber-600')}${l}</span>
+            <span class="flex items-center gap-2"><span class="num text-[15px] font-medium">${v}</span>${icon('chevron-right', 'h-4 w-4 text-slate-300')}</span>
+          </button>`).join('')}
+      </div>
+      <div class="mt-10 text-sm font-medium text-slate-700">Format</div>
+      <div class="mt-3 grid grid-cols-3 gap-3">
+        ${[['file-text', 'PDF', true], ['file-type', 'Word', false], ['landmark', 'LEO form', false]].map(([ic, l, on]) => `
+          <button onclick="this.parentElement.querySelectorAll('button').forEach(b=>b.className=b.className.replace('border-emerald-700 bg-emerald-50','border-line')); this.className=this.className.replace('border-line','border-emerald-700 bg-emerald-50')" class="flex flex-col items-center gap-2 rounded-2xl border ${on ? 'border-emerald-700 bg-emerald-50' : 'border-line'} p-5 text-sm">${icon(ic, 'h-5 w-5 text-slate-600')}${l}</button>`).join('')}
+      </div>
+      <button onclick="toast('Downloading Kiln-and-Co-Business-Plan.pdf')" class="mt-8 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 py-4 text-[15px] font-semibold text-white hover:bg-emerald-800">${icon('download')} Download plan</button>
+      <button onclick="toast('Read-only link copied')" class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-line py-3.5 text-sm font-medium text-slate-700 hover:bg-surface">${icon('share-2')} Share with a mentor</button>
+    </div>
+  </div>`;
+}
+
+/* ========================================================= */
+renderRail('L');
+renderDemoNav('business-plan.html');
+document.addEventListener('DOMContentLoaded', () => { draw(); refreshIcons(); });
+</script>
+</body>
+</html>

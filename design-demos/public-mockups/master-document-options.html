@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Master Document — 5 Design Options</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: '#F6F7F6',
+            line: '#E8EAE8',
+            emerald: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              200: '#A7F3D0',
+              600: '#059669',
+              700: '#047857',
+              800: '#065F46',
+              900: '#064E3B',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background: #F6F7F6; color: #0F172A; }
+    .num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .doc { font-family: 'Newsreader', Georgia, serif; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Top Option Switcher Bar -->
+  <header class="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div>
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">
+          Focus Canvas · Master Document
+        </div>
+        <h1 class="text-sm font-semibold text-slate-900">
+          5 Interactive Design Options — Click each tab to compare
+        </h1>
+      </div>
+      <div id="option-tabs" class="flex flex-wrap gap-1.5">
+        <button data-opt="1" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-slate-900 text-white">
+          1 · Editorial Book
+        </button>
+        <button data-opt="2" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          2 · Split Studio
+        </button>
+        <button data-opt="3" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          3 · Clean Reader + Rail
+        </button>
+        <button data-opt="4" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          4 · Chapter Cards Dossier
+        </button>
+        <button data-opt="5" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          5 · Story / Fact / Export Tabs
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white px-5 py-3.5 text-xs">
+      <div>
+        <span id="opt-title" class="font-semibold text-slate-900"></span>
+        <span id="opt-desc" class="ml-2 text-slate-500"></span>
+      </div>
+      <span class="rounded-full bg-emerald-50 px-2.5 py-1 font-medium text-emerald-800">
+        Interactive mockup — click chapters, modes &amp; toggles
+      </span>
+    </div>
+
+    <div id="canvas-root" class="overflow-hidden rounded-3xl border border-line bg-white shadow-sm"></div>
+  </main>
+
+  <script>
+    const state = {
+      activeOpt: 1,
+      selectedChapId: 'ch-d',
+      opt2ViewMode: 'story',
+      opt3OpenFacts: { 'ch-d': true },
+      opt4ReadingFull: false,
+      opt5SubTab: 'story',
+      exportSelected: {
+        'ch-a': true,
+        'ch-b': true,
+        'ch-c': true,
+        'ch-d': true,
+        'ch-e': true,
+        'ch-h': true,
+      },
+      chapters: [
+        {
+          id: 'ch-a',
+          num: '01',
+          mod: 'Idea',
+          title: 'Concept & Vision',
+          synced: true,
+          stat: 'Ireland (EUR)',
+          story: 'RotaFlow solves manual weekly shift-planning for independent Irish care homes. Managers currently lose 6+ hours every week reconciling WhatsApp swap requests, agency cover, and statutory staffing ratios in spreadsheets.',
+          facts: [
+            ['Business model', 'B2B SaaS · Focused web + mobile companion'],
+            ['Core problem', '6+ hrs/wk lost to manual rotas & last-minute shift swaps'],
+            ['HQ & currency', 'Ireland (EUR) · Target markets: IE, UK'],
+          ],
+        },
+        {
+          id: 'ch-b',
+          num: '02',
+          mod: 'Market',
+          title: 'Market & Competitive Edge',
+          synced: true,
+          stat: '450 IE homes',
+          story: 'Our beachhead focuses on 450 private nursing and residential care homes across Ireland with 25–90 staff. Legacy HR suites are overpriced and built for enterprise hospitals, leaving smaller homes reliant on Excel.',
+          facts: [
+            ['Beachhead segment', 'Private care homes (25–90 staff) in Ireland'],
+            ['Year 1–2 target', '45 paying homes · €189k ARR potential'],
+            ['Unfair edge', 'Built-in HIQA staffing ratio alerts & 1-tap staff swaps'],
+          ],
+        },
+        {
+          id: 'ch-c',
+          num: '03',
+          mod: 'Surveys',
+          title: 'Customer Validation Proof',
+          synced: true,
+          stat: '34 responses · 14 waitlist',
+          story: 'Across 34 survey responses and 8 in-depth interviews with care-home directors, 82% rated last-minute cover gaps as a 4/5 or 5/5 weekly pain. Fourteen directors joined the founding pilot waitlist.',
+          facts: [
+            ['Survey responses', '34 verified care-home managers'],
+            ['Waitlist leads', '14 pilot signups ready for Phase 1'],
+            ['1-on-1 interviews', '8 interviews · Avg pain score 4.4 / 5'],
+          ],
+        },
+        {
+          id: 'ch-d',
+          num: '04',
+          mod: 'Product',
+          title: 'Product, Build & Work Plan',
+          synced: true,
+          stat: '€9,050 build · 4 WPs',
+          story: 'RotaFlow launches in two disciplined phases: Phase 1 delivers core rota building, staff swap alerts, and compliance checks inside 3 months, while Phase 2 adds payroll CSV exports and multi-site permissions. Commodity login, hosting, and billing are rented to protect cash.',
+          facts: [
+            ['Phase 1 launch scope', '5 core parts · Phase 2: 3 parts · Phase 3+: 2 parked'],
+            ['Channels & margin', 'Own website (75%) + B2B invoice (25%) · €97.80 kept / €100'],
+            ['Build & setup cost', '€9,050 upfront build/buy · €145/mo rented tools'],
+            ['Work plan', '4 Work Packages (WP1–WP4) · Launch in 4 months'],
+          ],
+        },
+        {
+          id: 'ch-e',
+          num: '05',
+          mod: 'Operations',
+          title: 'Operations, Team & Launchpad',
+          synced: false,
+          stat: 'In progress',
+          story: 'Operational workflows, GDPR data-processing agreements, and statutory startup insurance are being finalised ahead of pilot onboarding.',
+          facts: [
+            ['Status', 'Not yet completed in Operations'],
+            ['Next action', 'Complete Premises, Risk Register & Compliance'],
+          ],
+        },
+        {
+          id: 'ch-h',
+          num: '06',
+          mod: 'Pricing',
+          title: 'Pricing, Breakeven & Financials',
+          synced: true,
+          stat: '€349/mo · Breakeven 14 homes',
+          story: 'At €349/month per care home (with €97.80 net kept per €100 collected), RotaFlow reaches monthly operating breakeven at 14 paying homes — well within the 45-home Year 1–2 beachhead target.',
+          facts: [
+            ['Headline price', '€349 / month per care home'],
+            ['Net kept per €100', '€97.80 (2.2% blended channel fee)'],
+            ['Breakeven volume', '14 paying homes'],
+          ],
+        },
+      ],
+    };
+
+    const META = {
+      1: [
+        'Option 1 · Editorial Book Canvas',
+        'Calm left-hand Table of Contents with sync status dots + clean serif paper document on the right. Effortless to read and export.',
+      ],
+      2: [
+        'Option 2 · Split Studio (Matches Scope & Build/Buy)',
+        'Left side for chapter controls, Story vs. Facts toggle & quick jump to modules; right side is the always-live formatted Master Document.',
+      ],
+      3: [
+        'Option 3 · Clean Continuous Reader + Right Scroll-Spy Rail',
+        'Notion/Stripe Docs reading experience: single centered editorial document with collapsible "Verified source data" drawers under each chapter.',
+      ],
+      4: [
+        'Option 4 · Chapter Cards Dossier → Focused Reader',
+        'Executive cover & chapter summary grid showing live stats at a glance — click any chapter to read/edit, or switch to Full Document mode.',
+      ],
+      5: [
+        'Option 5 · Dual-Mode Executive Dossier (Story | Fact Sheet | Export)',
+        'Clean 3-tab top switcher: full narrative Story Mode, pure tabular Fact Sheet (zero fluff), and a selective Export & Share builder.',
+      ],
+    };
+
+    function syncedCount() {
+      return state.chapters.filter((c) => c.synced).length;
+    }
+
+    /* ================= OPTION 1 ================= */
+    function renderOption1() {
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-[260px_1fr]">
+          <!-- Left Sticky TOC -->
+          <aside class="border-b border-line bg-white p-5 lg:border-b-0 lg:border-r">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              Master Document
+            </div>
+            <div class="mt-1 text-base font-semibold text-slate-900">RotaFlow</div>
+            <div class="num mt-1 text-xs text-emerald-800">
+              ${syncedCount()} of ${state.chapters.length} chapters synced
+            </div>
+
+            <nav class="mt-5 space-y-1">
+              ${state.chapters.map((c) => {
+                const active = c.id === state.selectedChapId;
+                return `
+                  <button onclick="state.selectedChapId='${c.id}'; render()" class="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs transition ${active ? 'bg-emerald-50 font-semibold text-emerald-950' : 'text-slate-600 hover:bg-surface'}">
+                    <span class="flex items-center gap-2 truncate">
+                      <span class="h-1.5 w-1.5 shrink-0 rounded-full ${c.synced ? 'bg-emerald-600' : 'bg-slate-300'}"></span>
+                      <span class="num text-[10px] text-slate-400">${c.num}</span>
+                      <span class="truncate">${c.title}</span>
+                    </span>
+                  </button>
+                `;
+              }).join('')}
+            </nav>
+
+            <div class="mt-6 space-y-2 border-t border-line pt-5">
+              <button class="w-full rounded-xl bg-emerald-700 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800">
+                Weave story with AI
+              </button>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button class="rounded-xl border border-line bg-white py-2 text-xs font-medium text-slate-700 hover:bg-surface">Print / PDF</button>
+                <button class="rounded-xl border border-line bg-white py-2 text-xs font-medium text-slate-700 hover:bg-surface">Export HTML</button>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Right Editorial Paper -->
+          <div class="bg-surface p-6 sm:p-10">
+            <article class="mx-auto max-w-[720px] rounded-2xl border border-line bg-white px-8 py-10 sm:px-12 sm:py-12">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-6">
+                <div>
+                  <div class="text-xs font-medium uppercase tracking-wider text-emerald-800">Living Master Document</div>
+                  <h2 class="doc mt-1.5 text-3xl font-semibold text-slate-900">RotaFlow — Commercial Dossier</h2>
+                  <p class="mt-1 text-xs text-slate-500">Prepared by Thomas Walsh · Ireland (EUR) · Synced live from workspace</p>
+                </div>
+                <span class="num rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">${syncedCount()}/${state.chapters.length} synced</span>
+              </div>
+
+              <div class="divide-y divide-slate-100">
+                ${state.chapters.map((c) => `
+                  <section class="py-7 ${c.id === state.selectedChapId ? 'bg-emerald-50/20 -mx-4 px-4 rounded-xl' : ''}">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2">
+                        <span class="num text-xs font-semibold text-emerald-800">${c.num}</span>
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500">${c.title}</h3>
+                      </div>
+                      <button class="text-[11px] font-medium text-emerald-800 hover:underline">Edit in ${c.mod} →</button>
+                    </div>
+                    <p class="doc mt-3 text-[17px] leading-relaxed text-slate-800">${c.story}</p>
+                    <div class="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      ${c.facts.map(([k, v]) => `
+                        <div class="rounded-xl bg-surface/80 px-3.5 py-2.5 text-xs">
+                          <div class="text-[11px] text-slate-400">${k}</div>
+                          <div class="mt-0.5 font-medium text-slate-800">${v}</div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </section>
+                `).join('')}
+              </div>
+            </article>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ================= OPTION 2 ================= */
+    function renderOption2() {
+      const ch = state.chapters.find((c) => c.id === state.selectedChapId) || state.chapters[0];
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-[400px_1fr]">
+          <!-- Left: Controls & Chapter Editor -->
+          <div class="border-b border-line bg-white p-6 sm:p-8 lg:border-b-0 lg:border-r">
+            <div class="text-xs font-medium text-slate-500">Master document studio</div>
+            <h2 class="mt-1 text-2xl font-semibold tracking-tight text-slate-900">Your living dossier</h2>
+            <p class="mt-1 text-xs text-slate-500">Every chapter stays synced to its module — weave the narrative or jump back to edit any section.</p>
+
+            <div class="mt-5 flex rounded-xl bg-surface p-1 text-xs">
+              <button onclick="state.opt2ViewMode='story'; render()" class="flex-1 rounded-lg py-1.5 font-semibold ${state.opt2ViewMode==='story' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500'}">Woven Story</button>
+              <button onclick="state.opt2ViewMode='facts'; render()" class="flex-1 rounded-lg py-1.5 font-semibold ${state.opt2ViewMode==='facts' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500'}">Verified Facts Only</button>
+            </div>
+
+            <div class="mt-5 divide-y divide-line rounded-2xl border border-line">
+              ${state.chapters.map((c) => {
+                const active = c.id === ch.id;
+                return `
+                  <button onclick="state.selectedChapId='${c.id}'; render()" class="flex w-full items-center justify-between px-4 py-3 text-left transition ${active ? 'bg-emerald-50/70' : 'hover:bg-surface/60'}">
+                    <div>
+                      <div class="flex items-center gap-2 text-xs font-semibold text-slate-900">
+                        <span class="h-2 w-2 rounded-full ${c.synced ? 'bg-emerald-600' : 'bg-slate-300'}"></span>
+                        ${c.title}
+                      </div>
+                      <div class="num mt-0.5 pl-4 text-[11px] text-slate-500">${c.stat}</div>
+                    </div>
+                    <span class="text-xs text-slate-400">→</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="mt-5 space-y-2">
+              <button class="w-full rounded-xl bg-emerald-700 py-3 text-xs font-semibold text-white hover:bg-emerald-800">Weave full story with AI</button>
+              <div class="grid grid-cols-3 gap-2">
+                <button class="rounded-xl border border-line py-2 text-xs font-medium text-slate-700 hover:bg-surface">PDF</button>
+                <button class="rounded-xl border border-line py-2 text-xs font-medium text-slate-700 hover:bg-surface">HTML</button>
+                <button class="rounded-xl border border-line py-2 text-xs font-medium text-slate-700 hover:bg-surface">Copy MD</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Live Document Preview -->
+          <div class="bg-surface p-6 sm:p-10">
+            <article class="mx-auto max-w-[660px] rounded-2xl border border-line bg-white px-8 py-9 sm:px-11">
+              <div class="flex items-center justify-between text-xs text-slate-400">
+                <span>Selected chapter · ${ch.num}</span>
+                <button class="font-semibold text-emerald-800 hover:underline">Open ${ch.mod} module →</button>
+              </div>
+              <h3 class="doc mt-2 text-2xl font-semibold text-slate-900">${ch.title}</h3>
+              ${state.opt2ViewMode === 'story' ? `
+                <p class="doc mt-4 text-[17px] leading-relaxed text-slate-800">${ch.story}</p>
+              ` : ''}
+              <div class="mt-6 divide-y divide-slate-100 rounded-xl border border-line bg-surface/40 px-4">
+                ${ch.facts.map(([k, v]) => `
+                  <div class="grid grid-cols-[140px_1fr] gap-3 py-3 text-xs">
+                    <span class="text-slate-500">${k}</span>
+                    <span class="font-medium text-slate-900">${v}</span>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="mt-8 border-t border-line pt-6">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Other synced chapters in document</div>
+                <div class="mt-3 flex flex-wrap gap-1.5">
+                  ${state.chapters.filter(c => c.id !== ch.id).map(c => `
+                    <button onclick="state.selectedChapId='${c.id}'; render()" class="rounded-full border border-line bg-white px-3 py-1 text-xs text-slate-600 hover:border-emerald-600 hover:text-emerald-900">${c.num} ${c.title}</button>
+                  `).join('')}
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ================= OPTION 3 ================= */
+    function renderOption3() {
+      return `
+        <div class="bg-surface">
+          <!-- Calm Sticky Action Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-white px-6 py-3.5 sm:px-10">
+            <div class="flex items-center gap-3">
+              <span class="text-sm font-semibold text-slate-900">RotaFlow · Master Document</span>
+              <span class="num rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">${syncedCount()}/${state.chapters.length} synced</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <button class="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 font-semibold text-emerald-900 hover:bg-emerald-100">Weave story with AI</button>
+              <button class="rounded-xl border border-line bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-surface">Print / PDF</button>
+              <button class="rounded-xl border border-line bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-surface">Download HTML</button>
+              <button class="rounded-xl border border-line bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-surface">Copy</button>
+            </div>
+          </div>
+
+          <div class="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-6 py-10 lg:grid-cols-[1fr_200px]">
+            <!-- Single Focused Continuous Paper -->
+            <article class="rounded-2xl border border-line bg-white px-8 py-10 sm:px-14 sm:py-12">
+              <h1 class="doc text-4xl font-semibold tracking-tight text-slate-900">RotaFlow</h1>
+              <p class="mt-2 text-sm text-slate-500">Single source of truth · Ireland (EUR) · Automatically updated as you work</p>
+
+              <div class="mt-8 space-y-9">
+                ${state.chapters.map((c) => {
+                  const open = !!state.opt3OpenFacts[c.id];
+                  return `
+                    <section>
+                      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                        <h2 class="text-sm font-semibold text-slate-900">
+                          <span class="num mr-2 text-emerald-700">${c.num}</span>${c.title}
+                        </h2>
+                        <button onclick="state.opt3OpenFacts['${c.id}']=!state.opt3OpenFacts['${c.id}']; render()" class="text-xs font-medium text-slate-500 hover:text-emerald-800">
+                          ${open ? 'Hide source data −' : 'View source data (' + c.facts.length + ') +'}
+                        </button>
+                      </div>
+                      <p class="doc mt-3 text-[17px] leading-relaxed text-slate-800">${c.story}</p>
+                      ${open ? `
+                        <div class="mt-3 rounded-xl border border-line bg-surface/60 p-4 text-xs">
+                          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                            ${c.facts.map(([k, v]) => `<div><span class="text-slate-400">${k}:</span> <span class="font-medium text-slate-800">${v}</span></div>`).join('')}
+                          </div>
+                        </div>
+                      ` : ''}
+                    </section>
+                  `;
+                }).join('')}
+              </div>
+            </article>
+
+            <!-- Minimal Scroll-Spy Rail -->
+            <aside class="hidden lg:block">
+              <div class="sticky top-24 text-xs">
+                <div class="font-semibold uppercase tracking-wider text-slate-400">On this page</div>
+                <ul class="mt-3 space-y-2 border-l border-line pl-3">
+                  ${state.chapters.map((c) => `
+                    <li class="flex items-center gap-1.5 text-slate-500 hover:text-slate-900 cursor-pointer">
+                      <span class="h-1.5 w-1.5 rounded-full ${c.synced ? 'bg-emerald-600' : 'bg-slate-300'}"></span>
+                      ${c.title}
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>
+            </aside>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ================= OPTION 4 ================= */
+    function renderOption4() {
+      return `
+        <div class="bg-surface p-6 sm:p-10">
+          <div class="mx-auto max-w-5xl">
+            <!-- Executive Cover Card -->
+            <div class="rounded-2xl border border-line bg-white p-6 sm:p-8">
+              <div class="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <div class="text-xs font-semibold uppercase tracking-wider text-emerald-800">Master Dossier</div>
+                  <h2 class="doc mt-1 text-3xl font-semibold text-slate-900">RotaFlow — Complete Business Dossier</h2>
+                  <p class="mt-1 text-xs text-slate-500">Click any chapter card to inspect its verified facts, or switch to Full Reader to print/export.</p>
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs">
+                  <button onclick="state.opt4ReadingFull=!state.opt4ReadingFull; render()" class="rounded-xl bg-slate-900 px-4 py-2.5 font-semibold text-white hover:bg-slate-800">
+                    ${state.opt4ReadingFull ? '← Back to chapter cards' : 'Read full document'}
+                  </button>
+                  <button class="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 font-semibold text-emerald-900">Weave story</button>
+                  <button class="rounded-xl border border-line bg-white px-3.5 py-2.5 font-medium text-slate-700">Export PDF</button>
+                </div>
+              </div>
+
+              <div class="mt-6 grid grid-cols-2 gap-3 border-t border-line pt-5 sm:grid-cols-4">
+                <div><div class="num text-xl font-semibold text-slate-900">${syncedCount()}/${state.chapters.length}</div><div class="text-xs text-slate-500">Chapters synced</div></div>
+                <div><div class="num text-xl font-semibold text-slate-900">34</div><div class="text-xs text-slate-500">Survey responses</div></div>
+                <div><div class="num text-xl font-semibold text-slate-900">€9,050</div><div class="text-xs text-slate-500">Planned build</div></div>
+                <div><div class="num text-xl font-semibold text-emerald-800">14 homes</div><div class="text-xs text-slate-500">Breakeven</div></div>
+              </div>
+            </div>
+
+            ${state.opt4ReadingFull ? `
+              <article class="mt-6 rounded-2xl border border-line bg-white px-8 py-10 sm:px-12">
+                ${state.chapters.map(c => `
+                  <section class="mb-8 last:mb-0">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-emerald-800">${c.num} · ${c.title}</div>
+                    <p class="doc mt-2 text-[17px] leading-relaxed text-slate-800">${c.story}</p>
+                  </section>
+                `).join('')}
+              </article>
+            ` : `
+              <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+                ${state.chapters.map(c => `
+                  <div class="flex flex-col justify-between rounded-2xl border border-line bg-white p-5 transition hover:border-emerald-300">
+                    <div>
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="num text-xs font-semibold text-emerald-800">${c.num} · ${c.mod}</span>
+                        <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold ${c.synced ? 'bg-emerald-50 text-emerald-800' : 'bg-surface text-slate-500'}">${c.synced ? 'Synced' : 'Pending'}</span>
+                      </div>
+                      <h3 class="mt-1.5 text-base font-semibold text-slate-900">${c.title}</h3>
+                      <p class="doc mt-2 line-clamp-3 text-[15px] leading-relaxed text-slate-600">${c.story}</p>
+                    </div>
+                    <div class="mt-4 flex items-center justify-between border-t border-line pt-3 text-xs">
+                      <span class="num font-medium text-slate-700">${c.stat}</span>
+                      <button class="font-semibold text-emerald-800 hover:underline">Edit in ${c.mod} →</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    /* ================= OPTION 5 ================= */
+    function renderOption5() {
+      const selectedCount = Object.values(state.exportSelected).filter(Boolean).length;
+      return `
+        <div class="bg-white p-6 sm:p-10">
+          <div class="mx-auto max-w-5xl">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
+              <div>
+                <div class="text-xs font-medium text-slate-500">Master document</div>
+                <h2 class="mt-1 text-[28px] font-semibold tracking-tight text-slate-900">RotaFlow — Executive Dossier</h2>
+              </div>
+              <div class="flex rounded-xl bg-surface p-1 text-xs">
+                <button onclick="state.opt5SubTab='story'; render()" class="rounded-lg px-3.5 py-1.5 font-semibold ${state.opt5SubTab==='story' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500'}">1 · Story mode</button>
+                <button onclick="state.opt5SubTab='facts'; render()" class="rounded-lg px-3.5 py-1.5 font-semibold ${state.opt5SubTab==='facts' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500'}">2 · Fact sheet</button>
+                <button onclick="state.opt5SubTab='export'; render()" class="rounded-lg px-3.5 py-1.5 font-semibold ${state.opt5SubTab==='export' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500'}">3 · Export (${selectedCount})</button>
+              </div>
+            </div>
+
+            ${state.opt5SubTab === 'story' ? `
+              <div class="mx-auto mt-8 max-w-3xl">
+                <div class="mb-6 flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50/50 px-4 py-3 text-xs">
+                  <span class="text-emerald-950"><b>Woven narrative:</b> Combines all ${syncedCount()} synced chapters into one cohesive story.</span>
+                  <button class="rounded-lg bg-emerald-700 px-3 py-1.5 font-semibold text-white hover:bg-emerald-800">Re-weave with AI</button>
+                </div>
+                <div class="space-y-8">
+                  ${state.chapters.map(c => `
+                    <section>
+                      <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">${c.num} · ${c.title}</h3>
+                        <button class="text-[11px] font-medium text-emerald-800 hover:underline">Edit in ${c.mod} →</button>
+                      </div>
+                      <p class="doc mt-2.5 text-[18px] leading-relaxed text-slate-800">${c.story}</p>
+                    </section>
+                  `).join('')}
+                </div>
+              </div>
+            ` : state.opt5SubTab === 'facts' ? `
+              <div class="mt-6 overflow-x-auto rounded-2xl border border-line">
+                <table class="w-full min-w-[640px] text-left text-xs">
+                  <thead class="border-b border-line bg-surface/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <tr>
+                      <th class="px-4 py-3">Chapter</th>
+                      <th class="px-4 py-3">Verified metric / decision</th>
+                      <th class="px-4 py-3">Recorded value</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-line">
+                    ${state.chapters.flatMap(c => c.facts.map(([k, v], i) => `
+                      <tr class="hover:bg-surface/40">
+                        <td class="px-4 py-3 font-semibold text-slate-900">${i === 0 ? c.num + ' · ' + c.title : ''}</td>
+                        <td class="px-4 py-3 text-slate-500">${k}</td>
+                        <td class="px-4 py-3 font-medium text-slate-900">${v}</td>
+                      </tr>
+                    `)).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : `
+              <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
+                <div class="rounded-2xl border border-line p-5">
+                  <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Choose chapters to include in your export</div>
+                  <div class="mt-4 divide-y divide-line">
+                    ${state.chapters.map(c => {
+                      const on = !!state.exportSelected[c.id];
+                      return `
+                        <label class="flex cursor-pointer items-center justify-between py-3 text-sm">
+                          <span class="flex items-center gap-3">
+                            <input type="checkbox" ${on ? 'checked' : ''} onchange="state.exportSelected['${c.id}']=this.checked; render()" class="h-4 w-4 accent-emerald-700" />
+                            <span class="font-medium text-slate-900">${c.num} · ${c.title}</span>
+                          </span>
+                          <span class="num text-xs text-slate-500">${c.stat}</span>
+                        </label>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+                <div class="rounded-2xl border border-line bg-surface/60 p-6">
+                  <div class="text-sm font-semibold text-slate-900">Export dossier</div>
+                  <p class="mt-1 text-xs text-slate-500">${selectedCount} chapters selected · Brand-neutral institutional formatting.</p>
+                  <div class="mt-5 space-y-2.5 text-xs">
+                    <button class="w-full rounded-xl bg-emerald-700 py-3 font-semibold text-white hover:bg-emerald-800">Print / Save as PDF</button>
+                    <button class="w-full rounded-xl border border-line bg-white py-2.5 font-semibold text-slate-800 hover:bg-surface">Download Standalone HTML</button>
+                    <button class="w-full rounded-xl border border-line bg-white py-2.5 font-semibold text-slate-800 hover:bg-surface">Copy Markdown</button>
+                  </div>
+                </div>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      document.querySelectorAll('.opt-tab').forEach(btn => {
+        const on = Number(btn.dataset.opt) === state.activeOpt;
+        btn.className = 'opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition ' +
+          (on ? 'bg-slate-900 text-white' : 'bg-surface text-slate-600 hover:text-slate-900');
+      });
+      document.getElementById('opt-title').textContent = META[state.activeOpt][0];
+      document.getElementById('opt-desc').textContent = META[state.activeOpt][1];
+
+      const root = document.getElementById('canvas-root');
+      if (state.activeOpt === 1) root.innerHTML = renderOption1();
+      else if (state.activeOpt === 2) root.innerHTML = renderOption2();
+      else if (state.activeOpt === 3) root.innerHTML = renderOption3();
+      else if (state.activeOpt === 4) root.innerHTML = renderOption4();
+      else root.innerHTML = renderOption5();
+    }
+
+    document.querySelectorAll('.opt-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeOpt = Number(btn.dataset.opt);
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>

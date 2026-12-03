@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ask My Startup — 5 Design Options</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: '#F6F7F6',
+            line: '#E8EAE8',
+            emerald: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              200: '#A7F3D0',
+              600: '#059669',
+              700: '#047857',
+              800: '#065F46',
+              900: '#064E3B',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background: #F6F7F6; color: #0F172A; }
+    .num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .doc { font-family: 'Newsreader', Georgia, serif; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Top Option Switcher Bar -->
+  <header class="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div>
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">
+          Focus Canvas · Ask My Startup
+        </div>
+        <h1 class="text-sm font-semibold text-slate-900">
+          5 Interactive Design Options — Click each tab to compare
+        </h1>
+      </div>
+      <div id="option-tabs" class="flex flex-wrap gap-1.5">
+        <button data-opt="1" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-slate-900 text-white">
+          1 · Calm Centered Chat
+        </button>
+        <button data-opt="2" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          2 · Split Prompt Library
+        </button>
+        <button data-opt="3" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          3 · Search + Answer Cards
+        </button>
+        <button data-opt="4" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          4 · Chat + Evidence Drawer
+        </button>
+        <button data-opt="5" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          5 · 3-Mode Briefing Studio
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white px-5 py-3.5 text-xs">
+      <div>
+        <span id="opt-title" class="font-semibold text-slate-900"></span>
+        <span id="opt-desc" class="ml-2 text-slate-500"></span>
+      </div>
+      <span class="rounded-full bg-emerald-50 px-2.5 py-1 font-medium text-emerald-800">
+        Interactive mockup — click lenses, prompts &amp; send messages
+      </span>
+    </div>
+
+    <div id="canvas-root" class="overflow-hidden rounded-3xl border border-line bg-white shadow-sm"></div>
+  </main>
+
+  <script>
+    const state = {
+      activeOpt: 1,
+      lens: 'COFOUNDER', // COFOUNDER | GRANT | INVESTOR
+      opt5Mode: 'ask', // ask | grant | investor
+      inputText: '',
+      messages: [
+        {
+          role: 'user',
+          text: 'What would a grant assessor challenge first in my current plan?',
+        },
+        {
+          role: 'assistant',
+          lens: 'Grant Assessor',
+          text: 'Based on your verified plan data, two things stand out immediately:\n\n1. Strong validation foundation: 34 care-home survey responses (avg pain 4.4/5) and 14 pilot waitlist leads give you solid market demand evidence.\n2. Primary gap to close before submitting: Operations (premises, GDPR & risk register) is not yet completed, and your €4,200 core build work package (WP2) will need 3 independent written quotes before paying a deposit.',
+          sources: [
+            { mod: 'Surveys', label: '34 responses · 14 waitlist' },
+            { mod: 'Product', label: '€9,050 build · WP1–WP4' },
+            { mod: 'Operations', label: 'Not started yet' },
+          ],
+          kpis: [
+            ['Survey Proof', '34 responses'],
+            ['Planned Build', '€9,050'],
+            ['Breakeven', '14 homes'],
+          ],
+        },
+      ],
+      prompts: [
+        { cat: 'Pitch', text: 'Describe my startup in 150 words cleanly and compellingly.' },
+        { cat: 'Grants', text: 'What would a grant assessor challenge first in my current plan?' },
+        { cat: 'Investor', text: 'Audit my unit economics and breakeven for weak assumptions.' },
+        { cat: 'Outreach', text: 'Write a 4-sentence cold email to my beachhead customer.' },
+        { cat: 'Scope', text: 'Is my Phase 1 scope realistic for my target launch window?' },
+      ],
+      syncedModules: [
+        { name: 'Idea', ok: true, stat: 'IE · EUR' },
+        { name: 'Market', ok: true, stat: '450 homes' },
+        { name: 'Surveys', ok: true, stat: '34 live' },
+        { name: 'Product', ok: true, stat: '€9,050' },
+        { name: 'Operations', ok: false, stat: 'Empty' },
+        { name: 'Pricing', ok: true, stat: '€349/mo' },
+      ],
+    };
+
+    const LENSES = [
+      ['COFOUNDER', 'Co-Founder'],
+      ['GRANT', 'Grant Assessor'],
+      ['INVESTOR', 'Investor DD'],
+    ];
+
+    const META = {
+      1: [
+        'Option 1 · Calm Centered Chat (Claude / ChatGPT Minimalist Focus)',
+        'Distraction-free single column with subtle Lens pills, grounded source citations, and quick starter prompts.',
+      ],
+      2: [
+        'Option 2 · Split Canvas: Context & Prompt Library (Left) + Live Chat (Right)',
+        'Matches Master Document & Scope: left panel shows loaded modules + categorized prompt playbooks; right side is the live thread.',
+      ],
+      3: [
+        'Option 3 · Command Search + Structured Answer Cards (Perplexity Feel)',
+        'Prominent top search bar with structured answer cards showing Direct Answer, Key Plan Numbers, and Jump-to-Source pills.',
+      ],
+      4: [
+        'Option 4 · Live Chat + "Cited Evidence" Inspector Drawer (Right)',
+        'Every answer automatically lights up the exact numbers and modules cited on the right so you can jump straight in to fix gaps.',
+      ],
+      5: [
+        'Option 5 · 3-Mode Briefing Studio (Ask Anything | Grant Mock Panel | Investor Drill)',
+        'Dedicated modes for open Q&A, structured Grant Assessor mock questioning, and Investor Due Diligence stress-testing.',
+      ],
+    };
+
+    function sendPrompt(text) {
+      const q = (text || state.inputText || '').trim();
+      if (!q) return;
+      state.messages.push({ role: 'user', text: q });
+      const lensLabel = LENSES.find(l => l[0] === state.lens)?.[1] || 'Co-Founder';
+      state.messages.push({
+        role: 'assistant',
+        lens: lensLabel,
+        text: `Grounded answer (${lensLabel} lens) for “${q}”:\n\nRotaFlow targets 450 independent Irish care homes at €349/mo (keeping €97.80 per €100 of sales) and breaks even at 14 paying homes — backed by 34 survey responses and 14 founding pilot signups.`,
+        sources: [
+          { mod: 'Market', label: '450 IE care homes' },
+          { mod: 'Pricing', label: '€349/mo · 14 breakeven' },
+        ],
+        kpis: [
+          ['Net Kept / €100', '€97.80'],
+          ['Waitlist', '14 leads'],
+          ['Launch Window', '4 months'],
+        ],
+      });
+      state.inputText = '';
+      render();
+    }
+
+    function lensPillsHtml() {
+      return `
+        <div class="inline-flex rounded-xl bg-surface p-0.5 text-xs">
+          ${LENSES.map(([id, label]) => `
+            <button onclick="state.lens='${id}'; render()" class="rounded-lg px-2.5 py-1 font-medium transition ${state.lens === id ? 'bg-slate-900 text-white' : 'text-slate-500 hover:text-slate-900'}">${label}</button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    /* ================= OPTION 1 ================= */
+    function renderOption1() {
+      return `
+        <div class="flex h-[680px] flex-col bg-white">
+          <!-- Minimal Top Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-3.5">
+            <div class="flex items-center gap-2.5">
+              <span class="text-sm font-semibold text-slate-900">Ask RotaFlow</span>
+              <span class="num rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">5/6 modules loaded</span>
+            </div>
+            <div class="flex items-center gap-3">
+              ${lensPillsHtml()}
+              <button onclick="state.messages=[]; render()" class="text-xs text-slate-400 hover:text-slate-700">New chat</button>
+            </div>
+          </div>
+
+          <!-- Centered Thread -->
+          <div class="flex-1 overflow-y-auto px-6 py-8">
+            <div class="mx-auto max-w-[720px] space-y-6">
+              ${state.messages.length === 0 ? `
+                <div class="py-10 text-center">
+                  <h2 class="doc text-3xl font-semibold text-slate-900">Ask anything about your startup</h2>
+                  <p class="mt-2 text-sm text-slate-500">Every answer is grounded strictly in your saved workspace numbers and evidence.</p>
+                </div>
+              ` : state.messages.map(m => m.role === 'user' ? `
+                <div class="flex justify-end">
+                  <div class="max-w-[80%] rounded-2xl bg-slate-900 px-4 py-3 text-sm text-white">${m.text}</div>
+                </div>
+              ` : `
+                <div class="space-y-3">
+                  <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-emerald-800">
+                    <span>Preflight AI · ${m.lens}</span>
+                  </div>
+                  <div class="whitespace-pre-line text-[15px] leading-relaxed text-slate-800">${m.text}</div>
+                  ${m.sources ? `
+                    <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                      ${m.sources.map(s => `<span class="rounded-full border border-line bg-surface px-2.5 py-1 text-[11px] font-medium text-slate-600">${s.mod}: ${s.label} →</span>`).join('')}
+                      <button class="ml-auto text-xs text-slate-400 hover:text-slate-700">Copy</button>
+                    </div>
+                  ` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Bottom Composer + Prompt Chips -->
+          <div class="border-t border-line bg-surface/50 px-6 py-4">
+            <div class="mx-auto max-w-[720px]">
+              <div class="mb-2.5 flex flex-wrap gap-1.5">
+                ${state.prompts.slice(0, 3).map(p => `
+                  <button onclick="sendPrompt('${p.text.replace(/'/g, "\\'")}')" class="rounded-full border border-line bg-white px-3 py-1 text-xs text-slate-600 transition hover:border-emerald-600 hover:text-emerald-900">${p.text}</button>
+                `).join('')}
+              </div>
+              <form onsubmit="event.preventDefault(); sendPrompt()" class="flex gap-2">
+                <input value="${state.inputText}" oninput="state.inputText=this.value" placeholder="Ask about your margins, grant readiness, pitch, or scope…" class="flex-1 rounded-2xl border border-line bg-white px-4 py-3 text-sm outline-none focus:border-emerald-700" />
+                <button type="submit" class="rounded-2xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-800">Ask</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ================= OPTION 2 ================= */
+    function renderOption2() {
+      return `
+        <div class="grid h-[680px] grid-cols-1 lg:grid-cols-[290px_1fr]">
+          <!-- Left: Context & Prompt Playbooks -->
+          <aside class="flex flex-col overflow-y-auto border-b border-line bg-white p-5 lg:border-b-0 lg:border-r">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Loaded Memory</div>
+            <div class="mt-2.5 grid grid-cols-2 gap-1.5">
+              ${state.syncedModules.map(m => `
+                <div class="rounded-xl border border-line px-2.5 py-2 text-[11px] ${m.ok ? 'bg-surface/60' : 'opacity-55'}">
+                  <div class="flex items-center gap-1.5 font-semibold text-slate-800">
+                    <span class="h-1.5 w-1.5 rounded-full ${m.ok ? 'bg-emerald-600' : 'bg-slate-300'}"></span>
+                    ${m.name}
+                  </div>
+                  <div class="num mt-0.5 text-[10px] text-slate-500">${m.stat}</div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="mt-6 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Advisor Lens</div>
+            <div class="mt-2 space-y-1">
+              ${LENSES.map(([id, label]) => `
+                <button onclick="state.lens='${id}'; render()" class="flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition ${state.lens === id ? 'bg-emerald-50 font-semibold text-emerald-950' : 'text-slate-600 hover:bg-surface'}">
+                  <span>${label}</span>
+                  ${state.lens === id ? '<span class="text-emerald-700">✓</span>' : ''}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="mt-6 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Quick Prompts</div>
+            <div class="mt-2 space-y-1.5">
+              ${state.prompts.map(p => `
+                <button onclick="sendPrompt('${p.text.replace(/'/g, "\\'")}')" class="w-full rounded-xl border border-line bg-white p-2.5 text-left text-xs text-slate-700 transition hover:border-emerald-600 hover:bg-emerald-50/40">
+                  <span class="text-[10px] font-semibold uppercase text-emerald-800">${p.cat}</span>
+                  <div class="mt-0.5 leading-snug">${p.text}</div>
+                </button>
+              `).join('')}
+            </div>
+          </aside>
+
+          <!-- Right: Live Thread -->
+          <div class="flex flex-col bg-surface">
+            <div class="flex-1 overflow-y-auto p-6 sm:p-8">
+              <div class="mx-auto max-w-2xl space-y-4">
+                ${state.messages.map(m => m.role === 'user' ? `
+                  <div class="flex justify-end">
+                    <div class="max-w-[82%] rounded-2xl bg-slate-900 px-4 py-3 text-sm text-white">${m.text}</div>
+                  </div>
+                ` : `
+                  <div class="rounded-2xl border border-line bg-white p-5">
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">${m.lens}</div>
+                    <div class="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-800">${m.text}</div>
+                    ${m.sources ? `
+                      <div class="mt-4 flex flex-wrap gap-1.5 border-t border-line pt-3">
+                        ${m.sources.map(s => `<span class="rounded-full bg-surface px-2.5 py-1 text-[11px] font-medium text-slate-600">${s.mod} · ${s.label}</span>`).join('')}
+                      </div>
+                    ` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="border-t border-line bg-white p-4 sm:px-8">
+              <form onsubmit="event.preventDefault(); sendPrompt()" class="mx-auto flex max-w-2xl gap-2">
+                <input value="${state.inputText}" oninput="state.inputText=this.value" placeholder="Ask a question grounded in your plan…" class="flex-1 rounded-xl border border-line px-4 py-2.5 text-sm outline-none focus:border-emerald-700" />
+                <button type="submit" class="rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800">Send</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ================= OPTION 3 ================= */
+    function renderOption3() {
+      const assistantMsgs = state.messages.filter(m => m.role === 'assistant');
+      const userMsgs = state.messages.filter(m => m.role === 'user');
+      return `
+        <div class="min-h-[680px] bg-surface p-6 sm:p-10">
+          <div class="mx-auto max-w-4xl">
+            <div class="text-center">
+              <div class="text-xs font-semibold uppercase tracking-wider text-emerald-800">Startup Intelligence Search</div>
+              <h2 class="doc mt-1.5 text-3xl font-semibold text-slate-900">Ask RotaFlow anything</h2>
+            </div>
+
+            <form onsubmit="event.preventDefault(); sendPrompt()" class="mt-6 rounded-2xl border border-line bg-white p-2 shadow-xs">
+              <div class="flex flex-wrap items-center gap-2">
+                <input value="${state.inputText}" oninput="state.inputText=this.value" placeholder="e.g. How much cash do I need before breakeven? Or draft my 150-word grant summary…" class="flex-1 bg-transparent px-3 py-2.5 text-sm outline-none" />
+                ${lensPillsHtml()}
+                <button type="submit" class="rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800">Ask</button>
+              </div>
+            </form>
+
+            <div class="mt-3 flex flex-wrap justify-center gap-1.5">
+              ${state.prompts.map(p => `
+                <button onclick="sendPrompt('${p.text.replace(/'/g, "\\'")}')" class="rounded-full border border-line bg-white px-3 py-1 text-xs text-slate-600 hover:border-emerald-600 hover:text-emerald-900">${p.text}</button>
+              `).join('')}
+            </div>
+
+            <!-- Structured Answer Cards -->
+            <div class="mt-8 space-y-5">
+              ${assistantMsgs.slice().reverse().map((m, i) => {
+                const q = userMsgs[userMsgs.length - 1 - i]?.text || 'Question';
+                return `
+                  <article class="rounded-2xl border border-line bg-white p-6 sm:p-8">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">${m.lens}</span>
+                      <button class="text-xs font-medium text-slate-400 hover:text-slate-700">Copy answer</button>
+                    </div>
+                    <h3 class="mt-2.5 text-lg font-semibold text-slate-900">${q}</h3>
+
+                    ${m.kpis ? `
+                      <div class="mt-4 grid grid-cols-3 gap-3">
+                        ${m.kpis.map(([k, v]) => `
+                          <div class="rounded-xl bg-surface px-3.5 py-2.5">
+                            <div class="text-[11px] text-slate-500">${k}</div>
+                            <div class="num mt-0.5 text-sm font-semibold text-slate-900">${v}</div>
+                          </div>
+                        `).join('')}
+                      </div>
+                    ` : ''}
+
+                    <div class="doc mt-5 whitespace-pre-line text-[17px] leading-relaxed text-slate-800">${m.text}</div>
+
+                    ${m.sources ? `
+                      <div class="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-4 text-xs">
+                        <span class="text-slate-400">Sources:</span>
+                        ${m.sources.map(s => `<button class="rounded-lg border border-line bg-surface/60 px-2.5 py-1 font-medium text-slate-700 hover:border-emerald-600 hover:text-emerald-900">${s.mod} (${s.label}) →</button>`).join('')}
+                      </div>
+                    ` : ''}
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ================= OPTION 4 ================= */
+    function renderOption4() {
+      const latest = [...state.messages].reverse().find(m => m.role === 'assistant');
+      return `
+        <div class="grid h-[680px] grid-cols-1 lg:grid-cols-[1fr_340px]">
+          <!-- Left: Conversation -->
+          <div class="flex flex-col bg-white">
+            <div class="flex items-center justify-between border-b border-line px-6 py-3.5">
+              <div class="text-sm font-semibold text-slate-900">Ask My Startup</div>
+              ${lensPillsHtml()}
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-6">
+              <div class="space-y-5">
+                ${state.messages.map(m => m.role === 'user' ? `
+                  <div class="flex justify-end">
+                    <div class="max-w-[82%] rounded-2xl bg-slate-900 px-4 py-3 text-sm text-white">${m.text}</div>
+                  </div>
+                ` : `
+                  <div class="rounded-2xl bg-surface/70 p-5">
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">${m.lens}</div>
+                    <div class="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-800">${m.text}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="border-t border-line p-4">
+              <form onsubmit="event.preventDefault(); sendPrompt()" class="flex gap-2">
+                <input value="${state.inputText}" oninput="state.inputText=this.value" placeholder="Ask anything — cited facts appear on the right…" class="flex-1 rounded-xl border border-line px-4 py-2.5 text-sm outline-none focus:border-emerald-700" />
+                <button type="submit" class="rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800">Ask</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Right: Live Cited Evidence Inspector -->
+          <aside class="overflow-y-auto border-l border-line bg-surface p-6">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Cited in latest answer</div>
+            <p class="mt-1 text-xs text-slate-500">Click any source card to jump straight into that module and update your numbers.</p>
+
+            <div class="mt-4 space-y-2.5">
+              ${(latest?.sources || []).map(s => `
+                <div class="rounded-2xl border border-line bg-white p-4">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-900">${s.mod}</span>
+                    <button class="text-[11px] font-semibold text-emerald-800 hover:underline">Edit →</button>
+                  </div>
+                  <div class="num mt-1 text-xs text-slate-600">${s.label}</div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="mt-6 border-t border-line pt-5">
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Try asking</div>
+              <div class="mt-2.5 space-y-1.5">
+                ${state.prompts.slice(0, 3).map(p => `
+                  <button onclick="sendPrompt('${p.text.replace(/'/g, "\\'")}')" class="w-full rounded-xl border border-line bg-white px-3 py-2 text-left text-xs text-slate-700 hover:border-emerald-600">${p.text}</button>
+                `).join('')}
+              </div>
+            </div>
+          </aside>
+        </div>
+      `;
+    }
+
+    /* ================= OPTION 5 ================= */
+    function renderOption5() {
+      const modeConfig = {
+        ask: {
+          title: 'Ask anything about RotaFlow',
+          sub: 'Draft pitch blurbs, emails, or check any figure across your plan.',
+          badge: 'Co-Founder Mode',
+          chips: [
+            'Describe my startup in 150 words.',
+            'Write a cold email to a care-home director.',
+            'Summarise my Phase 1 & Phase 2 rollout.',
+          ],
+        },
+        grant: {
+          title: 'Grant Assessor Mock Panel',
+          sub: 'Stress-test your application against LEO / Enterprise Ireland / Innovate UK criteria.',
+          badge: 'Grant Panel Mode',
+          chips: [
+            'Grill me on my 3 biggest grant weaknesses.',
+            'Are my work packages & quotes grant-ready?',
+            'Check my export & non-displacement case.',
+          ],
+        },
+        investor: {
+          title: 'Investor Due Diligence Drill',
+          sub: 'Pressure-test margins, breakeven, customer acquisition, and defensibility.',
+          badge: 'Investor DD Mode',
+          chips: [
+            'Where are my financial assumptions most fragile?',
+            'Why won’t a larger competitor copy this?',
+            'Evaluate my €349/mo pricing & 14-home breakeven.',
+          ],
+        },
+      }[state.opt5Mode];
+
+      return `
+        <div class="flex h-[680px] flex-col bg-white">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-4">
+            <div>
+              <div class="text-sm font-semibold text-slate-900">Ask My Startup</div>
+              <div class="text-xs text-slate-500">Choose a briefing mode to match your goal</div>
+            </div>
+            <div class="flex rounded-xl bg-surface p-1 text-xs">
+              <button onclick="state.opt5Mode='ask'; state.lens='COFOUNDER'; render()" class="rounded-lg px-3.5 py-1.5 font-semibold ${state.opt5Mode==='ask' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500'}">1 · Ask anything</button>
+              <button onclick="state.opt5Mode='grant'; state.lens='GRANT'; render()" class="rounded-lg px-3.5 py-1.5 font-semibold ${state.opt5Mode==='grant' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500'}">2 · Grant mock panel</button>
+              <button onclick="state.opt5Mode='investor'; state.lens='INVESTOR'; render()" class="rounded-lg px-3.5 py-1.5 font-semibold ${state.opt5Mode==='investor' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500'}">3 · Investor DD drill</button>
+            </div>
+          </div>
+
+          <div class="flex-1 overflow-y-auto bg-surface/50 p-6 sm:p-8">
+            <div class="mx-auto max-w-3xl">
+              <div class="rounded-2xl border border-line bg-white p-5">
+                <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">${modeConfig.badge}</span>
+                <h2 class="mt-2 text-lg font-semibold text-slate-900">${modeConfig.title}</h2>
+                <p class="mt-0.5 text-xs text-slate-500">${modeConfig.sub}</p>
+                <div class="mt-3 flex flex-wrap gap-1.5">
+                  ${modeConfig.chips.map(c => `<button onclick="sendPrompt('${c.replace(/'/g, "\\'")}')" class="rounded-full border border-line bg-surface/70 px-3 py-1 text-xs text-slate-700 hover:border-emerald-600 hover:bg-emerald-50 hover:text-emerald-900">${c}</button>`).join('')}
+                </div>
+              </div>
+
+              <div class="mt-5 space-y-4">
+                ${state.messages.map(m => m.role === 'user' ? `
+                  <div class="flex justify-end">
+                    <div class="max-w-[80%] rounded-2xl bg-slate-900 px-4 py-3 text-sm text-white">${m.text}</div>
+                  </div>
+                ` : `
+                  <div class="rounded-2xl border border-line bg-white p-5">
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">${m.lens}</div>
+                    <div class="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-800">${m.text}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="border-t border-line bg-white p-4">
+            <form onsubmit="event.preventDefault(); sendPrompt()" class="mx-auto flex max-w-3xl gap-2">
+              <input value="${state.inputText}" oninput="state.inputText=this.value" placeholder="Type your question…" class="flex-1 rounded-xl border border-line px-4 py-2.5 text-sm outline-none focus:border-emerald-700" />
+              <button type="submit" class="rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800">Send</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      document.querySelectorAll('.opt-tab').forEach(btn => {
+        const on = Number(btn.dataset.opt) === state.activeOpt;
+        btn.className = 'opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition ' +
+          (on ? 'bg-slate-900 text-white' : 'bg-surface text-slate-600 hover:text-slate-900');
+      });
+      document.getElementById('opt-title').textContent = META[state.activeOpt][0];
+      document.getElementById('opt-desc').textContent = META[state.activeOpt][1];
+
+      const root = document.getElementById('canvas-root');
+      if (state.activeOpt === 1) root.innerHTML = renderOption1();
+      else if (state.activeOpt === 2) root.innerHTML = renderOption2();
+      else if (state.activeOpt === 3) root.innerHTML = renderOption3();
+      else if (state.activeOpt === 4) root.innerHTML = renderOption4();
+      else root.innerHTML = renderOption5();
+    }
+
+    document.querySelectorAll('.opt-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeOpt = Number(btn.dataset.opt);
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>

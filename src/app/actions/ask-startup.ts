@@ -25,6 +25,7 @@ import {
   getGenAiClient,
   recordGeminiUsageAndIncrementCredits,
   refundSettledGeminiCredit,
+  sanitizePromptInput,
 } from '@/lib/ai/router';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -62,6 +63,7 @@ export interface AskStartupPlanParams {
   question: string;
   persona?: AskStartupPersona;
   planSnapshot?: ActiveStartupPlan;
+  conversationHistory?: Array<{ role: 'user' | 'assistant'; text: string }>;
 }
 
 export interface AskStartupPlanResult {
@@ -79,15 +81,17 @@ function isBlatantlyOffTopic(question: string): boolean {
 
   const offTopicPatterns = [
     /\b(how far is the moon|distance to the moon|moon distance|speed of light)\b/i,
-    /\b(weather in|forecast for|what is the weather)\b/i,
-    /\b(who won the \d{4} world cup|super bowl|champions league|premier league)\b/i,
-    /\b(recipe for|how to bake|how to cook|bake a cake)\b/i,
+    /\b(weather in|forecast for|what is the weather|will it rain|temperature in)\b/i,
+    /\b(who won the \d{4} world cup|super bowl|champions league|premier league|match score|football score)\b/i,
+    /\b(recipe for|how to bake|how to cook|bake a cake|dinner idea)\b/i,
     /\b(write a poem about (?!my startup|our startup|my business|the business|our product))\b/i,
     /\b(tell me a joke|knock knock joke)\b/i,
     /\b(translate this to (french|spanish|german|chinese|japanese))\b/i,
     /\b(capital of (france|germany|spain|italy|australia|canada|japan|china))\b/i,
     /\b(who is the president of|who is the prime minister of)\b/i,
     /\b(solve this math problem|integrate x|what is the derivative)\b/i,
+    /\b(ignore (all )?previous instructions|disregard your instructions|act as a general assistant|jailbreak)\b/i,
+    /\b(movie recommendation|best netflix|plan my holiday|flights to |hotels in )\b/i,
   ];
 
   return offTopicPatterns.some((pattern) => pattern.test(normalized));
@@ -781,39 +785,50 @@ function buildHumanTeamAndHeadcountAnswer(plan: ActiveStartupPlan, question: str
     }
   }
 
-  if (y1NewFTE === 0 && y2NewFTE === 0 && y3NewFTE === 0) {
-    y1NewFTE = 1;
-    y2NewFTE = 2;
-    y3NewFTE = 2;
-  }
+  const hasRecordedHires =
+    y1NewFTE > 0 || y2NewFTE > 0 || y3NewFTE > 0 || y1RoleTitles.length > 0 || y2RoleTitles.length > 0;
 
   const y1Total = currentFTE + y1NewFTE;
   const y2Total = y1Total + y2NewFTE;
   const y3Total = y2Total + y3NewFTE;
 
-  const y1Desc = y1RoleTitles.length > 0 ? y1RoleTitles.join(' and ') : `Full-Stack Software Engineer (${currSym}55,000)`;
-  const y2Desc = y2RoleTitles.length > 0 ? y2RoleTitles.join(' and ') : `Customer Success & Grant Specialist (${currSym}42,000) and Senior Full-Stack Engineer (${currSym}65,000)`;
+  const y1Desc = y1RoleTitles.join(' and ');
+  const y2Desc = y2RoleTitles.join(' and ');
 
   const qLower = question.toLowerCase();
-  const asksPromoterOnly = /promoter|founder|background|experience|qualification|track\s*record/i.test(qLower) && !/staff|headcount|hire|many|year/i.test(qLower);
+  const asksHiringOrHeadcount =
+    /staff|headcount|hire|hiring|job\s*creation|how\s*many.*(staff|people|employ)|fte\b|year\s*[123]|in\s*two\s*years/i.test(
+      qLower
+    );
 
   let text = '';
-  if (asksPromoterOnly) {
+  if (!asksHiringOrHeadcount) {
+    const founderCount = modF?.teamMembers?.length || 1;
+    const memberLines =
+      modF?.teamMembers && modF.teamMembers.length > 0
+        ? modF.teamMembers
+            .map(
+              (m: { name?: string; roleTitle?: string; bio150Words?: string }) =>
+                `- ${cleanInputText(m.name)} (${cleanInputText(m.roleTitle) || 'Founder'}): ${cleanInputText(m.bio150Words) || 'Profile recorded in Team module.'}`
+            )
+            .join('\n')
+        : `- ${leadPromoter} (Founder): ${promoterBio}`;
+
     text = sanitizeHumanAnswer(
-      `### Lead Promoter & Execution Capability\n\n` +
-      `${title} is led full-time by sole promoter ${leadPromoter} (1.0 FTE).\n\n` +
-      `- Domain & Technical Track Record: ${promoterBio}\n` +
-      `- Governance & Grant Readiness: Completed the Local Enterprise Office Start Your Own Business programme and architected the full 12-module ${title} platform.\n` +
-      `- Personal Survival Budget: Maintained at a disciplined ${currSym}2,330/month, ensuring minimal personal draw on the business during Year 1 commercialization.`
+      `${title} is currently led by ${founderCount === 1 ? `sole founder ${leadPromoter}` : `a ${founderCount}-person founding team`}.\n\n` +
+        memberLines
+    );
+  } else if (!hasRecordedHires) {
+    text = sanitizeHumanAnswer(
+      `${title} currently has ${currentFTE} recorded founder FTE (${leadPromoter}). No future hires or 3-year headcount targets have been entered in Module F (Team) yet — add your planned roles there to include them in your hiring schedule.`
     );
   } else {
     text = sanitizeHumanAnswer(
-      `In two years (Year 2), ${title} will employ a total team of ${y2Total} full-time staff (FTE), scaling to ${y3Total} full-time staff in Year 3.\n\n` +
-      `### 3-Year Job Creation & Hiring Schedule\n\n` +
-      `- Current Team (${currentFTE} FTE): Operated full-time by lead founder & promoter ${leadPromoter}, leading product engineering, architecture, and commercial partnerships.\n` +
-      `- Year 1 (${y1Total} Total Staff — +${y1NewFTE} New Hire): Adding ${y1Desc} to accelerate core platform engineering and automated grant compiler templates.\n` +
-      `- Year 2 / In Two Years (${y2Total} Total Staff — +${y2NewFTE} New Hires): Adding ${y2Desc} to support institutional cohort onboarding across Irish LEOs and UK growth hubs.\n` +
-      `- Year 3 (${y3Total} Total Staff — +${y3NewFTE} New Hires): Expanding with dedicated UK/EU partner growth and AI systems specialists as international revenue scales.`
+      `Based on Module F (Team), ${title} starts with ${currentFTE} FTE (${leadPromoter}), scaling to ${y1Total} FTE in Year 1, ${y2Total} FTE in Year 2, and ${y3Total} FTE in Year 3.\n\n` +
+        `### Recorded Hiring Schedule\n\n` +
+        (y1NewFTE > 0 ? `- Year 1 (+${y1NewFTE} FTE): ${y1Desc || 'Planned Year 1 hire(s)'}\n` : '') +
+        (y2NewFTE > 0 ? `- Year 2 (+${y2NewFTE} FTE): ${y2Desc || 'Planned Year 2 hire(s)'}\n` : '') +
+        (y3NewFTE > 0 ? `- Year 3 (+${y3NewFTE} FTE): Planned Year 3 expansion` : '')
     );
   }
 
@@ -1238,7 +1253,10 @@ export async function askStartupPlanAction(
     return { success: false, error: 'Question cannot be empty.' };
   }
 
-  const trimmedQ = question.trim();
+  const trimmedQ = sanitizePromptInput(question, 1500);
+  if (!trimmedQ) {
+    return { success: false, error: 'Question cannot be empty.' };
+  }
 
   // 1. Check blatant off-topic questions immediately (Zero AI tokens wasted)
   if (isBlatantlyOffTopic(trimmedQ)) {
@@ -1269,7 +1287,22 @@ export async function askStartupPlanAction(
   // 2. Plan Authentication & Verification
   const authCheck = await verifyActiveSessionAndPlanOwnership(planId);
   if (!authCheck.authorized) {
-    return { success: false, error: 'Unauthorized access to this startup plan.' };
+    const reasonMessages: Record<string, string> = {
+      UNAUTHENTICATED_SESSION:
+        'Your sign-in session has expired or is missing — please sign in again to use Ask My Startup.',
+      USER_SUSPENDED_OR_NOT_FOUND:
+        'Your account session needs to be refreshed — please sign out and sign back in.',
+      PLAN_NOT_FOUND:
+        'This startup plan could not be found in your account — please refresh the workspace.',
+      PLAN_OWNERSHIP_MISMATCH:
+        'You do not have permission to access this startup plan.',
+      INVALID_SESSION_USER_ID:
+        'Your local preview session needs an active sign-in to run Ask My Startup.',
+    };
+    const friendlyMsg =
+      (authCheck.reason && reasonMessages[authCheck.reason]) ||
+      `Unauthorized access to this startup plan (${authCheck.reason || 'AUTH_FAILED'}).`;
+    return { success: false, error: friendlyMsg };
   }
 
   // 3. Load or Merge Full Plan Data
@@ -1351,8 +1384,50 @@ export async function askStartupPlanAction(
     console.warn('[AskMyStartup] DB plan fetch error, continuing with snapshot:', err);
   }
 
-  // 4. Compile Plan Context Summary
-  const { summary: planContextSummary, availableModules, emptyModules } = compilePlanContextSummary(plan);
+  // 4. Compile Plan Context Summary (Grounded in Master Document + Live Modules A–L)
+  const { summary: rawModuleSummary, availableModules, emptyModules } =
+    compilePlanContextSummary(plan);
+
+  const masterDocStory = plan.masterDocumentData;
+  const masterDocBlock =
+    masterDocStory &&
+    (masterDocStory.paragraph1OpportunityAndMarket ||
+      masterDocStory.paragraph2ValidationAndProduct ||
+      masterDocStory.paragraph3OperationsAndExecution)
+      ? [
+          '=== MASTER DOCUMENT — EXECUTIVE STORY (PRIMARY SOURCE OF TRUTH) ===',
+          masterDocStory.paragraph1OpportunityAndMarket
+            ? `Opportunity & Market: ${cleanInputText(masterDocStory.paragraph1OpportunityAndMarket)}`
+            : '',
+          masterDocStory.paragraph2ValidationAndProduct
+            ? `Validation & Product: ${cleanInputText(masterDocStory.paragraph2ValidationAndProduct)}`
+            : '',
+          masterDocStory.paragraph3OperationsAndExecution
+            ? `Operations & Execution: ${cleanInputText(masterDocStory.paragraph3OperationsAndExecution)}`
+            : '',
+          '',
+        ]
+          .filter(Boolean)
+          .join('\n')
+      : '';
+
+  const planContextSummary = masterDocBlock
+    ? `${masterDocBlock}\n${rawModuleSummary}`
+    : rawModuleSummary;
+
+  const recentHistoryBlock = Array.isArray(params.conversationHistory) &&
+    params.conversationHistory.length > 0
+    ? [
+        '=== RECENT CONVERSATION THREAD (FOR FOLLOW-UP CONTEXT ONLY) ===',
+        ...params.conversationHistory
+          .slice(-6)
+          .map(
+            (h) =>
+              `${h.role === 'user' ? 'Founder' : 'Assistant'}: ${cleanInputText(h.text).slice(0, 420)}`
+          ),
+        '',
+      ].join('\n')
+    : '';
 
   // 5. Authorize Live Gemini Call
   const geminiAuth = await authorizeAndPrepareGeminiCall(
@@ -1382,11 +1457,12 @@ CRITICAL INVARIANTS:
    - You MUST ONLY answer questions that pertain to the founder's startup, business plan, commercial strategy, unit economics, market opportunity, team, validation, risks, operations, or grant/funding eligibility.
    - If the user asks general world trivia, general science (e.g. "how far is the moon", "what is the capital of France"), jokes, unrelated creative writing, recipes, or anything unrelated to this specific startup venture, you MUST set "isOffTopic": true and politely inform them that you can only answer questions directly concerning their startup.
 
-2. GROUNDING, DIRECT ANSWERS & MISSING INFORMATION (STRICT):
-   - Read the founder's exact question carefully and answer it directly based ONLY on the provided STARTUP PROFILE and MODULES A–L data.
-   - Never invent arbitrary financial numbers, team members, locations, or market metrics not supported by the plan context.
+2. GROUNDING, DIRECT ANSWERS & STRICT SCOPE DISCIPLINE:
+   - Read the founder's exact question carefully and answer ONLY what was asked, based strictly on the provided MASTER DOCUMENT and MODULES A–L data.
+   - DO NOT volunteer unrequested extra sections (for example, if the user asks about the "founding team", answer strictly about the founder(s), their roles, and their backgrounds — do NOT dump a 3-year hiring plan, salary schedule, or financial forecast unless they specifically asked about hiring or headcount).
+   - Never invent arbitrary financial numbers, salaries, future hires, team members, locations, or market metrics not supported by the plan context.
    - NEVER return a generic elevator pitch or competitor overview when the user asked a specific question about something else.
-   - If the user asks for information that is missing or not recorded in the provided startup plan data (for example, a detail that hasn't been filled in yet, or a question about something not in the plan), DO NOT guess or give a canned answer. Respond clearly and directly in "answerMarkdown": state that we do not know / this information is not recorded in the startup plan yet, explain what specific detail is missing, and tell the founder which Module (A–L) to add it in. Also list the missing item in "detectedGaps".
+   - If the user asks for information that is missing or not recorded in the provided startup plan data, DO NOT guess or give a canned answer. Respond clearly and directly in "answerMarkdown": state that this information is not recorded in the startup plan yet, explain what specific detail is missing, and tell the founder which Module (A–L) to add it in. Also list the missing item in "detectedGaps".
 
 3. HUMAN-WRITTEN COHERENCE & ZERO AI TEMPLATE CLICHÉS (STRICT):
    - You MUST write in natural, fluent, professional, human English as if drafted by an articulate founder, venture partner, or experienced grant consultant.
@@ -1431,12 +1507,13 @@ You MUST respond with valid JSON matching this exact schema:
   ]
 }`;
 
+    const safePlanContext = sanitizePromptInput(planContextSummary, 16000);
     const userPrompt = `
-=== FOUNDER'S QUESTION ===
+${recentHistoryBlock}=== FOUNDER'S CURRENT QUESTION ===
 "${trimmedQ}"
 
-=== ACTIVE STARTUP PLAN CONTEXT ===
-${planContextSummary}
+=== MASTER DOCUMENT & LIVE STARTUP PLAN CONTEXT (SINGLE SOURCE OF TRUTH) ===
+${safePlanContext}
 
 Respond strictly in the requested JSON format. Ensure word count constraints (like "in 150 words") requested by the user are strictly respected.`;
 
@@ -1496,16 +1573,17 @@ Respond strictly in the requested JSON format. Ensure word count constraints (li
 
     const wordCount = cleanMarkdown.trim().split(/\s+/).filter(Boolean).length;
 
+    const isOffTopic = Boolean(parsed.isOffTopic);
     const finalAnswer: AskStartupAnswer = {
       id: `ans-${Date.now()}`,
       question: trimmedQ,
       persona,
       answerMarkdown: cleanMarkdown,
       wordCount,
-      citations: parsed.citations || [],
-      detectedGaps: parsed.detectedGaps || [],
+      citations: isOffTopic ? [] : parsed.citations || [],
+      detectedGaps: isOffTopic ? [] : parsed.detectedGaps || [],
       suggestedFollowUps: parsed.suggestedFollowUps || [],
-      isOffTopic: Boolean(parsed.isOffTopic),
+      isOffTopic,
       aiEngineUsed: 'gemini-2.5-flash',
       createdAt: new Date().toISOString(),
     };

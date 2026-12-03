@@ -334,6 +334,7 @@ export async function saveModuleFStep4AlignmentAction(input: {
 
   const authCheck = await verifyActiveSessionAndPlanOwnership(input.planId, {
     requiredModule: 'MOD_F_COFOUNDER_TEAM',
+    requiredFeature: 'COFOUNDER_ALIGNMENT_INTERVIEW',
     requireWrite: true,
   });
   if (!authCheck.authorized) {
@@ -381,15 +382,25 @@ export async function saveModuleFStep4AlignmentAction(input: {
 
     for (const inc of incomingResponses) {
       if (!inc?.memberId) continue;
-      if (
-        authCheck.role === 'COLLABORATOR' &&
-        matchedCallerMember &&
-        inc.memberId !== matchedCallerMember.id
-      ) {
-        continue;
+      if (authCheck.role === 'COLLABORATOR') {
+        if (!matchedCallerMember || inc.memberId !== matchedCallerMember.id) {
+          continue;
+        }
       }
 
       const prev = mergedByMemberId.get(inc.memberId);
+      const prevOwnerUserId = (prev as { submittedByUserId?: string } | undefined)
+        ?.submittedByUserId;
+      if (
+        prev &&
+        prevOwnerUserId &&
+        authCheck.userId &&
+        prevOwnerUserId !== authCheck.userId
+      ) {
+        // Never allow another account (even the Plan Owner) to overwrite another co-founder's blind responses
+        continue;
+      }
+
       const incAnswers = inc.answers || {};
       const hasLockedPlaceholder = Object.values(incAnswers).some(
         (a) => a?.selectedOption === '[LOCKED_UNTIL_REVEAL]'
@@ -404,21 +415,29 @@ export async function saveModuleFStep4AlignmentAction(input: {
       ) {
         continue;
       }
-      mergedByMemberId.set(inc.memberId, inc);
+      mergedByMemberId.set(inc.memberId, {
+        ...inc,
+        ...(authCheck.userId ? { submittedByUserId: authCheck.userId } : {}),
+      } as (typeof incomingResponses)[number]);
     }
 
     const mergedResponses = Array.from(mergedByMemberId.values());
 
-    // Only allow `isRevealed: true` if every participating member (>= 2) has answered at least 1 question
-    // OR if already revealed previously.
+    // Only allow `isRevealed: true` if already revealed previously, OR if at least 2 distinct
+    // participating co-founders have completed all 12 alignment questions.
     const wasRevealed = Boolean(existingPayload.step4AlignmentData?.isRevealed);
-    const completedMembersCount = mergedResponses.filter(
-      (r) => Object.keys(r.answers || {}).length > 0
-    ).length;
+    const fullyCompletedResponses = mergedResponses.filter(
+      (r) => Object.keys(r.answers || {}).length >= 12
+    );
+    const distinctSubmitters = new Set(
+      fullyCompletedResponses.map(
+        (r) => (r as { submittedByUserId?: string }).submittedByUserId || r.memberId
+      )
+    );
     const safeIsRevealed =
       wasRevealed ||
       (Boolean(input.step4AlignmentData?.isRevealed) &&
-        (mergedResponses.length <= 1 || completedMembersCount >= 2));
+        distinctSubmitters.size >= 2);
 
     const nowIso = new Date().toISOString();
     const updatedPayload: SavedModuleFData = {

@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module F — Team & Co-Founders (Focus Canvas Interactive Mockup)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --surface: #F6F7F6;
+      --card: #FFFFFF;
+      --line: #E8EAE8;
+      --line-soft: #F1F3F1;
+      --ink: #0F172A;
+      --ink-mid: #475569;
+      --ink-muted: #94A3B8;
+      --emerald: #047857;
+      --emerald-dark: #065F46;
+      --emerald-soft: #D1FAE5;
+      --emerald-tint: #ECFDF5;
+      --amber: #B45309;
+      --amber-soft: #FEF3C7;
+      --amber-tint: #FFFBEB;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #fff;
+      color: var(--ink);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+    .num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .doc { font-family: 'Newsreader', Georgia, serif; }
+
+    /* Prototype Demo Banner (for testing Solo vs Co-Founder) */
+    .demo-banner {
+      background: #0F172A;
+      color: #fff;
+      padding: 8px 20px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .mode-switch {
+      display: inline-flex;
+      background: rgba(255,255,255,0.1);
+      padding: 2px;
+      border-radius: 999px;
+      gap: 2px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: #CBD5E1;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: #fff;
+      color: #0F172A;
+      font-weight: 600;
+    }
+
+    /* App Shell Layout (Matches FocusShell) */
+    .app-shell {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+
+    /* 82px Left Icon+Word Rail */
+    .left-rail {
+      width: 82px;
+      background: var(--surface);
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 6px;
+      gap: 4px;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+    .rail-item {
+      width: 68px;
+      padding: 8px 4px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--ink-mid);
+      cursor: default;
+      text-align: center;
+    }
+    .rail-item.done { color: var(--emerald); }
+    .rail-item.active {
+      background: #fff;
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.06);
+      border: 1px solid var(--line);
+    }
+    .rail-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      background: #CBD5E1;
+    }
+    .rail-item.done .rail-dot { background: var(--emerald); }
+    .rail-item.active .rail-dot { background: var(--ink); width: 16px; }
+    .rail-sep {
+      width: 36px;
+      height: 1px;
+      background: var(--line);
+      margin: 4px 0;
+    }
+
+    /* Main Workspace Column */
+    .main-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Slim Topbar */
+    .topbar {
+      height: 54px;
+      border-bottom: 1px solid var(--line);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: #fff;
+      flex-shrink: 0;
+    }
+    .tb-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .step-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    .step-pill {
+      border: none;
+      background: transparent;
+      color: var(--ink-mid);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .step-pill:hover { background: var(--surface); color: var(--ink); }
+    .step-pill.active {
+      background: var(--ink);
+      color: #fff;
+    }
+    .ask-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    /* Split Canvas Body */
+    .canvas-split {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 480px;
+      min-height: 0;
+    }
+    @media (max-width: 1024px) {
+      .canvas-split { grid-template-columns: 1fr; overflow-y: auto; }
+    }
+    .pane-left {
+      overflow-y: auto;
+      padding: 44px 56px 96px;
+      background: #fff;
+    }
+    .pane-left-inner {
+      max-width: 580px;
+      margin: 0 auto;
+    }
+    .pane-right {
+      overflow-y: auto;
+      padding: 40px 38px 96px;
+      background: var(--surface);
+      border-left: 1px solid var(--line);
+    }
+
+    /* Typography & Primitives */
+    .step-kicker {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+    .fc-h1 {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.22;
+      color: var(--ink);
+    }
+    .fc-sub {
+      margin-top: 8px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--ink-mid);
+    }
+
+    /* Hairline Group Card */
+    .hairline-card {
+      margin-top: 26px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+      overflow: hidden;
+    }
+    .hc-row {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+    .hc-row:last-child { border-bottom: none; }
+
+    /* Option Cards */
+    .opt-grid {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .opt-card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 15px 16px;
+      text-align: left;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .opt-card:hover { background: var(--surface); }
+    .opt-card.selected {
+      border-color: var(--emerald);
+      background: var(--emerald-tint);
+    }
+    .opt-card-t { font-size: 14.5px; font-weight: 600; color: var(--ink); }
+    .opt-card-s { font-size: 12px; color: var(--ink-mid); margin-top: 3px; line-height: 1.4; }
+
+    /* Pills & Inputs */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 500;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-mid);
+      cursor: pointer;
+    }
+    .pill.emerald {
+      background: var(--emerald-tint);
+      border-color: #A7F3D0;
+      color: var(--emerald);
+    }
+    .pill.amber {
+      background: var(--amber-tint);
+      border-color: #FDE68A;
+      color: var(--amber);
+    }
+    .pill.dark {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+
+    .clean-input {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 13.5px;
+      color: var(--ink);
+      background: #fff;
+      outline: none;
+    }
+    .clean-input:focus { border-color: var(--emerald); }
+
+    .btn-ghost {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 8px 13px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { background: var(--surface); }
+
+    .btn-primary {
+      border: none;
+      background: var(--emerald);
+      color: #fff;
+      border-radius: 12px;
+      padding: 11px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-primary:hover { background: var(--emerald-dark); }
+
+    .nav-footer {
+      margin-top: 34px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Right Panel Cards */
+    .rp-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-top: 16px;
+    }
+    .rp-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .rp-kpi {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 15px;
+    }
+
+    /* Help chips */
+    .help-strip {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .help-chip {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11.5px;
+      color: var(--ink-mid);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Demo Switcher Strip -->
+  <div class="demo-banner">
+    <div>
+      <strong>Module F — Team &amp; Co-Founders</strong> · Simplified Focus Canvas Mockup (Now placed <em>before</em> Operations!)
+    </div>
+    <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+      <div style="display:flex; align-items:center; gap:6px;">
+        <span style="color:#94A3B8;">Country:</span>
+        <div class="mode-switch">
+          <button class="mode-btn active" data-ctry="IE">Ireland (€)</button>
+          <button class="mode-btn" data-ctry="GB">UK (£)</button>
+          <button class="mode-btn" data-ctry="OTHER">Other ($)</button>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <span style="color:#94A3B8;">Mode:</span>
+        <div class="mode-switch">
+          <button class="mode-btn active" id="mode-solo">Solo Founder</button>
+          <button class="mode-btn" id="mode-cofounder">2 Co-Founders</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Shell -->
+  <div class="app-shell">
+    <!-- Left Rail showing NEW order: Product -> Team -> Operations -> Pricing -->
+    <nav class="left-rail">
+      <div class="rail-item done"><span class="rail-dot"></span><span>Idea</span></div>
+      <div class="rail-item done"><span class="rail-dot"></span><span>Market</span></div>
+      <div class="rail-item done"><span class="rail-dot"></span><span>Surveys</span></div>
+      <div class="rail-sep"></div>
+      <div class="rail-item done"><span class="rail-dot"></span><span>Product</span></div>
+      <div class="rail-item active"><span class="rail-dot"></span><span>Team</span></div>
+      <div class="rail-item"><span class="rail-dot"></span><span>Operations</span></div>
+      <div class="rail-sep"></div>
+      <div class="rail-item done"><span class="rail-dot"></span><span>Pricing</span></div>
+      <div class="rail-item"><span class="rail-dot"></span><span>Marketing</span></div>
+      <div class="rail-item"><span class="rail-dot"></span><span>Finance</span></div>
+      <div class="rail-sep"></div>
+      <div class="rail-item"><span class="rail-dot"></span><span>Grants</span></div>
+      <div class="rail-item"><span class="rail-dot"></span><span>Set up</span></div>
+      <div class="rail-item done"><span class="rail-dot"></span><span>Plan</span></div>
+    </nav>
+
+    <!-- Main Column -->
+    <div class="main-col">
+      <header class="topbar">
+        <div class="tb-left">
+          <span>Team</span>
+        </div>
+        <div class="step-pills" id="topbar-steps"></div>
+        <button class="ask-btn">Ask</button>
+      </header>
+
+      <div class="canvas-split" id="canvas-body"></div>
+    </div>
+  </div>
+
+  <script>
+    const STEPS = [
+      { id: 'people', label: 'People' },
+      { id: 'hats', label: '7 Hats' },
+      { id: 'survival', label: 'Survival' },
+      { id: 'alignment', label: 'Alignment' },
+      { id: 'hiring', label: 'Hiring' },
+      { id: 'blindspots', label: 'Blind spots' },
+      { id: 'brief', label: 'Brief' },
+    ];
+
+    const state = {
+      stepIdx: 0,
+      country: 'IE', // 'IE' | 'GB' | 'OTHER'
+      isCoFounder: false,
+      expandedBio: 0,
+      survivalPreset: 'LEAN_SOLO',
+      survivalFounderIdx: 0,
+      alignmentRevealed: true,
+      alignmentView: 'ANSWER', // 'ANSWER' | 'HEATMAP'
+      activeResponder: 0, // 0 = Thomas, 1 = Sarah
+      activeAwkwardQ: 0,
+      soloQIdx: 0,
+      awkwardAnswers: {
+        0: { q0: 'Full-time Day 1 (40h+)', q1: 'After €10k MRR or Priming Grant', q2: 'CEO casting vote (Thomas)', q3: '4-year vesting · 1-year cliff', q4: 'Open to €8M–€15M trade sale in 4–5 yrs' },
+        1: { q0: 'Full-time Day 1 (40h+)', q1: 'After €10k MRR or Priming Grant', q2: 'Equal 50/50 board sign-off', q3: '4-year vesting · 1-year cliff', q4: 'Build 7–10 yr independent category leader' },
+      },
+      housing: 1730,
+      food: 420,
+      transport: 180,
+      debt: 0,
+      family: 0,
+      offset: 0,
+      savings: 28000,
+      profiles: [
+        {
+          id: 'p1',
+          name: 'Thomas Walsh',
+          initials: 'TW',
+          title: 'Founder & CEO',
+          commit: 'Full-time (40h/wk)',
+          eqSolo: '100%',
+          eqDuo: '60%',
+          photoDataUrl: null,
+          cvFileName: 'Thomas_Walsh_CV_2026.pdf',
+          cvExtracted: {
+            yearsExp: '10+ yrs',
+            education: 'BSc Software Systems',
+            training: 'LEO Start Your Own Business',
+            trackRecord: 'B2B SaaS & compliance automation',
+          },
+          bio: 'Technical product founder with 10+ years shipping B2B SaaS and compliance automation. Completed LEO Start Your Own Business programme; leads product strategy, grant underwriting logic, and institutional accelerator partnerships.',
+        },
+        {
+          id: 'p2',
+          name: 'Sarah O’Connor',
+          initials: 'SO',
+          title: 'Co-Founder & CTO',
+          commit: 'Full-time (40h/wk)',
+          eqSolo: '0%',
+          eqDuo: '40%',
+          photoDataUrl: null,
+          cvFileName: 'Sarah_OConnor_CTO_CV.pdf',
+          cvExtracted: {
+            yearsExp: '9 yrs',
+            education: 'MSc Distributed Computing',
+            training: 'AWS Solutions Architect',
+            trackRecord: 'Ex-Stripe Dublin Principal Engineer',
+          },
+          bio: 'Former Principal Engineer at FinTech scale-up (ex-Stripe Dublin) with 9 years building multi-tenant PostgreSQL architectures, AI pipelines, and regulated financial data integrations.',
+        },
+      ],
+    };
+
+    const HATS = [
+      { id: 'h1', name: 'Vision & Fundraising', role: 'Direction, pitches & investor/grant lead', hrs: 8, ownersSolo: ['Thomas'], ownersDuo: ['Thomas', 'Sarah'], conf: 'Strong' },
+      { id: 'h2', name: 'Product & Tech Build', role: 'Architecture, build & release quality', hrs: 20, ownersSolo: ['Thomas'], ownersDuo: ['Sarah', 'Thomas'], conf: 'Strong' },
+      { id: 'h3', name: 'Sales & Partnerships', role: 'Closing pilots, B2B cohorts & demos', hrs: 12, ownersSolo: ['Thomas'], ownersDuo: ['Thomas', 'Sarah'], conf: 'Strong' },
+      { id: 'h4', name: 'Marketing & Growth', role: 'Content, SEO & waitlist conversion', hrs: 6, ownersSolo: ['Thomas', 'Freelancer'], ownersDuo: ['Thomas'], conf: 'Learning' },
+      { id: 'h5', name: 'Customer Support', role: 'Onboarding, user feedback & retention', hrs: 6, ownersSolo: ['Thomas'], ownersDuo: ['Sarah', 'Thomas'], conf: 'Strong' },
+      { id: 'h6', name: 'Operations & Compliance', role: 'Suppliers, contracts, GDPR & insurance', hrs: 4, ownersSolo: ['Thomas', 'Fractional'], ownersDuo: ['Thomas', 'Fractional'], conf: 'Gap' },
+      { id: 'h7', name: 'Finance & Grant Claims', role: 'Bookkeeping, VAT/PRSI & grant drawdowns', hrs: 4, ownersSolo: ['Thomas', 'Accountant'], ownersDuo: ['Thomas', 'Accountant'], conf: 'Learning' },
+    ];
+
+    const PLANNED_HIRES = [
+      { title: 'Full-Stack Software Engineer', when: 'Y1 · Q3 (M7)', mode: 'Full-time PAYE', salary: 55000, grant: true, fills: 'Product & Tech scale' },
+      { title: 'Customer Success & Grant Specialist', when: 'Y2 · Q1 (M13)', mode: 'Full-time PAYE', salary: 42000, grant: true, fills: 'Customer Support' },
+      { title: 'Senior Full-Stack Engineer', when: 'Y2 · Q2 (M16)', mode: 'Full-time PAYE', salary: 65000, grant: true, fills: 'Mobile & Open Banking' },
+      { title: 'Growth & Partnerships Lead', when: 'Y3 · Q1 (M25)', mode: 'Full-time PAYE', salary: 55000, grant: false, fills: 'UK & EU Incubators' },
+    ];
+
+    function renderTopbar() {
+      const el = document.getElementById('topbar-steps');
+      el.innerHTML = STEPS.map((s, idx) => {
+        const label = s.id === 'alignment'
+          ? (state.isCoFounder ? 'Alignment' : 'Guardrails')
+          : s.label;
+        return `<button class="step-pill ${state.stepIdx === idx ? 'active' : ''}" data-idx="${idx}">${label}</button>`;
+      }).join('');
+      el.querySelectorAll('.step-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.stepIdx = Number(btn.dataset.idx);
+          render();
+        });
+      });
+    }
+
+    function navFooterHtml(prevLabel, nextLabel) {
+      return `
+        <div class="nav-footer">
+          ${state.stepIdx > 0
+            ? `<button class="btn-ghost" id="btn-prev">← ${prevLabel}</button>`
+            : `<span></span>`}
+          <button class="btn-primary" id="btn-next">${nextLabel} →</button>
+        </div>
+      `;
+    }
+
+    function bindNav() {
+      const p = document.getElementById('btn-prev');
+      if (p) p.addEventListener('click', () => { state.stepIdx = Math.max(0, state.stepIdx - 1); render(); });
+      const n = document.getElementById('btn-next');
+      if (n) n.addEventListener('click', () => { state.stepIdx = Math.min(STEPS.length - 1, state.stepIdx + 1); render(); });
+    }
+
+    function renderRingSvg(pct, labelTop, labelSub) {
+      const r = 46, c = 2 * Math.PI * r;
+      const offset = c * (1 - Math.min(1, Math.max(0, pct / 100)));
+      return `
+        <div style="display:flex; align-items:center; gap:18px;">
+          <svg width="112" height="112" viewBox="0 0 112 112">
+            <circle cx="56" cy="56" r="${r}" fill="none" stroke="#E8EAE8" stroke-width="8"/>
+            <circle cx="56" cy="56" r="${r}" fill="none" stroke="#047857" stroke-width="8"
+              stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"
+              stroke-linecap="round" transform="rotate(-90 56 56)"/>
+            <text x="56" y="60" text-anchor="middle" font-size="19" font-weight="600" fill="#0F172A" class="num">${labelTop}</text>
+          </svg>
+          <div>
+            <div style="font-size:15px; font-weight:600; color:var(--ink);">${labelSub}</div>
+            <div style="font-size:12.5px; color:var(--ink-mid); margin-top:4px; line-height:1.45;">
+              Flows automatically into <strong>Operations</strong> role owners, <strong>Pricing</strong> costs, and <strong>Grant Appendix D</strong>.
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStep0People() {
+      const founders = state.isCoFounder ? state.profiles : [state.profiles[0]];
+      const cvCount = founders.filter(f => Boolean(f.cvFileName)).length;
+      const photoCount = founders.filter(f => Boolean(f.photoDataUrl)).length;
+
+      return `
+        <div class="pane-left">
+          <div class="pane-left-inner">
+            <div class="step-kicker">People · Profiles, Photos &amp; CV Extraction</div>
+            <h1 class="fc-h1">Who is building this today?</h1>
+            <p class="fc-sub">Upload a photo and CV for each founder — we extract education, track record, and a 150-word grant bio straight into your startup model so Ask My Startup, Grants, and Plan Studio all stay grounded.</p>
+
+            <div class="opt-grid">
+              <div class="opt-card ${!state.isCoFounder ? 'selected' : ''}" id="card-pick-solo">
+                <div class="opt-card-t">Solo founder</div>
+                <div class="opt-card-s">Building lean solo + tools or freelancers</div>
+              </div>
+              <div class="opt-card ${state.isCoFounder ? 'selected' : ''}" id="card-pick-duo">
+                <div class="opt-card-t">Co-founding team</div>
+                <div class="opt-card-s">2–3 co-founders sharing equity &amp; hats</div>
+              </div>
+              <div class="opt-card">
+                <div class="opt-card-t">Founder + early staff</div>
+                <div class="opt-card-s">Lead founder with key employees</div>
+              </div>
+              <div class="opt-card">
+                <div class="opt-card-t">Other</div>
+                <div class="opt-card-s">Spin-out, collective, or recruiting</div>
+              </div>
+            </div>
+
+            <div style="margin-top:30px; display:flex; align-items:baseline; justify-content:space-between;">
+              <h2 style="font-size:17px; font-weight:600;">Promoter &amp; key team profiles</h2>
+              <span style="font-size:12px; color:var(--ink-muted);">Used for LEO Appendix D &amp; Innovate UK</span>
+            </div>
+
+            <div class="hairline-card" style="margin-top:12px;">
+              ${founders.map((f, i) => `
+                <div class="hc-row">
+                  <!-- Top Header with Photo Upload/Remove + Identity -->
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:14px;">
+                    <div style="display:flex; align-items:center; gap:13px; min-width:0;">
+                      <div style="position:relative; flex-shrink:0;">
+                        <label title="Upload profile photo" style="cursor:pointer; display:block;">
+                          <input type="file" accept="image/*" class="photo-file-input" data-pidx="${i}" style="display:none;" />
+                          ${f.photoDataUrl
+                            ? `<img src="${f.photoDataUrl}" alt="${f.name}" style="width:52px; height:52px; border-radius:999px; object-fit:cover; border:1px solid var(--line); display:block;" />`
+                            : `<div style="width:52px; height:52px; border-radius:999px; background:var(--surface); border:1px dashed #CBD5E1; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--ink-mid); font-weight:600; font-size:13px;">
+                                <span>${f.initials}</span>
+                                <span style="font-size:9px; font-weight:500; color:var(--emerald); margin-top:1px;">+ Photo</span>
+                              </div>`
+                          }
+                        </label>
+                        ${f.photoDataUrl ? `
+                          <button type="button" class="remove-photo-btn" data-pidx="${i}" title="Remove photo" style="position:absolute; top:-4px; right:-4px; width:18px; height:18px; border-radius:99px; border:1px solid var(--line); background:#fff; color:var(--ink-mid); font-size:11px; line-height:1; cursor:pointer;">×</button>
+                        ` : ''}
+                      </div>
+
+                      <div style="min-width:0;">
+                        <div style="display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;">
+                          <span style="font-size:15px; font-weight:600;">${f.name}</span>
+                          <span style="font-size:13px; color:var(--ink-mid);">${state.isCoFounder && i === 0 ? 'Co-Founder & CEO' : f.title}</span>
+                        </div>
+                        <div style="margin-top:3px; font-size:12px; color:var(--ink-muted); display:flex; flex-wrap:wrap; gap:10px;">
+                          <span>${f.commit}</span>
+                          <span>·</span>
+                          <span>linkedin.com/in/${f.name.toLowerCase().replace(/[^a-z]/g, '')}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                      <span class="pill num">${state.isCoFounder ? f.eqDuo : f.eqSolo} equity</span>
+                    </div>
+                  </div>
+
+                  <!-- CV Upload / Attached / Delete Strip -->
+                  <div style="margin-top:13px; border:1px solid var(--line); border-radius:12px; padding:10px 13px; background:${f.cvFileName ? 'var(--emerald-tint)' : 'var(--surface)'}; border-color:${f.cvFileName ? '#A7F3D0' : 'var(--line)'};">
+                    ${f.cvFileName ? `
+                      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                        <div style="font-size:12.5px; color:var(--ink); display:flex; align-items:center; gap:7px; min-width:0;">
+                          <span style="color:var(--emerald); font-weight:700;">✓</span>
+                          <span class="num" style="font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${f.cvFileName}</span>
+                          <span style="font-size:11px; color:var(--emerald);">· Stored in model</span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                          <label class="btn-ghost" style="padding:4px 9px; font-size:11.5px; cursor:pointer;">
+                            <input type="file" accept=".pdf,.doc,.docx,.txt" class="cv-file-input" data-pidx="${i}" style="display:none;" />
+                            Replace CV
+                          </label>
+                          <button type="button" class="delete-cv-btn" data-pidx="${i}" style="border:1px solid #FECACA; background:#fff; color:#B91C1C; border-radius:10px; padding:4px 9px; font-size:11.5px; font-weight:500; cursor:pointer;">Delete CV</button>
+                        </div>
+                      </div>
+                      ${f.cvExtracted ? `
+                        <div style="margin-top:9px; padding-top:8px; border-top:1px solid rgba(4,120,87,0.14); display:flex; flex-wrap:wrap; gap:6px;">
+                          <span class="pill" style="background:#fff; border-color:#A7F3D0; color:var(--ink); font-size:11px;"><strong>Exp:</strong> ${f.cvExtracted.yearsExp}</span>
+                          <span class="pill" style="background:#fff; border-color:#A7F3D0; color:var(--ink); font-size:11px;"><strong>Edu:</strong> ${f.cvExtracted.education}</span>
+                          <span class="pill" style="background:#fff; border-color:#A7F3D0; color:var(--ink); font-size:11px;"><strong>Training:</strong> ${f.cvExtracted.training}</span>
+                          <span class="pill" style="background:#fff; border-color:#A7F3D0; color:var(--ink); font-size:11px;"><strong>Track:</strong> ${f.cvExtracted.trackRecord}</span>
+                        </div>
+                      ` : ''}
+                    ` : `
+                      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+                        <div style="font-size:12.5px; color:var(--ink-mid);">
+                          <strong>Upload CV (PDF / DOCX)</strong> — extracts background into your startup model &amp; drafts the 150-word bio
+                        </div>
+                        <label class="btn-ghost" style="padding:5px 11px; font-size:12px; cursor:pointer; color:var(--emerald); border-color:#A7F3D0;">
+                          <input type="file" accept=".pdf,.doc,.docx,.txt" class="cv-file-input" data-pidx="${i}" style="display:none;" />
+                          + Upload CV
+                        </label>
+                      </div>
+                    `}
+                  </div>
+
+                  <!-- 150-Word Grant & Investor Bio -->
+                  <div style="margin-top:12px; background:var(--surface); border-radius:12px; padding:12px 14px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                      <span style="font-size:11.5px; font-weight:500; color:var(--ink-mid);">150-word grant &amp; investor bio</span>
+                      <span style="font-size:11.5px; font-weight:500; color:var(--emerald); cursor:pointer;">Polish from CV with AI</span>
+                    </div>
+                    <p class="doc" style="font-size:14px; line-height:1.55; color:var(--ink);">${f.bio}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div style="margin-top:12px;">
+              <button class="btn-ghost">+ Add co-founder or key team member</button>
+            </div>
+
+            <div class="help-strip">
+              <span class="help-chip">Why we ask: Grant panels score promoter track record alongside your idea</span>
+              <span class="help-chip">Park follow-up question</span>
+            </div>
+
+            ${navFooterHtml('', 'Next: 7 Hats')}
+          </div>
+        </div>
+
+        <aside class="pane-right">
+          <div style="font-size:13px; color:var(--ink-mid);">Team snapshot</div>
+          <div class="rp-card">
+            ${renderRingSvg(100, state.isCoFounder ? '2 seats' : '1 seat', state.isCoFounder ? '60% / 40% equity allocated' : '100% solo promoter ownership')}
+          </div>
+
+          <div class="rp-kpi-grid">
+            <div class="rp-kpi">
+              <div style="font-size:11.5px; color:var(--ink-mid);">Uploaded CVs</div>
+              <div class="num" style="font-size:20px; font-weight:600; color:${cvCount === founders.length ? 'var(--emerald)' : 'var(--amber)'}; margin-top:4px;">${cvCount} / ${founders.length}</div>
+              <div style="font-size:11px; color:var(--ink-muted); margin-top:2px;">${cvCount === founders.length ? 'Extracted to plan model' : 'Upload CV to auto-extract'}</div>
+            </div>
+            <div class="rp-kpi">
+              <div style="font-size:11.5px; color:var(--ink-mid);">Founder photos</div>
+              <div class="num" style="font-size:20px; font-weight:600; margin-top:4px;">${photoCount} / ${founders.length}</div>
+              <div style="font-size:11px; color:var(--ink-muted); margin-top:2px;">Shown in Brief &amp; Plan PDF</div>
+            </div>
+          </div>
+
+          <div class="rp-card">
+            <div style="font-size:12px; font-weight:600; color:var(--ink);">Stored in your startup model</div>
+            <div style="margin-top:10px; font-size:12.5px; color:var(--ink-mid); display:flex; flex-direction:column; gap:8px;">
+              <div>• <strong>CV Knowledge Extraction:</strong> Education, years of experience, past companies, and training are saved structurally — powering <em>Ask My Startup</em> &amp; <em>Grant Portal Q&amp;A</em>.</div>
+              <div>• <strong>Safe CV Deletion:</strong> Deleting a CV removes the file immediately while keeping your edited bio intact.</div>
+              <div>• <strong>Operations &amp; Pricing:</strong> Team members cascade straight into order owners and Month-1 payroll.</div>
+            </div>
+          </div>
+        </aside>
+      `;
+    }
+
+    function renderStep1Hats() {
+      const ownerKey = state.isCoFounder ? 'ownersDuo' : 'ownersSolo';
+      const availablePeople = state.isCoFounder
+        ? ['Thomas', 'Sarah', 'Fractional', 'Accountant', 'Freelancer']
+        : ['Thomas', 'Fractional', 'Accountant', 'Freelancer'];
+
+      // Compute hours per person by splitting each hat's hours across assigned owners
+      const hrsByPerson = {};
+      availablePeople.forEach(p => { hrsByPerson[p] = 0; });
+      let sharedCount = 0;
+      let gapHats = [];
+      let totalHrs = 0;
+
+      HATS.forEach(h => {
+        const list = h[ownerKey] || [];
+        totalHrs += h.hrs;
+        if (list.length > 1) sharedCount += 1;
+        if (h.conf === 'Gap' || list.length === 0) gapHats.push(h.name);
+        if (list.length > 0) {
+          const split = h.hrs / list.length;
+          list.forEach(p => { hrsByPerson[p] = (hrsByPerson[p] || 0) + split; });
+        }
+      });
+
+      const founderList = state.isCoFounder ? ['Thomas', 'Sarah'] : ['Thomas'];
+
+      return `
+        <div class="pane-left">
+          <div class="pane-left-inner">
+            <div class="step-kicker">7 Hats · Multi-Person Ownership &amp; Skill Gaps</div>
+            <h1 class="fc-h1">Who wears each of the 7 startup hats?</h1>
+            <p class="fc-sub">Click one or <strong>multiple people</strong> on any hat to share ownership (first picked is lead). Click a confidence badge to cycle <strong>Strong · Learning · Gap</strong>.</p>
+
+            <div class="hairline-card">
+              ${HATS.map((h, hIdx) => {
+                const selected = h[ownerKey] || [];
+                const confClass = h.conf === 'Strong' ? 'emerald' : h.conf === 'Gap' ? 'amber' : '';
+                return `
+                  <div class="hc-row">
+                    <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px;">
+                      <div style="min-width:0; flex:1;">
+                        <div style="display:flex; align-items:center; gap:8px;">
+                          <span style="font-size:14.5px; font-weight:600; color:var(--ink);">${h.name}</span>
+                          ${selected.length > 1 ? `<span style="font-size:11px; color:var(--emerald); font-weight:500;">Shared (${selected.length})</span>` : ''}
+                        </div>
+                        <div style="font-size:12px; color:var(--ink-mid); margin-top:2px;">${h.role}</div>
+                      </div>
+                      <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                        <button type="button" class="pill ${confClass} hat-conf-btn" data-hidx="${hIdx}" title="Click to cycle Strong / Learning / Gap">${h.conf}</button>
+                        <label class="num" style="display:inline-flex; align-items:center; gap:2px; font-size:12px; color:var(--ink-mid); border:1px solid var(--line); border-radius:8px; padding:3px 7px; background:#fff;">
+                          <input type="number" min="0" max="60" class="hat-hrs-input num" data-hidx="${hIdx}" value="${h.hrs}" style="width:28px; border:none; outline:none; text-align:right; font-size:12px; font-weight:600; color:var(--ink);" />
+                          <span style="color:var(--ink-muted);">h/wk</span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <!-- Multi-Select Owner Chips -->
+                    <div style="margin-top:10px; display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                      ${availablePeople.map(person => {
+                        const selIdx = selected.indexOf(person);
+                        const isOn = selIdx >= 0;
+                        const isLead = selIdx === 0 && selected.length > 1;
+                        return `
+                          <button type="button" class="hat-owner-chip" data-hidx="${hIdx}" data-person="${person}" style="
+                            display:inline-flex; align-items:center; gap:5px;
+                            padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:${isOn ? '600' : '500'};
+                            cursor:pointer; transition:all 0.12s;
+                            border:1px solid ${isOn ? 'var(--emerald)' : 'var(--line)'};
+                            background:${isOn ? 'var(--emerald-tint)' : '#fff'};
+                            color:${isOn ? 'var(--emerald)' : 'var(--ink-mid)'};
+                          ">
+                            <span>${isOn ? '✓' : '+'} ${person}</span>
+                            ${isLead ? `<span style="font-size:9.5px; background:var(--emerald); color:#fff; padding:1px 5px; border-radius:99px;">Lead</span>` : ''}
+                          </button>
+                        `;
+                      }).join('')}
+                      ${selected.length === 0 ? `<span style="font-size:11.5px; color:var(--amber); margin-left:4px;">Unassigned — pick owner or flag hire</span>` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div style="margin-top:16px; border:1px solid var(--line); border-radius:14px; padding:13px 16px; display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="font-size:13px; font-weight:600;">External advisors &amp; mentors (2)</div>
+                <div style="font-size:12px; color:var(--ink-mid); margin-top:2px;">LEO Mentor (Quarterly) · Chartered Accountant (Monthly VAT/Payroll)</div>
+              </div>
+              <button class="btn-ghost" style="padding:6px 11px; font-size:12px;">+ Add advisor</button>
+            </div>
+
+            ${navFooterHtml('People', 'Next: Survival')}
+          </div>
+        </div>
+
+        <aside class="pane-right">
+          <div style="font-size:13px; color:var(--ink-mid);">Weekly workload &amp; shared coverage</div>
+          <div class="num" style="font-size:38px; font-weight:600; margin-top:4px;">${totalHrs} hrs / wk</div>
+          <div style="font-size:13px; color:var(--ink-mid); margin-top:2px;">
+            ${sharedCount} ${sharedCount === 1 ? 'hat' : 'hats'} shared across multiple people
+          </div>
+
+          <div class="rp-card">
+            <div style="font-size:12px; font-weight:600; margin-bottom:10px;">Estimated weekly load per founder</div>
+            ${founderList.map(p => {
+              const hrs = Math.round((hrsByPerson[p] || 0) * 10) / 10;
+              const pct = Math.min(100, Math.round((hrs / 45) * 100));
+              const overload = hrs > 45;
+              return `
+                <div style="margin-bottom:10px;">
+                  <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:4px;">
+                    <span>${p === 'Thomas' ? 'Thomas Walsh' : 'Sarah O’Connor'}</span>
+                    <span class="num" style="color:${overload ? 'var(--amber)' : 'var(--ink)'}; font-weight:${overload ? '600' : '500'};">${hrs}h / 45h cap</span>
+                  </div>
+                  <div style="height:8px; background:var(--surface); border-radius:99px; overflow:hidden;">
+                    <div style="height:100%; width:${pct}%; background:${overload ? '#D97706' : 'var(--emerald)'}; border-radius:99px;"></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+            <div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--line-soft); font-size:11.5px; color:var(--ink-muted);">
+              External / fractional support: <strong class="num" style="color:var(--ink);">${Math.round(((hrsByPerson['Fractional'] || 0) + (hrsByPerson['Accountant'] || 0) + (hrsByPerson['Freelancer'] || 0)) * 10) / 10}h/wk</strong>
+            </div>
+          </div>
+
+          ${gapHats.length > 0 ? `
+            <div class="rp-card" style="background:var(--amber-tint); border-color:#FDE68A;">
+              <div style="font-size:12px; font-weight:600; color:var(--amber);">${gapHats.length} ${gapHats.length === 1 ? 'Skill Gap' : 'Skill Gaps'} Flagged</div>
+              <div style="font-size:12.5px; color:#78350F; margin-top:4px; line-height:1.5;">
+                <strong>${gapHats.join(', ')}</strong> — suggested automatically as priority roles in <strong>Hiring</strong>.
+              </div>
+            </div>
+          ` : `
+            <div class="rp-card" style="background:var(--emerald-tint); border-color:#A7F3D0;">
+              <div style="font-size:12px; font-weight:600; color:var(--emerald);">All 7 hats covered cleanly</div>
+              <div style="font-size:12.5px; color:var(--ink-mid); margin-top:4px;">No unassigned roles or critical skill gaps.</div>
+            </div>
+          `}
+        </aside>
+      `;
+    }
+
+    function renderStep2Survival() {
+      const monthlyNeed = Math.max(0, state.housing + state.food + state.transport + state.debt + state.family - state.offset);
+      const runwayMonths = monthlyNeed > 0 ? (state.savings / monthlyNeed).toFixed(1) : '24+';
+
+      return `
+        <div class="pane-left">
+          <div class="pane-left-inner">
+            <div class="step-kicker">Survival · Personal Runway &amp; Minimum Drawings</div>
+            <h1 class="fc-h1">What is the minimum you need to live on each month?</h1>
+            <p class="fc-sub">Required by UK Start Up Loans and Irish LEO assessors — and cascades directly into Month 1 founder drawings in <strong>Pricing</strong> and <strong>Finance</strong>.</p>
+
+            ${state.isCoFounder ? `
+              <div style="margin-top:18px; display:inline-flex; gap:6px; background:var(--surface); padding:4px; border-radius:12px; border:1px solid var(--line);">
+                <button class="step-pill ${state.survivalFounderIdx===0?'active':''}" id="surv-f0" style="font-size:12px; padding:5px 12px;">Thomas Walsh (€2,330/mo)</button>
+                <button class="step-pill ${state.survivalFounderIdx===1?'active':''}" id="surv-f1" style="font-size:12px; padding:5px 12px;">Sarah O’Connor (€2,150/mo)</button>
+              </div>
+            ` : ''}
+
+            <div style="margin-top:18px; display:flex; flex-wrap:wrap; gap:6px;">
+              ${[
+                ['LEAN_SOLO', 'Lean solo'],
+                ['SHARED_HOUSEHOLD', 'Shared household'],
+                ['FAMILY_MORTGAGE', 'Family & mortgage'],
+                ['CUSTOM', 'Start from zero']
+              ].map(([id, lbl]) => `
+                <button class="pill ${state.survivalPreset === id ? 'dark' : ''}" data-preset="${id}">${lbl}</button>
+              `).join('')}
+            </div>
+
+            <div class="hairline-card" style="margin-top:16px;">
+              ${[
+                ['Housing, rent/mortgage & bills', 'housing', state.housing, false],
+                ['Food & household essentials', 'food', state.food, false],
+                ['Transport & commute', 'transport', state.transport, false],
+                ['Loan or car repayments', 'debt', state.debt, false],
+                ['Childcare & family commitments', 'family', state.family, false],
+                ['Partner or side-income offset (subtracted)', 'offset', state.offset, true],
+              ].map(([lbl, key, val, isSub]) => `
+                <div class="hc-row" style="display:flex; align-items:center; justify-content:space-between;">
+                  <span style="font-size:14px; color:${isSub ? 'var(--emerald)' : 'var(--ink)'};">${lbl}</span>
+                  <span class="num" style="display:flex; align-items:center; gap:4px; font-size:15px;">
+                    <span style="color:var(--ink-muted);">${isSub ? '−€' : '€'}</span>
+                    <input type="number" class="clean-input num surv-input" data-key="${key}" value="${val}" style="width:92px; text-align:right;" />
+                  </span>
+                </div>
+              `).join('')}
+              <div class="hc-row" style="background:var(--surface); display:flex; align-items:center; justify-content:space-between;">
+                <span style="font-size:14px; font-weight:600;">Ring-fenced personal savings buffer</span>
+                <span class="num" style="display:flex; align-items:center; gap:4px; font-size:15px;">
+                  <span style="color:var(--ink-muted);">€</span>
+                  <input type="number" class="clean-input num surv-input" data-key="savings" value="${state.savings}" style="width:104px; text-align:right;" />
+                </span>
+              </div>
+            </div>
+
+            ${navFooterHtml('7 Hats', state.isCoFounder ? 'Next: Alignment' : 'Next: Guardrails')}
+          </div>
+        </div>
+
+        <aside class="pane-right">
+          <div style="font-size:13px; color:var(--ink-mid);">Minimum founder drawings</div>
+          <div class="num" style="font-size:40px; font-weight:600; margin-top:4px;">€${(state.isCoFounder ? monthlyNeed + 2150 : monthlyNeed).toLocaleString()}<span style="font-size:18px; color:var(--ink-muted); font-weight:400;"> / mo</span></div>
+          <div style="font-size:13px; color:var(--ink-mid); margin-top:2px;">
+            ${state.isCoFounder ? `Combined across both founders (Thomas €${monthlyNeed.toLocaleString()} + Sarah €2,150)` : 'Cascades directly into Month 1 Payroll/Drawings in Pricing'}
+          </div>
+
+          <div class="rp-card">
+            ${renderRingSvg(Math.min(100, Number(runwayMonths) * 8), `${runwayMonths}m`, 'Personal savings runway before drawings')}
+          </div>
+
+          <div class="rp-card">
+            <div style="font-size:12px; font-weight:600;">Grant reimbursement bridge check</div>
+            <div style="font-size:12.5px; color:var(--ink-mid); margin-top:6px; line-height:1.5;">
+              Most IE LEO &amp; UK grants reimburse <strong>after</strong> expenditure. With <strong>€${state.savings.toLocaleString()}</strong> in personal reserves (${runwayMonths} months), you comfortably clear the 6-month assessor safety benchmark.
+            </div>
+          </div>
+        </aside>
+      `;
+    }
+
+    function renderStep3Alignment() {
+      if (!state.isCoFounder) {
+        return `
+          <div class="pane-left">
+            <div class="pane-left-inner">
+              <div class="step-kicker">Guardrails · Solo Founder Continuity (6 Quick Rules)</div>
+              <h1 class="fc-h1">Set your personal boundaries &amp; backup plan</h1>
+              <p class="fc-sub">Solo founders don’t have co-founder disputes — they face burnout and key-person risk. Writing down these 6 rules gives grant assessors huge confidence.</p>
+
+              <div class="hairline-card">
+                ${[
+                  ['1 · Weekly hours boundary', 'Sustainable full-time (38–42 hrs/wk, protected weekends)'],
+                  ['2 · Personal cash stop-loss', 'Ring-fenced €8,000 seed pot — zero family emergency savings touched'],
+                  ['3 · Full-time leap milestone', 'Already committed full-time with 12m personal runway'],
+                  ['4 · Month-9 pivot checkpoint', '20+ paying customers or €15k pilot revenue by Month 9'],
+                  ['5 · First hat to offload', 'Monthly bookkeeping & VAT filings (€120/mo external accountant)'],
+                  ['6 · 14-day illness backup plan', 'Self-serve Stripe onboarding + documented SOP with vetted contractor backup'],
+                ].map(([q, a]) => `
+                  <div class="hc-row" style="display:flex; justify-content:space-between; align-items:flex-start; gap:14px;">
+                    <div>
+                      <div style="font-size:12px; font-weight:600; color:var(--ink-mid);">${q}</div>
+                      <div style="font-size:14px; color:var(--ink); margin-top:3px; font-weight:500;">${a}</div>
+                    </div>
+                    <span class="pill">Edit</span>
+                  </div>
+                `).join('')}
+              </div>
+
+              ${navFooterHtml('Survival', 'Next: Hiring')}
+            </div>
+          </div>
+
+          <aside class="pane-right">
+            <div style="font-size:13px; color:var(--ink-mid);">Solo resilience score</div>
+            <div class="rp-card">
+              ${renderRingSvg(100, '6 / 6', 'Burnout & key-person continuity rules set')}
+            </div>
+            <div class="rp-card">
+              <div style="font-size:12px; font-weight:600;">Want to test Co-Founder Blind Reveal?</div>
+              <p style="font-size:12.5px; color:var(--ink-mid); margin-top:6px; line-height:1.5;">
+                Click <strong>2 Co-Founders</strong> in the dark preview bar at the very top of this page to see how this step transforms into the <strong>Blind-Reveal Co-Founder Alignment Heatmap &amp; Equity Vesting</strong> view!
+              </p>
+            </div>
+          </aside>
+        `;
+      }
+
+      // CO-FOUNDER BLIND-REVEAL ALIGNMENT VIEW (Answer Privately + Blind Reveal Heatmap)
+      const AWKWARD_QS = [
+        {
+          key: 'q0',
+          cat: '1 · Time & Hustle',
+          title: 'When do both co-founders go full-time?',
+          sub: 'Be honest about resignation timing, weekly hours, and protected personal boundaries.',
+          options: [
+            'Full-time Day 1 (40h+)',
+            'Part-time until €5k MRR or grant approval',
+            'Staggered: 1 full-time now, 1 joins within 6 months',
+            'Other',
+          ],
+        },
+        {
+          key: 'q1',
+          cat: '2 · Money & Salaries',
+          title: 'When do founder salaries start — and are they equal?',
+          sub: 'Prevents resentment when one co-founder has higher living expenses or personal savings.',
+          options: [
+            'After €10k MRR or Priming Grant',
+            'Minimum survival drawings from Month 1',
+            'Market-rate split weighted by role',
+            'Other',
+          ],
+        },
+        {
+          key: 'q2',
+          cat: '3 · Roles & Deadlocks',
+          title: 'How do we break a tie when we strongly disagree?',
+          sub: '50/50 deadlocks paralyse startups. Decide the tie-breaker while you still get along.',
+          options: [
+            'CEO casting vote (Thomas)',
+            'Equal 50/50 board sign-off',
+            'Domain owner decides (CEO commercial, CTO tech)',
+            'Other',
+          ],
+        },
+        {
+          key: 'q3',
+          cat: '4 · Equity & Vesting',
+          title: 'What happens if a co-founder leaves after 9 months?',
+          sub: 'Standard investor & grant rule: unvested shares return to the company.',
+          options: [
+            '4-year vesting · 1-year cliff',
+            '3-year vesting · 6-month cliff',
+            'Milestone-based equity vesting',
+            'Other',
+          ],
+        },
+        {
+          key: 'q4',
+          cat: '5 · Vision & Exit',
+          title: 'What does success look like in 5 years?',
+          sub: 'Make sure one founder isn’t building a profitable dividend business while the other wants VC hyper-growth.',
+          options: [
+            'Open to €8M–€15M trade sale in 4–5 yrs',
+            'Build 7–10 yr independent category leader',
+            'Profitable bootstrapped dividend company',
+            'Other',
+          ],
+        },
+      ];
+
+      const a0 = state.awkwardAnswers[0];
+      const a1 = state.awkwardAnswers[1];
+      const alignedCount = AWKWARD_QS.filter(q => a0[q.key] && a0[q.key] === a1[q.key]).length;
+      const alignPct = Math.round((alignedCount / AWKWARD_QS.length) * 100);
+      const q = AWKWARD_QS[state.activeAwkwardQ];
+      const curAnsMap = state.awkwardAnswers[state.activeResponder];
+      const curPick = curAnsMap[q.key] || '';
+
+      return `
+        <div class="pane-left">
+          <div class="pane-left-inner">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+              <div class="step-kicker" style="margin:0;">Alignment · Blind-Reveal Awkward Questions</div>
+              <div style="display:inline-flex; background:var(--surface); padding:3px; border-radius:999px; border:1px solid var(--line);">
+                <button type="button" class="step-pill ${state.alignmentView === 'ANSWER' ? 'active' : ''}" id="tab-align-answer" style="font-size:12px; padding:5px 12px;">1 · Answer Privately</button>
+                <button type="button" class="step-pill ${state.alignmentView === 'HEATMAP' ? 'active' : ''}" id="tab-align-heatmap" style="font-size:12px; padding:5px 12px;">2 · Blind Reveal Heatmap</button>
+              </div>
+            </div>
+
+            ${state.alignmentView === 'ANSWER' ? `
+              <h1 class="fc-h1" style="margin-top:16px;">${q.title}</h1>
+              <p class="fc-sub">${q.sub}</p>
+
+              <!-- Seat Switcher (Private Mode) -->
+              <div style="margin-top:18px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; background:var(--surface); padding:10px 14px; border-radius:14px; border:1px solid var(--line);">
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <span style="font-size:12px; color:var(--ink-mid);">Answering privately as:</span>
+                  <button type="button" class="pill ${state.activeResponder === 0 ? 'dark' : ''}" id="pick-resp-0">Thomas (5/5)</button>
+                  <button type="button" class="pill ${state.activeResponder === 1 ? 'dark' : ''}" id="pick-resp-1">Sarah (5/5)</button>
+                </div>
+                <span style="font-size:11.5px; color:var(--emerald); font-weight:500;">🔒 Hidden from ${state.activeResponder === 0 ? 'Sarah' : 'Thomas'} until reveal</span>
+              </div>
+
+              <!-- Category Stepper Pills -->
+              <div style="margin-top:14px; display:flex; flex-wrap:wrap; gap:6px;">
+                ${AWKWARD_QS.map((item, idx) => `
+                  <button type="button" class="pill ${state.activeAwkwardQ === idx ? 'emerald' : ''}" data-awk-q="${idx}" style="font-size:11.5px;">${item.cat}</button>
+                `).join('')}
+              </div>
+
+              <!-- Single-Select Option Cards -->
+              <div class="hairline-card" style="margin-top:16px;">
+                ${q.options.map(opt => {
+                  const isSel = curPick === opt || (opt === 'Other' && curPick && !q.options.includes(curPick));
+                  return `
+                    <div class="hc-row awk-opt-row" data-opt="${opt}" style="cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:12px; background:${isSel ? 'var(--emerald-tint)' : '#fff'};">
+                      <span style="font-size:14px; font-weight:${isSel ? '600' : '500'}; color:var(--ink);">${opt}</span>
+                      <span style="width:18px; height:18px; border-radius:99px; border:2px solid ${isSel ? 'var(--emerald)' : '#CBD5E1'}; background:${isSel ? 'var(--emerald)' : '#fff'}; display:inline-flex; align-items:center; justify-content:center; color:#fff; font-size:11px; flex-shrink:0;">${isSel ? '✓' : ''}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <div style="margin-top:16px; display:flex; align-items:center; justify-content:space-between;">
+                <button type="button" class="btn-ghost" id="btn-awk-prev" ${state.activeAwkwardQ === 0 ? 'disabled style="opacity:0.4;"' : ''}>← Previous question</button>
+                ${state.activeAwkwardQ < AWKWARD_QS.length - 1
+                  ? `<button type="button" class="btn-primary" id="btn-awk-next">Next question →</button>`
+                  : `<button type="button" class="btn-primary" id="btn-go-heatmap">Unlock Blind Reveal Heatmap →</button>`
+                }
+              </div>
+            ` : `
+              <h1 class="fc-h1" style="margin-top:16px;">Side-by-side co-founder alignment</h1>
+              <p class="fc-sub">Both co-founders answered privately without seeing each other’s picks. Review the amber items together before signing your Shareholders’ Agreement.</p>
+
+              <div style="margin-top:18px; display:flex; align-items:center; justify-content:space-between; background:var(--surface); padding:12px 16px; border-radius:14px; border:1px solid var(--line);">
+                <div style="font-size:13px;">
+                  <strong>Thomas (5/5)</strong> &amp; <strong>Sarah (5/5)</strong> completed privately
+                </div>
+                <button type="button" class="pill emerald" id="toggle-reveal">${state.alignmentRevealed ? 'Revealed · Hide answers' : 'Unlock Blind Reveal'}</button>
+              </div>
+
+              <div class="hairline-card" style="margin-top:16px;">
+                ${AWKWARD_QS.map((item) => {
+                  const v0 = a0[item.key] || 'Not answered';
+                  const v1 = a1[item.key] || 'Not answered';
+                  const aligned = v0 === v1;
+                  return `
+                    <div class="hc-row">
+                      <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:13.5px; font-weight:600;">${item.title}</span>
+                        <span class="pill ${aligned ? 'emerald' : 'amber'}">${aligned ? 'Aligned' : 'Discuss together'}</span>
+                      </div>
+                      ${state.alignmentRevealed ? `
+                        <div style="margin-top:8px; display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:12.5px;">
+                          <div style="background:var(--surface); padding:8px 10px; border-radius:10px;">
+                            <div style="font-size:11px; color:var(--ink-muted);">Thomas</div>
+                            <div style="margin-top:2px; font-weight:500;">${v0}</div>
+                          </div>
+                          <div style="background:${aligned ? 'var(--surface)' : 'var(--amber-tint)'}; padding:8px 10px; border-radius:10px;">
+                            <div style="font-size:11px; color:var(--ink-muted);">Sarah</div>
+                            <div style="margin-top:2px; font-weight:500;">${v1}</div>
+                          </div>
+                        </div>
+                      ` : `
+                        <div style="margin-top:6px; font-size:12px; color:var(--ink-muted);">Answers hidden until both co-founders click Reveal.</div>
+                      `}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+
+            ${navFooterHtml('Survival', 'Next: Hiring')}
+          </div>
+        </div>
+
+        <aside class="pane-right">
+          <div style="font-size:13px; color:var(--ink-mid);">Co-founder alignment score</div>
+          <div class="rp-card">
+            ${renderRingSvg(alignPct, `${alignedCount} / ${AWKWARD_QS.length}`, `Aligned on ${alignedCount} topics · ${AWKWARD_QS.length - alignedCount} to agree in writing`)}
+          </div>
+
+          <div class="rp-card">
+            <div style="font-size:12px; font-weight:600;">Equity &amp; Vesting Governance</div>
+            <div style="margin-top:10px; display:flex; flex-direction:column; gap:8px; font-size:13px;">
+              <div style="display:flex; justify-content:space-between;"><span>Thomas Walsh (CEO)</span><strong class="num">60%</strong></div>
+              <div style="display:flex; justify-content:space-between;"><span>Sarah O’Connor (CTO)</span><strong class="num">40%</strong></div>
+              <div style="border-top:1px solid var(--line-soft); padding-top:8px; font-size:12px; color:var(--ink-mid);">
+                4-year reverse vesting with 12-month cliff &amp; signed IP assignment to the company.
+              </div>
+            </div>
+          </div>
+        </aside>
+      `;
+    }
+
+    function calcEmployerOnCost(gross) {
+      const g = Math.max(0, Number(gross) || 0);
+      if (state.country === 'IE') {
+        const prsi = Math.round(g * 0.1125); // 11.25% Employer PRSI
+        const pensionBase = Math.min(g, 80000); // My Future Fund auto-enrolment capped at €80k
+        const pension = Math.round(pensionBase * 0.015); // 1.5% Y1-Y3 statutory employer contribution
+        const total = g + prsi + pension;
+        return {
+          sym: '€',
+          gross: g,
+          taxAmt: prsi,
+          taxLabel: 'Employer PRSI (11.25%)',
+          pensionAmt: pension,
+          pensionLabel: 'Auto-Enrolment Pension (1.5% up to €80k)',
+          extraTotal: prsi + pension,
+          totalAnnual: total,
+          totalMonthly: Math.round(total / 12),
+          burdenPct: g > 0 ? (((prsi + pension) / g) * 100).toFixed(1) : '12.8',
+          jurisdictionNote: 'Ireland 2026: Employer PRSI (11.25%) + My Future Fund Auto-Enrolment Pension (1.5%, rising to 6% over 10 yrs).',
+        };
+      }
+      if (state.country === 'GB') {
+        const nic = Math.round(Math.max(0, g - 5000) * 0.15); // 15% Employer NIC above £5,000 threshold
+        const pension = Math.round(g * 0.03); // 3% statutory workplace pension minimum
+        const total = g + nic + pension;
+        return {
+          sym: '£',
+          gross: g,
+          taxAmt: nic,
+          taxLabel: 'Employer NIC (15% >£5k)',
+          pensionAmt: pension,
+          pensionLabel: 'Workplace Pension (3%)',
+          extraTotal: nic + pension,
+          totalAnnual: total,
+          totalMonthly: Math.round(total / 12),
+          burdenPct: g > 0 ? (((nic + pension) / g) * 100).toFixed(1) : '18.0',
+          jurisdictionNote: 'UK 2025/26: Employer National Insurance (15% above £5k) + 3% statutory workplace pension.',
+        };
+      }
+      const genericExtra = Math.round(g * 0.12);
+      const total = g + genericExtra;
+      return {
+        sym: '$',
+        gross: g,
+        taxAmt: genericExtra,
+        taxLabel: 'Est. employer payroll taxes & benefits (~12%)',
+        pensionAmt: 0,
+        pensionLabel: '',
+        extraTotal: genericExtra,
+        totalAnnual: total,
+        totalMonthly: Math.round(total / 12),
+        burdenPct: '12.0',
+        jurisdictionNote: 'Generic ~12% employer on-cost buffer (exact local payroll taxes, social security & pension vary by country).',
+      };
+    }
+
+    function renderStep4Hiring() {
+      const sym = state.country === 'GB' ? '£' : state.country === 'OTHER' ? '$' : '€';
+      const totalGross = PLANNED_HIRES.reduce((s, r) => s + r.salary, 0);
+      const totalExtra = PLANNED_HIRES.reduce((s, r) => s + calcEmployerOnCost(r.salary).extraTotal, 0);
+      const totalTrue = totalGross + totalExtra;
+      const sample100k = calcEmployerOnCost(100000);
+
+      return `
+        <div class="pane-left">
+          <div class="pane-left-inner">
+            <div class="step-kicker">Hiring · 3-Year Job Creation &amp; True Employer Cost</div>
+            <h1 class="fc-h1">Who will you hire across Years 1 to 3?</h1>
+            <p class="fc-sub">Hiring someone on <strong>${sym}100,000</strong> costs your company <strong>${sym}${sample100k.totalAnnual.toLocaleString()}/yr (${sym}${sample100k.totalMonthly.toLocaleString()}/mo)</strong> once statutory employer taxes and pension are added. Edit any salary below to see the true cash cost.</p>
+
+            <div class="hairline-card">
+              ${PLANNED_HIRES.map((r, rIdx) => {
+                const c = calcEmployerOnCost(r.salary);
+                return `
+                  <div class="hc-row">
+                    <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px;">
+                      <div style="min-width:0; flex:1;">
+                        <div style="font-size:14.5px; font-weight:600;">${r.title}</div>
+                        <div style="font-size:12px; color:var(--ink-mid); margin-top:3px;">
+                          <span class="num">${r.when}</span> · ${r.mode} · Covers <em>${r.fills}</em>
+                        </div>
+                      </div>
+                      <div style="text-align:right; flex-shrink:0;">
+                        <label class="num" style="display:inline-flex; align-items:center; gap:3px; font-size:14px;">
+                          <span style="color:var(--ink-muted);">${sym}</span>
+                          <input type="number" step="1000" min="0" class="clean-input num hire-sal-input" data-ridx="${rIdx}" value="${r.salary}" style="width:94px; text-align:right; padding:4px 8px; font-weight:600;" />
+                          <span style="font-size:11px; color:var(--ink-muted);">/yr</span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <!-- True Employer Cost Reality Sub-Line -->
+                    <div style="margin-top:9px; padding:8px 11px; border-radius:10px; background:var(--surface); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; font-size:11.5px;">
+                      <span style="color:var(--ink-mid);">
+                        <span style="color:var(--ink-muted);">↳</span> True employer cost: <strong class="num" style="color:var(--ink);">${sym}${c.totalAnnual.toLocaleString()}/yr (${sym}${c.totalMonthly.toLocaleString()}/mo)</strong>
+                      </span>
+                      <span class="num" style="color:var(--amber); font-weight:500;">
+                        +${sym}${c.extraTotal.toLocaleString()} (+${c.burdenPct}%) on-cost
+                      </span>
+                    </div>
+                    <div style="margin-top:5px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; font-size:11px; color:var(--ink-muted);">
+                      <span>${c.taxLabel}: ${sym}${c.taxAmt.toLocaleString()}${c.pensionLabel ? ` · ${c.pensionLabel}: ${sym}${c.pensionAmt.toLocaleString()}` : ''}</span>
+                      ${r.grant ? `<span class="pill emerald" style="font-size:10px; padding:1px 7px;">Grant eligible</span>` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div style="margin-top:12px; display:flex; gap:8px;">
+              <button class="btn-ghost">+ Add planned role</button>
+              <button class="btn-ghost" style="color:var(--emerald);">+ Fill flagged Ops gap</button>
+            </div>
+
+            <div class="hairline-card" style="margin-top:22px;">
+              <div class="hc-row" style="background:var(--surface); font-size:12.5px; font-weight:600; color:var(--ink-mid);">
+                Annual freelance &amp; contractor budget (non-PAYE · 0% employer tax)
+              </div>
+              <div class="hc-row" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px;">
+                <div>
+                  <div style="font-size:11.5px; color:var(--ink-mid);">Year 1</div>
+                  <div class="num" style="font-size:15px; font-weight:600; margin-top:3px;">${sym}5,000 <span style="font-size:11px; font-weight:400; color:var(--ink-muted);">(${sym}417/mo)</span></div>
+                </div>
+                <div>
+                  <div style="font-size:11.5px; color:var(--ink-mid);">Year 2</div>
+                  <div class="num" style="font-size:15px; font-weight:600; margin-top:3px;">${sym}8,000 <span style="font-size:11px; font-weight:400; color:var(--ink-muted);">(${sym}667/mo)</span></div>
+                </div>
+                <div>
+                  <div style="font-size:11.5px; color:var(--ink-mid);">Year 3</div>
+                  <div class="num" style="font-size:15px; font-weight:600; margin-top:3px;">${sym}12,000 <span style="font-size:11px; font-weight:400; color:var(--ink-muted);">(${sym}1,000/mo)</span></div>
+                </div>
+              </div>
+            </div>
+
+            ${navFooterHtml(state.isCoFounder ? 'Alignment' : 'Guardrails', 'Next: Blind spots')}
+          </div>
+        </div>
+
+        <aside class="pane-right">
+          <div style="font-size:13px; color:var(--ink-mid);">True Year-3 annual payroll (all hires)</div>
+          <div class="num" style="font-size:38px; font-weight:600; margin-top:4px;">${sym}${totalTrue.toLocaleString()}<span style="font-size:16px; color:var(--ink-muted); font-weight:400;"> / yr</span></div>
+          <div style="font-size:13px; color:var(--ink-mid); margin-top:2px;">
+            ${sym}${totalGross.toLocaleString()} gross salaries + <strong style="color:var(--amber);">${sym}${totalExtra.toLocaleString()} employer taxes &amp; pension</strong>
+          </div>
+
+          <!-- Reality Check Card: What a 100k Hire Actually Costs -->
+          <div class="rp-card" style="background:var(--amber-tint); border-color:#FDE68A;">
+            <div style="font-size:12px; font-weight:600; color:var(--amber);">Reality check: What a ${sym}100,000 hire actually costs</div>
+            <div style="margin-top:8px; display:flex; flex-direction:column; gap:5px; font-size:12.5px; color:#78350F;">
+              <div style="display:flex; justify-content:space-between;"><span>Gross salary</span><strong class="num">${sym}100,000</strong></div>
+              <div style="display:flex; justify-content:space-between;"><span>${sample100k.taxLabel}</span><strong class="num">+${sym}${sample100k.taxAmt.toLocaleString()}</strong></div>
+              ${sample100k.pensionAmt > 0 ? `<div style="display:flex; justify-content:space-between;"><span>${sample100k.pensionLabel}</span><strong class="num">+${sym}${sample100k.pensionAmt.toLocaleString()}</strong></div>` : ''}
+              <div style="display:flex; justify-content:space-between; border-top:1px solid rgba(180,83,9,0.2); padding-top:6px; margin-top:2px; font-weight:700;">
+                <span>True cost to company</span>
+                <span class="num">${sym}${sample100k.totalAnnual.toLocaleString()} / yr (${sym}${sample100k.totalMonthly.toLocaleString()}/mo)</span>
+              </div>
+            </div>
+            <div style="margin-top:8px; font-size:11px; color:#92400E; line-height:1.45;">${sample100k.jurisdictionNote}</div>
+          </div>
+
+          <div class="rp-card">
+            <div style="font-size:12px; font-weight:600; margin-bottom:12px;">Monthly payroll cash outflow (Y1 → Y3)</div>
+            ${(() => {
+              const r0 = calcEmployerOnCost(PLANNED_HIRES[0].salary).totalMonthly;
+              const r1 = calcEmployerOnCost(PLANNED_HIRES[1].salary).totalMonthly;
+              const r2 = calcEmployerOnCost(PLANNED_HIRES[2].salary).totalMonthly;
+              const r3 = calcEmployerOnCost(PLANNED_HIRES[3].salary).totalMonthly;
+              const base = 2747;
+              const y1b = base + r0;
+              const y2 = y1b + r1 + r2;
+              const y3 = y2 + r3;
+              return [
+                ['M1–M6 (Founder + Contractors)', base, Math.round((base/y3)*100)],
+                ['M7–M12 (+Eng #1)', y1b, Math.round((y1b/y3)*100)],
+                ['Year 2 (+CS & Sr Eng)', y2, Math.round((y2/y3)*100)],
+                ['Year 3 (+Growth Lead)', y3, 100],
+              ].map(([lbl, val, pct]) => `
+                <div style="margin-bottom:11px;">
+                  <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+                    <span style="color:var(--ink-mid);">${lbl}</span>
+                    <span class="num" style="font-weight:600;">${sym}${val.toLocaleString()} / mo</span>
+                  </div>
+                  <div style="height:7px; background:var(--surface); border-radius:99px;">
+                    <div style="height:100%; width:${pct}%; background:var(--emerald); border-radius:99px;"></div>
+                  </div>
+                </div>
+              `).join('');
+            })()}
+          </div>
+        </aside>
+      `;
+    }
+
+    function renderStep5BlindSpots() {
+      return `
+        <div class="pane-left" style="grid-column: 1 / -1;">
+          <div style="max-width:640px; margin:0 auto;">
+            <div class="step-kicker">Blind spots · Constructive Team Review</div>
+            <h1 class="fc-h1">3 team things to double-check</h1>
+            <p class="fc-sub">Review each blind spot before compiling your Team &amp; Hiring Brief.</p>
+
+            <div class="hairline-card">
+              ${[
+                ['Payroll jump in Month 7', 'Adding a €55k Full-Stack Engineer in Y1 Q3 adds €5,094/mo (incl. 11.15% employer PRSI). Make sure Month 7 revenue or Priming Grant drawdown covers the step-up.'],
+                [state.isCoFounder ? 'Deadlock & exit alignment' : 'Key-person Ops backup', state.isCoFounder ? 'Thomas and Sarah picked different answers on Deadlock Tie-Breakers and Exit Horizon — agree these two clauses before signing your Shareholders’ Agreement.' : 'Operations & Compliance is currently flagged as a skill gap — assign your external accountant and 1-page emergency SOP before launch.'],
+                ['IP Assignment & Contractor Clauses', 'Ensure your €5k Year-1 freelance budget uses written IP-assignment agreements so the company owns 100% of code and assets cleanly for grant audits.'],
+              ].map(([t, d]) => `
+                <div class="hc-row">
+                  <div style="font-size:15px; font-weight:600;">${t}</div>
+                  <p style="font-size:13.5px; color:var(--ink-mid); margin-top:5px; line-height:1.55;">${d}</p>
+                  <div style="margin-top:12px; display:flex; gap:8px;">
+                    <button class="pill emerald">Got it — noted</button>
+                    <button class="pill">Fix now</button>
+                    <button class="pill">Park question</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            ${navFooterHtml('Hiring', 'Continue to Team Brief')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStep6Brief() {
+      return `
+        <div class="pane-left" style="background:var(--surface);">
+          <article style="max-width:580px; margin:0 auto; background:#fff; border:1px solid var(--line); border-radius:20px; padding:40px 44px;">
+            <div style="font-size:12px; color:var(--ink-muted);">Team, Governance &amp; Job Creation brief</div>
+            <h1 class="doc" style="font-size:29px; font-weight:600; margin-top:6px; line-height:1.2;">Startup Sidekick — team &amp; 3-year hiring plan</h1>
+
+            <div style="margin-top:24px; display:grid; grid-template-columns:repeat(3, 1fr); gap:10px;">
+              <div style="background:var(--emerald-tint); padding:14px; border-radius:12px;">
+                <div class="num" style="font-size:19px; font-weight:600;">${state.isCoFounder ? '2 → 6' : '1 → 5'}</div>
+                <div style="font-size:11.5px; color:var(--ink-mid);">3-Year FTE</div>
+              </div>
+              <div style="background:var(--surface); padding:14px; border-radius:12px;">
+                <div class="num" style="font-size:19px; font-weight:600;">€2,330</div>
+                <div style="font-size:11.5px; color:var(--ink-mid);">Survival / mo</div>
+              </div>
+              <div style="background:var(--surface); padding:14px; border-radius:12px;">
+                <div class="num" style="font-size:19px; font-weight:600;">12.0m</div>
+                <div style="font-size:11.5px; color:var(--ink-mid);">Personal runway</div>
+              </div>
+            </div>
+
+            <div style="margin-top:26px; border-top:1px solid var(--line-soft); padding-top:18px;">
+              <div style="font-size:11.5px; font-weight:600; color:var(--ink-muted);">1 · Promoters &amp; 150-word bios</div>
+              <p class="doc" style="font-size:14.5px; line-height:1.6; margin-top:8px;">
+                <strong>Thomas Walsh (Founder &amp; CEO, ${state.isCoFounder ? '60%' : '100%'}):</strong> Technical product founder with 10+ years shipping B2B SaaS and compliance automation.
+                ${state.isCoFounder ? '<br/><br/><strong>Sarah O’Connor (Co-Founder &amp; CTO, 40%):</strong> Former Principal Engineer (ex-Stripe Dublin) leading multi-tenant architecture and AI pipelines.' : ''}
+              </p>
+            </div>
+
+            <div style="margin-top:20px; border-top:1px solid var(--line-soft); padding-top:18px;">
+              <div style="font-size:11.5px; font-weight:600; color:var(--ink-muted);">2 · 7 Startup Hats &amp; Advisors</div>
+              <div style="font-size:13.5px; color:var(--ink-mid); margin-top:6px; line-height:1.55;">
+                6 of 7 hats covered internally (36–58 hrs/wk); Operations &amp; Compliance supported by external Chartered Accountant &amp; LEO Mentor.
+              </div>
+            </div>
+
+            <div style="margin-top:20px; border-top:1px solid var(--line-soft); padding-top:18px;">
+              <div style="font-size:11.5px; font-weight:600; color:var(--ink-muted);">3 · 3-Year Job Creation Schedule</div>
+              <div style="font-size:13.5px; color:var(--ink-mid); margin-top:6px; line-height:1.6;">
+                • Y1 Q3: Full-Stack Software Engineer (€55,000)<br/>
+                • Y2 Q1: Customer Success &amp; Grant Specialist (€42,000)<br/>
+                • Y2 Q2: Senior Full-Stack Engineer (€65,000)<br/>
+                • Y3 Q1: Growth &amp; Partnerships Lead (€55,000)
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <aside class="pane-right" style="background:#fff;">
+          <h2 class="fc-h1" style="font-size:24px;">Your team plan is ready</h2>
+          <p class="fc-sub">Now when you move into <strong>Operations</strong> next, every team member and planned hire is ready to assign to order steps and risks.</p>
+
+          <div class="hairline-card" style="margin-top:24px;">
+            ${STEPS.slice(0, 6).map((s, idx) => `
+              <div class="hc-row" style="display:flex; justify-content:space-between; cursor:pointer;" onclick="state.stepIdx=${idx};render();">
+                <span style="font-size:14px; font-weight:500;">✓ &nbsp;${s.id === 'alignment' && !state.isCoFounder ? 'Guardrails' : s.label}</span>
+                <span style="color:var(--ink-muted);">›</span>
+              </div>
+            `).join('')}
+          </div>
+
+          <div style="margin-top:18px; display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <button class="btn-ghost" style="padding:12px;">Print PDF</button>
+            <button class="btn-ghost" style="padding:12px;">Copy brief</button>
+          </div>
+          <button class="btn-primary" style="width:100%; justify-content:center; margin-top:10px; padding:14px;">
+            Continue to Operations →
+          </button>
+        </aside>
+      `;
+    }
+
+    function render() {
+      renderTopbar();
+      const body = document.getElementById('canvas-body');
+      if (state.stepIdx === 0) body.innerHTML = renderStep0People();
+      else if (state.stepIdx === 1) body.innerHTML = renderStep1Hats();
+      else if (state.stepIdx === 2) body.innerHTML = renderStep2Survival();
+      else if (state.stepIdx === 3) body.innerHTML = renderStep3Alignment();
+      else if (state.stepIdx === 4) body.innerHTML = renderStep4Hiring();
+      else if (state.stepIdx === 5) body.innerHTML = renderStep5BlindSpots();
+      else body.innerHTML = renderStep6Brief();
+
+      bindNav();
+
+      const pickSolo = document.getElementById('card-pick-solo');
+      if (pickSolo) pickSolo.addEventListener('click', () => { setMode(false); });
+      const pickDuo = document.getElementById('card-pick-duo');
+      if (pickDuo) pickDuo.addEventListener('click', () => { setMode(true); });
+
+      const revBtn = document.getElementById('toggle-reveal');
+      if (revBtn) revBtn.addEventListener('click', () => { state.alignmentRevealed = !state.alignmentRevealed; render(); });
+
+      const tabAns = document.getElementById('tab-align-answer');
+      if (tabAns) tabAns.addEventListener('click', () => { state.alignmentView = 'ANSWER'; render(); });
+      const tabHeat = document.getElementById('tab-align-heatmap');
+      if (tabHeat) tabHeat.addEventListener('click', () => { state.alignmentView = 'HEATMAP'; render(); });
+      const r0 = document.getElementById('pick-resp-0');
+      if (r0) r0.addEventListener('click', () => { state.activeResponder = 0; render(); });
+      const r1 = document.getElementById('pick-resp-1');
+      if (r1) r1.addEventListener('click', () => { state.activeResponder = 1; render(); });
+      const awkPrev = document.getElementById('btn-awk-prev');
+      if (awkPrev) awkPrev.addEventListener('click', () => { state.activeAwkwardQ = Math.max(0, state.activeAwkwardQ - 1); render(); });
+      const awkNext = document.getElementById('btn-awk-next');
+      if (awkNext) awkNext.addEventListener('click', () => { state.activeAwkwardQ = Math.min(4, state.activeAwkwardQ + 1); render(); });
+      const goHeat = document.getElementById('btn-go-heatmap');
+      if (goHeat) goHeat.addEventListener('click', () => { state.alignmentView = 'HEATMAP'; state.alignmentRevealed = true; render(); });
+      document.querySelectorAll('[data-awk-q]').forEach(btn => {
+        btn.addEventListener('click', () => { state.activeAwkwardQ = Number(btn.dataset.awkQ); render(); });
+      });
+      document.querySelectorAll('.awk-opt-row').forEach(row => {
+        row.addEventListener('click', () => {
+          const key = `q${state.activeAwkwardQ}`;
+          state.awkwardAnswers[state.activeResponder][key] = row.dataset.opt;
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.preset;
+          state.survivalPreset = p;
+          if (p === 'LEAN_SOLO') { state.housing=850; state.food=300; state.transport=120; state.debt=50; state.family=0; state.offset=0; state.savings=8000; }
+          if (p === 'SHARED_HOUSEHOLD') { state.housing=1250; state.food=450; state.transport=180; state.debt=120; state.family=50; state.offset=400; state.savings=15000; }
+          if (p === 'FAMILY_MORTGAGE') { state.housing=1850; state.food=650; state.transport=280; state.debt=250; state.family=450; state.offset=600; state.savings=25000; }
+          if (p === 'CUSTOM') { state.housing=0; state.food=0; state.transport=0; state.debt=0; state.family=0; state.offset=0; state.savings=0; }
+          render();
+        });
+      });
+
+      document.querySelectorAll('.surv-input').forEach(inp => {
+        inp.addEventListener('change', (e) => {
+          state[e.target.dataset.key] = Math.max(0, Number(e.target.value) || 0);
+          render();
+        });
+      });
+
+      document.querySelectorAll('.photo-file-input').forEach(inp => {
+        inp.addEventListener('change', (e) => {
+          const idx = Number(e.target.dataset.pidx);
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            state.profiles[idx].photoDataUrl = reader.result;
+            render();
+          };
+          reader.readAsDataURL(file);
+        });
+      });
+
+      document.querySelectorAll('.remove-photo-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const idx = Number(e.target.dataset.pidx);
+          state.profiles[idx].photoDataUrl = null;
+          render();
+        });
+      });
+
+      document.querySelectorAll('.cv-file-input').forEach(inp => {
+        inp.addEventListener('change', (e) => {
+          const idx = Number(e.target.dataset.pidx);
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          state.profiles[idx].cvFileName = file.name;
+          state.profiles[idx].cvExtracted = state.profiles[idx].cvExtracted || {
+            yearsExp: '10+ yrs',
+            education: 'Extracted from CV',
+            training: 'Parsed automatically',
+            trackRecord: 'Stored in plan model',
+          };
+          render();
+        });
+      });
+
+      document.querySelectorAll('.delete-cv-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const idx = Number(e.target.dataset.pidx);
+          state.profiles[idx].cvFileName = null;
+          render();
+        });
+      });
+
+      document.querySelectorAll('.hat-owner-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const hIdx = Number(btn.dataset.hidx);
+          const person = btn.dataset.person;
+          const key = state.isCoFounder ? 'ownersDuo' : 'ownersSolo';
+          const list = HATS[hIdx][key];
+          const pos = list.indexOf(person);
+          if (pos >= 0) list.splice(pos, 1);
+          else list.push(person);
+          render();
+        });
+      });
+
+      document.querySelectorAll('.hat-conf-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const hIdx = Number(btn.dataset.hidx);
+          const cur = HATS[hIdx].conf;
+          HATS[hIdx].conf = cur === 'Strong' ? 'Learning' : cur === 'Learning' ? 'Gap' : 'Strong';
+          render();
+        });
+      });
+
+      document.querySelectorAll('.hat-hrs-input').forEach(inp => {
+        inp.addEventListener('change', (e) => {
+          const hIdx = Number(e.target.dataset.hidx);
+          HATS[hIdx].hrs = Math.max(0, Math.min(60, Number(e.target.value) || 0));
+          render();
+        });
+      });
+
+      document.querySelectorAll('.hire-sal-input').forEach(inp => {
+        inp.addEventListener('change', (e) => {
+          const rIdx = Number(e.target.dataset.ridx);
+          PLANNED_HIRES[rIdx].salary = Math.max(0, Number(e.target.value) || 0);
+          render();
+        });
+      });
+    }
+
+    document.querySelectorAll('[data-ctry]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.country = btn.dataset.ctry;
+        document.querySelectorAll('[data-ctry]').forEach(b => b.classList.toggle('active', b.dataset.ctry === state.country));
+        render();
+      });
+    });
+
+    function setMode(co) {
+      state.isCoFounder = co;
+      document.getElementById('mode-solo').classList.toggle('active', !co);
+      document.getElementById('mode-cofounder').classList.toggle('active', co);
+      render();
+    }
+
+    document.getElementById('mode-solo').addEventListener('click', () => setMode(false));
+    document.getElementById('mode-cofounder').addEventListener('click', () => setMode(true));
+
+    render();
+  </script>
+</body>
+</html>

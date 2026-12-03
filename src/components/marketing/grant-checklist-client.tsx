@@ -1,24 +1,13 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
-import {
-  CheckCircle2,
-  Circle,
-  Printer,
-  Sparkles,
-  ArrowRight,
-  ArrowLeft,
-  Building2,
-  ShieldCheck,
-  AlertTriangle,
-  RotateCcw,
-  Check,
-  FileCheck2,
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Printer, ArrowLeft, Check } from 'lucide-react';
 import { ShareGrantButton } from '@/components/marketing/share-grant-button';
+import {
+  FC_CONTAINER,
+  EditorialBreadcrumbs,
+} from '@/components/marketing/editorial-kit';
 
 export interface ChecklistItem {
   id: string;
@@ -36,19 +25,35 @@ interface GrantChecklistClientProps {
     providerAgency: string;
     fundingType: string;
     maxAmountFormatted: string;
+    turnaroundLabel?: string | null;
     leoThreeQuoteEnforced?: boolean | null;
     reimbursementWarning: string;
   };
   checklistItems: ChecklistItem[];
 }
 
+function stripCategoryPrefix(raw: string) {
+  return raw.replace(/^\d+\.\s*/, '');
+}
+
 export function GrantChecklistClient({
   grant,
   checklistItems,
 }: GrantChecklistClientProps) {
+  const storageKey = `spf_check_${grant.slug}`;
   const [checkedIds, setCheckedIds] = useState<Record<string, boolean>>({});
 
-  // Group items by category
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(storageKey);
+      if (saved) {
+        setCheckedIds(JSON.parse(saved) as Record<string, boolean>);
+      }
+    } catch {
+      // Ignore storage read errors
+    }
+  }, [storageKey]);
+
   const categories = useMemo(() => {
     const map = new Map<string, ChecklistItem[]>();
     for (const item of checklistItems) {
@@ -60,17 +65,32 @@ export function GrantChecklistClient({
   }, [checklistItems]);
 
   const totalCount = checklistItems.length;
-  const completedCount = useMemo(() => {
-    return checklistItems.filter((item) => checkedIds[item.id]).length;
-  }, [checklistItems, checkedIds]);
-
-  const percentage = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+  const completedCount = useMemo(
+    () => checklistItems.filter((item) => checkedIds[item.id]).length,
+    [checklistItems, checkedIds]
+  );
+  const percentage =
+    totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
 
   const toggleItem = (id: string) => {
-    setCheckedIds((prev) => ({
-      ...prev,
-      [id]: !prev[id],
-    }));
+    setCheckedIds((prev) => {
+      const next = { ...prev, [id]: !prev[id] };
+      try {
+        window.localStorage.setItem(storageKey, JSON.stringify(next));
+      } catch {
+        // Ignore storage write errors
+      }
+      return next;
+    });
+  };
+
+  const handleReset = () => {
+    setCheckedIds({});
+    try {
+      window.localStorage.removeItem(storageKey);
+    } catch {
+      // Ignore storage errors
+    }
   };
 
   const handlePrint = () => {
@@ -79,245 +99,274 @@ export function GrantChecklistClient({
     }
   };
 
-  const handleReset = () => {
-    setCheckedIds({});
-  };
-
-  const flagEmoji = grant.countryCode === 'IE' ? '🇮🇪' : grant.countryCode === 'GB' ? '🇬🇧' : '🌍';
+  const countryName =
+    grant.countryCode === 'IE'
+      ? 'Ireland'
+      : grant.countryCode === 'GB'
+        ? 'United Kingdom'
+        : grant.countryCode;
+  const regionHash = grant.countryCode === 'GB' ? 'UK' : 'IE';
   const countrySegment = grant.countryCode.toLowerCase();
   const grantDetailHref = `/grants/${countrySegment}/${grant.slug}`;
 
+  const headlineAmount = grant.maxAmountFormatted.split(' (')[0];
+  const cleanTurnaround =
+    grant.turnaroundLabel?.replace(/ Evaluation Turnaround| Turnaround/gi, '') ||
+    '4–6 weeks';
+
+  // Progress ring math
+  const r = 20;
+  const circumference = 2 * Math.PI * r;
+  const dashOffset = circumference * (1 - percentage / 100);
+
   return (
-    <div className="space-y-8">
-      {/* 1. PROGRESS TRACKER & QUICK ACTIONS */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs print:hidden">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                Application Readiness Score
-              </span>
-              <Badge
-                variant="outline"
-                className={`text-[10px] font-bold ${
-                  percentage === 100
-                    ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                    : percentage >= 50
-                    ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                    : 'border-slate-200 text-slate-600'
-                }`}
-              >
-                {percentage === 100
-                  ? 'Assessor Ready'
-                  : `${completedCount} of ${totalCount} Checked`}
-              </Badge>
-            </div>
-            <div className="mt-1.5 flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold text-slate-900">{percentage}%</span>
-              <span className="text-xs text-slate-500">
-                {percentage === 100
-                  ? 'All crucial compliance documents and eligibility criteria verified.'
-                  : 'Check each item as you gather documents to ensure a zero-defect submission.'}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <ShareGrantButton
-              title={`${grant.grantName} (${grant.countryCode}) Checklist`}
-              description={`Zero-defect application checklist for ${grant.grantName} from ${grant.providerAgency}.`}
-              slug={grant.slug}
-              countryCode={grant.countryCode}
-              pathType="checklist"
-              size="sm"
-              variant="outline"
-              className="h-9 border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50"
-              buttonText="Share"
-            />
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handlePrint}
-              className="h-9 border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50"
-            >
-              <Printer className="mr-1.5 h-3.5 w-3.5 text-slate-500" />
-              Print / Save PDF
-            </Button>
-            {completedCount > 0 && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={handleReset}
-                className="h-9 text-xs text-slate-500 hover:text-slate-900"
-              >
-                <RotateCcw className="mr-1 h-3.5 w-3.5" />
-                Reset
-              </Button>
-            )}
-          </div>
-        </div>
-
-        {/* Progress Bar */}
-        <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-slate-100">
-          <div
-            className={`h-full transition-all duration-300 ${
-              percentage === 100
-                ? 'bg-emerald-500'
-                : percentage >= 50
-                ? 'bg-emerald-700'
-                : 'bg-emerald-600'
-            }`}
-            style={{ width: `${percentage}%` }}
-          />
-        </div>
-      </div>
-
-      {/* 2. PRINT-ONLY HEADER */}
-      <div className="hidden print:block border-b border-slate-300 pb-4 mb-6">
-        <h1 className="text-xl font-bold text-slate-900">
-          {grant.grantName} — Official Application Checklist
+    <div>
+      {/* Print-only header */}
+      <div className="mb-6 hidden border-b border-slate-300 pb-4 print:block">
+        <h1 className="text-xl font-semibold text-slate-900">
+          {grant.grantName} — Application Checklist
         </h1>
-        <p className="text-xs text-slate-600 mt-1">
-          Provider: {grant.providerAgency} • Region: {grant.countryCode} • Generated via Startup Preflight
+        <p className="mt-1 text-xs text-slate-600">
+          {grant.providerAgency} · {countryName} · Startup Preflight
         </p>
       </div>
 
-      {/* 3. GROUPED CHECKLIST CATEGORIES */}
-      <div className="space-y-6">
-        {categories.map(([category, items]) => {
-          const categoryCompleted = items.filter((it) => checkedIds[it.id]).length;
+      {/* Screen Header */}
+      <section
+        className={`${FC_CONTAINER} grid gap-8 pb-12 pt-12 sm:pb-14 sm:pt-16 lg:grid-cols-[1fr_auto] lg:items-end print:hidden`}
+      >
+        <div>
+          <div className="mb-6">
+            <EditorialBreadcrumbs
+              items={[
+                { label: 'Grants', href: '/grants' },
+                { label: countryName, href: `/grants#${regionHash}` },
+                { label: grant.grantName, href: grantDetailHref },
+                { label: 'Checklist' },
+              ]}
+            />
+          </div>
+          <h1 className="max-w-3xl text-[34px] font-semibold leading-[1.08] tracking-tight text-slate-900 sm:text-[48px]">
+            {grant.grantName} application checklist
+          </h1>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-500">
+            Everything {grant.providerAgency} expects before you submit. Tick as
+            you go — it saves on this device.
+          </p>
+        </div>
 
-          return (
-            <div
-              key={category}
-              className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs"
-            >
-              {/* Category Header */}
-              <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-5 py-3 sm:px-6">
-                <div className="flex items-center gap-2">
-                  <FileCheck2 className="h-4 w-4 text-emerald-700" />
-                  <h2 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                    {category}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={handlePrint}
+            className="flex items-center gap-2 rounded-xl border border-[#E8EAE8] bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-[#F6F7F6]"
+          >
+            <Printer className="h-4 w-4 text-slate-500" />
+            Print
+          </button>
+          <ShareGrantButton
+            title={`${grant.grantName} (${grant.countryCode}) Checklist`}
+            description={`Application checklist for ${grant.grantName}`}
+            slug={grant.slug}
+            countryCode={grant.countryCode}
+            pathType="checklist"
+            variant="outline"
+            className="h-[42px] rounded-xl border-[#E8EAE8] bg-white px-4 text-sm font-medium text-slate-700 hover:bg-[#F6F7F6]"
+            buttonText="Share"
+          />
+        </div>
+      </section>
+
+      {/* Mobile Sticky Readiness Strip */}
+      <div className="sticky top-16 z-30 border-y border-[#E8EAE8] bg-white/95 backdrop-blur lg:hidden print:hidden">
+        <div
+          className={`${FC_CONTAINER} flex h-12 items-center justify-between text-sm`}
+        >
+          <span className="text-slate-500">Readiness</span>
+          <span>
+            <span className="fc-num font-semibold text-slate-900">
+              {percentage}%
+            </span>{' '}
+            <span className="text-slate-500">
+              · {completedCount}/{totalCount}
+            </span>
+          </span>
+        </div>
+      </div>
+
+      {/* Main Grid */}
+      <section
+        className={`${FC_CONTAINER} grid gap-12 pb-20 pt-4 lg:grid-cols-[1fr_300px] lg:gap-16 lg:pt-2`}
+      >
+        <div className="space-y-8">
+          {categories.map(([category, items], groupIdx) => {
+            const groupDone = items.filter((it) => checkedIds[it.id]).length;
+            return (
+              <section
+                key={category}
+                className={groupIdx > 0 ? 'border-t border-[#E8EAE8] pt-8' : ''}
+              >
+                <div className="flex items-baseline justify-between">
+                  <h2 className="flex items-baseline gap-3 text-base font-semibold text-slate-900">
+                    <span className="fc-num text-xs text-slate-400">
+                      0{groupIdx + 1}
+                    </span>
+                    <span>{stripCategoryPrefix(category)}</span>
                   </h2>
+                  <span className="fc-num text-xs text-slate-400">
+                    {groupDone}/{items.length}
+                  </span>
                 </div>
-                <span className="text-[11px] font-semibold text-slate-500">
-                  {categoryCompleted}/{items.length} verified
-                </span>
-              </div>
 
-              {/* Items List */}
-              <div className="divide-y divide-slate-100">
-                {items.map((item) => {
-                  const isChecked = !!checkedIds[item.id];
-
-                  return (
-                    <div
-                      key={item.id}
-                      onClick={() => toggleItem(item.id)}
-                      className={`group flex items-start gap-4 p-4.5 sm:px-6 cursor-pointer transition-colors ${
-                        isChecked
-                          ? 'bg-emerald-50/30'
-                          : 'hover:bg-slate-50/60'
-                      }`}
-                    >
-                      {/* Checkbox Trigger */}
-                      <div className="pt-0.5 shrink-0">
-                        {isChecked ? (
-                          <div className="flex h-5 w-5 items-center justify-center rounded-md bg-emerald-600 text-white shadow-2xs">
-                            <Check className="h-3.5 w-3.5 stroke-[3]" />
-                          </div>
-                        ) : (
-                          <div className="h-5 w-5 rounded-md border border-slate-300 bg-white group-hover:border-emerald-400 transition" />
-                        )}
-                      </div>
-
-                      {/* Content */}
-                      <div className="flex-1 min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h3
-                            className={`text-sm font-semibold transition ${
+                <div className="mt-4 space-y-2">
+                  {items.map((item) => {
+                    const isChecked = !!checkedIds[item.id];
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => toggleItem(item.id)}
+                        className={`flex w-full items-start gap-4 rounded-xl border px-4 py-3.5 text-left transition ${
+                          isChecked
+                            ? 'border-emerald-200 bg-emerald-50/60'
+                            : 'border-[#E8EAE8] bg-white hover:bg-[#F6F7F6]'
+                        }`}
+                      >
+                        <span
+                          className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
+                            isChecked
+                              ? 'border-emerald-700 bg-emerald-700 text-white'
+                              : 'border-slate-300 bg-white'
+                          }`}
+                        >
+                          {isChecked && <Check className="h-3.5 w-3.5" />}
+                        </span>
+                        <span className="flex-1 min-w-0">
+                          <span
+                            className={`block text-[15px] ${
                               isChecked
-                                ? 'text-slate-500 line-through'
-                                : 'text-slate-900 group-hover:text-emerald-700'
+                                ? 'text-slate-500 line-through decoration-slate-300'
+                                : 'text-slate-800'
                             }`}
                           >
                             {item.title}
-                          </h3>
-                          {item.isCrucial && (
-                            <span className="rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-bold text-rose-700 border border-rose-200">
-                              Assessor Mandatory
+                          </span>
+                          {item.description && (
+                            <span className="mt-1 block text-xs leading-relaxed text-slate-500">
+                              {item.description}
                             </span>
                           )}
-                        </div>
-                        <p
-                          className={`mt-1 text-xs leading-relaxed ${
-                            isChecked ? 'text-slate-400' : 'text-slate-600'
-                          }`}
-                        >
-                          {item.description}
-                        </p>
-                      </div>
-                    </div>
-                  );
-                })}
+                        </span>
+                        {item.isCrucial && (
+                          <span className="shrink-0 pt-0.5 text-xs text-slate-400">
+                            Required
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+
+        {/* Sticky Readiness Sidebar */}
+        <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start print:hidden">
+          <div className="hidden rounded-2xl border border-[#E8EAE8] bg-white p-6 lg:block">
+            <div className="text-sm font-medium text-slate-900">Readiness</div>
+            <div className="mt-5">
+              <div className="relative mx-auto h-32 w-32">
+                <svg
+                  viewBox="0 0 48 48"
+                  width={128}
+                  height={128}
+                  className="absolute inset-0 -rotate-90"
+                  aria-hidden="true"
+                >
+                  <circle
+                    cx={24}
+                    cy={24}
+                    r={r}
+                    fill="none"
+                    stroke="#E8EAE8"
+                    strokeWidth={3.5}
+                  />
+                  <circle
+                    cx={24}
+                    cy={24}
+                    r={r}
+                    fill="none"
+                    stroke="#047857"
+                    strokeWidth={3.5}
+                    strokeLinecap="round"
+                    strokeDasharray={circumference}
+                    strokeDashoffset={dashOffset}
+                  />
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <span className="fc-num text-3xl font-semibold text-slate-900">
+                    {percentage}%
+                  </span>
+                  <span className="text-xs text-slate-500">
+                    {percentage === 100 ? 'Ready' : 'ready'}
+                  </span>
+                </div>
+              </div>
+              <div className="mt-4 text-center text-sm text-slate-500">
+                <span className="fc-num text-slate-900">{completedCount}</span>{' '}
+                of <span className="fc-num text-slate-900">{totalCount}</span>{' '}
+                done
               </div>
             </div>
-          );
-        })}
-      </div>
-
-      {/* 4. REIMBURSEMENT WARNING CALLOUT */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex items-start gap-3.5">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-          <AlertTriangle className="h-4 w-4" />
-        </div>
-        <div>
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900">
-            Assessor Timing &amp; Retrospective Warning
-          </h3>
-          <p className="mt-1 text-xs leading-relaxed text-slate-600">
-            {grant.reimbursementWarning}
-          </p>
-        </div>
-      </div>
-
-      {/* 5. NEXT STEPS / FOOTER CONVERSION */}
-      <div className="rounded-2xl border border-slate-200 bg-gradient-to-b from-emerald-50/50 via-white to-slate-50/50 p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6 print:hidden">
-        <div className="space-y-1 max-w-xl">
-          <div className="flex items-center gap-2 text-emerald-800">
-            <Sparkles className="h-4 w-4" />
-            <span className="text-[11px] font-bold uppercase tracking-wider">
-              Ready to assemble your grant pack?
-            </span>
-          </div>
-          <h3 className="text-lg font-bold text-slate-900">
-            Use Startup Preflight to draft, audit and compile your application.
-          </h3>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            Module A and K auto-generate the written concept, hiring schedule, financial forecast, and 3-quote supplier schedule in the exact format assessors expect.
-          </p>
-        </div>
-
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
-          <Link href={grantDetailHref}>
-            <Button
-              variant="outline"
-              className="w-full sm:w-auto h-10 rounded-xl border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            <button
+              type="button"
+              onClick={handleReset}
+              className="mt-5 w-full rounded-xl px-3 py-2 text-xs text-slate-500 transition hover:bg-[#F6F7F6] hover:text-slate-900"
             >
-              <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
-              Full Grant Scheme Details
-            </Button>
+              Reset
+            </button>
+          </div>
+
+          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-[#E8EAE8] bg-[#E8EAE8] text-sm">
+            <div className="bg-white p-4">
+              <div className="text-xs text-slate-500">Maximum</div>
+              <div className="fc-num mt-1 font-semibold text-slate-900">
+                {headlineAmount}
+              </div>
+            </div>
+            <div className="bg-white p-4">
+              <div className="text-xs text-slate-500">Decision</div>
+              <div className="fc-num mt-1 font-semibold text-slate-900">
+                {cleanTurnaround}
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-2xl bg-slate-900 p-6 text-white">
+            <div className="text-base font-semibold">
+              Let the plan fill this in.
+            </div>
+            <p className="mt-2 text-sm text-slate-400">
+              Your answers tick most of these for you.
+            </p>
+            <Link
+              href="/register"
+              className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400"
+            >
+              Start Module A Free
+            </Link>
+          </div>
+
+          <Link
+            href={grantDetailHref}
+            className="flex items-center gap-2 px-1 text-sm font-medium text-emerald-800 hover:underline"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Full scheme details
           </Link>
-          <Link href="/register">
-            <Button className="w-full sm:w-auto h-10 rounded-xl bg-slate-900 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700 transition">
-              Prepare with Preflight Free
-              <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
-            </Button>
-          </Link>
-        </div>
-      </div>
+        </aside>
+      </section>
     </div>
   );
 }

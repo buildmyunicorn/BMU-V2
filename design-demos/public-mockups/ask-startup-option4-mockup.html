@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ask My Startup — Option 4 Full Interactive Mockup</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: '#F6F7F6',
+            line: '#E8EAE8',
+            emerald: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              200: '#A7F3D0',
+              600: '#059669',
+              700: '#047857',
+              800: '#065F46',
+              900: '#064E3B',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background: #F6F7F6; color: #0F172A; }
+    .num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .doc { font-family: 'Newsreader', Georgia, serif; }
+  </style>
+</head>
+<body class="h-screen overflow-hidden antialiased">
+  <div id="app" class="flex h-screen w-full overflow-hidden"></div>
+
+  <script>
+    const LENSES = [
+      { id: 'EXECUTIVE_COFOUNDER', label: 'Co-Founder', hint: 'Warm, constructive feedback & blind-spot coaching' },
+      { id: 'ELEVATOR_PITCH', label: 'Plain Pitch', hint: 'Crisp, everyday jargon-free copy for customers & partners' },
+      { id: 'GRANT_ASSESSOR', label: 'Grant Officer', hint: 'IE LEO / Enterprise Ireland / UK Innovate scrutiny' },
+      { id: 'BANK_LENDER', label: 'Bank Lender', hint: 'Cashflow, repayment cover & working-capital safety' },
+      { id: 'INVESTOR_DUE_DILIGENCE', label: 'Investor DD', hint: 'Margins, CAC/LTV, moat & scalability pressure-test' },
+    ];
+
+    const STARTERS_BY_LENS = {
+      EXECUTIVE_COFOUNDER: [
+        'What are the top 3 blind spots in my plan right now?',
+        'Is my Phase 1 scope realistic for my target launch window?',
+        'Summarize everything I have validated so far.',
+      ],
+      ELEVATOR_PITCH: [
+        'Describe my startup in 150 words cleanly and compellingly.',
+        'Write a 4-sentence cold email to my beachhead customer.',
+        'Give me a 1-line homepage headline and subheadline.',
+      ],
+      GRANT_ASSESSOR: [
+        'What would a grant assessor challenge first in my current plan?',
+        'Are my work packages, budgets & quotes grant-ready?',
+        'Check my export potential & non-displacement case.',
+      ],
+      BANK_LENDER: [
+        'What is my upfront build cost, monthly burn & breakeven?',
+        'How resilient is my cashflow if sales start 2 months late?',
+        'List the exact capital items I need to fund before launch.',
+      ],
+      INVESTOR_DUE_DILIGENCE: [
+        'Audit my unit economics and breakeven for weak assumptions.',
+        'What is our beachhead customer and defensible unfair advantage?',
+        'Summarize our survey, waitlist & interview traction.',
+      ],
+    };
+
+    const LOADED_MODULES = [
+      { code: 'Idea', ok: true, stat: 'IE · EUR' },
+      { code: 'Market', ok: true, stat: '450 homes' },
+      { code: 'Surveys', ok: true, stat: '34 live · 14 waitlist' },
+      { code: 'Product', ok: true, stat: '€9,050 · 4 WPs' },
+      { code: 'Operations', ok: false, stat: 'Not started' },
+      { code: 'Team', ok: true, stat: '2 founders' },
+      { code: 'Launchpad', ok: true, stat: '67% ready' },
+      { code: 'Pricing', ok: true, stat: '€349/mo · 14 BE' },
+      { code: 'Marketing', ok: false, stat: 'Not started' },
+      { code: 'Finance', ok: false, stat: 'Not started' },
+    ];
+
+    const state = {
+      lens: 'GRANT_ASSESSOR',
+      inputText: '',
+      copiedId: null,
+      selectedMsgId: 'm-2',
+      toast: null,
+      messages: [
+        {
+          id: 'm-1',
+          role: 'user',
+          text: 'What would a grant assessor challenge first in my current plan?',
+        },
+        {
+          id: 'm-2',
+          role: 'assistant',
+          lensLabel: 'Grant Officer',
+          text: 'Based strictly on your saved workspace data, a grant assessor will praise your customer proof — and immediately probe two gaps:\n\n1. **Strong demand evidence:** 34 verified care-home survey responses (avg pain 4.4/5) and 14 founding pilot signups clearly justify the problem.\n2. **3-quote compliance on WP2 (€4,200):** Your custom workflow build exceeds €1,000, so you must attach 3 independent written supplier quotes before paying any deposit.\n3. **Incomplete Operations & Financials:** Premises, GDPR compliance, and 36-month cashflow are not yet filled in.',
+          followUps: [
+            'Draft a 120-word grant justification for WP2',
+            'Now challenge this from an Investor DD lens',
+            'What exact quotes do I need to collect?',
+          ],
+          citations: [
+            {
+              mod: 'Surveys',
+              step: 'Results & Waitlist',
+              fact: '34 survey responses · 14 waitlist leads · 4.4/5 avg pain',
+            },
+            {
+              mod: 'Product',
+              step: 'Build or buy · Work plan',
+              fact: '€9,050 upfront build · WP2 core workflow (€4,200) · Launch in 4 months',
+            },
+            {
+              mod: 'Pricing',
+              step: 'Breakeven',
+              fact: '€349/mo · €97.80 kept per €100 · Breakeven at 14 paying homes',
+            },
+          ],
+          gaps: [
+            {
+              mod: 'Operations',
+              reason: 'GDPR data-processing, premises & risk register not yet completed.',
+            },
+            {
+              mod: 'Finance',
+              reason: '36-month cashflow trough & funding gap not yet modelled.',
+            },
+          ],
+        },
+        {
+          id: 'm-3',
+          role: 'user',
+          text: 'Make that into a crisp 100-word summary I can paste into a grant form.',
+        },
+        {
+          id: 'm-4',
+          role: 'assistant',
+          lensLabel: 'Grant Officer',
+          text: 'RotaFlow is a B2B web and mobile platform built for independent Irish care homes (25–90 staff) to eliminate 6+ hours/week of manual shift-planning and compliance risk. Validated with 34 care-home managers (4.4/5 average pain score) and 14 founding pilot signups, RotaFlow launches in two disciplined phases over 4 months with a €9,050 core build budget across 4 milestone-gated work packages. At €349/month per home (€97.80 net kept per €100 collected), the business reaches operating breakeven at 14 paying homes and targets UK export expansion in Year 2.',
+          followUps: [
+            'Shorten to 50 words for a pitch deck',
+            'Rewrite in everyday Plain Pitch tone',
+          ],
+          citations: [
+            {
+              mod: 'Idea',
+              step: 'Concept Canvas',
+              fact: 'Independent Irish care homes (25–90 staff) · 6+ hrs/wk manual rota pain',
+            },
+            {
+              mod: 'Surveys',
+              step: 'Validation Proof',
+              fact: '34 managers surveyed · 14 pilot waitlist signups',
+            },
+            {
+              mod: 'Product',
+              step: 'Work Plan & SoW',
+              fact: '€9,050 build · 4 Work Packages · 4-month rollout',
+            },
+          ],
+          gaps: [],
+        },
+      ],
+    };
+
+    function notify(msg) {
+      state.toast = msg;
+      render();
+      setTimeout(() => {
+        state.toast = null;
+        render();
+      }, 2000);
+    }
+
+    function formatMarkdown(text) {
+      return text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-slate-900">$1</strong>')
+        .replace(/\n/g, '<br/>');
+    }
+
+    function sendMessage(prefill) {
+      const q = (prefill ?? state.inputText).trim();
+      if (!q) return;
+      const lensObj = LENSES.find(l => l.id === state.lens) || LENSES[0];
+      const uId = 'm-u-' + Date.now();
+      const aId = 'm-a-' + (Date.now() + 1);
+
+      state.messages.push({ id: uId, role: 'user', text: q });
+      state.messages.push({
+        id: aId,
+        role: 'assistant',
+        lensLabel: lensObj.label,
+        text: `Using your **${lensObj.label}** lens and previous thread context:\n\nRotaFlow’s strongest proof point is **14 founding pilot signups** at **€349/mo** (keeping **€97.80 per €100** of sales), meaning your existing waitlist alone covers **100% of your 14-home monthly breakeven** if converted after your 4-month Phase 1 rollout.`,
+        followUps: [
+          'Turn this into a cold outreach email',
+          'Check what risks could delay M4 launch',
+        ],
+        citations: [
+          { mod: 'Surveys', step: 'Waitlist', fact: '14 founding pilot signups ready for Phase 1' },
+          { mod: 'Pricing', step: 'Breakeven', fact: '€349/mo · 14 homes to break even · €97.80 kept / €100' },
+          { mod: 'Product', step: 'Work plan', fact: '4-month rollout across WP1–WP4 (€9,050)' },
+        ],
+        gaps: [
+          { mod: 'Marketing', reason: 'First 10 Customers conversion playbook not yet recorded.' },
+        ],
+      });
+      state.selectedMsgId = aId;
+      state.inputText = '';
+      render();
+      setTimeout(() => {
+        const scroller = document.getElementById('chat-scroller');
+        if (scroller) scroller.scrollTop = scroller.scrollHeight;
+      }, 20);
+    }
+
+    function startNewChat() {
+      state.messages = [];
+      state.selectedMsgId = null;
+      render();
+    }
+
+    function copyMessage(id) {
+      const m = state.messages.find(x => x.id === id);
+      if (!m) return;
+      navigator.clipboard?.writeText(m.text);
+      state.copiedId = id;
+      notify('Copied answer to clipboard');
+      setTimeout(() => {
+        state.copiedId = null;
+        render();
+      }, 1600);
+    }
+
+    function render() {
+      const lensObj = LENSES.find(l => l.id === state.lens) || LENSES[0];
+      const assistantMsgs = state.messages.filter(m => m.role === 'assistant');
+      const selectedMsg =
+        assistantMsgs.find(m => m.id === state.selectedMsgId) ||
+        assistantMsgs[assistantMsgs.length - 1] ||
+        null;
+      const starters = STARTERS_BY_LENS[state.lens] || STARTERS_BY_LENS.EXECUTIVE_COFOUNDER;
+      const syncedCount = LOADED_MODULES.filter(m => m.ok).length;
+
+      document.getElementById('app').innerHTML = `
+        <!-- Far Left: Focus Canvas 82px Icon + Word Rail (showing optional Ask AI pin) -->
+        <aside class="hidden w-[82px] shrink-0 flex-col items-center justify-between border-r border-line bg-white py-4 sm:flex">
+          <div class="flex flex-col items-center gap-1.5 w-full px-2">
+            <div class="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-xs font-bold text-white">SP</div>
+            ${[
+              ['Home', false],
+              ['Ask AI', true],
+              ['Idea', false],
+              ['Market', false],
+              ['Surveys', false],
+              ['Product', false],
+              ['Pricing', false],
+              ['Master', false],
+            ].map(([lbl, active]) => `
+              <button class="flex w-full flex-col items-center gap-0.5 rounded-xl py-2 text-[10px] font-medium transition ${active ? 'bg-emerald-50 font-semibold text-emerald-900 ring-1 ring-emerald-200' : 'text-slate-500 hover:bg-surface hover:text-slate-900'}">
+                <span class="h-4 w-4 rounded-md ${active ? 'bg-emerald-700' : 'bg-slate-200'}"></span>
+                <span>${lbl}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div class="flex h-8 w-8 items-center justify-center rounded-full bg-surface text-xs font-semibold text-slate-700">TW</div>
+        </aside>
+
+        <!-- Main Split Workspace: Left Chat + Right Cited Evidence Drawer -->
+        <div class="grid min-w-0 flex-1 grid-cols-1 lg:grid-cols-[1fr_360px]">
+          <!-- LEFT: Clean Multi-Turn Conversation -->
+          <div class="flex min-h-0 flex-col bg-white">
+            <!-- Top Bar: Title + 5-Lens Switcher + New Chat -->
+            <header class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-line px-6 py-3.5">
+              <div class="flex items-center gap-2.5">
+                <h1 class="text-sm font-semibold text-slate-900">Ask RotaFlow</h1>
+                <span class="num rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">${syncedCount}/${LOADED_MODULES.length} modules loaded</span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="flex flex-wrap rounded-xl bg-surface p-0.5 text-xs">
+                  ${LENSES.map(l => `
+                    <button onclick="state.lens='${l.id}'; render()" class="rounded-lg px-2.5 py-1 font-medium transition ${state.lens === l.id ? 'bg-slate-900 text-white shadow-2xs' : 'text-slate-500 hover:text-slate-900'}">${l.label}</button>
+                  `).join('')}
+                </div>
+                ${state.messages.length > 0 ? `
+                  <button onclick="startNewChat()" class="rounded-lg border border-line px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-surface">New chat</button>
+                ` : ''}
+              </div>
+            </header>
+
+            <!-- Active Lens Subtle Hint Strip -->
+            <div class="shrink-0 border-b border-line bg-surface/50 px-6 py-2 text-[11px] text-slate-500">
+              <b class="text-slate-700">${lensObj.label} lens:</b> ${lensObj.hint}
+            </div>
+
+            <!-- Thread Area -->
+            <div id="chat-scroller" class="flex-1 overflow-y-auto px-6 py-7">
+              <div class="mx-auto max-w-[720px] space-y-5">
+                ${state.messages.length === 0 ? `
+                  <div class="py-10">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-emerald-800">Grounded in your live workspace</div>
+                    <h2 class="doc mt-1.5 text-3xl font-semibold text-slate-900">What would you like to ask RotaFlow?</h2>
+                    <p class="mt-2 text-sm text-slate-500">Ask for pitch summaries, grant stress-tests, financial checks, or outreach copy. Every answer cites the exact modules used.</p>
+
+                    <div class="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                      ${starters.map(s => `
+                        <button onclick="sendMessage('${s.replace(/'/g, "\\'")}')" class="rounded-2xl border border-line bg-white p-4 text-left text-xs font-medium text-slate-700 transition hover:border-emerald-600 hover:bg-emerald-50/30 hover:text-emerald-950">
+                          ${s} →
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                ` : state.messages.map((m, idx) => {
+                  if (m.role === 'user') {
+                    return `
+                      <div class="flex justify-end">
+                        <div class="max-w-[82%] rounded-2xl bg-slate-900 px-4 py-3 text-sm text-white">${m.text}</div>
+                      </div>
+                    `;
+                  }
+                  const isSelected = selectedMsg && selectedMsg.id === m.id;
+                  const isLatest = idx === state.messages.length - 1;
+                  return `
+                    <div onclick="state.selectedMsgId='${m.id}'; render()" class="cursor-pointer rounded-2xl border p-5 transition ${isSelected ? 'border-emerald-300 bg-emerald-50/20 ring-1 ring-emerald-200/70' : 'border-line bg-surface/40 hover:border-slate-300'}">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                          <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">${m.lensLabel}</span>
+                          <span class="num rounded-full bg-white px-2 py-0.5 text-[10px] font-medium text-slate-500 border border-line">${(m.citations || []).length} sources cited</span>
+                        </div>
+                        <div class="flex items-center gap-3 text-xs">
+                          <button onclick="event.stopPropagation(); copyMessage('${m.id}')" class="font-medium text-slate-500 hover:text-slate-900">${state.copiedId === m.id ? '✓ Copied' : 'Copy'}</button>
+                          <span class="text-[11px] ${isSelected ? 'font-semibold text-emerald-800' : 'text-slate-400'}">${isSelected ? 'Viewing evidence →' : 'Inspect evidence'}</span>
+                        </div>
+                      </div>
+
+                      <div class="mt-3 text-[15px] leading-relaxed text-slate-800">${formatMarkdown(m.text)}</div>
+
+                      ${isLatest && m.followUps?.length ? `
+                        <div class="mt-4 flex flex-wrap gap-1.5 border-t border-line pt-3">
+                          ${m.followUps.map(f => `
+                            <button onclick="event.stopPropagation(); sendMessage('${f.replace(/'/g, "\\'")}')" class="rounded-full border border-line bg-white px-3 py-1 text-xs text-slate-600 transition hover:border-emerald-600 hover:text-emerald-900">
+                              ${f}
+                            </button>
+                          `).join('')}
+                        </div>
+                      ` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Pinned Bottom Composer -->
+            <div class="shrink-0 border-t border-line bg-white px-6 py-4">
+              <form onsubmit="event.preventDefault(); sendMessage()" class="mx-auto flex max-w-[720px] gap-2">
+                <input
+                  value="${state.inputText}"
+                  oninput="state.inputText=this.value"
+                  placeholder="Ask a follow-up or question about RotaFlow…"
+                  class="flex-1 rounded-2xl border border-line bg-surface/40 px-4 py-3 text-sm outline-none focus:border-emerald-700 focus:bg-white"
+                />
+                <button type="submit" class="rounded-2xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800">
+                  Ask
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- RIGHT: Live Cited Evidence & Gap Inspector Drawer -->
+          <aside class="flex min-h-0 flex-col overflow-y-auto border-l border-line bg-surface p-6">
+            ${selectedMsg ? `
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Cited in selected answer</span>
+                  <span class="num rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-emerald-800 border border-line">${selectedMsg.citations.length}</span>
+                </div>
+                <p class="mt-1 text-xs text-slate-500">Click any source card to jump straight into that module and update your numbers.</p>
+
+                <div class="mt-4 space-y-2.5">
+                  ${selectedMsg.citations.map(c => `
+                    <div class="rounded-2xl border border-line bg-white p-4 transition hover:border-emerald-400">
+                      <div class="flex items-center justify-between gap-2">
+                        <div>
+                          <span class="text-xs font-semibold text-slate-900">${c.mod}</span>
+                          <span class="ml-1.5 text-[11px] text-slate-400">· ${c.step}</span>
+                        </div>
+                        <button onclick="notify('Would jump to ${c.mod} → ${c.step}')" class="text-[11px] font-semibold text-emerald-800 hover:underline">Edit →</button>
+                      </div>
+                      <div class="mt-1.5 text-xs leading-relaxed text-slate-600">${c.fact}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              ${selectedMsg.gaps?.length ? `
+                <div class="mt-6 border-t border-line pt-5">
+                  <div class="text-xs font-semibold uppercase tracking-wider text-amber-800">Missing from your plan</div>
+                  <div class="mt-3 space-y-2">
+                    ${selectedMsg.gaps.map(g => `
+                      <div class="rounded-2xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs">
+                        <div class="flex items-center justify-between">
+                          <span class="font-semibold text-amber-950">${g.mod}</span>
+                          <button onclick="notify('Would open ${g.mod} module')" class="font-semibold text-amber-900 hover:underline">Complete →</button>
+                        </div>
+                        <p class="mt-1 text-amber-900/80">${g.reason}</p>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+
+              <div class="mt-6 border-t border-line pt-5">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Try asking (${lensObj.label})</div>
+                <div class="mt-2.5 space-y-1.5">
+                  ${starters.map(s => `
+                    <button onclick="sendMessage('${s.replace(/'/g, "\\'")}')" class="w-full rounded-xl border border-line bg-white px-3 py-2 text-left text-xs text-slate-700 transition hover:border-emerald-600 hover:text-emerald-950">${s}</button>
+                  `).join('')}
+                </div>
+              </div>
+            ` : `
+              <!-- Empty Chat State: Loaded Memory Checklist -->
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Loaded into memory</div>
+                <p class="mt-1 text-xs text-slate-500">Ask My Startup reads strictly from these synced chapters — never inventing facts.</p>
+
+                <div class="mt-4 grid grid-cols-2 gap-2">
+                  ${LOADED_MODULES.map(m => `
+                    <button onclick="notify('Would open ${m.code} module')" class="rounded-xl border border-line bg-white p-3 text-left transition hover:border-emerald-400 ${m.ok ? '' : 'opacity-65'}">
+                      <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
+                        <span class="h-1.5 w-1.5 rounded-full ${m.ok ? 'bg-emerald-600' : 'bg-slate-300'}"></span>
+                        ${m.code}
+                      </div>
+                      <div class="num mt-0.5 text-[11px] text-slate-500">${m.stat}</div>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="mt-6 border-t border-line pt-5">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Quick links</div>
+                <div class="mt-2.5 space-y-2 text-xs">
+                  <button onclick="notify('Would open Master Document')" class="flex w-full items-center justify-between rounded-xl border border-line bg-white px-3.5 py-2.5 font-medium text-slate-700 hover:border-emerald-600">
+                    <span>Open Master Document</span>
+                    <span>→</span>
+                  </button>
+                </div>
+              </div>
+            `}
+          </aside>
+        </div>
+
+        ${state.toast ? `
+          <div class="pointer-events-none fixed bottom-5 right-5 z-50 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-lg">${state.toast}</div>
+        ` : ''}
+      `;
+    }
+
+    render();
+  </script>
+</body>
+</html>

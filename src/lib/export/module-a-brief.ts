@@ -66,6 +66,7 @@ export const WEEKLY_HOURS_LABELS: Record<FounderWeeklyHours, string> = {
 
 export const TEAM_STRUCTURE_LABELS: Record<PlanTeamStructureType, string> = {
   SOLO_FOUNDER: '👤 Flying Solo (100% Me)',
+  SOLO_PLUS_AI: '🤖 Me & AI (Solo + AI Tools)',
   SEEKING_COFOUNDER: '🤝 Solo, Looking for a Co-Founder',
   COFOUNDER_TEAM: '👥 Co-Founder Team (2+ Founders)',
   SOLO_PLUS_CONTRACTORS: '🛠️ Solo + Freelancers / Agency',

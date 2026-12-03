@@ -536,3 +536,27 @@ export function getPlanTypeBadgeProps(
       };
   }
 }
+
+/**
+ * Returns the maximum number of Multiplayer Business Model Canvas boards allowed per startup plan.
+ * - FREE_HOOK: 1 board (full 8-pad multiplayer + 1-page poster print & synthesized brief)
+ * - SIX_MONTH_SOLO / APPSUMO_LTD (Tier 1): 3 boards
+ * - SIX_MONTH_COFOUNDER / COHORT_PASS / APPSUMO_LTD (Tier 2+): 10 boards
+ */
+export function getMaxBmcBoardsForEntitlement(
+  entitlement: Pick<EntitlementSnapshot, 'planType' | 'stackedCodesCount'>
+): number {
+  switch (entitlement.planType) {
+    case 'FREE_HOOK':
+      return 1;
+    case 'SIX_MONTH_SOLO':
+      return 3;
+    case 'APPSUMO_LTD':
+      return (entitlement.stackedCodesCount || 1) >= 2 ? 10 : 3;
+    case 'SIX_MONTH_COFOUNDER':
+    case 'COHORT_PASS':
+      return 10;
+    default:
+      return 1;
+  }
+}

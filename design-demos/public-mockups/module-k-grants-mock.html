@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Startup Preflight — Grants, Loans & Tax Relief (Module K) Simplified Mockup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { surface: '#f6f7f6', line: '#e8eae8' },
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; background: #f6f7f6; color: #0f172a; -webkit-font-smoothing: antialiased; }
+    .num { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    input[type="range"].fc-range {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+      border-radius: 999px; background: #e8eae8; outline: none;
+    }
+    input[type="range"].fc-range::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
+      background: #047857; border: 4px solid #ffffff; box-shadow: 0 0 0 1px #047857; cursor: pointer;
+    }
+    .scroll-thin::-webkit-scrollbar { width: 7px; height: 7px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 8px; }
+    @keyframes fcRise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .q-anim { animation: fcRise 0.2s ease-out; }
+    @media print {
+      @page { size: A4 portrait; margin: 14mm 16mm; }
+      body { background: #ffffff !important; }
+      .no-print { display: none !important; }
+      .print-only-full { display: block !important; height: auto !important; overflow: visible !important; background: #ffffff !important; padding: 0 !important; }
+      article { max-width: none !important; border: none !important; border-radius: 0 !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="h-screen overflow-hidden flex flex-col bg-white text-slate-900 print-only-full">
+
+  <!-- TOP HEADER -->
+  <header class="no-print flex h-16 shrink-0 items-center justify-between gap-4 border-b border-line bg-white px-4 sm:px-8">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-900 text-xs font-bold text-white">SP</div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-semibold text-slate-900 truncate">Grants, Loans &amp; Tax Relief</span>
+          <span class="hidden sm:inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800">
+            Zero Duplicates · 6 Essential Questions
+          </span>
+        </div>
+        <div class="text-[11px] text-slate-400 truncate">Auto-scored from Idea, Surveys, Product, Ops, Team, Marketing &amp; Finance</div>
+      </div>
+    </div>
+
+    <nav id="top-steps" class="hidden md:flex items-center gap-1 rounded-full border border-line bg-surface p-1 text-xs"></nav>
+
+    <!-- Country Switcher for Demo Testing -->
+    <div id="country-switcher" class="inline-flex rounded-full border border-line bg-surface p-0.5 text-xs"></div>
+  </header>
+
+  <div id="mobile-steps" class="no-print flex md:hidden items-center gap-1 overflow-x-auto border-b border-line bg-surface px-4 py-2 text-xs"></div>
+
+  <main id="app-root" class="min-h-0 flex-1 overflow-hidden print-only-full"></main>
+
+  <script>
+    const STEPS = [
+      { id: 0, label: 'Eligibility', qCount: 3 },
+      { id: 1, label: 'Roadmap', qCount: 1 },
+      { id: 2, label: 'Cash Bridge', qCount: 1 },
+      { id: 3, label: 'Tax Relief', qCount: 1 },
+      { id: 4, label: 'Brief', qCount: 1 },
+    ];
+
+    /* ======================================================================
+       AUTO-PULLED CHECKPOINTS FROM MODULES A–J (Zero Re-Asking!)
+       ====================================================================== */
+    const UPSTREAM = {
+      planTitle: 'Startup Sidekick',
+      exportShareY3: 65,            // From Marketing (I)
+      hasSurveyProof: true,         // From Surveys (C): 24 responses + 4 interviews
+      hasWorkPackages: true,        // From Product (D): 4 work packages
+      equipmentNeeds3Quotes: true,  // From Operations (E): 1 item >= €1k still marked "Needs 3 quotes"
+      hasLaptopBanIssue: false,     // From Operations (E): clean
+      plannedJobs3Yr: 3,            // From Team (F): 3 PAYE roles scheduled
+      hasSurvivalBudget: true,      // From Team (F): completed
+      founderFullTime: true,        // From Team (F): 40h/wk
+      coFounderCount: 1,            // From Team (F): 1 founder
+      day1BankCash: 11000,          // From Finance (J): €6k opening + €5k founder injection
+      lowestCashBalance: 2450,      // From Finance (J): stays positive across 36m
+      lowestCashMonth: 4,           // From Finance (J): Month 4 (right before grant arrives!)
+      rdEligibleSalariesY1: 45000,  // From Team (F) + Product (D)
+    };
+
+    const CATALOGUE = {
+      IE: [
+        { id: 'IE_NEW_FRONTIERS', name: 'Enterprise Ireland New Frontiers (Phase 2)', agency: 'Enterprise Ireland', type: 'STIPEND', maxAmount: 22500, matchPct: 0, arrears: false, lagWeeks: 0, rule: '€22,500 tax-free founder support + mentor desk (0% equity). Requires full-time founder & export potential.' },
+        { id: 'IE_LEO_FEASIBILITY', name: 'LEO Feasibility Study Grant', agency: 'Local Enterprise Office', type: 'GRANT', maxAmount: 15000, matchPct: 50, arrears: true, lagWeeks: 8, rule: '50% match (60% BMW) up to €15k for prototype, market research & consultancy. Paid in arrears.' },
+        { id: 'IE_LEO_PRIMING', name: 'LEO Priming Grant (<18m trading)', agency: 'Local Enterprise Office', type: 'GRANT', maxAmount: 40000, matchPct: 50, arrears: true, lagWeeks: 10, rule: '50% match toward new salaries & eligible CapEx (no laptops). Requires LTD, export/non-displacement & 3 quotes ≥ €1,000.' },
+        { id: 'IE_LEO_DIGITAL', name: 'LEO Digital for Business + Grow Digital Voucher', agency: 'Local Enterprise Office', type: 'VOUCHER', maxAmount: 7700, matchPct: 50, arrears: true, lagWeeks: 6, rule: '~€2.7k free digital advisory + up to €5k (50%) for new CRM, analytics, AI or e-commerce tools (requires 6m+ trading).' },
+        { id: 'IE_LEO_TAME', name: 'LEO TAME Export Market Grant', agency: 'Local Enterprise Office', type: 'GRANT', maxAmount: 2500, matchPct: 50, arrears: true, lagWeeks: 6, rule: '50% up to €2,500 for international trade fairs, overseas travel & export marketing materials.' },
+        { id: 'IE_MFI_LOAN', name: 'Microfinance Ireland Startup Loan (via LEO)', agency: 'Microfinance Ireland', type: 'LOAN', maxAmount: 25000, matchPct: 0, arrears: false, lagWeeks: 4, rule: 'Up to €25k–€50k upfront working capital loan (1% interest discount when referred via LEO). Can fund paid ads & bridge grant arrears!' },
+        { id: 'IE_EI_PSSF', name: 'Enterprise Ireland Pre-Seed Start Fund (PSSF)', agency: 'Enterprise Ireland', type: 'CLN', maxAmount: 100000, matchPct: 10, arrears: false, lagWeeks: 12, rule: '€50k or €100k convertible loan note for high-potential export startups targeting €1M+ sales & 10+ jobs in 3–4 years.' },
+      ],
+      GB: [
+        { id: 'GB_BBB_SUL', name: 'British Business Bank Start Up Loan', agency: 'British Business Bank', type: 'LOAN', maxAmount: 25000, matchPct: 0, arrears: false, lagWeeks: 3, rule: 'Up to £25,000 per founder (£100k max) at 6% fixed APR. Upfront cash — requires Personal Survival Budget (ready from Team).' },
+        { id: 'GB_GROWTH_HUB', name: 'Regional Growth Hub / UKSPF / Devolved Match Grant', agency: 'Local Growth Hub / SE / DBW / Invest NI', type: 'GRANT', maxAmount: 10000, matchPct: 50, arrears: true, lagWeeks: 8, rule: '50% match grant (£2.5k–£25k) for equipment, digital adoption & specialist growth support. Paid in arrears.' },
+        { id: 'GB_INNOVATE_SMART', name: 'Innovate UK Smart / Sector R&D Grant', agency: 'Innovate UK', type: 'GRANT', maxAmount: 150000, matchPct: 30, arrears: true, lagWeeks: 12, rule: 'Covers up to 70% of eligible R&D project costs (£100k–£500k). Paid quarterly in arrears; requires novel technical risk & Work Packages.' },
+      ],
+    };
+
+    const state = {
+      country: 'IE', // 'IE' | 'GB'
+      stepIndex: 0,
+      qIndex: 0,
+      copiedToast: false,
+      syncedToFinanceToast: false,
+
+      // Step 0: 3 Net-New Eligibility Questions
+      entityStage: 'LTD_UNDER_6M', // PRE_INC | SOLE_TRADER | LTD_UNDER_6M | LTD_6_TO_18M | LTD_18_TO_36M | OTHER
+      otherEntityText: '',
+      rdDepth: 'CUSTOM_AI_ENGINEERING', // HIGH_RD_30_PLUS | CUSTOM_AI_ENGINEERING | PROVEN_COMMERCIAL | OTHER
+      otherRdText: '',
+      priorAidStatus: 'CLEAN_SLATE', // CLEAN_SLATE | PRIOR_DE_MINIMIS | ALREADY_PAID_SUPPLIERS | OTHER
+      priorAidAmount: 0,
+      otherPriorAidText: '',
+
+      // Step 1: Roadmap user overrides + 2-Tab Split (GRANTS vs LOANS)
+      roadmapTab: 'GRANTS', // 'GRANTS' | 'LOANS'
+      shortlistIE: {},
+      shortlistGB: {},
+      loanAmounts: { IE_MFI_LOAN: 15000, IE_EI_PSSF: 50000, GB_BBB_SUL: 15000 },
+      customGrantName: '',
+
+      // Step 2: Cash Bridge (Synced with Finance Module J)
+      bridgeMethod: 'FOUNDER_CASH_IN_BANK', // FOUNDER_CASH_IN_BANK | GOV_STARTUP_LOAN | SUPPLIER_60D_TERMS | OTHER
+      otherBridgeText: '',
+
+      // Step 3: Tax Relief (Founder SURE + Angel SEIS/EIS/EII + R&D Credit)
+      enableSureIE: true,
+      totalPayePaid6Yrs: 28000,
+      founderCashInvestedSure: 15000,
+      angelScheme: 'NONE_BOOTSTRAPPED', // NONE_BOOTSTRAPPED | IE_EII | GB_SEIS | GB_EIS | OTHER
+      angelRaiseTarget: 50000,
+      otherTaxSchemeText: '',
+      claimRdTaxCredit: true,
+    };
+
+    function sym() { return state.country === 'GB' ? '£' : '€'; }
+    function money(n) { return sym() + Math.round(Number(n || 0)).toLocaleString('en-IE'); }
+    function esc(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function srcPill(label, tone = 'emerald') {
+      const cls = tone === 'slate' ? 'border-slate-200 bg-slate-100 text-slate-700' : 'border-emerald-200 bg-emerald-50 text-emerald-800';
+      return `<span class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-medium ${cls}">↳ ${label}</span>`;
+    }
+
+    function activeShortlistMap() {
+      return state.country === 'GB' ? state.shortlistGB : state.shortlistIE;
+    }
+
+    function evaluateGrants() {
+      const list = CATALOGUE[state.country];
+      const map = activeShortlistMap();
+
+      const scored = list.map(g => {
+        let stage = 'NOW'; // 'NOW' | 'NEXT' | 'NOT_FIT'
+        let unlockSteps = [];
+        let readyFixes = [];
+
+        // Check global retrospective spend trap first
+        if (state.priorAidStatus === 'ALREADY_PAID_SUPPLIERS' && g.arrears) {
+          stage = 'NOT_FIT';
+          unlockSteps.push('Invoices paid before a formal Letter of Offer cannot be refunded — use for future unpaid milestones only.');
+        } else if (g.id === 'IE_NEW_FRONTIERS') {
+          if (state.entityStage === 'LTD_18_TO_36M') {
+            stage = 'NOT_FIT';
+            unlockSteps.push('Aimed at early pre-seed founders (<18 months trading).');
+          } else {
+            stage = 'NOW';
+            if (!UPSTREAM.founderFullTime) readyFixes.push('Confirm full-time founder commitment for Phase 2 stipend (Team)');
+          }
+        } else if (g.id === 'IE_LEO_FEASIBILITY') {
+          if (state.entityStage === 'LTD_18_TO_36M') {
+            stage = 'NEXT';
+            unlockSteps.push('Already past early feasibility — apply for LEO Business Expansion Grant instead.');
+          } else {
+            stage = 'NOW';
+            if (UPSTREAM.exportShareY3 < 25) readyFixes.push('Show export / non-displacement angle in Marketing');
+          }
+        } else if (g.id === 'IE_MFI_LOAN') {
+          stage = 'NOW';
+          readyFixes.push('Apply via your Local Enterprise Office to unlock the 1% APR interest discount');
+        } else if (g.id === 'IE_LEO_PRIMING') {
+          if (state.entityStage === 'PRE_INC' || state.entityStage === 'SOLE_TRADER') {
+            stage = 'NEXT';
+            unlockSteps.push('Register an Irish LTD company & dedicated business bank account (Set Up)');
+            unlockSteps.push('Confirm 50% match funding in Finance');
+            if (UPSTREAM.equipmentNeeds3Quotes) unlockSteps.push('Attach 3 written supplier quotes for items ≥ €1,000 (Operations)');
+          } else {
+            stage = 'NOW';
+            if (UPSTREAM.equipmentNeeds3Quotes) readyFixes.push('Attach 3 written supplier quotes for items ≥ €1,000 in Operations');
+          }
+        } else if (g.id === 'IE_LEO_DIGITAL') {
+          if (state.entityStage === 'PRE_INC' || state.entityStage === 'LTD_UNDER_6M') {
+            stage = 'NEXT';
+            unlockSteps.push('Reach 6 months of active trading');
+            unlockSteps.push('Complete the free LEO Digital for Business advisory review first (unlocks the 50% €5k voucher)');
+          } else {
+            stage = 'NOW';
+          }
+        } else if (g.id === 'IE_LEO_TAME') {
+          if (state.entityStage === 'PRE_INC' || state.entityStage === 'LTD_UNDER_6M') {
+            stage = 'NEXT';
+            unlockSteps.push('Establish initial trading proof locally');
+            unlockSteps.push('Select a qualifying international trade fair or overseas buyer visit (50% refunded up to €2,500)');
+          } else {
+            stage = 'NOW';
+          }
+        } else if (g.id === 'IE_EI_PSSF') {
+          if (state.entityStage === 'PRE_INC' || state.entityStage === 'SOLE_TRADER' || state.rdDepth === 'PROVEN_COMMERCIAL') {
+            stage = 'NEXT';
+            if (!state.entityStage.startsWith('LTD_')) unlockSteps.push('Incorporate an Irish LTD company (< 3 years old)');
+            unlockSteps.push('Lock signed customer pilot LOIs or early revenue proof (Marketing)');
+            unlockSteps.push('Demonstrate HPSU trajectory (€1M+ export sales & 10+ jobs in 3–4 years)');
+          } else {
+            stage = 'NEXT';
+            unlockSteps.push('Complete LEO Feasibility / New Frontiers milestones & warm intro to an EI Development Advisor');
+            unlockSteps.push('Confirm €5k–€10k (10%) private match cash in bank');
+          }
+        } else if (g.id === 'GB_BBB_SUL') {
+          stage = 'NOW';
+          if (!UPSTREAM.hasSurvivalBudget) readyFixes.push('Complete Personal Survival Budget in Team');
+        } else if (g.id === 'GB_GROWTH_HUB') {
+          if (state.entityStage === 'PRE_INC') {
+            stage = 'NEXT';
+            unlockSteps.push('Register your UK Limited company at Companies House (Set Up)');
+            unlockSteps.push('Confirm 50% match cash & 3 supplier quotes');
+          } else {
+            stage = 'NOW';
+            if (UPSTREAM.equipmentNeeds3Quotes) readyFixes.push('Attach 3 written quotes for capital items in Operations');
+          }
+        } else if (g.id === 'GB_INNOVATE_SMART') {
+          if (state.rdDepth === 'PROVEN_COMMERCIAL') {
+            stage = 'NOT_FIT';
+            unlockSteps.push('Innovate UK Smart requires high-risk scientific or technical R&D — focus on Start Up Loans & Growth Hub grants instead.');
+          } else if (state.entityStage === 'PRE_INC' || state.entityStage === 'SOLE_TRADER') {
+            stage = 'NEXT';
+            unlockSteps.push('Register a UK Limited company & UK business bank account (Set Up)');
+            unlockSteps.push('Confirm 30% match funding & quarterly Independent Accountant Report (IAR) budget');
+          } else {
+            stage = state.rdDepth === 'HIGH_RD_30_PLUS' ? 'NOW' : 'NEXT';
+            if (stage === 'NEXT') {
+              unlockSteps.push('Document clear technical/scientific uncertainty & Work Packages WP1–WP4 (Product)');
+              unlockSteps.push('Confirm 30% match cash to cover quarterly arrears claims');
+            }
+          }
+        }
+
+        // Default selection: FREE GRANTS follow stage automatically; REPAYABLE LOANS default OFF ('NONE')!
+        const isLoan = g.type === 'LOAN' || g.type === 'CLN';
+        const savedPick = map[g.id];
+        const effectivePick = savedPick !== undefined
+          ? savedPick
+          : (isLoan ? 'NONE' : (stage === 'NOW' ? 'NOW' : stage === 'NEXT' ? 'NEXT' : 'NONE'));
+
+        const chosenAmount = isLoan ? (state.loanAmounts[g.id] ?? Math.min(15000, g.maxAmount)) : g.maxAmount;
+        const apr = g.id === 'GB_BBB_SUL' ? 6.0 : g.id === 'IE_MFI_LOAN' ? 6.8 : 0;
+        const mRate = (apr / 100) / 12;
+        const monthlyRepayment = (isLoan && g.type === 'LOAN' && chosenAmount > 0)
+          ? Math.round((chosenAmount * mRate) / (1 - Math.pow(1 + mRate, -36)))
+          : 0;
+        const totalInterest = monthlyRepayment > 0 ? (monthlyRepayment * 36 - chosenAmount) : 0;
+
+        return { ...g, isLoan, apr, chosenAmount, monthlyRepayment, totalInterest, stage, unlockSteps, readyFixes, pick: effectivePick };
+      });
+
+      const freeGrantsOnly = scored.filter(x => !x.isLoan);
+      const govLoansOnly = scored.filter(x => x.isLoan);
+
+      const qualifyNowList = freeGrantsOnly.filter(x => x.stage === 'NOW');
+      const unlockNextList = freeGrantsOnly.filter(x => x.stage === 'NEXT');
+      const notFitList = freeGrantsOnly.filter(x => x.stage === 'NOT_FIT');
+
+      const pickedItems = freeGrantsOnly.filter(x => x.pick === 'NOW' || x.pick === 'NEXT');
+      const nowItems = freeGrantsOnly.filter(x => x.pick === 'NOW');
+      const nextItems = freeGrantsOnly.filter(x => x.pick === 'NEXT');
+      const totalNextPool = nextItems.reduce((s, x) => s + x.maxAmount, 0);
+
+      const selectedLoans = govLoansOnly.filter(x => x.pick === 'LOAN_ON');
+      const totalLoansSelected = selectedLoans.reduce((s, x) => s + x.chosenAmount, 0);
+      const totalMonthlyLoanRepayment = selectedLoans.reduce((s, x) => s + x.monthlyRepayment, 0);
+
+      // Arrears bridge calculation
+      const arrearsGrantsNow = nowItems.filter(x => x.arrears);
+      const totalGrantAskNow = nowItems.reduce((s, x) => s + x.maxAmount, 0);
+      const upfrontSupplierOutlayForArrears = arrearsGrantsNow.reduce((s, x) => {
+        const matchMult = x.matchPct > 0 ? (100 / (100 - x.matchPct)) : 1;
+        return s + Math.round(x.maxAmount * matchMult);
+      }, 0);
+      const bridgeSurplus = UPSTREAM.day1BankCash - Math.min(upfrontSupplierOutlayForArrears, 15000);
+
+      // Tax relief calculations
+      const sureRefund = (state.country === 'IE' && state.enableSureIE)
+        ? Math.min(state.totalPayePaid6Yrs, Math.round(state.founderCashInvestedSure * 0.41))
+        : 0;
+      const rdRate = state.country === 'IE' ? 0.30 : (state.rdDepth === 'HIGH_RD_30_PLUS' ? 0.27 : 0.20);
+      const rdCredit = (state.claimRdTaxCredit && state.rdDepth !== 'PROVEN_COMMERCIAL')
+        ? Math.round(UPSTREAM.rdEligibleSalariesY1 * 0.5 * rdRate)
+        : 0;
+      const angelInvestorTaxSaved =
+        state.angelScheme === 'GB_SEIS' || state.angelScheme === 'IE_EII' ? Math.round(state.angelRaiseTarget * 0.5) :
+        state.angelScheme === 'GB_EIS' ? Math.round(state.angelRaiseTarget * 0.3) : 0;
+
+      // Cross-module readiness checks (auto-pulled from Modules A-J)
+      const checks = [
+        { label: 'Export & non-displacement proof (65% Y3 export)', ok: UPSTREAM.exportShareY3 >= 25, src: 'Marketing' },
+        { label: 'Customer validation proof (24 surveys, 4 interviews)', ok: UPSTREAM.hasSurveyProof, src: 'Surveys' },
+        { label: 'Technical work packages defined (WP1–WP4)', ok: UPSTREAM.hasWorkPackages, src: 'Product' },
+        { label: '3-Year job creation plan (3 PAYE hires)', ok: UPSTREAM.plannedJobs3Yr > 0, src: 'Team' },
+        { label: 'Personal survival budget & full-time commitment', ok: UPSTREAM.hasSurvivalBudget, src: 'Team' },
+        { label: '3 written supplier quotes for items ≥ €1,000', ok: !UPSTREAM.equipmentNeeds3Quotes, src: 'Operations' },
+        { label: 'LTD company registration active', ok: state.entityStage.startsWith('LTD_'), src: 'Set Up' },
+      ];
+      const passedCount = checks.filter(c => c.ok).length;
+      const readinessPct = Math.round((passedCount / checks.length) * 100);
+
+      return {
+        scored, freeGrantsOnly, govLoansOnly, qualifyNowList, unlockNextList, notFitList,
+        pickedItems, nowItems, nextItems, totalNextPool, arrearsGrantsNow,
+        selectedLoans, totalLoansSelected, totalMonthlyLoanRepayment,
+        totalGrantAskNow, upfrontSupplierOutlayForArrears, bridgeSurplus,
+        sureRefund, rdCredit, angelInvestorTaxSaved,
+        checks, passedCount, readinessPct,
+      };
+    }
+
+    function setStep(s, q = 0) { state.stepIndex = s; state.qIndex = q; render(); }
+    function nextQ() {
+      const s = STEPS[state.stepIndex];
+      if (state.qIndex < s.qCount - 1) state.qIndex++;
+      else if (state.stepIndex < STEPS.length - 1) { state.stepIndex++; state.qIndex = 0; }
+      render();
+    }
+    function prevQ() {
+      if (state.qIndex > 0) state.qIndex--;
+      else if (state.stepIndex > 0) { state.stepIndex--; state.qIndex = STEPS[state.stepIndex].qCount - 1; }
+      render();
+    }
+
+    function renderSplit({ stepLabel, qIdx, totalQ, leftHtml, rightTitle, rightHtml, nextLabel }) {
+      const canBack = !(state.stepIndex === 0 && qIdx === 0);
+      return `
+        <div class="grid h-full grid-cols-1 lg:grid-cols-2">
+          <div class="flex h-full flex-col bg-white overflow-hidden">
+            <div class="flex-1 overflow-y-auto px-6 pb-20 pt-9 sm:px-14 scroll-thin">
+              <div class="mx-auto max-w-[560px] q-anim">
+                <div class="text-xs font-medium text-slate-400">${stepLabel} &bull; ${qIdx + 1} of ${totalQ}</div>
+                ${leftHtml}
+              </div>
+            </div>
+            <div class="shrink-0 border-t border-line bg-white px-6 py-4 sm:px-14">
+              <div class="mx-auto flex max-w-[560px] items-center justify-between gap-3">
+                <button type="button" ${canBack ? 'onclick="prevQ()"' : 'disabled'}
+                  class="inline-flex items-center gap-1.5 rounded-xl border border-line px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-surface disabled:opacity-40">← Back</button>
+                <div class="flex items-center gap-1.5">
+                  ${Array.from({ length: totalQ }).map((_, i) => `
+                    <button type="button" onclick="state.qIndex=${i}; render();"
+                      class="h-1.5 rounded-full transition-all ${i === qIdx ? 'w-6 bg-emerald-700' : i < qIdx ? 'w-2 bg-emerald-300' : 'w-2 bg-slate-200'}"></button>
+                  `).join('')}
+                </div>
+                <button type="button" onclick="nextQ()"
+                  class="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-6 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800">${nextLabel} →</button>
+              </div>
+            </div>
+          </div>
+          <aside class="hidden lg:block h-full overflow-y-auto border-l border-line bg-surface px-8 pb-24 pt-9 xl:px-12 scroll-thin">
+            <div class="mx-auto max-w-[520px]">
+              <div class="mb-4 text-xs font-medium uppercase tracking-wider text-slate-400">${rightTitle}</div>
+              ${rightHtml}
+            </div>
+          </aside>
+        </div>
+      `;
+    }
+
+    function buildReadinessRightHtml(ev) {
+      return `
+        <div class="space-y-4">
+          <div class="rounded-2xl border border-line bg-white p-5">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xs text-slate-500">Assessor readiness score</div>
+                <div class="num mt-1 text-3xl font-bold text-slate-900">${ev.readinessPct}%</div>
+              </div>
+              <span class="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
+                ${ev.passedCount}/${ev.checks.length} checks passed
+              </span>
+            </div>
+            <div class="mt-3 h-2 overflow-hidden rounded-full bg-surface">
+              <div class="h-full rounded-full bg-emerald-700 transition-all" style="width:${ev.readinessPct}%"></div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-line bg-white p-5 text-xs">
+            <div class="font-semibold text-slate-900">Auto-checked from your earlier modules</div>
+            <div class="mt-3 divide-y divide-slate-100">
+              ${ev.checks.map(c => `
+                <div class="flex items-center justify-between gap-2 py-2">
+                  <span class="flex items-center gap-2 ${c.ok ? 'text-slate-700' : 'font-medium text-amber-900'}">
+                    <span class="${c.ok ? 'text-emerald-700 font-bold' : 'text-amber-600 font-bold'}">${c.ok ? '✓' : '⚠'}</span>
+                    ${c.label}
+                  </span>
+                  ${srcPill(c.src, 'slate')}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ======================================================================
+       STEP 0: ELIGIBILITY (3 Fast Net-New Questions)
+       ====================================================================== */
+    function renderStep0(ev) {
+      const q = state.qIndex;
+      let leftHtml = '';
+
+      if (q === 0) {
+        const stages = [
+          ['PRE_INC', 'Not incorporated yet', 'Still planning before registering a company'],
+          ['SOLE_TRADER', 'Sole trader / partnership', 'Trading personally (some grants require an LTD)'],
+          ['LTD_UNDER_6M', 'Registered LTD — under 6 months', 'Qualifies for Feasibility, Priming, New Frontiers, Start Up Loan & SEIS'],
+          ['LTD_6_TO_18M', 'Registered LTD — 6 to 18 months', 'Unlocks Grow Digital voucher + Priming'],
+          ['LTD_18_TO_36M', 'Registered LTD — 18 to 36 months', 'Switches from Priming to Business Expansion Grant'],
+          ['OTHER', 'Other', 'Spin-out, DAC, CLG, or 36+ months trading'],
+        ];
+        leftHtml = `
+          <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px] leading-snug">
+            Where is your company registration and trading age right now?
+          </h1>
+          <p class="mt-2 text-sm text-slate-500">
+            Grant rules change sharply at 6 months, 18 months, and 36 months — we already pulled your sector, jobs, and export numbers automatically.
+          </p>
+          <div class="mt-6 grid grid-cols-1 gap-2.5">
+            ${stages.map(([v, l, sub]) => `
+              <button type="button" onclick="state.entityStage='${v}'; render();"
+                class="rounded-2xl border p-4 text-left transition ${state.entityStage === v ? 'border-emerald-700 bg-emerald-50' : 'border-line bg-white hover:bg-surface'}">
+                <div class="text-sm font-semibold text-slate-900">${l}</div>
+                <div class="mt-0.5 text-xs text-slate-500">${sub}</div>
+              </button>
+            `).join('')}
+          </div>
+          ${state.entityStage === 'OTHER' ? `<input type="text" value="${esc(state.otherEntityText)}" oninput="state.otherEntityText=this.value;" placeholder="Describe your company setup..." class="mt-3 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm outline-none focus:border-emerald-700" />` : ''}
+        `;
+      } else if (q === 1) {
+        const rds = [
+          ['HIGH_RD_30_PLUS', 'Deep R&D / novel tech (≥30% of budget)', 'Solving hard scientific, hardware, biotech, or novel AI problems — unlocks Innovate UK Smart & top R&D credits'],
+          ['CUSTOM_AI_ENGINEERING', 'Custom software / product engineering', 'Building proprietary workflows, integrations, or physical prototypes'],
+          ['PROVEN_COMMERCIAL', 'Proven tech / commercial business', 'Using off-the-shelf tools to win a market — focus on commercial grants & loans'],
+          ['OTHER', 'Other', 'University IP spin-out or custom R&D setup'],
+        ];
+        leftHtml = `
+          <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px] leading-snug">
+            Does building your product involve solving a hard technical uncertainty?
+          </h1>
+          <p class="mt-2 text-sm text-slate-500">
+            Honest answers save weeks — R&amp;D grants and 27%–30% R&amp;D cash tax credits require genuine technical risk, while LEO &amp; Start Up Loans do not.
+          </p>
+          <div class="mt-6 grid grid-cols-1 gap-2.5">
+            ${rds.map(([v, l, sub]) => `
+              <button type="button" onclick="state.rdDepth='${v}'; render();"
+                class="rounded-2xl border p-4 text-left transition ${state.rdDepth === v ? 'border-emerald-700 bg-emerald-50' : 'border-line bg-white hover:bg-surface'}">
+                <div class="text-sm font-semibold text-slate-900">${l}</div>
+                <div class="mt-0.5 text-xs text-slate-500">${sub}</div>
+              </button>
+            `).join('')}
+          </div>
+          ${state.rdDepth === 'OTHER' ? `<input type="text" value="${esc(state.otherRdText)}" oninput="state.otherRdText=this.value;" placeholder="Describe your R&D activity..." class="mt-3 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm outline-none focus:border-emerald-700" />` : ''}
+        `;
+      } else {
+        const aids = [
+          ['CLEAN_SLATE', 'Clean slate — no prior grants & haven’t paid suppliers yet', 'Ideal position: never sign contracts or pay invoices before receiving your Letter of Offer'],
+          ['PRIOR_DE_MINIMIS', 'Received a state grant in the last 3 years', 'Counts toward the €300k De Minimis / £315k MFA ceiling (almost never blocks early startups)'],
+          ['ALREADY_PAID_SUPPLIERS', 'Already paid suppliers for the items I want funded', 'Important: state grants cannot refund retrospective spend — we’ll steer you to upfront loans & tax credits'],
+          ['OTHER', 'Other', 'Custom grant history'],
+        ];
+        leftHtml = `
+          <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px] leading-snug">
+            Have you received prior grants — or already paid suppliers?
+          </h1>
+          <p class="mt-2 text-sm text-slate-500">
+            Paying a supplier before your formal Letter of Offer is the #1 reason founders accidentally disqualify an expense.
+          </p>
+          <div class="mt-6 grid grid-cols-1 gap-2.5">
+            ${aids.map(([v, l, sub]) => `
+              <button type="button" onclick="state.priorAidStatus='${v}'; render();"
+                class="rounded-2xl border p-4 text-left transition ${state.priorAidStatus === v ? 'border-emerald-700 bg-emerald-50' : 'border-line bg-white hover:bg-surface'}">
+                <div class="text-sm font-semibold text-slate-900">${l}</div>
+                <div class="mt-0.5 text-xs text-slate-500">${sub}</div>
+              </button>
+            `).join('')}
+          </div>
+          ${state.priorAidStatus === 'PRIOR_DE_MINIMIS' ? `
+            <label class="mt-3 flex items-center justify-between rounded-xl border border-line bg-surface px-4 py-2.5 text-xs">
+              <span>Prior state aid received (last 3 yrs)</span>
+              <span class="num font-semibold">${sym()}<input type="number" min="0" step="1000" value="${state.priorAidAmount}" oninput="state.priorAidAmount=Number(this.value)||0;" class="w-24 rounded border border-line bg-white px-2 py-1 text-right ml-1" /></span>
+            </label>
+          ` : ''}
+          ${state.priorAidStatus === 'OTHER' ? `<input type="text" value="${esc(state.otherPriorAidText)}" oninput="state.otherPriorAidText=this.value;" placeholder="Describe your grant status..." class="mt-3 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm outline-none focus:border-emerald-700" />` : ''}
+        `;
+      }
+
+      return renderSplit({
+        stepLabel: 'Eligibility', qIdx: q, totalQ: 3, leftHtml,
+        rightTitle: 'Live cross-module grant audit',
+        rightHtml: buildReadinessRightHtml(ev),
+        nextLabel: q < 2 ? 'Next' : 'See Matched Grants',
+      });
+    }
+
+    /* ======================================================================
+       STEP 1: 3-STAGE GUIDED FUNDING ROADMAP (Qualify Now → Unlocks Next + How)
+       ====================================================================== */
+    function toggleRoadmapItem(id, targetPick) {
+      const map = activeShortlistMap();
+      const ev = evaluateGrants();
+      const item = ev.scored.find(x => x.id === id);
+      const current = item ? item.pick : 'NONE';
+      map[id] = current === targetPick ? 'NONE' : targetPick;
+      render();
+    }
+
+    function buildRoadmapTimelineRightHtml(ev) {
+      return `
+        <div class="space-y-4">
+          <!-- Free Grants Card (Strictly Non-Repayable!) -->
+          <div class="rounded-2xl border border-line bg-white p-5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-slate-500">Free grants &amp; stipends (never repaid)</span>
+              <span class="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-800">0% debt · 0% equity</span>
+            </div>
+            <div class="num mt-1 text-3xl font-bold text-slate-900">${money(ev.totalGrantAskNow + ev.totalNextPool)}</div>
+            <div class="mt-1 text-xs text-slate-500">
+              <strong class="num text-emerald-800">${money(ev.totalGrantAskNow)}</strong> ready now &bull;
+              <strong class="num text-slate-700">${money(ev.totalNextPool)}</strong> unlocks next
+            </div>
+
+            <!-- Separate Repayable Loans Line -->
+            <div class="mt-3.5 flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
+              <span class="text-slate-500">Optional gov loans (repaid monthly)</span>
+              ${ev.totalLoansSelected > 0
+                ? `<strong class="num text-amber-900">${money(ev.totalLoansSelected)} (${money(ev.totalMonthlyLoanRepayment)}/mo)</strong>`
+                : `<span class="num font-medium text-slate-400">${money(0)} selected (off)</span>`
+              }
+            </div>
+          </div>
+
+          <!-- Visual Sequenced Timeline -->
+          <div class="rounded-2xl border border-line bg-white p-5 text-xs">
+            <div class="font-semibold text-slate-900">Your Sequenced Funding Path</div>
+            <div class="mt-4 relative border-l-2 border-emerald-200 pl-4 space-y-5 ml-1.5">
+              <!-- Phase 1 -->
+              <div class="relative">
+                <span class="absolute -left-[23px] top-0.5 h-3 w-3 rounded-full bg-emerald-700 ring-4 ring-emerald-50"></span>
+                <div class="font-semibold text-emerald-900">Stage 1 &bull; Free Grants Now (${ev.nowItems.length})</div>
+                <div class="mt-1 space-y-1 text-slate-600">
+                  ${ev.nowItems.length > 0 ? ev.nowItems.map(x => `
+                    <div class="flex justify-between gap-2"><span>${x.name}</span><strong class="num shrink-0">${money(x.maxAmount)}</strong></div>
+                  `).join('') : '<div class="text-slate-400">No free grants selected for Stage 1</div>'}
+                </div>
+              </div>
+
+              <!-- Phase 2 -->
+              <div class="relative">
+                <span class="absolute -left-[23px] top-0.5 h-3 w-3 rounded-full bg-slate-700 ring-4 ring-slate-100"></span>
+                <div class="font-semibold text-slate-900">Stage 2 &bull; Free Grants Unlocked Next (${ev.nextItems.length})</div>
+                <div class="mt-1 space-y-1 text-slate-600">
+                  ${ev.nextItems.length > 0 ? ev.nextItems.map(x => `
+                    <div class="flex justify-between gap-2"><span>${x.name}</span><strong class="num shrink-0">${money(x.maxAmount)}</strong></div>
+                  `).join('') : '<div class="text-slate-400">No follow-on grants tracked yet</div>'}
+                </div>
+              </div>
+
+              ${ev.selectedLoans.length > 0 ? `
+                <div class="relative">
+                  <span class="absolute -left-[23px] top-0.5 h-3 w-3 rounded-full bg-amber-600 ring-4 ring-amber-50"></span>
+                  <div class="font-semibold text-amber-900">Opt-In Repayable Loans (${ev.selectedLoans.length})</div>
+                  <div class="mt-1 space-y-1 text-amber-950">
+                    ${ev.selectedLoans.map(x => `
+                      <div class="flex justify-between gap-2"><span>${x.name}</span><strong class="num shrink-0">${money(x.chosenAmount)} (${x.monthlyRepayment > 0 ? money(x.monthlyRepayment)+'/mo' : 'CLN'})</strong></div>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          ${buildReadinessRightHtml(ev)}
+        </div>
+      `;
+    }
+
+    function renderStep1(ev) {
+      const tabsBar = `
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-2">
+          <div class="inline-flex rounded-full border border-line bg-surface p-1 text-xs">
+            <button type="button" onclick="state.roadmapTab='GRANTS'; render();"
+              class="rounded-full px-3.5 py-1.5 font-semibold transition ${state.roadmapTab === 'GRANTS' ? 'bg-emerald-700 text-white' : 'text-slate-600 hover:bg-white'}">
+              Free Grants &amp; Stipends (${ev.freeGrantsOnly.length})
+            </button>
+            <button type="button" onclick="state.roadmapTab='LOANS'; render();"
+              class="rounded-full px-3.5 py-1.5 font-semibold transition ${state.roadmapTab === 'LOANS' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-white'}">
+              Government Loans ${ev.selectedLoans.length > 0 ? `(${ev.selectedLoans.length} on)` : '(Off)'}
+            </button>
+          </div>
+        </div>
+      `;
+
+      let bodyHtml = '';
+      if (state.roadmapTab === 'GRANTS') {
+        bodyHtml = `
+          <!-- STAGE 1: QUALIFY RIGHT NOW -->
+          <div class="mt-6">
+            <div class="flex items-center justify-between">
+              <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-800">
+                <span class="h-2 w-2 rounded-full bg-emerald-600"></span>
+                1 &bull; Qualify Right Now (${ev.qualifyNowList.length})
+              </div>
+              <span class="text-[11px] text-slate-400">Never repaid &bull; 0% equity</span>
+            </div>
+
+            <div class="mt-3 space-y-3">
+              ${ev.qualifyNowList.length === 0 ? `
+                <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-950 space-y-2">
+                  <div>No immediate free grants match right now (e.g. suppliers already paid, or pre-trading UK setup).</div>
+                  <button type="button" onclick="state.roadmapTab='LOANS'; render();"
+                    class="rounded-lg bg-slate-900 px-3 py-1.5 font-semibold text-white">
+                    Need upfront cash? View Government Loans (${ev.govLoansOnly.length}) →
+                  </button>
+                </div>
+              ` : ev.qualifyNowList.map(g => {
+                const on = g.pick === 'NOW';
+                return `
+                  <div class="rounded-2xl border p-4 transition ${on ? 'border-emerald-700 bg-emerald-50/40' : 'border-line bg-white'}">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                      <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="text-sm font-semibold text-slate-900">${g.name}</span>
+                          <span class="num rounded-full bg-white border border-emerald-200 px-2 py-0.5 text-[11px] font-semibold text-emerald-900">Up to ${money(g.maxAmount)}</span>
+                        </div>
+                        <div class="mt-0.5 text-[11px] text-slate-400">${g.agency} &bull; ${g.arrears ? `Paid in arrears (~${g.lagWeeks} wks)` : 'Tax-free stipend'}</div>
+                      </div>
+                      <button type="button" onclick="toggleRoadmapItem('${g.id}','NOW')"
+                        class="rounded-full border px-3 py-1 text-xs font-semibold transition ${on ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-line bg-surface text-slate-600 hover:bg-slate-200/70'}">
+                        ${on ? '✓ Apply Now' : '+ Add to Apply Now'}
+                      </button>
+                    </div>
+                    <p class="mt-2 text-xs leading-relaxed text-slate-600">${g.rule}</p>
+                    ${g.readyFixes.length > 0 ? `
+                      <div class="mt-2.5 rounded-xl border border-amber-200 bg-amber-50/80 px-3 py-2 text-[11.5px] text-amber-950">
+                        <strong>Before submitting:</strong> ${g.readyFixes.join(' · ')}
+                      </div>
+                    ` : `
+                      <div class="mt-2 text-[11.5px] font-medium text-emerald-800">✓ All plan checks passed — ready to draft application</div>
+                    `}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- STAGE 2: UNLOCKS NEXT + EXACT STEPS TO GET THERE -->
+          ${ev.unlockNextList.length > 0 ? `
+            <div class="mt-8 border-t border-slate-100 pt-6">
+              <div class="flex items-center justify-between">
+                <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-700">
+                  <span class="h-2 w-2 rounded-full bg-slate-700"></span>
+                  2 &bull; Unlocks Next (${ev.unlockNextList.length})
+                </div>
+                <span class="text-[11px] text-slate-400">Follow-on free grants &amp; how to unlock</span>
+              </div>
+
+              <div class="mt-3 space-y-3">
+                ${ev.unlockNextList.map(g => {
+                  const on = g.pick === 'NEXT';
+                  return `
+                    <div class="rounded-2xl border p-4 transition ${on ? 'border-slate-800 bg-surface/60' : 'border-line bg-white'}">
+                      <div class="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                          <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-sm font-semibold text-slate-900">${g.name}</span>
+                            <span class="num rounded-full bg-surface px-2 py-0.5 text-[11px] font-semibold text-slate-700">Up to ${money(g.maxAmount)}</span>
+                          </div>
+                          <div class="mt-0.5 text-[11px] text-slate-400">${g.agency}</div>
+                        </div>
+                        <button type="button" onclick="toggleRoadmapItem('${g.id}','NEXT')"
+                          class="rounded-full border px-3 py-1 text-xs font-semibold transition ${on ? 'border-slate-900 bg-slate-900 text-white' : 'border-line bg-surface text-slate-600 hover:bg-slate-200/70'}">
+                          ${on ? '✓ On Next List' : '+ Track for Later'}
+                        </button>
+                      </div>
+                      <p class="mt-2 text-xs leading-relaxed text-slate-600">${g.rule}</p>
+
+                      <div class="mt-3 rounded-xl border border-slate-200 bg-white p-3 text-xs">
+                        <div class="font-semibold text-slate-800">What you need to do to unlock this:</div>
+                        <ul class="mt-1.5 space-y-1 text-slate-600">
+                          ${g.unlockSteps.map(st => `
+                            <li class="flex items-start gap-2">
+                              <span class="mt-0.5 text-emerald-700 font-bold">→</span>
+                              <span>${st}</span>
+                            </li>
+                          `).join('')}
+                        </ul>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- STAGE 3: NOT SUITABLE RIGHT NOW -->
+          ${ev.notFitList.length > 0 ? `
+            <div class="mt-8 border-t border-slate-100 pt-6">
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">3 &bull; Not a fit right now (${ev.notFitList.length})</div>
+              <div class="mt-2.5 space-y-2">
+                ${ev.notFitList.map(g => `
+                  <div class="rounded-xl border border-line bg-surface/50 px-4 py-3 text-xs text-slate-500">
+                    <strong class="text-slate-700">${g.name}:</strong> ${g.unlockSteps[0] || ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        `;
+      } else {
+        bodyHtml = `
+          <div class="mt-5 rounded-2xl border border-amber-200 bg-amber-50/80 p-4 text-xs text-amber-950">
+            <strong>Important — Loans must be paid back:</strong> Unlike grants, government loans add a fixed monthly repayment bill to your business cashflow. They are <strong>off by default</strong> — only switch one on if you need upfront working capital or to bridge an arrears grant.
+          </div>
+
+          <div class="mt-4 space-y-3">
+            ${ev.govLoansOnly.map(g => {
+              const on = g.pick === 'LOAN_ON';
+              return `
+                <div class="rounded-2xl border p-4 transition ${on ? 'border-amber-600 bg-amber-50/30' : 'border-line bg-white'}">
+                  <div class="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-sm font-semibold text-slate-900">${g.name}</span>
+                        <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[10.5px] font-semibold text-amber-900">${g.type === 'CLN' ? 'Convertible Loan Note' : 'Repayable Loan'}</span>
+                      </div>
+                      <div class="mt-0.5 text-[11px] text-slate-400">${g.agency} &bull; Up to ${money(g.maxAmount)}</div>
+                    </div>
+                    <button type="button" onclick="toggleRoadmapItem('${g.id}','LOAN_ON')"
+                      class="rounded-full border px-3 py-1 text-xs font-semibold transition ${on ? 'border-slate-900 bg-slate-900 text-white' : 'border-line bg-surface text-slate-600 hover:bg-slate-200/70'}">
+                      ${on ? '✓ Included (Repayable)' : '+ Include Loan Option'}
+                    </button>
+                  </div>
+
+                  <p class="mt-2 text-xs leading-relaxed text-slate-600">${g.rule}</p>
+
+                  ${g.type === 'LOAN' ? `
+                    <div class="mt-3 rounded-xl border border-line bg-surface/70 p-3.5 text-xs">
+                      <div class="flex justify-between">
+                        <span class="text-slate-600">How much would you borrow?</span>
+                        <strong class="num text-slate-900">${money(g.chosenAmount)}</strong>
+                      </div>
+                      <input type="range" min="2500" max="${g.maxAmount}" step="2500" value="${g.chosenAmount}"
+                        oninput="state.loanAmounts['${g.id}']=Number(this.value); render();" class="fc-range mt-2.5" />
+                      <div class="mt-2.5 flex flex-wrap justify-between gap-2 border-t border-slate-200/70 pt-2 text-[11.5px]">
+                        <span class="text-slate-600">36-month repayment (@ ${g.apr}% APR): <strong class="num text-slate-900">${money(g.monthlyRepayment)}/mo</strong></span>
+                        <span class="text-amber-900">Total interest: <strong class="num">${money(g.totalInterest)}</strong></span>
+                      </div>
+                    </div>
+                  ` : `
+                    <div class="mt-3 rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-600">
+                      <strong>How PSSF works:</strong> Converts into shares at your next priced equity round (or repays at maturity) — requires HPSU export scale (${g.unlockSteps.join(' · ')}).
+                    </div>
+                  `}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      const leftHtml = `
+        <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px] leading-snug">
+          Your personalised funding roadmap
+        </h1>
+        <p class="mt-2 text-sm text-slate-500">
+          Free grants and repayable loans are kept separate so debt is never mixed into your free grant pool.
+        </p>
+        ${tabsBar}
+        ${bodyHtml}
+        <input type="text" value="${esc(state.customGrantName)}" oninput="state.customGrantName=this.value;"
+          placeholder="+ Optional: add a custom regional, university, or sector grant..."
+          class="mt-5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-xs outline-none focus:border-emerald-700" />
+      `;
+
+      return renderSplit({
+        stepLabel: 'Roadmap', qIdx: 0, totalQ: 1, leftHtml,
+        rightTitle: 'Sequenced funding path & readiness',
+        rightHtml: buildRoadmapTimelineRightHtml(ev),
+        nextLabel: 'Next: Cash Bridge',
+      });
+    }
+
+    /* ======================================================================
+       STEP 2: CASH BRIDGE (Synced Directly With Finance Module J!)
+       ====================================================================== */
+    function renderStep2(ev) {
+      const bridges = [
+        ['FOUNDER_CASH_IN_BANK', 'Founder cash / equity already in bank', `Uses your ${money(UPSTREAM.day1BankCash)} Day-1 cash from Finance`],
+        ['GOV_STARTUP_LOAN', state.country === 'GB' ? 'British Business Bank Start Up Loan bridge' : 'Microfinance Ireland startup loan bridge', 'Upfront loan pays suppliers Day 1; grant refund repays buffer later'],
+        ['SUPPLIER_60D_TERMS', 'Staged 60-day supplier milestone invoices', 'Pay 30% deposit upfront and balance on delivery closer to grant claim'],
+        ['OTHER', 'Other', 'Custom bridge facility or director loan'],
+      ];
+
+      const leftHtml = `
+        <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px] leading-snug">
+          How will you pay supplier bills while waiting for your grant refund?
+        </h1>
+        <p class="mt-2 text-sm text-slate-500">
+          State grants don’t send cash upfront — you pay the supplier first, show the receipt + bank statement, and get refunded 6–12 weeks later.
+        </p>
+
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/60 px-4 py-3 text-xs text-emerald-950">
+          <span><strong>Linked to Finance:</strong> Day-1 bank cash <strong class="num">${money(UPSTREAM.day1BankCash)}</strong> · Lowest bank point <strong class="num">${money(UPSTREAM.lowestCashBalance)}</strong> (M${UPSTREAM.lowestCashMonth})</span>
+          ${srcPill('From Finance')}
+        </div>
+
+        <div class="mt-5 grid grid-cols-1 gap-2.5">
+          ${bridges.map(([v, l, sub]) => `
+            <button type="button" onclick="state.bridgeMethod='${v}'; render();"
+              class="rounded-2xl border p-4 text-left transition ${state.bridgeMethod === v ? 'border-emerald-700 bg-emerald-50' : 'border-line bg-white hover:bg-surface'}">
+              <div class="text-sm font-semibold text-slate-900">${l}</div>
+              <div class="mt-0.5 text-xs text-slate-500">${sub}</div>
+            </button>
+          `).join('')}
+        </div>
+        ${state.bridgeMethod === 'OTHER' ? `<input type="text" value="${esc(state.otherBridgeText)}" oninput="state.otherBridgeText=this.value;" placeholder="Describe your cash bridge..." class="mt-3 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm outline-none focus:border-emerald-700" />` : ''}
+
+        <button type="button" onclick="state.syncedToFinanceToast=true; render(); setTimeout(()=>{state.syncedToFinanceToast=false; render();},2000);"
+          class="mt-5 inline-flex items-center gap-2 rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-50">
+          ${state.syncedToFinanceToast ? '✓ Synced shortlisted grants into Finance Capital Stack!' : '↻ Sync shortlisted grants into Finance Capital Stack'}
+        </button>
+      `;
+
+      const rightHtml = `
+        <div class="space-y-4">
+          <div class="rounded-2xl border border-line bg-white p-5 text-xs space-y-3">
+            <div class="font-semibold text-slate-900">Arrears Reimbursement Bridge Check</div>
+            <div class="flex justify-between"><span class="text-slate-500">“Apply Now” grant &amp; stipend target</span><strong class="num text-slate-900">${money(ev.totalGrantAskNow)}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">Upfront supplier invoices (incl. match)</span><strong class="num text-slate-900">${money(ev.upfrontSupplierOutlayForArrears)}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">Day-1 cash available (from Finance)</span><strong class="num text-emerald-800">${money(UPSTREAM.day1BankCash)}</strong></div>
+            <div class="border-t border-slate-100 pt-2.5 text-slate-600">
+              ${ev.bridgeSurplus >= 0
+                ? `<span class="font-semibold text-emerald-800">✓ Bridge covered:</span> Your Day-1 cash + staged milestones cover upfront invoices before the grant refund lands.`
+                : `<span class="font-semibold text-amber-800">⚠ Bridge tight:</span> Pair your grant with an upfront startup loan or staged supplier invoices so you don't dip negative while waiting.`
+              }
+            </div>
+          </div>
+        </div>
+      `;
+
+      return renderSplit({
+        stepLabel: 'Cash Bridge', qIdx: 0, totalQ: 1, leftHtml,
+        rightTitle: 'Grant reimbursement timing check', rightHtml,
+        nextLabel: 'Next: Tax Relief',
+      });
+    }
+
+    /* ======================================================================
+       STEP 3: TAX RELIEF (Founder SURE + SEIS/EIS/EII + R&D Cash Credit)
+       ====================================================================== */
+    function renderStep3(ev) {
+      let leftHtml = '';
+      if (state.country === 'IE') {
+        leftHtml = `
+          <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px] leading-snug">
+            Can you claim a personal PAYE tax refund (SURE) or R&amp;D credit?
+          </h1>
+          <p class="mt-2 text-sm text-slate-500">
+            Ireland’s <strong>SURE scheme</strong> refunds up to <strong>41%</strong> of the PAYE income tax you paid in previous jobs when you invest cash into your new trading LTD — 0% equity given away!
+          </p>
+
+          <!-- SURE Calculator Card -->
+          <div class="mt-6 rounded-2xl border border-line bg-white p-5 text-xs space-y-3">
+            <label class="flex items-center justify-between cursor-pointer">
+              <span class="text-sm font-semibold text-slate-900">Check Revenue SURE Founder PAYE Refund</span>
+              <input type="checkbox" ${state.enableSureIE?'checked':''} onchange="state.enableSureIE=this.checked; render();" class="h-4 w-4 accent-emerald-700" />
+            </label>
+            ${state.enableSureIE ? `
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 pt-1">
+                <label class="block"><span class="text-slate-500">Cash you’re investing in ordinary shares</span>
+                  <input type="number" step="1000" value="${state.founderCashInvestedSure}" oninput="state.founderCashInvestedSure=Number(this.value)||0; render();" class="num mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm font-semibold" />
+                </label>
+                <label class="block"><span class="text-slate-500">Total PAYE tax paid (last 1–6 yrs)</span>
+                  <input type="number" step="1000" value="${state.totalPayePaid6Yrs}" oninput="state.totalPayePaid6Yrs=Number(this.value)||0; render();" class="num mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm font-semibold" />
+                </label>
+              </div>
+              <div class="rounded-xl bg-emerald-50 px-3.5 py-2.5 text-emerald-950">
+                Estimated personal cash refund from Revenue: <strong class="num">${money(ev.sureRefund)}</strong> (note: must be invested as Ordinary Shares, not a Director’s Loan!).
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- R&D Credit + Angel EII -->
+          <label class="mt-4 flex cursor-pointer items-center justify-between rounded-2xl border border-line bg-white p-4 text-xs">
+            <div>
+              <div class="font-semibold text-slate-900">30% Refundable R&amp;D Tax Credit</div>
+              <div class="text-slate-500">Est. <strong class="num text-emerald-800">${money(ev.rdCredit)}/yr</strong> cash credit on qualifying R&amp;D salaries ${srcPill('From Team', 'slate')}</div>
+            </div>
+            <input type="checkbox" ${state.claimRdTaxCredit?'checked':''} onchange="state.claimRdTaxCredit=this.checked; render();" class="h-4 w-4 accent-emerald-700" />
+          </label>
+
+          <div class="mt-4 rounded-2xl border border-line bg-white p-4 text-xs">
+            <div class="font-semibold text-slate-900">Raising money from angel investors?</div>
+            <div class="mt-2 flex flex-wrap gap-2">
+              ${[['NONE_BOOTSTRAPPED','No angels (Bootstrapped)'],['IE_EII','EII Relief (up to 50% angel tax relief)'],['OTHER','Other']].map(([v,l]) => `
+                <button type="button" onclick="state.angelScheme='${v}'; render();"
+                  class="rounded-full border px-3 py-1.5 font-medium ${state.angelScheme===v ? 'border-emerald-700 bg-emerald-50 text-emerald-900' : 'border-line text-slate-600'}">${l}</button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        leftHtml = `
+          <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px] leading-snug">
+            Will you use HMRC SEIS/EIS angel relief or R&amp;D tax credits?
+          </h1>
+          <p class="mt-2 text-sm text-slate-500">
+            UK SEIS gives angel investors a <strong>50% income tax refund</strong> + 0% CGT — making it dramatically easier to close an early round.
+          </p>
+
+          <div class="mt-6 grid grid-cols-1 gap-2.5">
+            ${[
+              ['NONE_BOOTSTRAPPED', 'Bootstrapped / No external angels', 'Focus on loans, grants & trading revenue'],
+              ['GB_SEIS', 'HMRC SEIS Advance Assurance (50% relief up to £250k)', 'For UK Ltds <3 yrs trading, <25 staff, <£350k gross assets'],
+              ['GB_EIS', 'HMRC EIS Advance Assurance (30% relief up to £5M)', 'Follow-on angel & seed rounds'],
+              ['OTHER', 'Other', 'Custom investor scheme'],
+            ].map(([v, l, sub]) => `
+              <button type="button" onclick="state.angelScheme='${v}'; render();"
+                class="rounded-2xl border p-4 text-left transition ${state.angelScheme === v ? 'border-emerald-700 bg-emerald-50' : 'border-line bg-white hover:bg-surface'}">
+                <div class="text-sm font-semibold text-slate-900">${l}</div>
+                <div class="mt-0.5 text-xs text-slate-500">${sub}</div>
+              </button>
+            `).join('')}
+          </div>
+
+          <label class="mt-4 flex cursor-pointer items-center justify-between rounded-2xl border border-line bg-white p-4 text-xs">
+            <div>
+              <div class="font-semibold text-slate-900">HMRC R&amp;D Tax Relief (ERIS 27% / Merged RDEC 20%)</div>
+              <div class="text-slate-500">Est. <strong class="num text-emerald-800">${money(ev.rdCredit)}/yr</strong> credit on qualifying R&amp;D costs</div>
+            </div>
+            <input type="checkbox" ${state.claimRdTaxCredit?'checked':''} onchange="state.claimRdTaxCredit=this.checked; render();" class="h-4 w-4 accent-emerald-700" />
+          </label>
+        `;
+      }
+
+      const rightHtml = `
+        <div class="space-y-4">
+          <div class="rounded-2xl border border-line bg-white p-5 text-xs space-y-2.5">
+            <div class="font-semibold text-slate-900">Non-Dilutive Tax &amp; Refund Summary</div>
+            ${state.country === 'IE' ? `<div class="flex justify-between"><span class="text-slate-500">Revenue SURE personal tax refund</span><strong class="num text-emerald-800">${money(ev.sureRefund)}</strong></div>` : ''}
+            <div class="flex justify-between"><span class="text-slate-500">Estimated Year 1 R&amp;D credit</span><strong class="num text-emerald-800">${money(ev.rdCredit)}</strong></div>
+            ${ev.angelInvestorTaxSaved > 0 ? `<div class="flex justify-between"><span class="text-slate-500">Tax saved by your angel investors</span><strong class="num text-slate-900">${money(ev.angelInvestorTaxSaved)}</strong></div>` : ''}
+          </div>
+        </div>
+      `;
+
+      return renderSplit({
+        stepLabel: 'Tax Relief', qIdx: 0, totalQ: 1, leftHtml,
+        rightTitle: 'Tax relief & refund summary', rightHtml,
+        nextLabel: 'View Grants Brief',
+      });
+    }
+
+    /* ======================================================================
+       STEP 4: GRANTS, LOANS & TAX RELIEF BRIEF (Single Font + Portal Handoff)
+       ====================================================================== */
+    function renderStep4Brief(ev) {
+      return `
+        <div class="grid h-full grid-cols-1 lg:grid-cols-2 print-only-full">
+          <div class="overflow-y-auto bg-surface px-6 pb-24 pt-8 sm:px-10 scroll-thin print-only-full">
+            <article class="mx-auto max-w-[600px] rounded-2xl border border-line bg-white px-8 py-10 sm:px-11 sm:py-12">
+              <div class="text-xs font-medium text-slate-400">Grants, Loans &amp; Tax Relief Brief</div>
+              <h1 class="mt-2 text-[26px] font-semibold leading-tight tracking-tight text-slate-900 sm:text-[28px]">
+                ${esc(UPSTREAM.planTitle)} — non-dilutive funding roadmap
+              </h1>
+
+              <div class="mt-7 grid grid-cols-3 gap-3 tabular-nums">
+                <div class="rounded-xl bg-emerald-50 p-4">
+                  <div class="text-xl font-semibold text-slate-900">${money(ev.totalGrantAskNow)}</div>
+                  <div class="mt-0.5 text-xs text-slate-500">Apply Now pool</div>
+                </div>
+                <div class="rounded-xl bg-surface p-4">
+                  <div class="text-xl font-semibold text-slate-900">${ev.readinessPct}%</div>
+                  <div class="mt-0.5 text-xs text-slate-500">Assessor readiness</div>
+                </div>
+                <div class="rounded-xl bg-surface p-4">
+                  <div class="text-xl font-semibold text-emerald-800">${money(ev.sureRefund + ev.rdCredit)}</div>
+                  <div class="mt-0.5 text-xs text-slate-500">Tax refunds / credits</div>
+                </div>
+              </div>
+
+              <section class="mt-8 border-t border-slate-100 pt-6 text-xs">
+                <div class="font-medium text-slate-400">1 · Free Grants Roadmap (Never Repaid · 0% Equity)</div>
+                <div class="mt-3 space-y-2.5">
+                  <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3.5">
+                    <div class="font-semibold text-emerald-900">Stage 1 &bull; Qualify Now (${money(ev.totalGrantAskNow)})</div>
+                    <div class="mt-2 space-y-1.5">
+                      ${ev.nowItems.length > 0 ? ev.nowItems.map(p => `
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="text-slate-800">${p.name}</span>
+                          <strong class="tabular-nums text-slate-900">Up to ${money(p.maxAmount)}</strong>
+                        </div>
+                      `).join('') : '<div class="text-slate-500">None selected</div>'}
+                    </div>
+                  </div>
+                  ${ev.nextItems.length > 0 ? `
+                    <div class="rounded-xl border border-slate-200 bg-surface/60 p-3.5">
+                      <div class="font-semibold text-slate-900">Stage 2 &bull; Unlocks Next (${money(ev.totalNextPool)})</div>
+                      <div class="mt-2 space-y-2.5">
+                        ${ev.nextItems.map(p => `
+                          <div>
+                            <div class="flex items-center justify-between gap-2">
+                              <span class="font-medium text-slate-800">${p.name}</span>
+                              <strong class="tabular-nums text-slate-900">Up to ${money(p.maxAmount)}</strong>
+                            </div>
+                            ${p.unlockSteps.length > 0 ? `<div class="mt-0.5 text-[11px] text-slate-500">To unlock: ${p.unlockSteps.join(' · ')}</div>` : ''}
+                          </div>
+                        `).join('')}
+                      </div>
+                    </div>
+                  ` : ''}
+                  ${ev.selectedLoans.length > 0 ? `
+                    <div class="rounded-xl border border-amber-200 bg-amber-50/60 p-3.5">
+                      <div class="font-semibold text-amber-900">Separate Opt-In Repayable Loans (${money(ev.totalLoansSelected)} &bull; ${money(ev.totalMonthlyLoanRepayment)}/mo repayment)</div>
+                      <div class="mt-2 space-y-1.5">
+                        ${ev.selectedLoans.map(p => `
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="text-slate-800">${p.name}</span>
+                            <strong class="tabular-nums text-slate-900">${money(p.chosenAmount)} (${p.monthlyRepayment > 0 ? money(p.monthlyRepayment)+'/mo' : 'CLN'})</strong>
+                          </div>
+                        `).join('')}
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              </section>
+
+              <section class="mt-7 border-t border-slate-100 pt-6 text-xs">
+                <div class="font-medium text-slate-400">2 · Arrears Cash Bridge &amp; Tax Catalysts</div>
+                <div class="mt-3 space-y-1.5 text-slate-700 tabular-nums">
+                  <div><strong>Day-1 bridge cash (from Finance):</strong> ${money(UPSTREAM.day1BankCash)} (lowest bank point ${money(UPSTREAM.lowestCashBalance)} in M${UPSTREAM.lowestCashMonth})</div>
+                  ${state.country === 'IE' && ev.sureRefund > 0 ? `<div><strong>Revenue SURE founder refund:</strong> Est. ${money(ev.sureRefund)} cash back (invest via Ordinary Shares, not Director’s Loan)</div>` : ''}
+                  ${ev.rdCredit > 0 ? `<div><strong>R&amp;D Tax Credit:</strong> Est. ${money(ev.rdCredit)}/yr on qualifying technical work packages</div>` : ''}
+                </div>
+              </section>
+
+              <section class="mt-7 border-t border-slate-100 pt-6 text-xs">
+                <div class="font-medium text-slate-400">3 · Key Golden Rules Before Applying</div>
+                <ul class="mt-2.5 space-y-1.5 text-slate-600">
+                  <li><strong>1. Never pay suppliers early:</strong> Any invoice dated before your formal Letter of Offer is disqualified.</li>
+                  ${UPSTREAM.equipmentNeeds3Quotes ? `<li class="text-amber-900"><strong>2. Action needed in Operations:</strong> Upload 3 written quotes for equipment ≥ €1,000 before submitting.</li>` : ''}
+                  <li><strong>3. Separate VAT &amp; Paid Ads:</strong> Grants calculate ex-VAT and exclude ongoing Meta/Google ad clicks.</li>
+                </ul>
+              </section>
+            </article>
+          </div>
+
+          <div class="no-print overflow-y-auto bg-white px-6 pb-24 pt-10 sm:px-14 scroll-thin">
+            <h2 class="text-2xl font-semibold tracking-tight text-slate-900">Your funding roadmap is ready</h2>
+            <p class="mt-2 text-sm text-slate-500">Jump straight into the <strong>Grant Application Center</strong> to draft portal answers &amp; email your local advisor, or continue to <strong>Set Up</strong>.</p>
+
+            <div class="mt-8 divide-y divide-line rounded-2xl border border-line">
+              ${STEPS.slice(0, 4).map(s => `
+                <button type="button" onclick="setStep(${s.id}, 0)" class="flex w-full items-center justify-between px-5 py-3.5 text-left text-sm hover:bg-surface">
+                  <span class="flex items-center gap-3"><span class="font-bold text-emerald-700">✓</span> ${s.label}</span>
+                  <span class="text-slate-300">›</span>
+                </button>
+              `).join('')}
+            </div>
+
+            <button type="button" onclick="alert('In the live app, this opens FocusGrantCenterView pre-selected to your #1 Apply Now grant!')"
+              class="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 py-3.5 text-sm font-semibold text-white hover:bg-emerald-800">
+              Open in Grant Application Center (Draft Portal Answers) →
+            </button>
+
+            <div class="mt-3 grid grid-cols-2 gap-3">
+              <button type="button" onclick="window.print()" class="rounded-xl border border-line py-3.5 text-sm font-medium text-slate-700 hover:bg-surface">Print PDF</button>
+              <button type="button" onclick="navigator.clipboard?.writeText(document.querySelector('article').innerText); state.copiedToast=true; render(); setTimeout(()=>{state.copiedToast=false; render();},1800);" class="rounded-xl border border-line py-3.5 text-sm font-medium text-slate-700 hover:bg-surface">${state.copiedToast ? '✓ Copied' : 'Copy brief'}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const navHtml = STEPS.map(s => `
+        <button type="button" onclick="setStep(${s.id}, 0)"
+          class="shrink-0 rounded-full px-3 py-1.5 font-medium transition ${state.stepIndex === s.id ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-white'}">${s.label}</button>
+      `).join('');
+      document.getElementById('top-steps').innerHTML = navHtml;
+      document.getElementById('mobile-steps').innerHTML = navHtml;
+
+      document.getElementById('country-switcher').innerHTML = [['IE','🇮🇪 Ireland'],['GB','🇬🇧 UK']].map(([c,lbl]) => `
+        <button type="button" onclick="state.country='${c}'; render();"
+          class="rounded-full px-3 py-1 font-medium transition ${state.country===c ? 'bg-slate-900 text-white' : 'text-slate-600'}">${lbl}</button>
+      `).join('');
+
+      const ev = evaluateGrants();
+      const root = document.getElementById('app-root');
+      if (state.stepIndex === 0) root.innerHTML = renderStep0(ev);
+      else if (state.stepIndex === 1) root.innerHTML = renderStep1(ev);
+      else if (state.stepIndex === 2) root.innerHTML = renderStep2(ev);
+      else if (state.stepIndex === 3) root.innerHTML = renderStep3(ev);
+      else root.innerHTML = renderStep4Brief(ev);
+    }
+
+    render();
+  </script>
+</body>
+</html>

@@ -5,7 +5,6 @@ import {
   SlidersHorizontal,
   ExternalLink,
   CheckCircle2,
-  Sparkles,
   Copy,
   Check,
   Send,
@@ -603,8 +602,8 @@ export function PartnerSlot({
                 }`}
               >
                 <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-2">
                       <span
                         className="text-xl shrink-0"
                         role="img"
@@ -612,7 +611,7 @@ export function PartnerSlot({
                       >
                         {partner.logoEmoji}
                       </span>
-                      <div>
+                      <div className="min-w-0">
                         <h4 className="text-xs font-bold text-slate-900 leading-tight">
                           {partner.name}
                         </h4>
@@ -659,8 +658,8 @@ export function PartnerSlot({
 
                   {/* Optional Promo Code Pill (hidden when shouldHidePromoCode is true) */}
                   {!shouldHidePromoCode && partner.promoCode && (
-                    <div className="mt-2.5 flex items-center justify-between rounded-md border border-dashed border-slate-200 bg-slate-50 px-2.5 py-1.5">
-                      <div className="text-[11px] text-slate-900">
+                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-md border border-dashed border-slate-200 bg-slate-50 px-2.5 py-1.5">
+                      <div className="min-w-0 break-all text-[11px] text-slate-900">
                         Founder Code:{' '}
                         <strong className="font-mono font-bold text-emerald-800">
                           {partner.promoCode}
@@ -669,7 +668,7 @@ export function PartnerSlot({
                       <button
                         type="button"
                         onClick={() => handleCopyPromoCode(partner.id, partner.promoCode!)}
-                        className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 hover:text-emerald-900"
+                        className="inline-flex shrink-0 items-center gap-1 text-[10px] font-semibold text-emerald-700 hover:text-emerald-900"
                       >
                         {copiedPromoId === partner.id ? (
                           <>

@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Public Survey (/v/[slug]) — 3 Focus Canvas Options</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: '#F6F7F6',
+            line: '#E8EAE8',
+            emerald: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              200: '#A7F3D0',
+              500: '#10B981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065F46',
+              900: '#064E3B',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background: #F6F7F6; color: #0F172A; }
+    .num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .doc { font-family: 'Newsreader', Georgia, serif; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Sticky Top Option Switcher -->
+  <header class="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div>
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">
+          Focus Canvas · Tier 1 Public Customer Survey (/v/[slug])
+        </div>
+        <h1 class="text-sm font-semibold text-slate-900">
+          3 Public Survey Options — Click answers &amp; test thank-you view
+        </h1>
+      </div>
+      <div id="option-tabs" class="flex flex-wrap gap-1.5">
+        <button data-opt="1" class="opt-tab rounded-xl px-3.5 py-1.5 text-xs font-semibold transition bg-slate-900 text-white">
+          1 · Editorial Single Sheet
+        </button>
+        <button data-opt="2" class="opt-tab rounded-xl px-3.5 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          2 · 1-Question-at-a-Time Stepper
+        </button>
+        <button data-opt="3" class="opt-tab rounded-xl px-3.5 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          3 · Sticky Progress + Clean Cards
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Option Description & State Preview Bar -->
+  <div class="mx-auto max-w-7xl px-4 pt-4 sm:px-6">
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white px-5 py-3 text-xs">
+      <div class="min-w-0">
+        <span id="opt-title" class="font-semibold text-slate-900"></span>
+        <span id="opt-desc" class="ml-2 text-slate-500"></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="toggle-submitted-btn" type="button" class="rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-200/60">
+          Preview Thank-You screen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Demo Viewport -->
+  <main class="mx-auto max-w-7xl px-4 py-4 sm:px-6 pb-12">
+    <div id="canvas-root" class="overflow-hidden rounded-3xl border border-line bg-surface shadow-sm min-h-[760px] flex flex-col"></div>
+  </main>
+
+  <script>
+    const SURVEY = {
+      title: 'Navigating Early-Stage Startup Planning & Public Grant Applications',
+      intro: 'We are researching how early-stage founders validate ideas, build financial forecasts, and prepare grant or investor applications. No sales pitch — just 4 quick questions about your real experience.',
+      incentive: 'Leave your email if you would like early access when we launch (100% optional — leave blank to stay anonymous).',
+      questions: [
+        {
+          id: 'q1',
+          type: 'MULTIPLE_CHOICE',
+          text: 'How did you put together your most recent business plan or financial forecast?',
+          options: [
+            'Built spreadsheets and a Word doc from scratch',
+            'Used a generic template downloaded online',
+            'Paid an external consultant or accountant',
+            'Haven’t put a structured plan together yet',
+          ],
+          allowOther: true,
+        },
+        {
+          id: 'q2',
+          type: 'MULTI_SELECT',
+          text: 'Which parts took the most time or caused the biggest frustration?',
+          options: [
+            'Figuring out realistic 3-year cashflow & pricing numbers',
+            'Getting unbiased customer validation beyond friends & family',
+            'Understanding grant eligibility rules & 3-quote requirements',
+            'Keeping the written plan synced when numbers changed',
+          ],
+          allowOther: true,
+        },
+        {
+          id: 'q3',
+          type: 'SCALE_1_5',
+          text: 'How painful was keeping your numbers and written plan aligned?',
+          minLabel: '1 = Not painful at all',
+          maxLabel: '5 = Major headache',
+        },
+        {
+          id: 'q4',
+          type: 'OPEN_TEXT',
+          text: 'Tell us briefly about the last time you got stuck on a business plan or grant form — what slowed you down most?',
+        },
+      ],
+    };
+
+    const state = {
+      activeOpt: 1,
+      submitted: false,
+      opt2Idx: 0, // 0..questions.length (last index = waitlist + submit)
+      answers: {
+        q1: { single: 'Built spreadsheets and a Word doc from scratch', other: '' },
+        q2: { multi: ['Figuring out realistic 3-year cashflow & pricing numbers'], other: '' },
+        q3: { scale: 4 },
+        q4: { text: '' },
+      },
+      nameRole: '',
+      email: '',
+      waitlist: false,
+    };
+
+    const meta = {
+      1: {
+        title: 'Option 1 · Editorial Single Sheet (Calm Paper on Stone)',
+        desc: 'Replaces the heavy dark header box with one calm, continuous white Focus Sheet — Newsreader serif title, hairline-divided questions, and optional waitlist footer.',
+      },
+      2: {
+        title: 'Option 2 · Guided 1-Question-at-a-Time Stepper',
+        desc: 'Focused card-by-card flow with a live top progress bar (Question 1 of 4 → Waitlist & Submit) — zero wall of text on mobile or desktop.',
+      },
+      3: {
+        title: 'Option 3 · Sticky Progress Header + Clean Question Cards',
+        desc: 'Slim sticky top progress bar (X of 4 answered) paired with crisp individual white question cards and a warm ivory waitlist block.',
+      },
+    };
+
+    function countAnswered() {
+      let n = 0;
+      if (state.answers.q1.single) n++;
+      if (state.answers.q2.multi.length > 0) n++;
+      if (typeof state.answers.q3.scale === 'number') n++;
+      if (state.answers.q4.text.trim()) n++;
+      return n;
+    }
+
+    function renderQuestionControls(q) {
+      const a = state.answers[q.id];
+      if (q.type === 'MULTIPLE_CHOICE') {
+        const isOther = a.single === 'OTHER';
+        return `
+          <div class="mt-3.5 space-y-2">
+            ${q.options.map((opt) => {
+              const sel = a.single === opt;
+              return `
+                <button type="button" data-q="${q.id}" data-single="${opt}"
+                  class="flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left text-xs sm:text-sm font-medium transition ${
+                    sel ? 'border-emerald-700 bg-emerald-50/70 text-slate-950 ring-1 ring-emerald-700' : 'border-line bg-white text-slate-700 hover:bg-surface'
+                  }">
+                  <span>${opt}</span>
+                  <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${sel ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-slate-300 bg-white'}">
+                    ${sel ? '<span class="text-[10px] leading-none">✓</span>' : ''}
+                  </span>
+                </button>
+              `;
+            }).join('')}
+            <button type="button" data-q="${q.id}" data-single="OTHER"
+              class="flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left text-xs sm:text-sm font-medium transition ${
+                isOther ? 'border-emerald-700 bg-emerald-50/70 text-slate-950 ring-1 ring-emerald-700' : 'border-line bg-white text-slate-700 hover:bg-surface'
+              }">
+              <span>Other (please specify)</span>
+              <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${isOther ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-slate-300 bg-white'}">
+                ${isOther ? '<span class="text-[10px] leading-none">✓</span>' : ''}
+              </span>
+            </button>
+            ${isOther ? `
+              <input type="text" data-other="${q.id}" value="${a.other || ''}" placeholder="Type your own answer..."
+                class="w-full rounded-xl border border-emerald-600 bg-white px-3.5 py-2.5 text-base sm:text-sm text-slate-900 focus:outline-none" />
+            ` : ''}
+          </div>
+        `;
+      }
+
+      if (q.type === 'MULTI_SELECT') {
+        const isOther = a.multi.includes('OTHER');
+        return `
+          <div class="mt-1 text-[11px] text-slate-400">Select all that apply</div>
+          <div class="mt-3 space-y-2">
+            ${q.options.map((opt) => {
+              const sel = a.multi.includes(opt);
+              return `
+                <button type="button" data-q="${q.id}" data-multi="${opt}"
+                  class="flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left text-xs sm:text-sm font-medium transition ${
+                    sel ? 'border-emerald-700 bg-emerald-50/70 text-slate-950 ring-1 ring-emerald-700' : 'border-line bg-white text-slate-700 hover:bg-surface'
+                  }">
+                  <span>${opt}</span>
+                  <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-md border ${sel ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-slate-300 bg-white'}">
+                    ${sel ? '<span class="text-[10px] leading-none">✓</span>' : ''}
+                  </span>
+                </button>
+              `;
+            }).join('')}
+            <button type="button" data-q="${q.id}" data-multi="OTHER"
+              class="flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left text-xs sm:text-sm font-medium transition ${
+                isOther ? 'border-emerald-700 bg-emerald-50/70 text-slate-950 ring-1 ring-emerald-700' : 'border-line bg-white text-slate-700 hover:bg-surface'
+              }">
+              <span>Other (please specify)</span>
+              <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-md border ${isOther ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-slate-300 bg-white'}">
+                ${isOther ? '<span class="text-[10px] leading-none">✓</span>' : ''}
+              </span>
+            </button>
+            ${isOther ? `
+              <input type="text" data-other="${q.id}" value="${a.other || ''}" placeholder="Type your own answer..."
+                class="w-full rounded-xl border border-emerald-600 bg-white px-3.5 py-2.5 text-base sm:text-sm text-slate-900 focus:outline-none" />
+            ` : ''}
+          </div>
+        `;
+      }
+
+      if (q.type === 'SCALE_1_5') {
+        return `
+          <div class="mt-3.5">
+            <div class="grid grid-cols-5 gap-2">
+              ${[1, 2, 3, 4, 5].map((n) => {
+                const sel = a.scale === n;
+                return `
+                  <button type="button" data-q="${q.id}" data-scale="${n}"
+                    class="num rounded-xl border py-3 text-sm font-semibold transition ${
+                      sel ? 'border-slate-900 bg-slate-900 text-white shadow-xs' : 'border-line bg-surface text-slate-700 hover:border-slate-300 hover:bg-white'
+                    }">
+                    ${n}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500">
+              <span>${q.minLabel}</span>
+              <span class="text-right">${q.maxLabel}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="mt-3.5">
+          <textarea rows="3" data-open="${q.id}" placeholder="Share a quick real example or how you handle this today..."
+            class="w-full rounded-xl border border-line bg-surface/60 p-3.5 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:bg-white focus:outline-none">${a.text || ''}</textarea>
+        </div>
+      `;
+    }
+
+    function waitlistBlockHtml(bgClass = 'bg-[#FAF9F6]') {
+      return `
+        <div class="rounded-2xl border border-line ${bgClass} p-5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-semibold text-slate-900">Optional: Join the early-access list</div>
+            <span class="rounded-full border border-line bg-white px-2 py-0.5 text-[10px] font-medium text-slate-500">100% Optional</span>
+          </div>
+          <p class="mt-1 text-xs text-slate-500 leading-relaxed">${SURVEY.incentive}</p>
+          <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">Your name or role</label>
+              <input type="text" data-field="nameRole" value="${state.nameRole}" placeholder="e.g. Sarah · Founder"
+                class="w-full rounded-xl border border-line bg-white px-3 py-2 text-base sm:text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-slate-600 mb-1">Email for early access</label>
+              <input type="email" data-field="email" value="${state.email}" placeholder="you@example.com"
+                class="w-full rounded-xl border border-line bg-white px-3 py-2 text-base sm:text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none" />
+            </div>
+          </div>
+          <label class="mt-3 flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+            <input type="checkbox" ${state.waitlist ? 'checked' : ''} data-check="waitlist" class="h-4 w-4 rounded border-slate-300 text-emerald-700" />
+            <span>Notify me when early access opens (no spam).</span>
+          </label>
+        </div>
+      `;
+    }
+
+    function submittedViewHtml() {
+      return `
+        <div class="flex flex-1 flex-col items-center justify-center bg-surface p-6">
+          <div class="w-full max-w-md rounded-2xl border border-line bg-white p-8 text-center shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+            <div class="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold">
+              ✓
+            </div>
+            <div class="mt-4 text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Response Recorded</div>
+            <h2 class="doc mt-1 text-2xl font-medium text-slate-900">Thank you for your candid feedback.</h2>
+            <p class="mt-2 text-xs leading-relaxed text-slate-500">
+              Your answers help shape this product around real experiences rather than guesswork.
+            </p>
+            ${state.email.trim() ? `
+              <div class="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2 text-xs font-medium text-emerald-900">
+                ✓ Added <strong>${state.email.trim()}</strong> to the early-access list.
+              </div>
+            ` : ''}
+            <div class="mt-6 border-t border-line pt-4">
+              <button type="button" data-action="reset" class="rounded-xl border border-line bg-surface px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-200/60">
+                Submit another response
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // OPTION 1: Editorial Single Sheet (Calm Paper on Stone)
+    // =========================================================================
+    function renderOption1() {
+      const ansCount = countAnswered();
+      return `
+        <div class="flex-1 bg-surface px-4 py-8 sm:px-6 sm:py-10">
+          <div class="mx-auto max-w-[640px]">
+            <!-- Minimal Top Trust Strip -->
+            <div class="mb-3 flex items-center justify-between text-xs text-slate-500 px-1">
+              <span>Takes ~60 seconds · No login required</span>
+              <span class="num font-medium text-emerald-800">${ansCount} of ${SURVEY.questions.length} answered</span>
+            </div>
+
+            <!-- Single Continuous White Editorial Sheet -->
+            <div class="rounded-2xl border border-line bg-white shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
+              <!-- Editorial Title Block -->
+              <div class="border-b border-line bg-[#FAF9F6] p-6 sm:p-8">
+                <div class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-800">
+                  Customer Discovery Survey
+                </div>
+                <h2 class="doc mt-3 text-2xl sm:text-[26px] leading-[1.28] font-medium text-slate-900">
+                  ${SURVEY.title}
+                </h2>
+                <p class="mt-2.5 text-xs sm:text-sm leading-relaxed text-slate-600">
+                  ${SURVEY.intro}
+                </p>
+              </div>
+
+              <!-- Hairline-Divided Questions -->
+              <div class="divide-y divide-line px-6 sm:px-8">
+                ${SURVEY.questions.map((q, i) => `
+                  <div class="py-6">
+                    <div class="flex items-baseline gap-2.5">
+                      <span class="num text-xs font-semibold text-emerald-700">0${i + 1}</span>
+                      <h3 class="text-sm sm:text-[15px] font-semibold leading-snug text-slate-900">${q.text}</h3>
+                    </div>
+                    ${renderQuestionControls(q)}
+                  </div>
+                `).join('')}
+              </div>
+
+              <!-- Waitlist + Submit Footer -->
+              <div class="border-t border-line bg-surface/50 p-6 sm:p-8 space-y-5">
+                ${waitlistBlockHtml('bg-white')}
+
+                <div class="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                  <span class="text-center sm:text-left text-[11px] text-slate-400">
+                    Confidential customer research · Powered by <strong class="font-medium text-slate-600">Startup Preflight</strong>
+                  </span>
+                  <button type="button" data-action="submit"
+                    class="w-full sm:w-auto rounded-xl bg-slate-900 px-6 py-3 text-xs sm:text-sm font-semibold text-white hover:bg-emerald-800 transition">
+                    Submit feedback →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // OPTION 2: Guided 1-Question-at-a-Time Stepper
+    // =========================================================================
+    function renderOption2() {
+      const totalSteps = SURVEY.questions.length + 1;
+      const stepNum = state.opt2Idx + 1;
+      const pct = Math.round((stepNum / totalSteps) * 100);
+      const isFinalStep = state.opt2Idx === SURVEY.questions.length;
+      const q = SURVEY.questions[state.opt2Idx];
+
+      return `
+        <div class="flex flex-1 flex-col justify-between bg-surface">
+          <!-- Top Progress Header -->
+          <div class="border-b border-line bg-white px-6 py-4">
+            <div class="mx-auto max-w-xl">
+              <div class="flex items-center justify-between text-xs mb-2">
+                <span class="truncate font-medium text-slate-700 max-w-[70%]">${SURVEY.title}</span>
+                <span class="num font-semibold text-emerald-700">${isFinalStep ? 'Final step' : `Question ${stepNum} of ${SURVEY.questions.length}`}</span>
+              </div>
+              <div class="h-1.5 w-full rounded-full bg-surface overflow-hidden">
+                <div class="h-full rounded-full bg-emerald-700 transition-all duration-300" style="width:${pct}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Centered Focused Step Card -->
+          <div class="mx-auto w-full max-w-xl px-4 py-8">
+            <div class="rounded-2xl border border-line bg-white p-6 sm:p-8 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+              ${state.opt2Idx === 0 ? `
+                <p class="mb-4 rounded-xl border border-line bg-surface px-3.5 py-2.5 text-xs leading-relaxed text-slate-600">
+                  ${SURVEY.intro}
+                </p>
+              ` : ''}
+
+              ${!isFinalStep ? `
+                <div class="num text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Question 0${stepNum}</div>
+                <h2 class="doc mt-1.5 text-xl sm:text-2xl leading-snug font-medium text-slate-900">
+                  ${q.text}
+                </h2>
+                <div class="mt-2">
+                  ${renderQuestionControls(q)}
+                </div>
+              ` : `
+                <div class="num text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Almost Done</div>
+                <h2 class="doc mt-1.5 text-2xl font-medium text-slate-900">
+                  Ready to submit your answers?
+                </h2>
+                <p class="mt-1 text-xs text-slate-500 mb-4">
+                  You answered ${countAnswered()} of ${SURVEY.questions.length} questions. Leave your details below only if you want early access.
+                </p>
+                ${waitlistBlockHtml('bg-surface')}
+              `}
+
+              <div class="mt-6 flex items-center justify-between border-t border-line pt-4">
+                ${state.opt2Idx > 0 ? `
+                  <button type="button" data-action="opt2-prev"
+                    class="rounded-xl border border-line bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-surface">
+                    ← Previous
+                  </button>
+                ` : `<span class="text-[11px] text-slate-400">Anonymous by default</span>`}
+
+                ${!isFinalStep ? `
+                  <button type="button" data-action="opt2-next"
+                    class="rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800">
+                    Next question →
+                  </button>
+                ` : `
+                  <button type="button" data-action="submit"
+                    class="rounded-xl bg-emerald-700 px-6 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800">
+                    Submit feedback →
+                  </button>
+                `}
+              </div>
+            </div>
+          </div>
+
+          <div class="px-6 py-4 text-center text-[11px] text-slate-400">
+            Confidential discovery survey · Powered by Startup Preflight
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // OPTION 3: Sticky Progress Header + Clean Individual Question Cards
+    // =========================================================================
+    function renderOption3() {
+      const ansCount = countAnswered();
+      const pct = Math.round((ansCount / SURVEY.questions.length) * 100);
+      return `
+        <div class="flex-1 bg-surface pb-12">
+          <!-- Slim Sticky Survey Progress Bar -->
+          <div class="sticky top-0 z-20 border-b border-line bg-white/95 px-4 py-3 backdrop-blur sm:px-6">
+            <div class="mx-auto flex max-w-[640px] items-center justify-between gap-4">
+              <div class="min-w-0">
+                <div class="truncate text-xs font-semibold text-slate-900">${SURVEY.title}</div>
+                <div class="text-[11px] text-slate-500">Takes ~60 seconds · Confidential</div>
+              </div>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <div class="hidden sm:block h-1.5 w-24 rounded-full bg-surface overflow-hidden">
+                  <div class="h-full bg-emerald-700 transition-all" style="width:${pct}%"></div>
+                </div>
+                <span class="num rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] font-semibold text-slate-800">
+                  ${ansCount}/${SURVEY.questions.length}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mx-auto max-w-[640px] px-4 pt-6 space-y-4">
+            <!-- Intro Card -->
+            <div class="rounded-2xl border border-line bg-white p-6">
+              <span class="inline-block rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-800">
+                Discovery Research
+              </span>
+              <h1 class="mt-2.5 text-xl sm:text-2xl font-semibold tracking-tight text-slate-900">${SURVEY.title}</h1>
+              <p class="mt-2 text-xs sm:text-sm leading-relaxed text-slate-600">${SURVEY.intro}</p>
+            </div>
+
+            <!-- Individual Question Cards -->
+            ${SURVEY.questions.map((q, i) => `
+              <div class="rounded-2xl border border-line bg-white p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+                <div class="flex items-start gap-3">
+                  <span class="num flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-surface border border-line text-xs font-semibold text-slate-700">
+                    ${i + 1}
+                  </span>
+                  <div class="min-w-0 flex-1">
+                    <h3 class="text-sm sm:text-[15px] font-semibold leading-snug text-slate-900">${q.text}</h3>
+                  </div>
+                </div>
+                ${renderQuestionControls(q)}
+              </div>
+            `).join('')}
+
+            ${waitlistBlockHtml('bg-[#FAF9F6]')}
+
+            <!-- Submit Card -->
+            <div class="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-line bg-white p-4 sm:px-6">
+              <span class="text-center sm:text-left text-xs text-slate-400">
+                Powered by <strong class="font-medium text-slate-700">Startup Preflight</strong> · No login required
+              </span>
+              <button type="button" data-action="submit"
+                class="w-full sm:w-auto rounded-xl bg-emerald-700 px-6 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-emerald-800 transition">
+                Submit feedback →
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const root = document.getElementById('canvas-root');
+      document.getElementById('opt-title').textContent = meta[state.activeOpt].title;
+      document.getElementById('opt-desc').textContent = '— ' + meta[state.activeOpt].desc;
+
+      document.querySelectorAll('.opt-tab').forEach((btn) => {
+        const isAct = Number(btn.dataset.opt) === state.activeOpt;
+        btn.className = 'opt-tab rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ' +
+          (isAct ? 'bg-slate-900 text-white' : 'bg-surface text-slate-600 hover:text-slate-900');
+      });
+
+      const subBtn = document.getElementById('toggle-submitted-btn');
+      subBtn.textContent = state.submitted ? 'Back to survey questions' : 'Preview Thank-You screen';
+      subBtn.className = state.submitted
+        ? 'rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800'
+        : 'rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-200/60';
+
+      if (state.submitted) {
+        root.innerHTML = submittedViewHtml();
+        return;
+      }
+
+      if (state.activeOpt === 1) root.innerHTML = renderOption1();
+      else if (state.activeOpt === 2) root.innerHTML = renderOption2();
+      else root.innerHTML = renderOption3();
+    }
+
+    document.getElementById('option-tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.opt-tab');
+      if (!btn) return;
+      state.activeOpt = Number(btn.dataset.opt);
+      state.submitted = false;
+      render();
+    });
+
+    document.getElementById('toggle-submitted-btn').addEventListener('click', () => {
+      state.submitted = !state.submitted;
+      render();
+    });
+
+    document.getElementById('canvas-root').addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.dataset.single) {
+        state.answers[btn.dataset.q].single = btn.dataset.single;
+        render();
+      } else if (btn.dataset.multi) {
+        const arr = state.answers[btn.dataset.q].multi;
+        const val = btn.dataset.multi;
+        state.answers[btn.dataset.q].multi = arr.includes(val)
+          ? arr.filter((x) => x !== val)
+          : [...arr, val];
+        render();
+      } else if (btn.dataset.scale) {
+        state.answers[btn.dataset.q].scale = Number(btn.dataset.scale);
+        render();
+      } else if (btn.dataset.action === 'opt2-prev') {
+        state.opt2Idx = Math.max(0, state.opt2Idx - 1);
+        render();
+      } else if (btn.dataset.action === 'opt2-next') {
+        state.opt2Idx = Math.min(SURVEY.questions.length, state.opt2Idx + 1);
+        render();
+      } else if (btn.dataset.action === 'submit') {
+        state.submitted = true;
+        render();
+      } else if (btn.dataset.action === 'reset') {
+        state.submitted = false;
+        state.opt2Idx = 0;
+        render();
+      }
+    });
+
+    document.getElementById('canvas-root').addEventListener('input', (e) => {
+      if (e.target.dataset.open) {
+        state.answers[e.target.dataset.open].text = e.target.value;
+      } else if (e.target.dataset.other) {
+        state.answers[e.target.dataset.other].other = e.target.value;
+      } else if (e.target.dataset.field) {
+        state[e.target.dataset.field] = e.target.value;
+        if (e.target.dataset.field === 'email' && e.target.value.includes('@')) {
+          state.waitlist = true;
+        }
+      }
+    });
+
+    document.getElementById('canvas-root').addEventListener('change', (e) => {
+      if (e.target.dataset.check === 'waitlist') {
+        state.waitlist = e.target.checked;
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

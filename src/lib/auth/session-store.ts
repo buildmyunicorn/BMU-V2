@@ -36,6 +36,7 @@ export interface SavedFounderMotivation {
 
 export type PlanTeamStructureType =
   | 'SOLO_FOUNDER'
+  | 'SOLO_PLUS_AI'
   | 'SEEKING_COFOUNDER'
   | 'COFOUNDER_TEAM'
   | 'SOLO_PLUS_CONTRACTORS'
@@ -610,8 +611,10 @@ export interface ProductVehicleStep1Data {
   otherProductTrackText?: string;
   isTrackAutoDetected?: boolean;
   formFactor: ProductFormFactorType;
+  formFactors?: ProductFormFactorType[];
   otherFormFactorText?: string;
   v1PrototypeApproach: V1PrototypeApproachType;
+  buildAndProductionMethods?: string[];
   otherV1PrototypeApproachText?: string;
   launchTimeline: V1LaunchTimelineType;
   otherLaunchTimelineText?: string;
@@ -650,6 +653,11 @@ export type SalesChannelOptionType =
   | 'DIRECT_HARDWARE_BUNDLE_WEB'
   | 'AMAZON_PLUS_COMPANION_PORTAL'
   | 'B2B_CHANNEL_RESELLER'
+  // Cross-Track Generic Channels
+  | 'AFFILIATE_CREATOR_REFERRAL'
+  | 'INSTITUTIONAL_BULK_LICENCE'
+  | 'IN_PERSON_DEMOS_EVENTS'
+  | 'PUBLIC_TENDER_PROCUREMENT'
   | 'OTHER';
 
 export type DeliveryFulfillmentModelType =
@@ -657,15 +665,28 @@ export type DeliveryFulfillmentModelType =
   | 'INSTANT_SELF_SERVE_ONBOARDING'
   | 'HYBRID_SELF_SERVE_PLUS_COHORT_CODE'
   | 'FOUNDER_CONCIERGE_SETUP_CALL'
+  | 'FREE_TRIAL_OR_FREEMIUM'
+  | 'GUIDED_IN_APP_WALKTHROUGH'
+  | 'DONE_FOR_YOU_MIGRATION'
+  | 'LIVE_DEMO_TAILORED_ROLLOUT'
+  | 'GROUP_ONBOARDING_WORKSHOP'
+  | 'API_DEVELOPER_SELF_INTEGRATION'
+  | 'PARTNER_RESELLER_ONBOARDING'
   // Physical Product / Craft
   | 'WORKSHOP_PACK_AND_COURIER'
   | 'HYBRID_FBA_STANDARD_WORKSHOP_CUSTOM'
   | 'THIRD_PARTY_3PL_WAREHOUSE'
   | 'LOCAL_PICKUP_AND_MARKETS'
-  // Education / Guided Support
+  | 'DROPSHIP_DIRECT_FROM_MAKER'
+  | 'SUBSCRIPTION_AUTO_DISPATCH'
+  | 'WHOLESALE_PALLET_STOCKIST'
+  // Local / Service / Education
   | 'INSTANT_24_7_PORTAL_PLUS_PRINTABLES'
   | 'HYBRID_ON_DEMAND_PLUS_LIVE_QA'
   | 'SCHEDULED_COHORT_START_DATES'
+  | 'IN_PERSON_CONSULTATION_BOOKING'
+  | 'HOME_OR_ONSITE_VISIT'
+  | 'DIGITAL_DOWNLOAD_INSTANT'
   // Marketplace / Service / Hybrid
   | 'MANUAL_CONCIERGE_FULFILLMENT'
   | 'CLIENT_PORTAL_ASYNC_DELIVERY'
@@ -680,6 +701,7 @@ export interface ChannelMatrixStep2Data {
   primaryChannelSharePercent: number;
   estimatedBlendedFeePercent: number;
   deliveryFulfillmentModel: DeliveryFulfillmentModelType;
+  deliveryFulfillmentModels?: DeliveryFulfillmentModelType[];
   otherDeliveryFulfillmentText?: string;
   rentToOwnBridgeStrategy: string;
   channelWhyItFitsNotes: string;
@@ -1186,6 +1208,7 @@ export interface QcCheckpointItem {
 
 export interface SupportReturnsAndQcStep4Data {
   supportOperatingModel: SupportOperatingModelType | '';
+  supportOperatingModels?: SupportOperatingModelType[];
   otherSupportOperatingModelText?: string;
   supportResponseSla: SupportResponseSlaType | '';
   otherSupportResponseSlaText?: string;
@@ -1429,6 +1452,8 @@ export interface StartupHatAssignment {
   scopeSummary: string;
   primaryOwnerMemberId: string; // member.id or 'FRACTIONAL_EXTERNAL' or 'UNASSIGNED'
   backupOwnerMemberId?: string; // member.id or 'NONE'
+  ownerMemberIds?: string[]; // Multi-select owners (first = lead, synced to primaryOwnerMemberId/backupOwnerMemberId)
+  otherOwnerText?: string; // Custom owner label when 'OTHER' is selected
   weeklyHours: number;
   confidence: HatConfidenceLevel;
   notes?: string;
@@ -1779,6 +1804,12 @@ export interface PricingTierItem {
   salesMixPercent: number; // e.g. 30%, 60%, 10% (sum = 100%)
   deliverablesSummary: string; // 2-3 key deliverables
   isRecommendedDefault?: boolean;
+  salesChannelLabel?: string; // e.g. "Website / Stripe", "B2B Invoice / Bank", "Launch marketplace"
+  channelFeePercent?: number; // Per-tier payment/marketplace fee % (e.g. 2.5%, 0%, 30%)
+  forecastStartMonth?: number; // 1..12 (supports delayed launches like Cohorts in M4)
+  forecastStartCount?: number; // Starting customers per interval (e.g. 5/mo or 1 every 3 mo)
+  forecastIntervalMonths?: 1 | 2 | 3 | 6; // 1=/mo, 2=every 2 mo, 3=every 3 mo, 6=every 6 mo
+  forecastMonthlyGrowthPercent?: number; // Compound monthly growth % (e.g. 10% or 0%)
 }
 
 export interface PricingTiersStep2Data {
@@ -1955,6 +1986,9 @@ export interface FourPsPromotionP4 {
   beachheadChannelTactics: string; // Step-by-step description of the single beachhead channel
   primarySocialHub: string; // e.g. LinkedIn, X/Twitter, Instagram, YouTube, Discord, etc.
   contentOrCampaignHook: string; // First headline asset or hook
+  exportShareY1Percent?: number;
+  exportShareY3Percent?: number;
+  exportTrustPlan?: string;
 }
 
 export interface Modern4PsStep2Data {
@@ -2038,6 +2072,8 @@ export interface First10LetterOfIntent {
   primarySuccessKpi: string;
   customTermsText?: string;
   generatedLoiMarkdown: string;
+  proofMode?: 'B2B_LOI' | 'RETAIL_STOCKIST' | 'B2C_WAITLIST';
+  proofStatus?: 'DRAFT' | 'SENT' | 'SIGNED';
 }
 
 export interface First10PlaybookStep3Data {
@@ -2066,6 +2102,7 @@ export type MarketingBudgetBucketType =
   | 'PAID_MEDIA_ADS'
   | 'GROWTH_STACK_TOOLS'
   | 'CONTENT_EVENTS_PR'
+  | 'EXPORT_TRADE_SHOWS'
   | 'OTHER';
 
 export type MarketingGrantEligibilityStatus =
@@ -2121,6 +2158,14 @@ export interface MarketingBudgetStep4Data {
   explicitlyUnsyncedFromModuleJ?: boolean;
   syncedToModuleJOverheads: boolean;
   lastSyncedToModuleJAt?: string;
+  salesCycleLag?: 'SAME_WEEK' | 'TWO_TO_FOUR_WEEKS' | 'ONE_TO_THREE_MONTHS' | 'THREE_TO_SIX_MONTHS';
+  retentionDriver?: string;
+  referralTrigger?: string;
+  inboundWeeklyContentHours?: number;
+  autoSyncPaidAdBudget?: boolean;
+  monthlyMarketingSpendY1?: number;
+  monthlyMarketingSpendY2?: number;
+  monthlyMarketingSpendY3?: number;
   cacAndBudgetNarrative: string;
   grantAssessorTip?: string;
   lastSavedAt?: string;
@@ -2217,6 +2262,7 @@ export interface FinancialOverheadsTaxStep1Data {
   // VAT & Export Guardrails
   vatRegistrationStrategy: VatRegistrationStrategyType;
   otherVatRegistrationStrategyText?: string;
+  otherVatMode?: 'REGISTERED_FROM_DAY_1' | 'REGISTER_AT_THRESHOLD' | 'VAT_EXEMPT_OR_BELOW';
   standardVatRatePercent: number; // e.g. 23% IE or 20% UK
   exportRevenueSharePercent: number; // 0 to 100% (Mandatory for IE LEO & EI)
   exportTargetMarketsSummary: string;
@@ -2261,6 +2307,7 @@ export interface WorkingCapitalTimingStep2Data {
   seasonalityRampCurve: SeasonalityRampCurveType;
   otherSeasonalityRampCurveText?: string;
   monthToStartRevenue: number; // 1 to 12 (e.g. Month 1 or Month 3 after build)
+  supplierCredit30d?: boolean;
   workingCapitalNarrative: string;
   grantAssessorTip?: string;
   lastSavedAt?: string;
@@ -2284,6 +2331,7 @@ export type FundingSourceCategoryType =
 export interface FundingSourceLineItem {
   id: string;
   sourceType: FundingSourceCategoryType;
+  founderInstrument?: 'ORDINARY_SHARE_EQUITY' | 'DIRECTOR_LOAN';
   otherSourceTypeText?: string;
   label: string;
   amount: number;
@@ -2296,9 +2344,13 @@ export interface CashflowFundingGapStep3Data {
   otherPrimaryFundingStrategyText?: string;
   startingCashBalanceDay1: number;
   safetyBufferPercent: number; // default 20%
+  safetyBufferMode?: '15' | '20' | '30' | 'OTHER';
+  otherSafetyBufferText?: string;
   fundingSources: FundingSourceLineItem[];
+  directorLoanSubordinated?: boolean;
   loanInterestRatePercent: number; // e.g. 6% UK Start Up Loan / MFI
   loanTermMonths: number; // e.g. 36 or 60 months
+  loanGraceMonths?: number; // 0, 3, or 6 months interest-only capital moratorium
   recommendedCapitalRaise?: number;
   operatingCashTroughAmount?: number;
   lowestFundedBankBalance?: number;
@@ -2353,6 +2405,7 @@ export interface FinanceBlindSpotItem {
 
 export interface FinanceExecutiveBriefStep5Data {
   blindSpots: FinanceBlindSpotItem[];
+  blindSpotDecisions?: Record<string, 'ok' | 'fix' | 'park'>;
   financeReadinessConfidence: FinanceReadinessConfidence;
   otherReadinessConfidenceText?: string;
   executiveFinancialSummaryNarrative: string;
@@ -2395,6 +2448,16 @@ export interface ModuleKStep1AuditSavedData {
   stackedFundingRoadmapSelected: boolean;
   activeFilterTab: 'ALL' | 'NEEDS_ACTION' | 'PASSED';
   founderNotes: string;
+  entityStage?: 'PRE_INC' | 'SOLE_TRADER' | 'LTD_UNDER_6M' | 'LTD_6_TO_18M' | 'LTD_18_TO_36M' | 'OTHER';
+  otherEntityStageText?: string;
+  rdDepth?: 'HIGH_RD_30_PLUS' | 'CUSTOM_AI_ENGINEERING' | 'PROVEN_COMMERCIAL' | 'OTHER';
+  otherRdDepthText?: string;
+  priorAidStatus?: 'CLEAN_SLATE' | 'PRIOR_DE_MINIMIS' | 'ALREADY_PAID_SUPPLIERS' | 'OTHER';
+  priorAidAmount?: number;
+  otherPriorAidText?: string;
+  roadmapPicks?: Record<string, 'NOW' | 'NEXT' | 'LOAN_ON' | 'NONE'>;
+  loanAmounts?: Record<string, number>;
+  customGrantName?: string;
   lastAuditedAt?: string;
   aiAuditOverview?: string;
   aiAssessorTip?: string;
@@ -2486,6 +2549,11 @@ export interface ModuleKStep4TaxReliefSavedData {
   estimatedInvestorTaxSavings: number; // e.g. £75,000 tax back for investors
   founderPriorEmploymentYearsForSure?: number; // 1 to 6 years for SURE
   founderEstimatedPayeRefundForSure?: number; // e.g. up to €100k+
+  enableSureIE?: boolean;
+  totalPayePaid6Yrs?: number;
+  founderCashInvestedSure?: number;
+  claimRdTaxCredit?: boolean;
+  estimatedAnnualRdCredit?: number;
   advanceAssuranceStatus: 'NOT_STARTED' | 'PREPARING_PACK' | 'SUBMITTED' | 'APPROVED';
   grossAssetsWithinThreshold: boolean; // UK SEIS < £350k / IE EII micro cap
   lessThan250Employees: boolean; // Statutory qualification

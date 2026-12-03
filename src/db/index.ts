@@ -11,7 +11,7 @@ const DB_CONNECTION_TIMEOUT_MS =
     ? parseInt(process.env.DB_CONNECTION_TIMEOUT_MS, 10)
     : 10_000;
 const DB_OFFLINE_COOLDOWN_MS = 15_000;
-const POOL_CONFIG_VERSION = 4;
+const POOL_CONFIG_VERSION = 9;
 
 const globalForDb = globalThis as unknown as {
   pool: Pool | undefined;
@@ -45,9 +45,10 @@ function isConnectionLevelError(err: unknown): boolean {
 }
 
 function createConfiguredPool(): Pool {
+  const isBuildPhase = process.env.NEXT_PHASE === 'phase-production-build';
   const rawPool = new Pool({
     connectionString,
-    max: 10,
+    max: isBuildPhase ? 2 : 5,
     connectionTimeoutMillis: DB_CONNECTION_TIMEOUT_MS,
     idleTimeoutMillis: 10_000,
     keepAlive: true,
@@ -461,6 +462,134 @@ export function ensureDatabaseSchemaSynced(): Promise<void> {
             created_at timestamp DEFAULT now() NOT NULL,
             updated_at timestamp DEFAULT now() NOT NULL
           );
+
+          CREATE TABLE IF NOT EXISTS bmc_boards (
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+            plan_id uuid NOT NULL REFERENCES startup_plans(id) ON DELETE CASCADE,
+            owner_user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            title text NOT NULL,
+            share_token text NOT NULL UNIQUE,
+            is_locked boolean DEFAULT false NOT NULL,
+            summary_json jsonb DEFAULT NULL,
+            created_at timestamp DEFAULT now() NOT NULL,
+            updated_at timestamp DEFAULT now() NOT NULL
+          );
+
+          CREATE UNIQUE INDEX IF NOT EXISTS bmc_boards_share_token_idx
+            ON bmc_boards(share_token);
+          CREATE INDEX IF NOT EXISTS idx_bmc_boards_plan_id
+            ON bmc_boards(plan_id);
+
+          CREATE TABLE IF NOT EXISTS bmc_participants (
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+            board_id uuid NOT NULL REFERENCES bmc_boards(id) ON DELETE CASCADE,
+            user_id uuid REFERENCES users(id) ON DELETE SET NULL,
+            display_name text NOT NULL,
+            colour_key text NOT NULL,
+            is_owner boolean DEFAULT false NOT NULL,
+            is_mentor boolean DEFAULT false NOT NULL,
+            last_seen_at timestamp DEFAULT now() NOT NULL,
+            created_at timestamp DEFAULT now() NOT NULL
+          );
+
+          CREATE INDEX IF NOT EXISTS idx_bmc_participants_board_id
+            ON bmc_participants(board_id);
+
+          CREATE TABLE IF NOT EXISTS bmc_sticky_notes (
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+            board_id uuid NOT NULL REFERENCES bmc_boards(id) ON DELETE CASCADE,
+            participant_id uuid REFERENCES bmc_participants(id) ON DELETE SET NULL,
+            author_name text NOT NULL,
+            colour_key text NOT NULL,
+            is_mentor_note boolean DEFAULT false NOT NULL,
+            is_addressed boolean DEFAULT false NOT NULL,
+            block_key text NOT NULL,
+            content text NOT NULL,
+            votes_count integer DEFAULT 0 NOT NULL,
+            voter_participant_ids_json jsonb DEFAULT '[]'::jsonb NOT NULL,
+            downvotes_count integer DEFAULT 0 NOT NULL,
+            downvoter_participant_ids_json jsonb DEFAULT '[]'::jsonb NOT NULL,
+            tilt_angle integer DEFAULT 0 NOT NULL,
+            sort_order integer DEFAULT 0 NOT NULL,
+            created_at timestamp DEFAULT now() NOT NULL,
+            updated_at timestamp DEFAULT now() NOT NULL
+          );
+
+          ALTER TABLE bmc_sticky_notes
+            ADD COLUMN IF NOT EXISTS voter_participant_ids_json jsonb DEFAULT '[]'::jsonb NOT NULL,
+            ADD COLUMN IF NOT EXISTS downvotes_count integer DEFAULT 0 NOT NULL,
+            ADD COLUMN IF NOT EXISTS downvoter_participant_ids_json jsonb DEFAULT '[]'::jsonb NOT NULL,
+            ADD COLUMN IF NOT EXISTS version integer DEFAULT 1 NOT NULL;
+          ALTER TABLE bmc_sticky_notes
+            ALTER COLUMN votes_count SET DEFAULT 0;
+
+          CREATE INDEX IF NOT EXISTS idx_bmc_sticky_notes_board_id
+            ON bmc_sticky_notes(board_id);
+
+          CREATE TABLE IF NOT EXISTS shootout_boards (
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+            plan_id uuid NOT NULL REFERENCES startup_plans(id) ON DELETE CASCADE,
+            owner_user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            title text NOT NULL,
+            share_token text NOT NULL UNIQUE,
+            phase text DEFAULT 'BLIND' NOT NULL,
+            is_locked boolean DEFAULT false NOT NULL,
+            created_at timestamp DEFAULT now() NOT NULL,
+            updated_at timestamp DEFAULT now() NOT NULL
+          );
+
+          CREATE UNIQUE INDEX IF NOT EXISTS shootout_boards_share_token_idx
+            ON shootout_boards(share_token);
+          CREATE INDEX IF NOT EXISTS idx_shootout_boards_plan_id
+            ON shootout_boards(plan_id);
+
+          CREATE TABLE IF NOT EXISTS shootout_participants (
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+            board_id uuid NOT NULL REFERENCES shootout_boards(id) ON DELETE CASCADE,
+            user_id uuid REFERENCES users(id) ON DELETE SET NULL,
+            display_name text NOT NULL,
+            colour_key text NOT NULL,
+            is_owner boolean DEFAULT false NOT NULL,
+            is_mentor boolean DEFAULT false NOT NULL,
+            last_seen_at timestamp DEFAULT now() NOT NULL,
+            created_at timestamp DEFAULT now() NOT NULL
+          );
+
+          CREATE INDEX IF NOT EXISTS idx_shootout_participants_board_id
+            ON shootout_participants(board_id);
+
+          CREATE TABLE IF NOT EXISTS shootout_ideas (
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+            board_id uuid NOT NULL REFERENCES shootout_boards(id) ON DELETE CASCADE,
+            participant_id uuid REFERENCES shootout_participants(id) ON DELETE SET NULL,
+            pitcher_name text NOT NULL,
+            pitcher_colour_key text NOT NULL,
+            title text NOT NULL,
+            pitch_text text NOT NULL,
+            mentor_note text,
+            mentor_author_name text,
+            created_at timestamp DEFAULT now() NOT NULL,
+            updated_at timestamp DEFAULT now() NOT NULL
+          );
+
+          CREATE INDEX IF NOT EXISTS idx_shootout_ideas_board_id
+            ON shootout_ideas(board_id);
+
+          CREATE TABLE IF NOT EXISTS shootout_scores (
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+            board_id uuid NOT NULL REFERENCES shootout_boards(id) ON DELETE CASCADE,
+            idea_id uuid NOT NULL REFERENCES shootout_ideas(id) ON DELETE CASCADE,
+            participant_id uuid NOT NULL REFERENCES shootout_participants(id) ON DELETE CASCADE,
+            pain_score integer NOT NULL,
+            access_score integer NOT NULL,
+            speed_score integer NOT NULL,
+            excitement_score integer NOT NULL,
+            created_at timestamp DEFAULT now() NOT NULL,
+            updated_at timestamp DEFAULT now() NOT NULL
+          );
+
+          CREATE UNIQUE INDEX IF NOT EXISTS shootout_scores_idea_participant_idx
+            ON shootout_scores(idea_id, participant_id);
         `);
       } catch (err) {
         // Reset promise so a transient connection issue can retry on next request

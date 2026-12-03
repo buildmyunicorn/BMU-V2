@@ -6,495 +6,458 @@ import {
   Download,
   Copy,
   Check,
-  ExternalLink,
-  Layers,
-  Users,
-  Compass,
-  ArrowRight,
-  ShieldCheck,
-  TrendingUp,
-  FileText,
+  X,
+  Navigation,
+  Image as ImageIcon,
   Mail,
-  Linkedin,
-  Palette,
-  FileCheck2,
-  CheckCircle2,
-  SlidersHorizontal,
-  Ban,
-  Scale,
-  Building2,
-  GraduationCap,
-  Landmark,
-  BarChart3,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { MarketingHeader, MarketingFooter } from '@/components/marketing/marketing-layout-nav';
+import {
+  MarketingHeader,
+  MarketingFooter,
+} from '@/components/marketing/marketing-layout-nav';
+import {
+  FC_CONTAINER,
+  EditorialPageHeader,
+  EditorialRule,
+  EditorialSectionHeading,
+} from '@/components/marketing/editorial-kit';
+import {
+  FocusBreakevenPreview,
+  FocusSurveyPreview,
+  FocusBusinessPlanPreview,
+} from '@/components/marketing/focus-canvas-previews';
+
+const BOILERPLATES = {
+  '50 words':
+    'Startup Preflight is a guided planning platform for first-time founders in Ireland, the UK and beyond. Founders answer plain questions across twelve modules and get a grant-ready business plan, three-year financials and real customer evidence — compiled into official formats for LEO, Enterprise Ireland, Innovate UK and Start Up Loans.',
+  '100 words':
+    'Startup Preflight is a guided planning platform for first-time founders in Ireland, the UK and beyond. Instead of a blank template, founders answer one plain question at a time across twelve modules — from idea and market to pricing, team and funding. Every answer feeds a live breakeven forecast, a hosted customer survey and a business plan in which each claim links back to its evidence. Plans compile into the official formats for LEO, Enterprise Ireland, Innovate UK, Start Up Loans and HMRC SEIS. Founded in Dublin in 2026 by Thomas Walsh, it is also used by incubators to run whole founder cohorts.',
+  'For programmes':
+    'Startup Preflight gives incubators, LEOs and accelerators one structure for every founder in a batch. Directors see progress, stalled founders and grant readiness in one dashboard, run live Team Lab workshops by QR code, and export funder reports in a click.',
+} as const;
+
+type BoilerKey = keyof typeof BOILERPLATES;
+
+const PALETTE: [string, string, string][] = [
+  ['Ink', '#0F172A', 'bg-[#0F172A]'],
+  ['Accent', '#047857', 'bg-[#047857]'],
+  ['Action', '#10B981', 'bg-[#10B981]'],
+  ['Accent soft', '#ECFDF5', 'bg-[#ECFDF5] border border-[#E8EAE8]'],
+  ['Surface', '#F6F7F6', 'bg-[#F6F7F6] border border-[#E8EAE8]'],
+  ['Line', '#E8EAE8', 'bg-[#E8EAE8]'],
+  ['Muted', '#64748B', 'bg-[#64748B]'],
+  ['Canvas', '#FFFFFF', 'bg-white border border-[#E8EAE8]'],
+];
+
+const FOUNDER_BIO =
+  'Thomas Walsh is the founder of Startup Preflight. He has spent more than twenty years in software, cloud and solution architecture, has founded two companies and helped bring a third from zero to market, and has supported over 400 startups across Ireland, the UK and Europe.';
+
+function buildHorizontalSvg(dark: boolean) {
+  const bg = dark ? '#0F172A' : '#FFFFFF';
+  const markBg = dark ? '#10B981' : '#0F172A';
+  const markFg = dark ? '#020617' : '#FFFFFF';
+  const textCol = dark ? '#FFFFFF' : '#0F172A';
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="64" viewBox="0 0 320 64" fill="none">
+  <rect width="320" height="64" rx="16" fill="${bg}"/>
+  <rect x="20" y="14" width="36" height="36" rx="10" fill="${markBg}"/>
+  <polygon points="44,24 29,31 36,33 38,40" fill="none" stroke="${markFg}" stroke-width="2" stroke-linejoin="round"/>
+  <text x="68" y="39" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="600" letter-spacing="-0.02em" fill="${textCol}">Startup Preflight</text>
+</svg>`;
+}
+
+function buildMarkSvg() {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" fill="none">
+  <rect width="96" height="96" rx="24" fill="#0F172A"/>
+  <polygon points="66,30 30,46 47,51 52,68" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round"/>
+</svg>`;
+}
+
+function downloadSvgFile(filename: string, svgString: string) {
+  const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
 
 export default function MediaKitClientPage() {
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [activeBoiler, setActiveBoiler] = useState<BoilerKey>('50 words');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  const copyToClipboard = (text: string, key: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedKey(key);
-    setTimeout(() => setCopiedKey(null), 2000);
+  const copyText = (text: string, id: string) => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(text).catch(() => {});
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 1800);
+    }
   };
 
-  const brandColors = [
-    {
-      name: 'Forest Emerald 700',
-      role: 'Primary Accent & Actions',
-      hex: '#047857',
-      rgb: '4, 120, 87',
-      class: 'bg-[#047857] text-white',
-    },
-    {
-      name: 'Deep Slate 950',
-      role: 'Primary Surface & Dark Cards',
-      hex: '#020617',
-      rgb: '2, 6, 23',
-      class: 'bg-[#020617] text-white',
-    },
-    {
-      name: 'Charcoal Slate 900',
-      role: 'Secondary Surface & Headers',
-      hex: '#0F172A',
-      rgb: '15, 23, 42',
-      class: 'bg-[#0F172A] text-white',
-    },
-    {
-      name: 'Emerald 600',
-      role: 'Verification & Success Badges',
-      hex: '#059669',
-      rgb: '5, 150, 105',
-      class: 'bg-[#059669] text-white',
-    },
-    {
-      name: 'Crisp Slate 200',
-      role: 'Structural Borders & Dividers',
-      hex: '#E2E8F0',
-      rgb: '226, 232, 240',
-      class: 'bg-[#E2E8F0] text-slate-900 border border-slate-300',
-    },
-    {
-      name: 'Slate 50',
-      role: 'Neutral Canvas Backdrop',
-      hex: '#F8FAFC',
-      rgb: '248, 250, 252',
-      class: 'bg-[#F8FAFC] text-slate-900 border border-slate-200',
-    },
-  ];
-
-  const brandAssets = [
-    {
-      title: 'Horizontal Logo (Dark on Transparent)',
-      description: 'Primary full horizontal logo with brandmark and wordmark. Best for light backgrounds.',
-      fileUrl: '/appsumo-assets/startup-preflight-logo-horizontal.png',
-      format: 'PNG (900x208)',
-      size: '~23 KB',
-    },
-    {
-      title: 'Horizontal Logo (White on Transparent)',
-      description: 'Alternative white wordmark logo for dark or colored backgrounds.',
-      fileUrl: '/appsumo-assets/startup-preflight-logo-horizontal-white.png',
-      format: 'PNG (900x208)',
-      size: '~23 KB',
-    },
-    {
-      title: 'Brand Icon / Avatar (Square)',
-      description: 'Aerodynamic kite brandmark icon. Ideal for profile avatars and app icons.',
-      fileUrl: '/appsumo-assets/startup-preflight-icon-512x512.png',
-      format: 'PNG (512x512)',
-      size: '~36 KB',
-    },
-    {
-      title: 'Vector Brandmark (SVG)',
-      description: 'Infinite-resolution scalable vector graphic of the official logo mark.',
-      fileUrl: '/appsumo-assets/startup-preflight-icon.svg',
-      format: 'SVG Vector',
-      size: '~2.2 KB',
-    },
-  ];
-
-  const screenshots = [
-    {
-      title: '01. Platform Overview & 3-Year Pocket Profit',
-      description: 'Workspace showing Startup Sidekick’s dual-axis breakeven crossover (Month 4 @ 34 subs), fixed survival floor (€4,200), and AI blind-spot engine.',
-      fileUrl: '/appsumo-assets/01-hero-headline-1920x1080.png',
-      dimensions: '1920x1080 (16:9)',
-    },
-    {
-      title: '02. Customer Surveys & Early Waitlist (Mod C)',
-      description: 'Mom-Test bias-free survey builder, public validation link (/v/startup-sidekick), 142 founder responses, and automated sentiment pattern extraction.',
-      fileUrl: '/appsumo-assets/02-customer-survey-waitlist-1920x1080.png',
-      dimensions: '1920x1080 (16:9)',
-    },
-    {
-      title: '03. Co-Founder Alignment & Equity Split (Mod F)',
-      description: 'Blind-reveal 12 awkward questions survey (Thomas Walsh vs. Lead Architect), side-by-side alignment heatmap, and objective 60/40 vesting split.',
-      fileUrl: '/appsumo-assets/03-cofounder-alignment-1920x1080.png',
-      dimensions: '1920x1080 (16:9)',
-    },
-    {
-      title: '04. Living Business Plan & Pre-Flight AI Audit (Mod L)',
-      description: 'Startup Sidekick 94/100 Readiness Score, LEO Feasibility dossier compiler, math reconciliation, and non-displacement certification.',
-      fileUrl: '/appsumo-assets/04-business-plan-compiler-1920x1080.png',
-      dimensions: '1920x1080 (16:9)',
-    },
-    {
-      title: '05. The 12-Module Operating System (Overview)',
-      description: 'Complete 12-module institutional grid in Sovereign Emerald & Deep Slate spanning Ideation, Market Sizing, Build Scope, Pocket Profit, and Funding.',
-      fileUrl: '/appsumo-assets/05-all-12-modules-suite-1920x1080.png',
-      dimensions: '1920x1080 (16:9)',
-    },
-    {
-      title: '06. Cohort Director Command Center & Batch Heatmap',
-      description: 'Real-time cohort command center as seen on the Cohorts portal, tracking 24 active startups, 78% batch progress, and 18/24 grant-ready pre-flights.',
-      fileUrl: '/appsumo-assets/06-cohort-director-command-center-1920x1080.png',
-      dimensions: '1920x1080 (16:9)',
-    },
-  ];
-
-  const designStandards = [
-    {
-      title: 'Sovereign Emerald & Deep Slate',
-      description: 'Built on Deep Slate 950 (#020617) with Forest Emerald 700 (#047857). Delivers an institutional, bank-grade underwriting atmosphere rather than a generic consumer toy.',
-    },
-    {
-      title: 'Zero "AI Slop" Visual Tropes',
-      description: 'No purple/violet gradient text, no floating blurred spheres, and no cartoon sparkles. Every AI component is positioned as a rigorous Auditor or Synthesizer.',
-    },
-    {
-      title: 'Data Density & Tabular Precision',
-      description: 'Financial models, CAC payback curves, breakeven crossovers, and grant matching scores are presented with monospaced tabular precision (tabular-nums).',
-    },
-    {
-      title: '"Capture First, Expand Second"',
-      description: 'A strict UX philosophy: first cleanly capture the founder’s raw vision with zero upfront criticism, then provide constructive blind-spot reviews at each module milestone.',
-    },
-  ];
+  const wordCount = BOILERPLATES[activeBoiler].split(/\s+/).length;
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-emerald-700 selection:text-white">
-      <MarketingHeader active="founder" />
+    <div className="flex min-h-screen flex-col bg-white text-slate-900">
+      <MarketingHeader />
 
-      {/* Hero Header */}
-      <section className="relative overflow-hidden border-b border-slate-200/80 bg-gradient-to-b from-white via-slate-50/40 to-slate-50 pt-14 pb-16 sm:pt-20 sm:pb-20">
-        <div className="mx-auto max-w-5xl px-4 text-center sm:px-6">
-          <Badge className="mb-4 bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100 font-semibold text-xs px-3 py-1">
-            <FileCheck2 className="mr-1.5 h-3.5 w-3.5 text-emerald-700" />
-            Official Press &amp; Partner Kit
-          </Badge>
-          <h1 className="text-3xl font-black tracking-tight text-slate-950 sm:text-5xl">
-            Startup Preflight <span className="text-emerald-700">Media Kit</span>
-          </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
-            Everything journalists, podcast hosts, reviewers, and ecosystem partners need to cover Startup Preflight — including official brandmarks, the Sovereign Emerald &amp; Deep Slate palette, high-res UI screenshots, founder bios, and boilerplate copy.
-          </p>
+      <main className="flex-1">
+        <EditorialPageHeader
+          breadcrumbs={[
+            { label: 'Home', href: '/' },
+            { label: 'Media kit' },
+          ]}
+          title="Media kit"
+          subtitle="Logos, colours, copy and product screens for press and partners."
+          aside={
+            <button
+              type="button"
+              onClick={() =>
+                downloadSvgFile(
+                  'startup-preflight-logo.svg',
+                  buildHorizontalSvg(false)
+                )
+              }
+              className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
+            >
+              <Download className="h-4 w-4" />
+              Download logo{' '}
+              <span className="fc-num text-xs text-slate-400">.svg</span>
+            </button>
+          }
+        />
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <a href="/appsumo-assets/startup-preflight-logo-horizontal.png" download>
-              <Button size="sm" className="bg-emerald-700 text-xs font-semibold text-white hover:bg-emerald-800">
-                <Download className="mr-1.5 h-3.5 w-3.5" />
-                Download Primary Logo
-              </Button>
-            </a>
-            <a href="mailto:tom@startuppreflight.com?subject=Press%20or%20Partner%20Inquiry">
-              <Button size="sm" variant="outline" className="border-slate-300 text-xs font-semibold text-slate-700 hover:bg-white">
-                <Mail className="mr-1.5 h-3.5 w-3.5 text-slate-500" />
-                Contact Press Team
-              </Button>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* Main Content Body */}
-      <main className="mx-auto max-w-5xl space-y-16 px-4 py-12 sm:px-6 sm:py-16">
-        {/* Section 1: Boilerplate & Quick Facts */}
-        <section className="space-y-6">
-          <div>
-            <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-              Company Boilerplate &amp; Fast Facts
-            </h2>
-            <p className="mt-1 text-xs text-slate-500">
-              Standard approved descriptions for articles, directory listings, and affiliate partner hubs.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-            {/* 50-Word Blurb */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">
-                  Short Description (50 Words)
-                </span>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="h-7 text-xs text-slate-500 hover:text-slate-900"
-                  onClick={() =>
-                    copyToClipboard(
-                      'Startup Preflight is an all-in-one founder operating system that helps early-stage entrepreneurs validate real customer demand, stress-test 3-year breakeven economics, and resolve co-founder alignment before risking capital. It replaces fragile spreadsheets with a structured 12-module co-pilot built by startup ecosystem practitioners.',
-                      'short-bio'
-                    )
-                  }
-                >
-                  {copiedKey === 'short-bio' ? (
-                    <>
-                      <Check className="mr-1 h-3.5 w-3.5 text-emerald-600" /> Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="mr-1 h-3.5 w-3.5" /> Copy
-                    </>
-                  )}
-                </Button>
-              </div>
-              <p className="text-xs leading-relaxed text-slate-700">
-                Startup Preflight is an all-in-one founder operating system that helps early-stage entrepreneurs validate real customer demand, stress-test 3-year breakeven economics, and resolve co-founder alignment before risking capital. It replaces fragile spreadsheets with a structured 12-module co-pilot built by startup ecosystem practitioners.
-              </p>
-            </div>
-
-            {/* 100-Word Blurb */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">
-                  Full Boilerplate (100 Words)
-                </span>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="h-7 text-xs text-slate-500 hover:text-slate-900"
-                  onClick={() =>
-                    copyToClipboard(
-                      'Startup Preflight is the supportive co-founder and blind-spot engine designed to turn raw startup ideas into profitable, bankable businesses. Built on a strict "Capture First, Expand Second" philosophy, the platform guides entrepreneurs through 12 structured modules spanning customer validation surveys, unit economics, 3-year "Pocket Profit" breakeven modeling, blind-reveal co-founder alignment, and automated business plans with pre-flight contradiction audits. Headquartered in Dublin, Ireland, Startup Preflight helps founders de-risk their ventures before burning personal savings.',
-                      'full-bio'
-                    )
-                  }
-                >
-                  {copiedKey === 'full-bio' ? (
-                    <>
-                      <Check className="mr-1 h-3.5 w-3.5 text-emerald-600" /> Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="mr-1 h-3.5 w-3.5" /> Copy
-                    </>
-                  )}
-                </Button>
-              </div>
-              <p className="text-xs leading-relaxed text-slate-700">
-                Startup Preflight is the supportive co-founder and blind-spot engine designed to turn raw startup ideas into profitable, bankable businesses. Built on a strict &quot;Capture First, Expand Second&quot; philosophy, the platform guides entrepreneurs through 12 structured modules spanning customer validation surveys, unit economics, 3-year &quot;Pocket Profit&quot; breakeven modeling, blind-reveal co-founder alignment, and automated business plans with pre-flight contradiction audits.
-              </p>
-            </div>
-          </div>
-
-          {/* Quick Metrics / Details Bar */}
-          <div className="grid grid-cols-2 gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:grid-cols-4">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">HQ Location</p>
-              <p className="mt-1 text-sm font-bold text-slate-900">Dublin, Ireland 🇮🇪</p>
-            </div>
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Founder &amp; CEO</p>
-              <p className="mt-1 text-sm font-bold text-slate-900">Thomas Walsh</p>
-            </div>
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Design Language</p>
-              <p className="mt-1 text-sm font-bold text-emerald-800">Sovereign Emerald / Slate</p>
-            </div>
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Platform Scope</p>
-              <p className="mt-1 text-sm font-bold text-slate-900">12-Module Founder OS</p>
-            </div>
-          </div>
-        </section>
-
-        {/* Section 1B: Institutional & B2B Product Overview */}
-        <section className="space-y-6">
-          <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <div className="flex items-center gap-2">
-                <Building2 className="h-4 w-4 text-emerald-700" />
-                <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-                  B2B &amp; Ecosystem Product Overview
-                </h2>
-              </div>
-              <p className="mt-1 text-xs text-slate-500">
-                Official descriptions and institutional value propositions for Accelerators, Incubators, Universities, Venture Studios &amp; Regional Economic Agencies.
-              </p>
-            </div>
-            <Badge variant="outline" className="self-start sm:self-auto border-emerald-300 bg-emerald-50 text-[11px] font-semibold text-emerald-800">
-              Institutional Cohort Infrastructure
-            </Badge>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-            {/* B2B 50-Word Blurb */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">
-                  B2B Short Description (50 Words)
-                </span>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="h-7 text-xs text-slate-500 hover:text-slate-900"
-                  onClick={() =>
-                    copyToClipboard(
-                      'Startup Preflight is the standardized founder underwriting operating system for accelerators, universities, and enterprise programs. It transitions cohort startups from unstructured ideas to audit-ready ventures with verified customer demand, stress-tested 3-year unit economics, and automated grant packaging for LEO, Enterprise Ireland, and Innovate UK.',
-                      'b2b-short-bio'
-                    )
-                  }
-                >
-                  {copiedKey === 'b2b-short-bio' ? (
-                    <>
-                      <Check className="mr-1 h-3.5 w-3.5 text-emerald-600" /> Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="mr-1 h-3.5 w-3.5" /> Copy
-                    </>
-                  )}
-                </Button>
-              </div>
-              <p className="text-xs leading-relaxed text-slate-700">
-                Startup Preflight is the standardized founder underwriting operating system for accelerators, universities, and enterprise programs. It transitions cohort startups from unstructured ideas to audit-ready ventures with verified customer demand, stress-tested 3-year unit economics, and automated grant packaging for LEO, Enterprise Ireland, and Innovate UK.
-              </p>
-            </div>
-
-            {/* B2B Executive Summary (125 Words) */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-emerald-800">
-                  B2B Executive Description (125 Words)
-                </span>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="h-7 text-xs text-slate-500 hover:text-slate-900"
-                  onClick={() =>
-                    copyToClipboard(
-                      'Startup Preflight equips startup accelerators, universities, venture studios, and regional enterprise bodies (including LEOs and UK Growth Hubs) with an institutional venture readiness infrastructure. Rather than relying on static pitch decks and fragmented spreadsheets, program managers deploy Startup Preflight to standardize cohort milestones across 12 structured modules. The platform enforces Mom-Test customer discovery, audited 3-year breakeven modeling, blind-reveal co-founder alignment, and pre-flight contradiction audits for public grants and early-stage capital. The result is higher cohort graduation rates, audit-compliant grant applications, and dramatically reduced early-stage venture failure.',
-                      'b2b-full-bio'
-                    )
-                  }
-                >
-                  {copiedKey === 'b2b-full-bio' ? (
-                    <>
-                      <Check className="mr-1 h-3.5 w-3.5 text-emerald-600" /> Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="mr-1 h-3.5 w-3.5" /> Copy
-                    </>
-                  )}
-                </Button>
-              </div>
-              <p className="text-xs leading-relaxed text-slate-700">
-                Startup Preflight equips startup accelerators, universities, venture studios, and regional enterprise bodies (including LEOs and UK Growth Hubs) with an institutional venture readiness infrastructure. Rather than relying on static pitch decks and fragmented spreadsheets, program managers deploy Startup Preflight to standardize cohort milestones across 12 structured modules. The platform enforces Mom-Test customer discovery, audited 3-year breakeven modeling, blind-reveal co-founder alignment, and pre-flight contradiction audits for public grants and early-stage capital.
-              </p>
-            </div>
-          </div>
-
-          {/* B2B Institutional Value Pillars */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs space-y-2">
-              <div className="flex items-center gap-2">
-                <BarChart3 className="h-4 w-4 text-emerald-700" />
-                <h4 className="text-xs font-bold text-slate-900">Cohort Standardization</h4>
-              </div>
-              <p className="text-[11px] leading-relaxed text-slate-600">
-                Replaces subjective advisor gut-checks with uniform 12-module validation milestones, giving program directors real-time visibility into venture readiness.
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs space-y-2">
-              <div className="flex items-center gap-2">
-                <Landmark className="h-4 w-4 text-emerald-700" />
-                <h4 className="text-xs font-bold text-slate-900">Audit-Ready Grants</h4>
-              </div>
-              <p className="text-[11px] leading-relaxed text-slate-600">
-                Automated narrative-to-financial compilers for IE LEO Feasibility/Priming, Enterprise Ireland PSSF, UK Innovate UK Smart Grants, and Start Up Loans.
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs space-y-2">
-              <div className="flex items-center gap-2">
-                <Users className="h-4 w-4 text-emerald-700" />
-                <h4 className="text-xs font-bold text-slate-900">Team &amp; Equity De-Risking</h4>
-              </div>
-              <p className="text-[11px] leading-relaxed text-slate-600">
-                The 12-Awkward-Questions blind alignment survey surfaces equity, commitment, and role misalignments before founders incorporate or accept public funding.
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs space-y-2">
-              <div className="flex items-center gap-2">
-                <GraduationCap className="h-4 w-4 text-emerald-700" />
-                <h4 className="text-xs font-bold text-slate-900">Enterprise Cohort Passes</h4>
-              </div>
-              <p className="text-[11px] leading-relaxed text-slate-600">
-                Batch cohort licensing (`COHORT_PASS`), branded cohort invite codes, and white-label export capabilities for universities and corporate accelerators.
-              </p>
-            </div>
-          </div>
-
-          {/* B2B Partner Audience Tags */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
-              Institutional Programs Supported
-            </p>
-            <div className="flex flex-wrap gap-2 text-xs text-slate-700 font-medium">
-              <span className="rounded-lg border border-slate-200 bg-white px-2.5 py-1">University Incubators &amp; Spin-Out Hubs</span>
-              <span className="rounded-lg border border-slate-200 bg-white px-2.5 py-1">Seed Accelerators &amp; Venture Studios</span>
-              <span className="rounded-lg border border-slate-200 bg-white px-2.5 py-1">Local Enterprise Offices (LEO) &amp; Enterprise Ireland</span>
-              <span className="rounded-lg border border-slate-200 bg-white px-2.5 py-1">Innovate UK &amp; British Business Bank Networks</span>
-              <span className="rounded-lg border border-slate-200 bg-white px-2.5 py-1">Corporate Innovation &amp; Intrapreneurship Programs</span>
-              <span className="rounded-lg border border-slate-200 bg-white px-2.5 py-1">Angel Investor Networks &amp; Pre-Seed Syndicates</span>
-            </div>
-          </div>
-        </section>
-
-        {/* Section 2: Official Logos & Assets */}
-        <section className="space-y-6">
-          <div>
-            <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-              Official Logos &amp; Brandmarks
-            </h2>
-            <p className="mt-1 text-xs text-slate-500">
-              Approved transparent PNGs and vector SVGs for print, web, and newsletter inclusion.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {brandAssets.map((asset, idx) => (
-              <div
-                key={idx}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition-all hover:border-emerald-300"
-              >
-                <div>
-                  <div className="mb-4 flex h-28 items-center justify-center rounded-xl border border-slate-100 bg-slate-50/70 p-4">
-                    <img
-                      src={asset.fileUrl}
-                      alt={asset.title}
-                      className="max-h-16 max-w-full object-contain"
-                    />
+        {/* FAST FACTS */}
+        <section className="border-y border-[#E8EAE8]">
+          <div className={FC_CONTAINER}>
+            <div className="grid grid-cols-2 gap-px bg-[#E8EAE8] lg:grid-cols-4">
+              {[
+                ['Founded', '2026'],
+                ['Headquarters', 'Dublin'],
+                ['Founder', 'Thomas Walsh'],
+                ['Markets', 'IE · UK · Global'],
+              ].map(([label, val]) => (
+                <div key={label} className="bg-white px-2 py-7 sm:px-6">
+                  <div className="text-xs text-slate-500">{label}</div>
+                  <div className="mt-1.5 text-lg font-semibold tracking-tight text-slate-900">
+                    {val}
                   </div>
-                  <h3 className="text-sm font-bold text-slate-900">{asset.title}</h3>
-                  <p className="mt-1 text-xs text-slate-500">{asset.description}</p>
                 </div>
+              ))}
+            </div>
+          </div>
+        </section>
 
-                <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
-                  <span className="text-[11px] font-semibold text-slate-400">
-                    {asset.format} • {asset.size}
+        {/* BOILERPLATE */}
+        <section
+          className={`${FC_CONTAINER} grid gap-10 py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16`}
+        >
+          <EditorialSectionHeading
+            title="Boilerplate"
+            subtitle="Use as written. Please don’t shorten the name."
+          />
+
+          <div className="rounded-2xl border border-[#E8EAE8] bg-white">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E8EAE8] px-5 py-3">
+              <div className="flex items-center rounded-xl bg-[#F6F7F6] p-1">
+                {(Object.keys(BOILERPLATES) as BoilerKey[]).map((key) => {
+                  const active = activeBoiler === key;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setActiveBoiler(key)}
+                      className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                        active
+                          ? 'bg-white text-slate-900 shadow-[0_0_0_1px_#E8EAE8]'
+                          : 'text-slate-500 hover:text-slate-900'
+                      }`}
+                    >
+                      {key}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => copyText(BOILERPLATES[activeBoiler], 'boiler')}
+                className="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-[#F6F7F6] hover:text-slate-900"
+              >
+                {copiedId === 'boiler' ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-emerald-700" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" />
+                    Copy
+                  </>
+                )}
+              </button>
+            </div>
+
+            <p className="fc-doc p-6 text-[17px] leading-[1.7] text-slate-800 sm:p-8">
+              {BOILERPLATES[activeBoiler]}
+            </p>
+            <div className="border-t border-[#E8EAE8] px-6 py-3 text-xs text-slate-400 sm:px-8">
+              <span className="fc-num">{wordCount}</span> words
+            </div>
+          </div>
+        </section>
+
+        <EditorialRule />
+
+        {/* LOGOS */}
+        <section className={`${FC_CONTAINER} py-20`}>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <EditorialSectionHeading title="Logo" />
+            <span className="text-sm text-slate-500">
+              Clean Sovereign Emerald &amp; Deep Slate vector marks
+            </span>
+          </div>
+
+          <div className="mt-10 grid gap-4 md:grid-cols-3">
+            {/* Horizontal light */}
+            <div>
+              <div className="flex aspect-[16/9] items-center justify-center rounded-2xl border border-[#E8EAE8] bg-white">
+                <span className="flex items-center gap-3">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-white">
+                    <Navigation className="h-4 w-4" />
                   </span>
-                  <a href={asset.fileUrl} download className="inline-flex">
-                    <Button size="sm" variant="outline" className="h-7 text-xs font-semibold">
-                      <Download className="mr-1 h-3 w-3" />
-                      Download
-                    </Button>
+                  <span className="text-xl font-semibold tracking-tight text-slate-900">
+                    Startup Preflight
+                  </span>
+                </span>
+              </div>
+              <div className="mt-3 flex items-center justify-between text-sm">
+                <span>Horizontal</span>
+                <span className="flex gap-3 text-xs font-medium text-emerald-800">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      downloadSvgFile(
+                        'startup-preflight-horizontal.svg',
+                        buildHorizontalSvg(false)
+                      )
+                    }
+                    className="hover:underline"
+                  >
+                    SVG
+                  </button>
+                  <a
+                    href="/appsumo-assets/startup-preflight-logo-horizontal.png"
+                    download
+                    className="hover:underline"
+                  >
+                    PNG
+                  </a>
+                </span>
+              </div>
+            </div>
+
+            {/* Horizontal reversed */}
+            <div>
+              <div className="flex aspect-[16/9] items-center justify-center rounded-2xl bg-slate-900">
+                <span className="flex items-center gap-3">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500 text-slate-950">
+                    <Navigation className="h-4 w-4" />
+                  </span>
+                  <span className="text-xl font-semibold tracking-tight text-white">
+                    Startup Preflight
+                  </span>
+                </span>
+              </div>
+              <div className="mt-3 flex items-center justify-between text-sm">
+                <span>Horizontal, reversed</span>
+                <span className="flex gap-3 text-xs font-medium text-emerald-800">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      downloadSvgFile(
+                        'startup-preflight-horizontal-dark.svg',
+                        buildHorizontalSvg(true)
+                      )
+                    }
+                    className="hover:underline"
+                  >
+                    SVG
+                  </button>
+                  <a
+                    href="/appsumo-assets/startup-preflight-logo-horizontal-white.png"
+                    download
+                    className="hover:underline"
+                  >
+                    PNG
+                  </a>
+                </span>
+              </div>
+            </div>
+
+            {/* Mark */}
+            <div>
+              <div className="flex aspect-[16/9] items-center justify-center rounded-2xl border border-[#E8EAE8] bg-[#F6F7F6]">
+                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-900 text-white">
+                  <Navigation className="h-6 w-6" />
+                </span>
+              </div>
+              <div className="mt-3 flex items-center justify-between text-sm">
+                <span>Mark</span>
+                <span className="flex gap-3 text-xs font-medium text-emerald-800">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      downloadSvgFile(
+                        'startup-preflight-mark.svg',
+                        buildMarkSvg()
+                      )
+                    }
+                    className="hover:underline"
+                  >
+                    SVG
+                  </button>
+                  <a
+                    href="/appsumo-assets/startup-preflight-icon-512x512.png"
+                    download
+                    className="hover:underline"
+                  >
+                    PNG
+                  </a>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-10 grid gap-4 sm:grid-cols-2">
+            <div className="rounded-2xl border border-[#E8EAE8] p-5">
+              <div className="flex items-center gap-2 text-sm font-medium text-slate-900">
+                <Check className="h-4 w-4 text-emerald-700" /> Do
+              </div>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                Write{' '}
+                <span className="font-medium text-slate-900">
+                  Startup Preflight
+                </span>{' '}
+                — two words, both capitalised. Keep clear space equal to the
+                mark&rsquo;s height.
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-[#E8EAE8] p-5">
+              <div className="flex items-center gap-2 text-sm font-medium text-slate-900">
+                <X className="h-4 w-4 text-slate-400" /> Don&rsquo;t
+              </div>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                StartupPreflight, PreFlight or SPF. Don&rsquo;t recolour the
+                mark, add gradients or describe the product as an AI wrapper.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* COLOUR & TYPE */}
+        <section className="border-y border-[#E8EAE8] bg-[#F6F7F6]">
+          <div
+            className={`${FC_CONTAINER} grid gap-12 py-20 lg:grid-cols-2 lg:gap-16`}
+          >
+            <div>
+              <EditorialSectionHeading title="Colour" />
+              <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {PALETTE.map(([name, hex, swatchCls]) => (
+                  <button
+                    key={name}
+                    type="button"
+                    onClick={() => copyText(hex, hex)}
+                    className="group rounded-2xl bg-white p-2 text-left ring-1 ring-[#E8EAE8] transition hover:ring-slate-300"
+                  >
+                    <div className={`h-16 rounded-xl ${swatchCls}`} />
+                    <div className="px-1.5 pb-1 pt-2.5">
+                      <div className="text-xs font-medium text-slate-900">
+                        {name}
+                      </div>
+                      <div className="fc-num mt-0.5 text-[11px] text-slate-500">
+                        {copiedId === hex ? 'Copied' : hex}
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <EditorialSectionHeading title="Type" />
+              <div className="mt-8 divide-y divide-[#E8EAE8] rounded-2xl border border-[#E8EAE8] bg-white">
+                <div className="p-5">
+                  <div className="text-xs text-slate-500">
+                    Inter · interface &amp; headings
+                  </div>
+                  <div className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">
+                    Turn a messy idea into a plan.
+                  </div>
+                </div>
+                <div className="p-5">
+                  <div className="text-xs text-slate-500">
+                    JetBrains Mono · numbers
+                  </div>
+                  <div className="fc-num mt-2 text-2xl font-semibold text-slate-900">
+                    €38.50 · Month 15
+                  </div>
+                </div>
+                <div className="p-5">
+                  <div className="text-xs text-slate-500">
+                    Source Serif 4 · plan documents
+                  </div>
+                  <div className="fc-doc mt-2 text-2xl text-slate-900">
+                    We surveyed <span className="fc-chip">37 people</span> in
+                    Galway.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* PRODUCT SCREENS */}
+        <section className={`${FC_CONTAINER} py-20`}>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <EditorialSectionHeading title="Product screens" />
+            <span className="text-sm text-slate-500">
+              <span className="fc-num">1920 × 1080</span> PNG
+            </span>
+          </div>
+
+          <div className="mt-10 grid gap-6 lg:grid-cols-3">
+            {[
+              {
+                label: 'Breakeven',
+                file: '/appsumo-assets/01-hero-headline-1920x1080.png',
+                ui: <FocusBreakevenPreview stacked showTopbar={false} />,
+              },
+              {
+                label: 'Customer survey',
+                file: '/appsumo-assets/02-customer-survey-waitlist-1920x1080.png',
+                ui: <FocusSurveyPreview bare />,
+              },
+              {
+                label: 'Business plan',
+                file: '/appsumo-assets/04-business-plan-compiler-1920x1080.png',
+                ui: <FocusBusinessPlanPreview bare showAudit={false} />,
+              },
+            ].map((screen) => (
+              <div key={screen.label}>
+                <div className="h-[340px] overflow-hidden rounded-2xl border border-[#E8EAE8] bg-white [&>*]:w-[122%] [&>*]:origin-top-left [&>*]:scale-[.82]">
+                  {screen.ui}
+                </div>
+                <div className="mt-3 flex items-center justify-between text-sm">
+                  <span>{screen.label}</span>
+                  <a
+                    href={screen.file}
+                    download
+                    className="text-xs font-medium text-emerald-800 hover:underline"
+                  >
+                    Download
                   </a>
                 </div>
               </div>
@@ -502,242 +465,71 @@ export default function MediaKitClientPage() {
           </div>
         </section>
 
-        {/* Section 3: Brand Color Palette (Sovereign Emerald & Deep Slate) */}
-        <section className="space-y-6">
-          <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <div className="flex items-center gap-2">
-                <Palette className="h-4 w-4 text-emerald-700" />
-                <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-                  Updated Color Architecture
-                </h2>
-              </div>
-              <p className="mt-1 text-xs text-slate-500">
-                The official Sovereign Emerald &amp; Deep Slate palette. Click any card to copy its hexadecimal code.
-              </p>
-            </div>
-            <Badge variant="outline" className="self-start sm:self-auto border-emerald-300 bg-emerald-50 text-[11px] font-semibold text-emerald-800">
-              Institutional Underwriting Standard
-            </Badge>
-          </div>
+        <EditorialRule />
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            {brandColors.map((c, idx) => (
-              <div
-                key={idx}
-                onClick={() => copyToClipboard(c.hex, `color-${idx}`)}
-                className="group cursor-pointer rounded-xl border border-slate-200 bg-white p-3 shadow-xs transition-all hover:border-emerald-400 hover:shadow-sm"
+        {/* FOUNDER BIO */}
+        <section
+          className={`${FC_CONTAINER} grid gap-10 py-20 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16`}
+        >
+          <EditorialSectionHeading title="Founder bio" />
+          <div>
+            <p className="max-w-[640px] text-[17px] leading-[1.75] text-slate-700">
+              {FOUNDER_BIO}
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3 text-sm">
+              <button
+                type="button"
+                onClick={() => copyText(FOUNDER_BIO, 'bio')}
+                className="flex items-center gap-1.5 rounded-xl border border-[#E8EAE8] px-3 py-2 text-slate-700 transition hover:bg-[#F6F7F6]"
               >
-                <div className={`h-14 w-full rounded-lg ${c.class}`} />
-                <div className="mt-2.5">
-                  <p className="truncate text-xs font-bold text-slate-900">{c.name}</p>
-                  <p className="truncate text-[10px] text-slate-500">{c.role}</p>
-                  <p className="mt-1 font-mono text-[11px] font-semibold text-slate-700 group-hover:text-emerald-700">
-                    {copiedKey === `color-${idx}` ? 'Copied!' : c.hex}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Section 4: Brand Personality & Anti-AI-Slop Standards */}
-        <section className="space-y-6">
-          <div>
-            <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-              Brand Identity &amp; Editorial Standards
-            </h2>
-            <p className="mt-1 text-xs text-slate-500">
-              Core design philosophy and naming guidelines for press features, reviews, and co-branded materials.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {designStandards.map((std, idx) => (
-              <div key={idx} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-2">
-                <div className="flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 text-emerald-700" />
-                  <h3 className="text-sm font-bold text-slate-900">{std.title}</h3>
-                </div>
-                <p className="text-xs leading-relaxed text-slate-600">
-                  {std.description}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          {/* Do's and Don'ts Box */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-4">
-              Visual &amp; Editorial Guidelines
-            </h3>
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              <div className="space-y-2.5">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-800">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                  <span>Approved Naming &amp; References</span>
-                </div>
-                <ul className="space-y-1.5 text-xs text-slate-600">
-                  <li>• Refer to the company as <strong className="text-slate-900">Startup Preflight</strong> (two words, Title Case).</li>
-                  <li>• Highlight the platform as <strong className="text-slate-900">The Supportive Co-Founder &amp; Blind-Spot Engine</strong>.</li>
-                  <li>• Emphasize the 12 structured modules and real evidence validation (Mom Test, 3-Year Pocket Profit).</li>
-                  <li>• Note the localized compliance for Ireland (LEO/EI) and UK (Innovate UK &amp; Start Up Loans).</li>
-                </ul>
-              </div>
-
-              <div className="space-y-2.5">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
-                  <Ban className="h-4 w-4 text-rose-600" />
-                  <span>What to Avoid</span>
-                </div>
-                <ul className="space-y-1.5 text-xs text-slate-600">
-                  <li>• Do not spell as &quot;StartupPreflight&quot; (one word) or &quot;PreFlight&quot;.</li>
-                  <li>• Avoid depicting the platform using purple/violet gradient backgrounds or cartoon sparkles.</li>
-                  <li>• Do not describe Startup Preflight as a generic prompt-wrapper or pitch deck generator.</li>
-                  <li>• Do not alter, stretch, or apply drop shadows to the official logo mark.</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Section 5: High-Resolution Product Screenshots */}
-        <section className="space-y-6">
-          <div>
-            <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-              High-Resolution Product Screenshots (1080p)
-            </h2>
-            <p className="mt-1 text-xs text-slate-500">
-              Clean 1920x1080 product renders ready for media articles, video overlays, and partner listings.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {screenshots.map((shot, idx) => (
-              <div
-                key={idx}
-                className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition-all hover:border-emerald-300"
-              >
-                <div className="relative aspect-video w-full overflow-hidden border-b border-slate-100 bg-slate-900">
-                  <img
-                    src={shot.fileUrl}
-                    alt={shot.title}
-                    className="h-full w-full object-cover transition-transform hover:scale-105"
-                  />
-                </div>
-                <div className="p-4 space-y-2">
-                  <h3 className="text-xs font-bold text-slate-900">{shot.title}</h3>
-                  <p className="text-[11px] leading-relaxed text-slate-500">{shot.description}</p>
-                  <div className="pt-2">
-                    <a href={shot.fileUrl} download className="inline-flex w-full">
-                      <Button size="sm" variant="outline" className="w-full h-7 text-xs font-medium">
-                        <Download className="mr-1.5 h-3 w-3" />
-                        Download 1080p PNG
-                      </Button>
-                    </a>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Section 6: Founder Background & Headshot */}
-        <section className="space-y-6">
-          <div>
-            <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-              Founder Profile &amp; Approved Bio
-            </h2>
-            <p className="mt-1 text-xs text-slate-500">
-              Thomas Walsh — Global Head of Startup Success, 3x Founder &amp; Advisory Veteran.
-            </p>
-          </div>
-
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
-            <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
-              <div className="relative h-32 w-32 shrink-0 overflow-hidden rounded-2xl border border-slate-200 shadow-xs sm:h-40 sm:w-40">
-                <img
-                  src="/images/founder-thomas-walsh.jpg"
-                  alt="Thomas Walsh"
-                  className="h-full w-full object-cover object-top"
-                />
-              </div>
-
-              <div className="space-y-3 flex-1">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h3 className="text-lg font-bold text-slate-900">Thomas Walsh</h3>
-                    <p className="text-xs font-semibold text-emerald-800">
-                      Founder, Startup Preflight • Global Head of Startup Success
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <a
-                      href="https://www.linkedin.com/in/twalsh-start-ups/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <Button size="sm" variant="outline" className="h-7 text-xs gap-1 border-slate-300">
-                        <Linkedin className="h-3.5 w-3.5 text-emerald-700" />
-                        LinkedIn
-                      </Button>
-                    </a>
-                    <Link href="/about-founder">
-                      <Button size="sm" variant="ghost" className="h-7 text-xs gap-1 text-slate-600">
-                        Full Founder Page <ArrowRight className="h-3 w-3" />
-                      </Button>
-                    </Link>
-                  </div>
-                </div>
-
-                <p className="text-xs leading-relaxed text-slate-600">
-                  Thomas Walsh is an entrepreneur, technologist, and startup advisor with over 20 years of experience across software engineering, cloud systems, and commercial startup scaling. In his current role as Global Head of Startup Success at Google, and having previously scaled Oracle&apos;s High-Potential Startup Program to over 300 companies, Thomas has directly advised and evaluated hundreds of early-stage ventures. He founded Startup Preflight to put his 20-year playbook into an accessible, 12-module co-founder system that helps founders stress-test their ideas, validate customer willingness-to-pay, and build sustainable, profitable businesses.
-                </p>
-
-                <div className="flex flex-wrap gap-2 pt-1 text-[11px] text-slate-500 font-medium">
-                  <span className="rounded-md bg-slate-100 px-2 py-0.5">Google Global Vendor Leadership</span>
-                  <span className="rounded-md bg-slate-100 px-2 py-0.5">Former Oracle Startup Lead</span>
-                  <span className="rounded-md bg-slate-100 px-2 py-0.5">400+ Startups Advised</span>
-                  <span className="rounded-md bg-slate-100 px-2 py-0.5">3x Company Builder</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Section 7: Press Contact & Interview Booking */}
-        <section className="rounded-3xl border border-slate-800 bg-slate-950 p-8 text-white shadow-xl sm:p-10">
-          <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
-            <div className="space-y-2">
-              <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-400/30 text-xs font-semibold">
-                Media &amp; Podcast Inquiries
-              </Badge>
-              <h3 className="text-xl font-bold tracking-tight sm:text-2xl">
-                Looking to interview Thomas or feature Startup Preflight?
-              </h3>
-              <p className="max-w-xl text-xs leading-relaxed text-slate-300 sm:text-sm">
-                Thomas frequently speaks on podcast episodes, webinars, and panels regarding early-stage founder mistakes, bias-free customer discovery, unit economics, and navigating angel/grant ecosystems.
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-2.5 sm:flex-row">
-              <a href="mailto:tom@startuppreflight.com?subject=Media%20/%20Podcast%20Interview%20Request">
-                <Button className="w-full bg-emerald-600 font-semibold text-white hover:bg-emerald-700 sm:w-auto text-xs">
-                  <Mail className="mr-1.5 h-3.5 w-3.5" />
-                  Email Press Team
-                </Button>
-              </a>
+                {copiedId === 'bio' ? (
+                  <>
+                    <Check className="h-4 w-4 text-emerald-700" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-4 w-4" />
+                    Copy bio
+                  </>
+                )}
+              </button>
               <a
-                href="https://www.linkedin.com/in/twalsh-start-ups/"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="/images/founder-thomas-walsh.jpg"
+                download
+                className="flex items-center gap-1.5 rounded-xl border border-[#E8EAE8] px-3 py-2 text-slate-700 transition hover:bg-[#F6F7F6]"
               >
-                <Button variant="outline" className="w-full border-slate-700 bg-slate-800 text-xs font-semibold text-white hover:bg-slate-700 sm:w-auto">
-                  <Linkedin className="mr-1.5 h-3.5 w-3.5" />
-                  Connect on LinkedIn
-                </Button>
+                <ImageIcon className="h-4 w-4" />
+                Headshot
               </a>
+              <Link
+                href="/about-founder"
+                className="flex items-center px-2 py-2 font-medium text-emerald-800 hover:underline"
+              >
+                Full story
+              </Link>
             </div>
+          </div>
+        </section>
+
+        {/* PRESS ENQUIRIES CLOSING */}
+        <section className={`${FC_CONTAINER} pb-20 sm:pb-24`}>
+          <div className="flex flex-col items-start justify-between gap-8 rounded-2xl bg-slate-900 p-8 text-white sm:p-12 lg:flex-row lg:items-center">
+            <div>
+              <h2 className="text-[26px] font-semibold leading-tight tracking-tight text-white sm:text-[32px]">
+                Press enquiries
+              </h2>
+              <p className="mt-2 text-base text-slate-400">
+                tom@startuppreflight.com · replies within one working day.
+              </p>
+            </div>
+            <a
+              href="mailto:tom@startuppreflight.com"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 sm:w-auto"
+            >
+              <Mail className="h-4 w-4" />
+              Email Thomas
+            </a>
           </div>
         </section>
       </main>

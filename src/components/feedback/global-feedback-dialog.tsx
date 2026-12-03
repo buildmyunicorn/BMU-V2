@@ -184,7 +184,9 @@ export function GlobalFeedbackModal({
   if (!isOpen || !mounted) return null;
 
   const currentPath =
-    typeof window !== 'undefined' ? window.location.pathname : '/';
+    typeof window !== 'undefined'
+      ? `${window.location.pathname}${window.location.search || ''}`
+      : '/';
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

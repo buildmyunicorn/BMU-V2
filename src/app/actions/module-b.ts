@@ -254,6 +254,7 @@ export async function scoutModuleBCompetitorsWithAiAction(input: {
   hqCountryCode: SupportedCountryCode;
   targetMarketsArray: string[];
   buyerTypes?: BuyerModelType[];
+  existingCompetitorNames?: string[];
 }): Promise<ModuleBMarketScoutResult> {
   return scoutModuleBCompetitorsViaRouter(input);
 }

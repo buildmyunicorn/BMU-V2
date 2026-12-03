@@ -12,6 +12,7 @@ import type {
   SavedModuleDData,
   SavedModuleEData,
   SavedModuleFData,
+  SavedModuleGData,
   SavedModuleHData,
   SavedModuleJData,
   SavedModuleLData,
@@ -22,6 +23,7 @@ import {
   getGenAiClient,
   recordGeminiUsageAndIncrementCredits,
   refundSettledGeminiCredit,
+  sanitizePromptInput,
 } from '@/lib/ai/router';
 import {
   computeDeterministicPlanFinancialSummary,
@@ -100,6 +102,50 @@ interface ExtractedPlanMetrics {
   workPackagesSummary: string;
   riskSummary: string;
   equipmentSummary: string;
+  hasCorporateSetup: boolean;
+  registeredEntityName: string;
+  legalStructure: string;
+  registrationNumber: string;
+  registrationDate: string;
+  incorporationNotes: string;
+  primaryDomain: string;
+}
+
+function classifyPortalQuestionScope(
+  questionText: string
+): 'FACTUAL_LOOKUP' | 'FOCUSED_TOPIC' | 'NARRATIVE_ESSAY' {
+  const clean = questionText.trim();
+  const qLower = clean.toLowerCase();
+  const qWords = clean.split(/\s+/).filter(Boolean).length;
+
+  const hasNarrativeVerb =
+    /\b(describe|explain|outline|demonstrate|detail|elaborate|justify|summarize|summarise|discuss|walk\s+through|provide\s+an?\s+overview|how\s+will|how\s+do\s+you\s+plan|why\s+should|what\s+is\s+your\s+strategy)\b/i.test(
+      qLower
+    );
+
+  const isDirectFactualLookup =
+    !hasNarrativeVerb &&
+    qWords <= 18 &&
+    (/\b(when\s+was|what\s+date|what\s+year|incorporation\s+date|date\s+of\s+(incorporation|registration|formation)|founded|established|formed|cro\s*number|company\s*(registration\s*)?number|crn|legal\s*(name|structure|status|entity)|trading\s*name|registered\s*(name|address|office)|website|domain|url|how\s+many\s+(staff|employees|founders|ftes?|people)|how\s+much\s+(funding|grant|money)|are\s+you\s+(incorporated|registered|vat))\b/i.test(
+      qLower
+    ) ||
+      /^(when|where|who|what\s+is\s+the\s+(name|date|number|amount|status|address|website)|how\s+many|is\s+the\s+company|are\s+you|have\s+you)\b/i.test(
+        qLower
+      ));
+
+  if (isDirectFactualLookup) {
+    return 'FACTUAL_LOOKUP';
+  }
+
+  const isMultiPartNarrative =
+    qWords >= 22 ||
+    (hasNarrativeVerb && /\b(and|including|as\s+well\s+as|covering)\b/i.test(qLower));
+
+  if (isMultiPartNarrative) {
+    return 'NARRATIVE_ESSAY';
+  }
+
+  return 'FOCUSED_TOPIC';
 }
 
 function extractKeyMetrics(
@@ -111,7 +157,8 @@ function extractKeyMetrics(
   modBOverride?: SavedModuleBData | null,
   modCOverride?: SavedModuleCData | null,
   modDOverride?: SavedModuleDData | null,
-  modEOverride?: SavedModuleEData | null
+  modEOverride?: SavedModuleEData | null,
+  modGOverride?: SavedModuleGData | null
 ): ExtractedPlanMetrics {
   const plan = planInput || {};
   const title = plan.title?.trim() || 'Our Venture';
@@ -339,6 +386,23 @@ function extractKeyMetrics(
           .join(', ')
       : 'No capital equipment items scheduled in Module E Step 2';
 
+  // Module G (Corporate Entity, Registration Date, CRO / CRN, Domain)
+  const modG = modGOverride || plan.moduleGData;
+  const registeredEntityName =
+    modG?.step1?.registeredEntityName?.trim() || '';
+  const legalStructure =
+    modG?.step1?.legalStructure === 'OTHER'
+      ? modG?.step1?.customLegalStructure?.trim() || 'Other'
+      : modG?.step1?.legalStructure || '';
+  const registrationNumber = modG?.step1?.registrationNumber?.trim() || '';
+  const registrationDate = modG?.step1?.registrationDate?.trim() || '';
+  const incorporationNotes = modG?.step1?.incorporationNotes?.trim() || '';
+  const primaryDomain =
+    modG?.step2?.primaryDomain?.trim() || modG?.step2?.notes?.trim() || '';
+  const hasCorporateSetup = Boolean(
+    registeredEntityName || registrationNumber || registrationDate || legalStructure
+  );
+
   return {
     title,
     oneLiner: oneLiner || 'Not yet recorded in Module A',
@@ -386,6 +450,17 @@ function extractKeyMetrics(
     workPackagesSummary,
     riskSummary,
     equipmentSummary,
+    hasCorporateSetup,
+    registeredEntityName:
+      registeredEntityName || 'Not yet recorded in Module G Step 1',
+    legalStructure: legalStructure || 'Not yet recorded in Module G Step 1',
+    registrationNumber:
+      registrationNumber || 'Not yet recorded in Module G Step 1',
+    registrationDate:
+      registrationDate || 'Not yet recorded in Module G Step 1',
+    incorporationNotes:
+      incorporationNotes || 'Not yet recorded in Module G Step 1',
+    primaryDomain: primaryDomain || 'Not yet recorded in Module G Step 2',
   };
 }
 
@@ -400,6 +475,7 @@ function buildDeterministicFallbackAnswer(
     modC?: SavedModuleCData | null;
     modD?: SavedModuleDData | null;
     modE?: SavedModuleEData | null;
+    modG?: SavedModuleGData | null;
   }
 ): SavedCustomPortalQuestion {
   const { questionText, targetLength, assessorLens, planSnapshot } = params;
@@ -412,7 +488,8 @@ function buildDeterministicFallbackAnswer(
     dbOverrides?.modB,
     dbOverrides?.modC,
     dbOverrides?.modD,
-    dbOverrides?.modE
+    dbOverrides?.modE,
+    dbOverrides?.modG
   );
   const qLower = questionText.toLowerCase();
 
@@ -421,6 +498,34 @@ function buildDeterministicFallbackAnswer(
   const missingWarnings: string[] = [];
 
   if (
+    /founded|incorporat|established|formed|registration\s*(date|number)|date\s*of\s*(incorporation|registration|formation)|\bcro\b|companies\s*house|legal\s*(entity|structure|status|name)|registered\s*name/i.test(
+      qLower
+    )
+  ) {
+    citations.push('Module G (Set Up & Company Registration)');
+    const hasDate = !metrics.registrationDate.startsWith('Not yet recorded');
+    const hasNum = !metrics.registrationNumber.startsWith('Not yet recorded');
+    const hasEntity = !metrics.registeredEntityName.startsWith('Not yet recorded');
+
+    if (!hasDate && !hasNum && !hasEntity) {
+      missingWarnings.push(
+        'Exact incorporation date and company registration details are not yet recorded in Module G (Set Up).'
+      );
+      answer = `${metrics.title}'s formal incorporation date and registration number have not yet been recorded in Module G (Set Up · Legal Entity).`;
+    } else {
+      const entityPart = hasEntity ? metrics.registeredEntityName : metrics.title;
+      const numPart = hasNum ? ` (Registration #${metrics.registrationNumber})` : '';
+      const datePart = hasDate
+        ? ` on ${metrics.registrationDate}`
+        : ' (exact registration date not yet entered in Module G)';
+      if (!hasDate) {
+        missingWarnings.push(
+          'Exact registration/founding date is not yet recorded in Module G Step 1.'
+        );
+      }
+      answer = `${entityPart}${numPart} was registered${datePart} as a ${metrics.legalStructure} led by ${metrics.promoterName}.`;
+    }
+  } else if (
     /market\s*research|customer\s*validation|primary\s*research|survey|interview|evidence\s*of\s*demand|demonstrat.*demand|traction|proof|feedback|pilot|mom\s*test|validat/i.test(
       qLower
     )
@@ -587,6 +692,7 @@ export async function answerQuestionFromStartupPlanAction(
   }
 
   let dbModF: SavedModuleFData | null = null;
+  let dbModG: SavedModuleGData | null = null;
   let dbModJ: SavedModuleJData | null = null;
   let dbModH: SavedModuleHData | null = null;
   let dbModL: SavedModuleLData | null = null;
@@ -607,6 +713,8 @@ export async function answerQuestionFromStartupPlanAction(
     for (const row of dbModules) {
       if (row.moduleCode === 'MOD_F_COFOUNDER_TEAM')
         dbModF = row.inputs as SavedModuleFData;
+      if (row.moduleCode === 'MOD_G_LAUNCHPAD')
+        dbModG = row.inputs as SavedModuleGData;
       if (row.moduleCode === 'MOD_J_FINANCE')
         dbModJ = row.inputs as SavedModuleJData;
       if (row.moduleCode === 'MOD_H_REVENUE')
@@ -631,6 +739,7 @@ export async function answerQuestionFromStartupPlanAction(
 
   const dbOverrides = {
     modF: dbModF,
+    modG: dbModG,
     modJ: dbModJ,
     modH: dbModH,
     modL: dbModL,
@@ -648,7 +757,8 @@ export async function answerQuestionFromStartupPlanAction(
     dbModB,
     dbModC,
     dbModD,
-    dbModE
+    dbModE,
+    dbModG
   );
 
   let geminiAuth;
@@ -727,6 +837,14 @@ MODULE F (TEAM, GOVERNANCE & 3-YEAR HEADCOUNT):
 - Year 3 Headcount (IN THREE YEARS): ${metrics.y3TotalStaff} FTE (+${metrics.y3NewFTE} net new FTE: ${metrics.y3RoleTitles.join(', ') || 'None scheduled'})
 - Founder Bio: ${metrics.promoterBio}
 
+MODULE G (COMPANY REGISTRATION, INCORPORATION DATE & DOMAIN):
+- Registered Entity Name: ${metrics.registeredEntityName}
+- Legal Structure: ${metrics.legalStructure}
+- Registration / CRO / CRN Number: ${metrics.registrationNumber}
+- Incorporation / Registration Date: ${metrics.registrationDate}
+- Incorporation Notes: ${metrics.incorporationNotes}
+- Primary Domain / Website: ${metrics.primaryDomain}
+
 MODULE H (PRICING & REVENUE MODEL):
 - Pricing Model: ${metrics.pricingSummary}
 - Operational Breakeven Volume: ${metrics.breakevenUnits}
@@ -742,43 +860,58 @@ MODULE L (OFFICIAL COMPILED GRANT DOSSIER CHAPTERS):
 ${compiledNarratives || 'No compiled Module L chapters saved yet.'}
 `;
 
-  const targetWordCount =
-    targetLength === 'SHORT'
-      ? '75–120 words'
-      : targetLength === 'STANDARD'
-        ? '200–260 words'
-        : '350–420 words';
+  const maxWordsCap =
+    targetLength === 'SHORT' ? 100 : targetLength === 'STANDARD' ? 250 : 400;
+  const questionScope = classifyPortalQuestionScope(questionText);
+
+  const lengthAndScopeDirective =
+    questionScope === 'FACTUAL_LOOKUP'
+      ? `QUESTION TYPE DETECTED: Short Factual / Administrative Field (Portal Ceiling: ${maxWordsCap} words).
+- Answer ONLY the exact factual question asked in 1–2 crisp, direct sentences (typically 12–40 words) and STOP IMMEDIATELY.
+- Do NOT pad the answer to reach ${maxWordsCap} words.
+- Do NOT append unrelated sales pitches, export framing, pricing tiers, or 3-year headcount projections.
+- Ignore the Assessor Lens unless directly asked by the question.`
+      : questionScope === 'FOCUSED_TOPIC'
+        ? `QUESTION TYPE DETECTED: Focused Single-Topic Question (Portal Ceiling: max ${maxWordsCap} words).
+- Treat ${maxWordsCap} words strictly as a MAXIMUM CEILING, NEVER a minimum target.
+- Answer concisely in 1–2 tight paragraphs covering ONLY the saved facts relevant to this specific question. If 50–120 words completely answers the question, stop there rather than padding unrelated modules.`
+        : `QUESTION TYPE DETECTED: Broad / Multi-Part Narrative Prompt (Portal Ceiling: max ${maxWordsCap} words).
+- Write a structured, evidence-backed response up to a strict maximum of ${maxWordsCap} words, applying the ${assessorLens} lens where relevant to the prompt.
+- Even on narrative prompts, ${maxWordsCap} words is an upper cap — include only facts relevant to the question and never pad filler.`;
+
+  const safeQuestionText = sanitizePromptInput(questionText, 1500);
+  const safePlanDataSummary = sanitizePromptInput(planDataSummary, 16000);
 
   const prompt = `
 You are an expert Grant Assessor and Startup Preflight Evaluation Specialist assisting the founder of "${metrics.title}".
-A founder is submitting an official grant application or investor form and pasted a question from the portal:
+A founder is completing an official grant or accelerator application form and pasted a question from the portal:
 
 OFFICIAL PORTAL QUESTION:
-"${questionText}"
+"${safeQuestionText}"
 
-ASSESSOR LENS REQUIRED:
+ASSESSOR LENS (APPLY ONLY WHEN RELEVANT TO NARRATIVE QUESTIONS):
 ${assessorLens}
 
-DESIRED TARGET LENGTH:
-Strictly ${targetWordCount}.
+LENGTH & PROPORTIONALITY RULE (CRITICAL — DO NOT OVERWRITE SHORT QUESTIONS):
+${lengthAndScopeDirective}
 
 STARTUP PLAN STRUCTURED FACTS:
-${planDataSummary}
+${safePlanDataSummary}
 
 CRITICAL RULES FOR ACCURACY AND TONE:
-1. DIRECT ANSWER MANDATE:
+1. DIRECT ANSWER & ZERO FLUFF MANDATE:
    - Directly and explicitly answer the official portal question in the very first sentence.
-   - Cite ONLY numbers, roles, competitors, and milestones present in STARTUP PLAN STRUCTURED FACTS above.
+   - Include ONLY facts from STARTUP PLAN STRUCTURED FACTS that directly answer what the question asked. Never pad a simple factual question (such as founding date, registration number, location, or headcount) into a multi-paragraph pitch.
 2. NATURAL HUMAN FOUNDER VOICE:
-   - Write in confident, articulate, professional English in first-person plural ("We", "${metrics.title}").
+   - Write in clear, natural, professional English ("We", "${metrics.title}").
 3. STRICT ZERO-HALLUCINATION & MISSING DATA MANDATE:
-   - NEVER invent numbers, tech stacks, survey counts, founder names, or revenue figures when a field says "Not yet recorded" or "Not yet modeled".
-   - If critical facts required to answer the question are missing from STARTUP PLAN STRUCTURED FACTS, state clearly which Module (A–L) needs to be completed and list the gap in "missingDataWarnings".
+   - NEVER invent dates, registration numbers, tech stacks, survey counts, founder names, or revenue figures when a field says "Not yet recorded" or "Not yet modeled".
+   - If a specific fact requested by the question is missing from STARTUP PLAN STRUCTURED FACTS, say so plainly in 1–2 sentences (identifying which Module A–L holds it) and list the gap in "missingDataWarnings".
 4. Output valid JSON matching this schema:
 {
-  "answerText": "string containing the complete copy-ready answer",
-  "sourceModuleCitations": ["Array of module names where facts were drawn"],
-  "missingDataWarnings": ["Optional array of warnings if facts were missing from the plan"]
+  "answerText": "string containing the copy-ready answer sized naturally to the question (never exceeding ${maxWordsCap} words)",
+  "sourceModuleCitations": ["Array of ONLY the specific module names actually used in this answer"],
+  "missingDataWarnings": ["Optional array of warnings if requested facts were missing from the plan"]
 }
 `;
 

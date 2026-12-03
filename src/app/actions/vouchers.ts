@@ -74,7 +74,12 @@ async function resolveAuthenticatedFounderUser(): Promise<
       .from(users)
       .where(eq(users.id, sessionPayload.userId))
       .limit(1);
-    if (byId && byId.status === 'ACTIVE' && !byId.deletedAt) {
+    if (
+      byId &&
+      byId.status === 'ACTIVE' &&
+      !byId.deletedAt &&
+      (sessionPayload.sv ?? 1) === (byId.sessionVersion ?? 1)
+    ) {
       return byId;
     }
     return null;

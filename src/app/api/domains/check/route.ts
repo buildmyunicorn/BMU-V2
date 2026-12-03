@@ -143,8 +143,10 @@ export async function GET(request: NextRequest) {
   const xffHops = forwardedFor
     ? forwardedFor.split(',').map((h) => h.trim()).filter(Boolean)
     : [];
+  const trustCf = process.env.TRUST_CLOUDFLARE_HEADERS === 'true';
+  const cfIp = trustCf ? request.headers.get('cf-connecting-ip')?.trim() : '';
   const clientIp =
-    request.headers.get('cf-connecting-ip')?.trim() ||
+    cfIp ||
     (xffHops.length > 0 ? xffHops[xffHops.length - 1] : 'anon');
 
   const rl = checkRateLimit(`domain_check:${clientIp}`, 30, 60_000);
@@ -159,7 +161,10 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const rawQuery = request.nextUrl.searchParams.get('q') || '';
+  const rawQuery =
+    request.nextUrl.searchParams.get('q') ||
+    request.nextUrl.searchParams.get('name') ||
+    '';
   const countryCode = (
     request.nextUrl.searchParams.get('country') || 'IE'
   ).toUpperCase();

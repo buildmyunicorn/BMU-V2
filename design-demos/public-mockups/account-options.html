@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Account &amp; Billing (/account) — 5 Focus Canvas Options</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: '#F6F7F6',
+            line: '#E8EAE8',
+            emerald: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              200: '#A7F3D0',
+              500: '#10B981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065F46',
+              900: '#064E3B',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background: #F6F7F6; color: #0F172A; }
+    .num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .doc { font-family: 'Newsreader', Georgia, serif; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Sticky Top Option Switcher -->
+  <header class="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div>
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">
+          Focus Canvas · Tier 1 Account, Billing &amp; Settings (/account)
+        </div>
+        <h1 class="text-sm font-semibold text-slate-900">
+          5 Account &amp; Billing Mockups — Click tabs &amp; test sub-sections
+        </h1>
+      </div>
+      <div id="option-tabs" class="flex flex-wrap gap-1.5">
+        <button data-opt="1" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-slate-900 text-white">
+          1 · Left Settings Rail
+        </button>
+        <button data-opt="2" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          2 · Segmented Focus Sheet
+        </button>
+        <button data-opt="3" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          3 · 1-Page Stripe Ledger
+        </button>
+        <button data-opt="4" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          4 · Sticky Pass Card + Tabs
+        </button>
+        <button data-opt="5" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          5 · Inside 82px Workspace Shell
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Option Description Strip -->
+  <div class="mx-auto max-w-7xl px-4 pt-4 sm:px-6">
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white px-5 py-3 text-xs">
+      <div>
+        <span id="opt-title" class="font-semibold text-slate-900"></span>
+        <span id="opt-desc" class="ml-2 text-slate-500"></span>
+      </div>
+      <span class="rounded-full bg-emerald-50 px-2.5 py-1 font-medium text-emerald-800">
+        Profile · Security · Billing &amp; AI Quota · GDPR Export · Deletion
+      </span>
+    </div>
+  </div>
+
+  <!-- Main Demo Viewport -->
+  <main class="mx-auto max-w-7xl px-4 py-4 sm:px-6 pb-12">
+    <div id="canvas-root" class="overflow-hidden rounded-3xl border border-line bg-surface shadow-sm min-h-[760px] flex flex-col"></div>
+  </main>
+
+  <script>
+    const HATS = [
+      { id: 'VISION_INVESTOR', label: 'Vision & Strategy' },
+      { id: 'PRODUCT_TECH', label: 'Product & Build' },
+      { id: 'SALES', label: 'Sales & Commercial' },
+      { id: 'MARKETING', label: 'Marketing & Growth' },
+      { id: 'OPERATIONS_ADMIN', label: 'Operations & Legal' },
+      { id: 'FINANCE_BOOKS', label: 'Finance & Numbers' },
+      { id: 'OTHER', label: 'Other' },
+    ];
+
+    const state = {
+      activeOpt: 1,
+      subSection: 'profile', // 'profile' | 'billing' | 'security' | 'data'
+      opt3ShowDanger: false,
+      name: 'Thomas Walsh',
+      email: 'thomas@rotacare.ie',
+      country: 'IE',
+      region: 'Dublin',
+      hat: 'VISION_INVESTOR',
+      otherHat: '',
+      notifySurvey: true,
+      notifyGrants: true,
+      tierName: '6-Month Co-Founder Pass',
+      plansUsed: 2,
+      plansMax: 3,
+      seatsMax: 3,
+      aiUsed: 68,
+      aiMax: 500,
+      expires: '18 May 2027',
+      savedToast: false,
+    };
+
+    const meta = {
+      1: {
+        title: 'Option 1 · Left Settings Rail + Focused Sheet (Linear / Notion Clean)',
+        desc: 'Calm 220px left settings menu (Profile, Plan & Billing, Security, Data & Privacy) paired with one focused, uncluttered right card at a time.',
+      },
+      2: {
+        title: 'Option 2 · Segmented Focus Sheet (Matches Login #4 & Redeem #1)',
+        desc: 'Centered max-w-3xl Focus Sheet with our tactile segmented pill switcher at the top — replaces the heavy dark hero banner with calm stone.',
+      },
+      3: {
+        title: 'Option 3 · Single-Page Stripe Ledger (Zero Tabs)',
+        desc: 'All settings visible on one clean two-column ledger (Left section label, Right white card), with Account Deletion tucked inside a safe disclosure.',
+      },
+      4: {
+        title: 'Option 4 · Sticky Founder Pass Card + Right Settings Tabs',
+        desc: 'Left sticky Pass & AI Quota summary card stays visible while you switch between Profile, Security, and Data on the right.',
+      },
+      5: {
+        title: 'Option 5 · Embedded Inside the 82px Focus Canvas Workspace Shell',
+        desc: 'Keeps the familiar 82px Icon + Word left rail and slim workspace topbar so Account Settings feels like a native workspace view without context-switching.',
+      },
+    };
+
+    function topStandaloneHeaderHtml() {
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-white px-6 py-3.5 sm:px-8">
+          <div class="flex items-center gap-3">
+            <a href="#workspace" onclick="event.preventDefault();" class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-200/60">
+              <span>←</span>
+              <span>Back to workspace</span>
+            </a>
+            <span class="text-slate-300">/</span>
+            <span class="text-xs font-semibold text-slate-800">Account &amp; Billing</span>
+          </div>
+          <div class="flex items-center gap-2.5 text-xs">
+            <span class="hidden sm:inline text-slate-500">${state.email}</span>
+            <span class="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+              ✓ Full Editing Active
+            </span>
+          </div>
+        </div>
+      `;
+    }
+
+    function profileBlockHtml() {
+      return `
+        <div class="space-y-5">
+          ${state.savedToast ? `
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-900">
+              ✓ Profile &amp; regional defaults saved.
+            </div>
+          ` : ''}
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1.5">Full name</label>
+              <input type="text" value="${state.name}" data-input="name"
+                class="w-full rounded-xl border border-line bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-700 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1.5">Account email <span class="text-slate-400 font-normal">(locked)</span></label>
+              <input type="email" value="${state.email}" disabled
+                class="w-full rounded-xl border border-line bg-surface px-3.5 py-2 text-sm text-slate-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1.5">Default jurisdiction &amp; currency</label>
+              <select data-select="country" class="w-full rounded-xl border border-line bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-700 focus:outline-none">
+                <option value="IE" ${state.country === 'IE' ? 'selected' : ''}>🇮🇪 Ireland (EUR €)</option>
+                <option value="GB" ${state.country === 'GB' ? 'selected' : ''}>🇬🇧 United Kingdom (GBP £)</option>
+                <option value="US" ${state.country === 'US' ? 'selected' : ''}>🇺🇸 United States (USD $)</option>
+                <option value="EU" ${state.country === 'EU' ? 'selected' : ''}>🇪🇺 European Union (EUR €)</option>
+                <option value="AU" ${state.country === 'AU' ? 'selected' : ''}>🇦🇺 Australia (AUD $)</option>
+                <option value="CA" ${state.country === 'CA' ? 'selected' : ''}>🇨🇦 Canada (CAD $)</option>
+                <option value="ROW" ${state.country === 'ROW' ? 'selected' : ''}>🌍 Global / Other (USD $)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1.5">Region, county or city</label>
+              <input type="text" value="${state.region}" data-input="region" placeholder="e.g. Dublin, Galway, London"
+                class="w-full rounded-xl border border-line bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-700 focus:outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-2">Primary founder role <span class="text-slate-400 font-normal">(syncs with Module F Hats)</span></label>
+            <div class="flex flex-wrap gap-1.5">
+              ${HATS.map((h) => `
+                <button type="button" data-set-hat="${h.id}"
+                  class="rounded-xl border px-3 py-1.5 text-xs font-medium transition ${state.hat === h.id ? 'border-slate-900 bg-slate-900 text-white' : 'border-line bg-white text-slate-700 hover:bg-surface'}">
+                  ${h.label}
+                </button>
+              `).join('')}
+            </div>
+            ${state.hat === 'OTHER' ? `
+              <input type="text" data-input="otherHat" value="${state.otherHat}" placeholder="Describe your primary role..."
+                class="mt-2 w-full rounded-xl border border-line bg-white px-3.5 py-2 text-xs text-slate-900" />
+            ` : ''}
+          </div>
+
+          <div class="border-t border-line pt-4 space-y-3">
+            <div class="text-xs font-medium text-slate-700">Email notifications</div>
+            <label class="flex items-start gap-2.5 cursor-pointer">
+              <input type="checkbox" ${state.notifySurvey ? 'checked' : ''} data-check="notifySurvey" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-700" />
+              <div class="text-xs">
+                <div class="font-medium text-slate-800">Survey &amp; waitlist response alerts</div>
+                <div class="text-[11px] text-slate-500">Email me when someone completes a hosted Module C customer survey.</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-2.5 cursor-pointer">
+              <input type="checkbox" ${state.notifyGrants ? 'checked' : ''} data-check="notifyGrants" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-700" />
+              <div class="text-xs">
+                <div class="font-medium text-slate-800">Grant deadline reminders</div>
+                <div class="text-[11px] text-slate-500">Alert me 14 days before relevant grant or tax-relief submission cutoffs.</div>
+              </div>
+            </label>
+          </div>
+
+          <div class="flex items-center justify-between border-t border-line pt-4">
+            <span class="text-[11px] text-slate-400">Member since Jan 2026 · Active just now</span>
+            <button type="button" data-action="save-profile" class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 transition">
+              Save changes
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function billingBlockHtml() {
+      const pct = Math.round((state.aiUsed / state.aiMax) * 100);
+      return `
+        <div class="space-y-5">
+          <!-- 4 Tabular Metrics -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="rounded-xl border border-line bg-surface p-3">
+              <div class="text-[10px] font-medium text-slate-500">Current pass</div>
+              <div class="mt-1 text-xs font-semibold text-slate-900 leading-snug">${state.tierName}</div>
+            </div>
+            <div class="rounded-xl border border-line bg-surface p-3">
+              <div class="text-[10px] font-medium text-slate-500">Startup plans</div>
+              <div class="num mt-1 text-base font-semibold text-slate-900">${state.plansUsed} / ${state.plansMax}</div>
+            </div>
+            <div class="rounded-xl border border-line bg-surface p-3">
+              <div class="text-[10px] font-medium text-slate-500">Seats / plan</div>
+              <div class="num mt-1 text-base font-semibold text-slate-900">${state.seatsMax} seats</div>
+            </div>
+            <div class="rounded-xl border border-line bg-surface p-3">
+              <div class="text-[10px] font-medium text-slate-500">Pass window</div>
+              <div class="num mt-1 text-xs font-semibold text-emerald-700">${state.expires}</div>
+            </div>
+          </div>
+
+          <!-- AI Allowance Meter -->
+          <div class="rounded-xl border border-line bg-white p-4">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-900">Monthly AI assistant allowance</span>
+              <span class="num font-medium text-slate-700">${state.aiUsed} / ${state.aiMax} calls (${pct}%)</span>
+            </div>
+            <div class="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-surface">
+              <div class="h-full rounded-full bg-emerald-700" style="width:${pct}%"></div>
+            </div>
+            <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+              <span>Resets on the 1st of every month.</span>
+              <a href="#redeem" onclick="event.preventDefault();" class="font-semibold text-emerald-700 hover:underline">Have a voucher or cohort code? Redeem →</a>
+            </div>
+          </div>
+
+          <!-- Stripe Portal & Subscription Actions -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-line bg-surface p-4 text-xs">
+            <div>
+              <div class="font-semibold text-slate-900">Invoices, VAT receipts &amp; payment method</div>
+              <div class="mt-0.5 text-[11px] text-slate-500">Download official receipts or update billing cards securely via Stripe.</div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" class="rounded-xl bg-slate-900 px-3.5 py-2 font-semibold text-white hover:bg-emerald-800">
+                Billing portal ↗
+              </button>
+              <button type="button" class="rounded-xl border border-line bg-white px-3 py-2 font-medium text-slate-600 hover:bg-slate-50">
+                Cancel auto-renew
+              </button>
+            </div>
+          </div>
+
+          <!-- Vault Guarantee -->
+          <div class="rounded-xl border border-emerald-200/80 bg-emerald-50/40 p-3.5 text-xs text-slate-700 leading-relaxed">
+            <strong class="font-semibold text-slate-900">Read-Only Vault Guarantee:</strong> Even if a pass expires, your plans, financials, and customer surveys are never locked away — you can view and export your work anytime.
+          </div>
+        </div>
+      `;
+    }
+
+    function securityBlockHtml() {
+      return `
+        <div class="space-y-4">
+          <div class="rounded-xl border border-line bg-surface p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div>
+              <div class="font-semibold text-slate-800">Active session security</div>
+              <div class="text-[11px] text-slate-500">Signed HttpOnly session · Last active 2 mins ago</div>
+            </div>
+            <span class="num rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800">Encrypted</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1.5">Current password</label>
+              <input type="password" placeholder="••••••••" class="w-full rounded-xl border border-line bg-white px-3.5 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1.5">New password</label>
+              <input type="password" placeholder="Min. 8 chars" class="w-full rounded-xl border border-line bg-white px-3.5 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1.5">Confirm new</label>
+              <input type="password" placeholder="Repeat password" class="w-full rounded-xl border border-line bg-white px-3.5 py-2 text-sm" />
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-1">
+            <button type="button" class="rounded-xl border border-line bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-surface">
+              Update password
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function dataDangerBlockHtml({ collapsibleDanger = false } = {}) {
+      return `
+        <div class="space-y-5">
+          <!-- GDPR JSON Export -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-line bg-surface p-4 text-xs">
+            <div>
+              <div class="font-semibold text-slate-900">Complete startup data archive (.json)</div>
+              <div class="mt-0.5 text-[11px] text-slate-500 leading-relaxed max-w-lg">
+                Download all 12 modules, Master Document chapters, customer survey responses, and financial assumptions in machine-readable JSON (GDPR Art. 20).
+              </div>
+            </div>
+            <button type="button" class="shrink-0 rounded-xl bg-emerald-700 px-4 py-2.5 font-semibold text-white hover:bg-emerald-800">
+              Download .json ↓
+            </button>
+          </div>
+
+          <!-- Account Deletion -->
+          <div class="rounded-xl border ${collapsibleDanger && !state.opt3ShowDanger ? 'border-line bg-white' : 'border-rose-200 bg-rose-50/40'} p-4 text-xs">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <div class="font-semibold text-rose-950">Schedule account deletion (30-day grace window)</div>
+                <div class="mt-0.5 text-[11px] text-slate-600">Deactivates your workspace and takes live survey links offline. Sign back in within 30 days to cancel.</div>
+              </div>
+              ${collapsibleDanger ? `
+                <button type="button" data-action="toggle-danger" class="shrink-0 rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-rose-800 hover:bg-rose-50">
+                  ${state.opt3ShowDanger ? 'Close' : 'Manage'}
+                </button>
+              ` : ''}
+            </div>
+
+            ${(!collapsibleDanger || state.opt3ShowDanger) ? `
+              <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-rose-200/70 pt-4">
+                <div>
+                  <label class="block text-[11px] font-semibold text-rose-950 mb-1">Type DELETE MY ACCOUNT</label>
+                  <input type="text" placeholder="DELETE MY ACCOUNT" class="w-full rounded-xl border border-rose-200 bg-white px-3 py-2 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-rose-950 mb-1">Confirm password</label>
+                  <input type="password" placeholder="••••••••" class="w-full rounded-xl border border-rose-200 bg-white px-3 py-2 text-xs" />
+                </div>
+                <div class="sm:col-span-2 flex justify-end">
+                  <button type="button" class="rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700">
+                    Schedule account deletion
+                  </button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // OPTION 1: Left Settings Rail + Focused Right Sheet (Linear / Notion)
+    // =========================================================================
+    function renderOption1() {
+      const navItems = [
+        { id: 'profile', label: 'Profile & Defaults', sub: 'Name, region, role & alerts' },
+        { id: 'billing', label: 'Plan, AI & Billing', sub: 'Pass limits, AI quota & Stripe' },
+        { id: 'security', label: 'Password & Security', sub: 'Credentials & login activity' },
+        { id: 'data', label: 'Data & Account Deletion', sub: 'GDPR JSON archive & close' },
+      ];
+      const activeMeta = navItems.find((n) => n.id === state.subSection) || navItems[0];
+
+      return `
+        <div class="flex flex-1 flex-col bg-surface">
+          ${topStandaloneHeaderHtml()}
+
+          <div class="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-8 grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+            <!-- Left 220px Settings Rail -->
+            <aside class="md:col-span-4 lg:col-span-3 space-y-3">
+              <div class="rounded-2xl border border-line bg-white p-3.5">
+                <div class="flex items-center gap-2.5">
+                  <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-xs font-semibold text-white">TW</div>
+                  <div class="min-w-0">
+                    <div class="truncate text-xs font-semibold text-slate-900">${state.name}</div>
+                    <div class="truncate text-[11px] text-emerald-700 font-medium">${state.tierName}</div>
+                  </div>
+                </div>
+              </div>
+
+              <nav class="rounded-2xl border border-line bg-white p-1.5 space-y-0.5">
+                ${navItems.map((item) => {
+                  const active = state.subSection === item.id;
+                  return `
+                    <button type="button" data-sub="${item.id}"
+                      class="w-full rounded-xl px-3 py-2.5 text-left transition ${active ? 'bg-surface text-slate-900 font-semibold' : 'text-slate-600 hover:bg-surface/60 hover:text-slate-900'}">
+                      <div class="text-xs">${item.label}</div>
+                      <div class="text-[10px] text-slate-400 font-normal mt-0.5">${item.sub}</div>
+                    </button>
+                  `;
+                }).join('')}
+              </nav>
+            </aside>
+
+            <!-- Focused Single-Topic Right Sheet -->
+            <section class="md:col-span-8 lg:col-span-9 rounded-2xl border border-line bg-white p-6 sm:p-7 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+              <div class="border-b border-line pb-4 mb-5">
+                <h2 class="text-base font-semibold text-slate-900">${activeMeta.label}</h2>
+                <p class="text-xs text-slate-500 mt-0.5">${activeMeta.sub}</p>
+              </div>
+              ${state.subSection === 'profile' ? profileBlockHtml() : ''}
+              ${state.subSection === 'billing' ? billingBlockHtml() : ''}
+              ${state.subSection === 'security' ? securityBlockHtml() : ''}
+              ${state.subSection === 'data' ? dataDangerBlockHtml() : ''}
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // OPTION 2: Segmented Focus Sheet (Matches Login #4 & Redeem #1)
+    // =========================================================================
+    function renderOption2() {
+      const tabs = [
+        { id: 'profile', label: 'Profile & Security' },
+        { id: 'billing', label: 'Plan, AI & Billing' },
+        { id: 'data', label: 'Data & Privacy' },
+      ];
+      const effTab = state.subSection === 'security' ? 'profile' : state.subSection;
+
+      return `
+        <div class="flex flex-1 flex-col justify-between bg-surface">
+          ${topStandaloneHeaderHtml()}
+
+          <div class="mx-auto w-full max-w-3xl px-4 py-7">
+            <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Founder Account</div>
+                <h1 class="doc mt-0.5 text-2xl font-medium text-slate-900">${state.name}</h1>
+              </div>
+              <button type="button" class="rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
+                Export all plans (.json) ↓
+              </button>
+            </div>
+
+            <div class="rounded-2xl border border-line bg-white p-6 sm:p-7 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+              <!-- Segmented Pill Switcher -->
+              <div class="mb-6 grid grid-cols-3 rounded-xl border border-line bg-surface p-1">
+                ${tabs.map((t) => `
+                  <button type="button" data-sub="${t.id}"
+                    class="rounded-lg py-2 text-xs font-semibold transition ${effTab === t.id ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'}">
+                    ${t.label}
+                  </button>
+                `).join('')}
+              </div>
+
+              ${effTab === 'profile' ? `
+                <div class="space-y-7">
+                  ${profileBlockHtml()}
+                  <div class="border-t border-line pt-6">
+                    <h3 class="text-sm font-semibold text-slate-900 mb-3">Update password</h3>
+                    ${securityBlockHtml()}
+                  </div>
+                </div>
+              ` : ''}
+              ${effTab === 'billing' ? billingBlockHtml() : ''}
+              ${effTab === 'data' ? dataDangerBlockHtml() : ''}
+            </div>
+          </div>
+          <div></div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // OPTION 3: Single-Page Stripe Ledger (Zero Tabs, Left Labels + Right Cards)
+    // =========================================================================
+    function renderOption3() {
+      return `
+        <div class="flex flex-1 flex-col bg-surface">
+          ${topStandaloneHeaderHtml()}
+
+          <div class="mx-auto w-full max-w-5xl px-4 py-8 sm:px-8 space-y-7 divide-y divide-line">
+            <!-- Row 1: Plan & Billing -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <div class="lg:col-span-4">
+                <div class="num text-[11px] font-semibold text-emerald-700">01 · ENTITLEMENT</div>
+                <h2 class="mt-1 text-sm font-semibold text-slate-900">Plan, AI Quota &amp; Billing</h2>
+                <p class="mt-1 text-xs text-slate-500 leading-relaxed">View active plan limits, monthly AI usage, invoices, or redeem voucher codes.</p>
+              </div>
+              <div class="lg:col-span-8 rounded-2xl border border-line bg-white p-6">
+                ${billingBlockHtml()}
+              </div>
+            </div>
+
+            <!-- Row 2: Profile -->
+            <div class="pt-7 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <div class="lg:col-span-4">
+                <div class="num text-[11px] font-semibold text-emerald-700">02 · PROFILE</div>
+                <h2 class="mt-1 text-sm font-semibold text-slate-900">Founder Profile &amp; Jurisdiction</h2>
+                <p class="mt-1 text-xs text-slate-500 leading-relaxed">Controls default currency, local grant matching, and email alerts.</p>
+              </div>
+              <div class="lg:col-span-8 rounded-2xl border border-line bg-white p-6">
+                ${profileBlockHtml()}
+              </div>
+            </div>
+
+            <!-- Row 3: Security -->
+            <div class="pt-7 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <div class="lg:col-span-4">
+                <div class="num text-[11px] font-semibold text-emerald-700">03 · SECURITY</div>
+                <h2 class="mt-1 text-sm font-semibold text-slate-900">Password &amp; Session</h2>
+                <p class="mt-1 text-xs text-slate-500 leading-relaxed">Rotate your account password and verify active login status.</p>
+              </div>
+              <div class="lg:col-span-8 rounded-2xl border border-line bg-white p-6">
+                ${securityBlockHtml()}
+              </div>
+            </div>
+
+            <!-- Row 4: Data & Safe Disclosure Deletion -->
+            <div class="pt-7 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <div class="lg:col-span-4">
+                <div class="num text-[11px] font-semibold text-slate-400">04 · PORTABILITY</div>
+                <h2 class="mt-1 text-sm font-semibold text-slate-900">Data Export &amp; Account Closure</h2>
+                <p class="mt-1 text-xs text-slate-500 leading-relaxed">Download a complete GDPR JSON archive or schedule account deactivation.</p>
+              </div>
+              <div class="lg:col-span-8 rounded-2xl border border-line bg-white p-6">
+                ${dataDangerBlockHtml({ collapsibleDanger: true })}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // OPTION 4: Sticky Founder Pass Card Left + Settings Tabs Right
+    // =========================================================================
+    function renderOption4() {
+      const pct = Math.round((state.aiUsed / state.aiMax) * 100);
+      const rightTab = state.subSection === 'billing' ? 'profile' : state.subSection;
+      return `
+        <div class="flex flex-1 flex-col bg-surface">
+          ${topStandaloneHeaderHtml()}
+
+          <div class="mx-auto w-full max-w-5xl px-4 py-8 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Left Sticky Pass & Usage Card -->
+            <aside class="lg:col-span-4 space-y-3">
+              <div class="rounded-2xl border border-line bg-white p-5 shadow-xs">
+                <div class="flex items-center gap-3 border-b border-line pb-4">
+                  <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-xs font-bold text-white">TW</div>
+                  <div class="min-w-0">
+                    <div class="truncate text-sm font-semibold text-slate-900">${state.name}</div>
+                    <div class="truncate text-xs text-slate-500">${state.email}</div>
+                  </div>
+                </div>
+
+                <div class="mt-4">
+                  <div class="text-[10px] font-semibold uppercase tracking-wider text-emerald-700">Active Pass</div>
+                  <div class="mt-0.5 text-sm font-semibold text-slate-900">${state.tierName}</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">Valid through ${state.expires}</div>
+                </div>
+
+                <div class="mt-4 grid grid-cols-2 gap-2 text-xs">
+                  <div class="rounded-xl bg-surface p-2.5 border border-line">
+                    <div class="text-[10px] text-slate-500">Plans</div>
+                    <div class="num mt-0.5 font-semibold text-slate-900">${state.plansUsed} / ${state.plansMax}</div>
+                  </div>
+                  <div class="rounded-xl bg-surface p-2.5 border border-line">
+                    <div class="text-[10px] text-slate-500">Seats / plan</div>
+                    <div class="num mt-0.5 font-semibold text-slate-900">${state.seatsMax}</div>
+                  </div>
+                </div>
+
+                <div class="mt-4 rounded-xl bg-surface p-3 border border-line text-xs">
+                  <div class="flex justify-between">
+                    <span class="text-slate-600 font-medium">AI allowance</span>
+                    <span class="num font-semibold text-slate-900">${state.aiUsed}/${state.aiMax}</span>
+                  </div>
+                  <div class="mt-2 h-1.5 w-full rounded-full bg-slate-200 overflow-hidden">
+                    <div class="h-full bg-emerald-700" style="width:${pct}%"></div>
+                  </div>
+                </div>
+
+                <div class="mt-4 space-y-2 pt-2 border-t border-line text-xs">
+                  <button type="button" class="w-full rounded-xl bg-slate-900 py-2 font-semibold text-white hover:bg-emerald-800">
+                    Manage billing &amp; invoices ↗
+                  </button>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button type="button" class="rounded-xl border border-line bg-white py-2 font-medium text-slate-700 hover:bg-surface">
+                      Redeem code
+                    </button>
+                    <button type="button" class="rounded-xl border border-line bg-white py-2 font-medium text-slate-700 hover:bg-surface">
+                      Export .json
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </aside>
+
+            <!-- Right Settings Card -->
+            <section class="lg:col-span-8 rounded-2xl border border-line bg-white p-6 shadow-xs">
+              <div class="mb-5 flex gap-1.5 border-b border-line pb-3">
+                ${[
+                  { id: 'profile', label: 'Profile & Alerts' },
+                  { id: 'security', label: 'Password & Security' },
+                  { id: 'data', label: 'Data & Account Closure' },
+                ].map((t) => `
+                  <button type="button" data-sub="${t.id}"
+                    class="rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${rightTab === t.id ? 'bg-slate-900 text-white' : 'text-slate-500 hover:bg-surface hover:text-slate-900'}">
+                    ${t.label}
+                  </button>
+                `).join('')}
+              </div>
+
+              ${rightTab === 'profile' ? profileBlockHtml() : ''}
+              ${rightTab === 'security' ? securityBlockHtml() : ''}
+              ${rightTab === 'data' ? dataDangerBlockHtml() : ''}
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // OPTION 5: Embedded Inside the 82px Focus Canvas Workspace Shell
+    // =========================================================================
+    function renderOption5() {
+      const railItems = ['Home', 'Idea', 'Market', 'Surveys', 'Product', 'Pricing', 'Plan'];
+      return `
+        <div class="flex flex-1 min-h-[740px] bg-surface">
+          <!-- Simulated 82px Focus Canvas Left Rail -->
+          <aside class="hidden sm:flex w-[82px] shrink-0 flex-col items-center justify-between border-r border-line bg-white py-4">
+            <div class="flex flex-col items-center gap-3 w-full px-2">
+              <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-emerald-400 font-bold text-xs">▲</div>
+              <div class="w-full border-t border-line pt-2 flex flex-col gap-1">
+                ${railItems.map((r) => `
+                  <div class="rounded-xl py-2 text-center text-[10px] font-medium text-slate-500 hover:bg-surface cursor-pointer">${r}</div>
+                `).join('')}
+              </div>
+            </div>
+            <div class="w-full px-2">
+              <div class="rounded-xl bg-emerald-50 border border-emerald-200 py-2 text-center text-[10px] font-semibold text-emerald-800">
+                Account
+              </div>
+            </div>
+          </aside>
+
+          <!-- Workspace Main Column -->
+          <div class="flex flex-1 flex-col min-w-0">
+            <!-- Slim Workspace Topbar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-white px-6 py-3">
+              <div class="flex items-center gap-2 text-xs">
+                <span class="font-semibold text-slate-900">Account &amp; Billing</span>
+                <span class="text-slate-300">·</span>
+                <span class="text-slate-500">${state.email}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${[
+                  { id: 'profile', label: 'Profile' },
+                  { id: 'billing', label: 'Plan & Billing' },
+                  { id: 'security', label: 'Security' },
+                  { id: 'data', label: 'Data & Privacy' },
+                ].map((t) => `
+                  <button type="button" data-sub="${t.id}"
+                    class="rounded-lg px-3 py-1.5 text-xs font-medium transition ${state.subSection === t.id ? 'bg-slate-900 text-white font-semibold' : 'text-slate-600 hover:bg-surface'}">
+                    ${t.label}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="mx-auto w-full max-w-3xl p-6 sm:p-8">
+              <div class="rounded-2xl border border-line bg-white p-6 sm:p-7 shadow-xs">
+                ${state.subSection === 'profile' ? profileBlockHtml() : ''}
+                ${state.subSection === 'billing' ? billingBlockHtml() : ''}
+                ${state.subSection === 'security' ? securityBlockHtml() : ''}
+                ${state.subSection === 'data' ? dataDangerBlockHtml() : ''}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const root = document.getElementById('canvas-root');
+      document.getElementById('opt-title').textContent = meta[state.activeOpt].title;
+      document.getElementById('opt-desc').textContent = '— ' + meta[state.activeOpt].desc;
+
+      document.querySelectorAll('.opt-tab').forEach((btn) => {
+        const isAct = Number(btn.dataset.opt) === state.activeOpt;
+        btn.className = 'opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition ' +
+          (isAct ? 'bg-slate-900 text-white' : 'bg-surface text-slate-600 hover:text-slate-900');
+      });
+
+      if (state.activeOpt === 1) root.innerHTML = renderOption1();
+      else if (state.activeOpt === 2) root.innerHTML = renderOption2();
+      else if (state.activeOpt === 3) root.innerHTML = renderOption3();
+      else if (state.activeOpt === 4) root.innerHTML = renderOption4();
+      else root.innerHTML = renderOption5();
+    }
+
+    document.getElementById('option-tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.opt-tab');
+      if (!btn) return;
+      state.activeOpt = Number(btn.dataset.opt);
+      state.savedToast = false;
+      render();
+    });
+
+    document.getElementById('canvas-root').addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      if (b.dataset.sub) {
+        state.subSection = b.dataset.sub;
+        state.savedToast = false;
+        render();
+      } else if (b.dataset.setHat) {
+        state.hat = b.dataset.setHat;
+        render();
+      } else if (b.dataset.action === 'save-profile') {
+        state.savedToast = true;
+        render();
+      } else if (b.dataset.action === 'toggle-danger') {
+        state.opt3ShowDanger = !state.opt3ShowDanger;
+        render();
+      }
+    });
+
+    document.getElementById('canvas-root').addEventListener('change', (e) => {
+      if (e.target.dataset.select) {
+        state[e.target.dataset.select] = e.target.value;
+        render();
+      } else if (e.target.dataset.check) {
+        state[e.target.dataset.check] = e.target.checked;
+      }
+    });
+
+    document.getElementById('canvas-root').addEventListener('input', (e) => {
+      if (e.target.dataset.input) {
+        state[e.target.dataset.input] = e.target.value;
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

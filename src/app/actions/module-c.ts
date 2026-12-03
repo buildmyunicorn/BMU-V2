@@ -890,7 +890,9 @@ export async function submitPublicSurveyResponseAction(input: {
           ).slice(0, 100),
         },
         respondentEmail: sanitizedEmail || null,
-        joinedWaitlist: Boolean(input.response.joinedWaitlist),
+        joinedWaitlist:
+          Boolean(input.response.joinedWaitlist) ||
+          Boolean(sanitizedEmail && sanitizedEmail.includes('@')),
       })
       .returning();
 
@@ -934,7 +936,9 @@ export async function submitPublicSurveyResponseAction(input: {
       answers: sanitizedAnswers,
       respondentNameOrRole: sanitizedNameOrRole,
       respondentEmail: sanitizedEmail,
-      joinedWaitlist: Boolean(input.response.joinedWaitlist),
+      joinedWaitlist:
+        Boolean(input.response.joinedWaitlist) ||
+        Boolean(sanitizedEmail && sanitizedEmail.includes('@')),
       isSimulated: false,
       clientResponseId: String(
         input.response.clientResponseId || input.response.id || ''

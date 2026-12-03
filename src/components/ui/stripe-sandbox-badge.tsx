@@ -65,7 +65,7 @@ export function StripeSandboxBadge({
 
   return (
     <div
-      className={`border-b border-amber-300/80 bg-amber-50 px-4 py-2 text-center text-xs text-amber-950 sm:px-6 ${className}`}
+      className={`no-print border-b border-amber-300/80 bg-amber-50 px-4 py-2 text-center text-xs text-amber-950 print:hidden sm:px-6 ${className}`}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-center gap-2">
         <TestTube2 className="h-4 w-4 shrink-0 text-amber-600 animate-pulse" />

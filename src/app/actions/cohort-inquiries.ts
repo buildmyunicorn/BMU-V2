@@ -3,7 +3,11 @@
 import { db } from '@/db';
 import { cohortInquiries, emailLogs } from '@/db/schema';
 import { sql, desc, eq } from 'drizzle-orm';
-import { checkRateLimit, getAdminSessionCookie } from '@/lib/auth/server-auth';
+import {
+  checkRateLimit,
+  getTrustedClientIp,
+  requireVerifiedSuperAdminSession,
+} from '@/lib/auth/server-auth';
 import { resend, EMAIL_DEFAULTS } from '@/lib/email/resend';
 
 export interface SubmitCohortInquiryInput {
@@ -90,11 +94,11 @@ export async function submitCohortInquiryAction(
     return { ok: false, error: 'Please select your estimated cohort or batch size.' };
   }
 
-  // Rate limiting: max 5 submissions per 10 minutes per IP/email
-  const rateLimitKey = `cohort_inquiry:${cleanEmail}`;
-  const rateLimit = checkRateLimit(rateLimitKey, 5, 10 * 60 * 1000);
-  const globalLimit = checkRateLimit('cohort_inquiry:global', 25, 10 * 60 * 1000);
-  if (!rateLimit.allowed || !globalLimit.allowed) {
+  // Rate limiting: max 5 submissions per 10 minutes per email and per IP
+  const clientIp = await getTrustedClientIp();
+  const rateLimit = checkRateLimit(`cohort_inquiry:${cleanEmail}`, 5, 10 * 60 * 1000);
+  const ipLimit = checkRateLimit(`cohort_inquiry:ip:${clientIp}`, 5, 10 * 60 * 1000);
+  if (!rateLimit.allowed || !ipLimit.allowed) {
     return {
       ok: false,
       error: 'You have submitted several inquiries recently. Please wait a few minutes before submitting again.',
@@ -338,7 +342,7 @@ export async function listCohortInquiriesAdminAction(): Promise<{
   error?: string;
 }> {
   try {
-    const session = await getAdminSessionCookie();
+    const session = await requireVerifiedSuperAdminSession();
     if (!session || session.role !== 'SUPER_ADMIN') {
       return { ok: false, inquiries: [], error: 'Unauthorized: Super Admin access required.' };
     }
@@ -383,7 +387,7 @@ export async function updateCohortInquiryStatusAdminAction(params: {
   notes?: string;
 }): Promise<{ ok: boolean; error?: string }> {
   try {
-    const session = await getAdminSessionCookie();
+    const session = await requireVerifiedSuperAdminSession();
     if (!session || session.role !== 'SUPER_ADMIN') {
       return { ok: false, error: 'Unauthorized: Super Admin access required.' };
     }

@@ -51,8 +51,8 @@ export default async function CohortPortalPage({ params }: CohortPortalPageProps
               </p>
             </div>
             <div className="pt-2 flex flex-col gap-2.5">
-              <Link href={`/login?returnUrl=/cohort-portal/${encodeURIComponent(cohortId)}`}>
-                <Button className="w-full bg-emerald-700 hover:bg-emerald-500 text-xs font-semibold text-white h-9 shadow-sm">
+              <Link href={`/accelerator/${encodeURIComponent(cohortId)}`}>
+                <Button className="w-full bg-emerald-700 hover:bg-emerald-600 text-xs font-semibold text-white h-9 shadow-sm">
                   Sign In with Director Account
                 </Button>
               </Link>

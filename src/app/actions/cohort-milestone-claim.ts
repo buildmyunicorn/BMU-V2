@@ -1,6 +1,6 @@
 'use server';
 
-import { eq, sql } from 'drizzle-orm';
+import { eq, inArray, sql } from 'drizzle-orm';
 import {
   db,
   ensureDatabaseSchemaSynced,
@@ -8,6 +8,8 @@ import {
   users,
   startupPlans,
   planModulesData,
+  validationSurveys,
+  surveyResponses,
   emailLogs,
   type CohortMilestoneConfig,
 } from '@/db';
@@ -752,6 +754,68 @@ export async function claimCohortMilestoneRewardAction(input: {
       );
     }
 
+    // Recompute verified startup title and Module C customer proof metrics from PostgreSQL
+    // so client-supplied counts cannot spoof partner milestone verification emails.
+    const [verifiedPlanRow] = await db
+      .select({
+        title: startupPlans.title,
+        oneLinerSummary: startupPlans.oneLinerSummary,
+        industryCategory: startupPlans.industryCategory,
+        hqCountryCode: startupPlans.hqCountryCode,
+      })
+      .from(startupPlans)
+      .where(eq(startupPlans.id, input.planId))
+      .limit(1);
+
+    const planSurveyRows = await db
+      .select({ id: validationSurveys.id })
+      .from(validationSurveys)
+      .where(eq(validationSurveys.planId, input.planId));
+    const surveyIds = planSurveyRows.map((s) => s.id);
+
+    let verifiedRealRespondents = 0;
+    let verifiedWaitlistLeads = 0;
+    if (surveyIds.length > 0) {
+      const respRows = await db
+        .select({
+          answersJsonb: surveyResponses.answersJsonb,
+          joinedWaitlist: surveyResponses.joinedWaitlist,
+          respondentEmail: surveyResponses.respondentEmail,
+        })
+        .from(surveyResponses)
+        .where(inArray(surveyResponses.surveyId, surveyIds));
+
+      for (const r of respRows) {
+        const isSim = Boolean(
+          (r.answersJsonb as { isSimulated?: boolean } | null)?.isSimulated
+        );
+        if (!isSim) {
+          verifiedRealRespondents += 1;
+          if (r.joinedWaitlist && r.respondentEmail?.trim()) {
+            verifiedWaitlistLeads += 1;
+          }
+        }
+      }
+    }
+
+    const verifiedExecutiveSummary: CohortMilestoneExecutiveSummary = {
+      ...input.clientProgressSnapshot.executiveSummary,
+      startupTitle:
+        verifiedPlanRow?.title ||
+        input.clientProgressSnapshot.executiveSummary.startupTitle,
+      oneLiner:
+        verifiedPlanRow?.oneLinerSummary ||
+        input.clientProgressSnapshot.executiveSummary.oneLiner,
+      industryCategory:
+        verifiedPlanRow?.industryCategory ||
+        input.clientProgressSnapshot.executiveSummary.industryCategory,
+      hqCountryCode:
+        verifiedPlanRow?.hqCountryCode ||
+        input.clientProgressSnapshot.executiveSummary.hqCountryCode,
+      surveyRespondentsCount: verifiedRealRespondents,
+      waitlistLeadsCount: verifiedWaitlistLeads,
+    };
+
     const now = new Date();
     const dossier: CohortMilestoneClaimDossier = {
       claimedAtIso: now.toISOString(),
@@ -770,7 +834,7 @@ export async function claimCohortMilestoneRewardAction(input: {
       requiredModules: requiredMods,
       completedRequiredModules,
       moduleProgressMap: mergedModuleProgress,
-      executiveSummary: input.clientProgressSnapshot.executiveSummary,
+      executiveSummary: verifiedExecutiveSummary,
       partnerNotifiedEmails: partnerRecipients,
     };
 
@@ -878,7 +942,10 @@ export async function claimCohortMilestoneRewardAction(input: {
 
     return {
       ok: true,
-      dossier,
+      dossier: {
+        ...dossier,
+        partnerNotifiedEmails: milestoneConfig.partnerNotificationEmails || [],
+      },
       isMockDev,
     };
   } catch (err) {

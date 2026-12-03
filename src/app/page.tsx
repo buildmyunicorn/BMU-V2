@@ -4,10 +4,9 @@ import { LandingPageExperience } from '@/components/marketing/landing-page-exper
 import { LandingSeoJsonLd } from '@/components/marketing/seo-json-ld';
 
 export const metadata: Metadata = {
-  title:
-    'Startup Preflight — 6-Month Program to Get Your Startup Funded & Grant-Ready',
+  title: 'Startup Preflight — Turn a messy idea into a fundable plan',
   description:
-    'Join the self-guided 6-month program to turn your raw startup idea into a stress-tested venture dossier, live customer validation, co-founder alignment heatmap, and 3-year financial model.',
+    'Answer one plain question at a time and watch your business plan, numbers, customer survey proof, and grant pack build themselves.',
   keywords: [
     'startup readiness program',
     'grant readiness program',

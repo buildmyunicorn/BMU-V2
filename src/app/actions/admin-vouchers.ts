@@ -19,7 +19,10 @@ import {
 import {
   requireVerifiedSuperAdminSession,
   checkRateLimit,
+  createCohortStaffInviteToken,
+  ensureDefaultTenantId,
 } from '@/lib/auth/server-auth';
+import { EMAIL_DEFAULTS } from '@/lib/email/resend';
 import {
   calculateAppSumoTierLimits,
   calculatePassLimits,
@@ -438,7 +441,7 @@ export async function createCohortAction(params: {
       const cleanEmail = params.directorEmail.trim().toLowerCase();
       try {
         const [existingUser] = await db
-          .select({ id: users.id })
+          .select({ id: users.id, emailVerified: users.emailVerified })
           .from(users)
           .where(eq(users.email, cleanEmail))
           .limit(1);
@@ -447,7 +450,7 @@ export async function createCohortAction(params: {
           .insert(cohortStaff)
           .values({
             cohortId: created.id,
-            userId: existingUser?.id || null,
+            userId: existingUser?.emailVerified ? existingUser.id : null,
             email: cleanEmail,
             name: params.directorName?.trim() || null,
             role: 'DIRECTOR',
@@ -557,6 +560,7 @@ export async function manageCohortStaffAction(params: {
   ok: boolean;
   error?: string;
   staff?: AdminCohortStaffMember[];
+  inviteUrl?: string;
 }> {
   const isAdmin = await verifyAdminAuth();
   if (!isAdmin) {
@@ -566,6 +570,8 @@ export async function manageCohortStaffAction(params: {
   await ensureDatabaseSchemaSynced();
 
   try {
+    let generatedInviteUrl: string | undefined;
+
     if (params.action === 'REMOVE') {
       if (!params.staffId) {
         return { ok: false, error: 'Staff ID required to remove staff member.' };
@@ -581,18 +587,58 @@ export async function manageCohortStaffAction(params: {
       }
 
       const [existingUser] = await db
-        .select({ id: users.id })
+        .select({ id: users.id, emailVerified: users.emailVerified })
         .from(users)
         .where(eq(users.email, cleanEmail))
         .limit(1);
 
-      await db.insert(cohortStaff).values({
-        cohortId: params.cohortId,
-        userId: existingUser?.id || null,
-        email: cleanEmail,
-        name: params.name?.trim() || null,
-        role: params.role || 'DIRECTOR',
-      });
+      let finalUserId: string | null = existingUser?.emailVerified ? existingUser.id : null;
+      if (!existingUser) {
+        const tenantId = await ensureDefaultTenantId();
+        const [newUser] = await db
+          .insert(users)
+          .values({
+            tenantId,
+            cohortId: params.cohortId,
+            email: cleanEmail,
+            name: params.name?.trim() || 'Cohort Staff',
+            emailVerified: false,
+            role: 'MENTOR',
+            status: 'ACTIVE',
+          })
+          .returning({ id: users.id });
+        finalUserId = newUser.id;
+      }
+
+      const [insertedStaff] = await db
+        .insert(cohortStaff)
+        .values({
+          cohortId: params.cohortId,
+          userId: finalUserId,
+          email: cleanEmail,
+          name: params.name?.trim() || null,
+          role: params.role || 'DIRECTOR',
+        })
+        .returning();
+
+      // Fetch cohort for invite URL
+      const [cohortRecord] = await db
+        .select({ id: cohorts.id, inviteCode: cohorts.inviteCode })
+        .from(cohorts)
+        .where(eq(cohorts.id, params.cohortId))
+        .limit(1);
+
+      if (cohortRecord && insertedStaff) {
+        const inviteToken = createCohortStaffInviteToken({
+          staffId: insertedStaff.id,
+          cohortId: cohortRecord.id,
+          email: cleanEmail,
+          role: (params.role || 'DIRECTOR') as 'DIRECTOR' | 'MENTOR',
+          expiresInDays: 7,
+        });
+        const routeId = cohortRecord.inviteCode || cohortRecord.id;
+        generatedInviteUrl = `${EMAIL_DEFAULTS.appUrl}/accelerator/${encodeURIComponent(routeId)}?token=${inviteToken}`;
+      }
     }
 
     // Return updated staff list
@@ -604,6 +650,7 @@ export async function manageCohortStaffAction(params: {
 
     return {
       ok: true,
+      inviteUrl: generatedInviteUrl,
       staff: updatedStaff.map((s) => ({
         id: s.id,
         email: s.email,
@@ -782,6 +829,9 @@ export async function revokeVoucherAction(params: {
                 maxSeatsPerPlan: limits.maxSeatsPerPlan,
                 monthlyAiCreditsLimit: limits.monthlyAiCreditsLimit,
                 whiteLabelExportEnabled: limits.whiteLabelExportEnabled,
+                ...(limits.stackedCodesCount < 3
+                  ? { customApiKeyEncrypted: null }
+                  : {}),
                 updatedAt: now,
               })
               .where(eq(userEntitlements.id, entitlement.id));
@@ -801,6 +851,7 @@ export async function revokeVoucherAction(params: {
                 maxSeatsPerPlan: freeLimits.maxSeatsPerPlan,
                 monthlyAiCreditsLimit: freeLimits.monthlyAiCreditsLimit,
                 whiteLabelExportEnabled: false,
+                customApiKeyEncrypted: null,
                 isVaultReadonly: true,
                 updatedAt: now,
               })

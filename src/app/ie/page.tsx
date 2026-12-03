@@ -5,9 +5,9 @@ import { LandingSeoJsonLd } from '@/components/marketing/seo-json-ld';
 
 export const metadata: Metadata = {
   title:
-    'Startup Preflight Ireland 🇮🇪 — 6-Month Program for LEO & Enterprise Ireland Grants',
+    'Startup Preflight Ireland — LEO & Enterprise Ireland Business Plans',
   description:
-    'Join the 6-month program to unlock €2,500 to €80,000+ in Irish startup grants. Build your LEO Feasibility, LEO Priming, Digital Voucher, New Frontiers & SURE-ready application and 36-month cashflow without spreadsheets.',
+    'Plain questions in; a business plan, 36-month cashflow, and LEO Feasibility, LEO Priming (up to €150,000), Digital Voucher, New Frontiers & SURE-ready pack out.',
   keywords: [
     'LEO Feasibility Grant program',
     'Irish startup grant program',

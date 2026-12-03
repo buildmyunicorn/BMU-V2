@@ -6,7 +6,8 @@ import { useRouter } from 'next/navigation';
 import {
   ShieldCheck,
   Users,
-  Sparkles,
+  Landmark,
+  FileCheck2,
   Crown,
   Search,
   RefreshCw,
@@ -1171,480 +1172,570 @@ export default function AdminDashboardPage() {
 
   if (!adminAuthenticated) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 text-slate-300">
-        <div className="flex items-center gap-2.5 text-sm">
-          <Loader2 className="h-4 w-4 animate-spin text-emerald-500" />
+      <div className="flex min-h-screen items-center justify-center bg-surface font-sans text-slate-700">
+        <div className="flex items-center gap-2.5 text-sm font-medium">
+          <Loader2 className="h-4 w-4 animate-spin text-emerald-700" />
           Verifying Super Admin session...
         </div>
       </div>
     );
   }
 
+  const pendingGrantsCount = grantsList.filter(
+    (g) => g.status === 'PENDING_REVIEW'
+  ).length;
+  const activeGrantsCount = grantsList.filter(
+    (g) => g.status === 'ACTIVE'
+  ).length;
+  const activePartnersCount = partnerOffersList.filter(
+    (o) => o.isActive
+  ).length;
+  const openTicketsCount = supportTicketsList.filter(
+    (t) => t.status === 'OPEN' || t.status === 'IN_PROGRESS'
+  ).length;
+
+  const navGroups: Array<{
+    group: string;
+    items: Array<{
+      id: typeof activeAdminSection;
+      label: string;
+      shortLabel: string;
+      icon: React.ComponentType<{ className?: string }>;
+      badgeText?: string;
+      badgeTone?: 'neutral' | 'emerald' | 'amber';
+    }>;
+  }> = [
+    {
+      group: 'Platform',
+      items: [
+        {
+          id: 'ACCOUNTS_AND_WAITLIST',
+          label: 'Accounts & Waitlist',
+          shortLabel: 'Accounts',
+          icon: Users,
+          badgeText: String(stats.totalAccounts),
+          badgeTone: 'neutral',
+        },
+        {
+          id: 'VOUCHERS_AND_COHORTS',
+          label: 'Vouchers & Cohorts',
+          shortLabel: 'Cohorts',
+          icon: Crown,
+          badgeText: `${voucherStats.totalVouchers}`,
+          badgeTone: 'neutral',
+        },
+        {
+          id: 'GRANTS_CATALOG',
+          label: 'Grants & Funding Hub',
+          shortLabel: 'Grants',
+          icon: Landmark,
+          badgeText:
+            pendingGrantsCount > 0
+              ? `${pendingGrantsCount} review`
+              : `${activeGrantsCount} live`,
+          badgeTone: pendingGrantsCount > 0 ? 'amber' : 'emerald',
+        },
+      ],
+    },
+    {
+      group: 'Revenue & Growth',
+      items: [
+        {
+          id: 'PARTNERS_AND_REFERRALS',
+          label: 'Partners & Referrals',
+          shortLabel: 'Partners',
+          icon: Handshake,
+          badgeText: `${activePartnersCount} active`,
+          badgeTone: 'emerald',
+        },
+        {
+          id: 'SURVEY_BOOST',
+          label: 'Survey Boost & Panels',
+          shortLabel: 'Boost',
+          icon: TrendingUp,
+          badgeText: 'Prolific',
+          badgeTone: 'neutral',
+        },
+      ],
+    },
+    {
+      group: 'Operations',
+      items: [
+        {
+          id: 'SUPPORT_AND_BUGS',
+          label: 'Support & Bug Tracker',
+          shortLabel: 'Bugs',
+          icon: Bug,
+          badgeText: `${openTicketsCount} open`,
+          badgeTone: openTicketsCount > 0 ? 'amber' : 'neutral',
+        },
+        {
+          id: 'SYSTEM_EMAILS',
+          label: 'Emails & Resend',
+          shortLabel: 'Emails',
+          icon: Mail,
+          badgeText: 'Resend',
+          badgeTone: 'neutral',
+        },
+        {
+          id: 'PERSONA_UX_LAB',
+          label: 'Persona & UX Lab',
+          shortLabel: 'UX Lab',
+          icon: FileCheck2,
+          badgeText: 'L1–L4',
+          badgeTone: 'neutral',
+        },
+      ],
+    },
+  ];
+
+  const activeStudioMeta = {
+    ACCOUNTS_AND_WAITLIST: {
+      title: 'Accounts, Entitlements & Waitlist',
+      subtitle:
+        'Manage founder tiers, 1-click Lifetime Full Access, suspensions, GDPR purges, and early-access waitlist leads.',
+    },
+    GRANTS_CATALOG: {
+      title: 'Grants & Funding Hub',
+      subtitle:
+        'Manage IE & UK grant directory entries, match rules, and pending verification updates.',
+    },
+    SURVEY_BOOST: {
+      title: 'Survey Boost & Paid Panels',
+      subtitle:
+        'Fulfill paid respondent panel orders and configure Prolific API integration.',
+    },
+    VOUCHERS_AND_COHORTS: {
+      title: 'Vouchers & Institutional Cohorts',
+      subtitle:
+        'Batch voucher generator, CSV exports, university/LEO cohorts, and safe refund downgrades.',
+    },
+    PARTNERS_AND_REFERRALS: {
+      title: 'Partners & Referrals Studio',
+      subtitle:
+        'Module step <PartnerSlot /> mapper, warm-intro intake builder, affiliate links, and bounty ledger.',
+    },
+    SYSTEM_EMAILS: {
+      title: 'System Emails & Resend Logs',
+      subtitle:
+        'Transactional email templates, test dispatch, and Resend delivery telemetry.',
+    },
+    SUPPORT_AND_BUGS: {
+      title: 'Support & Bug Tracker',
+      subtitle:
+        'QA bug backlog, UX improvements, and founder support escalations with Plan ID context.',
+    },
+    PERSONA_UX_LAB: {
+      title: 'Persona & UX Audit Lab',
+      subtitle:
+        'Synthetic founder personas, L1–L4 literacy lever, multi-viewport checks, and fix prompt generator.',
+    },
+  }[activeAdminSection];
+
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      {/* Top Admin Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-slate-900 text-white shadow-xs">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-3.5">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white shadow-xs">
-              <ShieldCheck className="h-5 w-5" />
+    <div className="flex min-h-screen flex-col bg-surface font-sans text-slate-900 lg:h-screen lg:flex-row lg:overflow-hidden">
+      {/* ========================================================= */}
+      {/* OPTION 1: CALM LEFT-RAIL OPERATIONS SIDEBAR (Desktop)     */}
+      {/* ========================================================= */}
+      <aside className="hidden w-64 shrink-0 flex-col justify-between border-r border-line bg-white p-4 lg:flex">
+        <div className="space-y-5 overflow-y-auto pr-0.5 scroll-thin">
+          {/* Brand + Live DB Badge */}
+          <div className="flex items-center gap-2.5 px-2 pt-1">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white">
+              <ShieldCheck className="h-4 w-4 text-emerald-400" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-base font-bold tracking-tight">
-                  Startup Preflight
-                </span>
-                <Badge className="bg-emerald-500/20 text-slate-300 ring-1 ring-emerald-400/40">
-                  Super Admin
-                </Badge>
+            <div className="min-w-0">
+              <div className="truncate text-xs font-semibold text-slate-900">
+                Super Admin Console
               </div>
-              <p className="text-xs text-slate-400">
-                Signed in as <strong className="text-slate-200">{adminEmail}</strong>
-              </p>
+              {dbConnected ? (
+                <div className="flex items-center gap-1 text-[10.5px] font-medium text-emerald-700">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+                  <span>Cloud SQL Live</span>
+                </div>
+              ) : (
+                <div className="flex items-center gap-1 text-[10.5px] font-medium text-amber-700">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                  <span>Local Sync Mode</span>
+                </div>
+              )}
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            {dbConnected ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-medium text-emerald-300 ring-1 ring-emerald-500/30">
-                <Database className="h-3.5 w-3.5" />
-                Cloud SQL PostgreSQL Live
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-3 py-1 text-xs font-medium text-amber-300 ring-1 ring-amber-500/30">
-                <HardDrive className="h-3.5 w-3.5" />
-                Local Session Sync Mode
-              </span>
-            )}
+          {/* 3 Grouped Admin Studio Menus */}
+          {navGroups.map((grp) => (
+            <div key={grp.group}>
+              <div className="px-2 pb-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
+                {grp.group}
+              </div>
+              <div className="space-y-0.5">
+                {grp.items.map((item) => {
+                  const Icon = item.icon;
+                  const active = activeAdminSection === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActiveAdminSection(item.id)}
+                      className={`flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs transition ${
+                        active
+                          ? 'bg-emerald-50 font-semibold text-emerald-950'
+                          : 'font-medium text-slate-600 hover:bg-surface hover:text-slate-900'
+                      }`}
+                    >
+                      <span className="flex min-w-0 items-center gap-2">
+                        <Icon
+                          className={`h-3.5 w-3.5 shrink-0 ${
+                            active ? 'text-emerald-700' : 'text-slate-400'
+                          }`}
+                        />
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      {item.badgeText ? (
+                        <span
+                          className={`shrink-0 rounded-full px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
+                            active
+                              ? 'bg-emerald-700 font-semibold text-white'
+                              : item.badgeTone === 'amber'
+                                ? 'bg-amber-100 font-semibold text-amber-900'
+                                : item.badgeTone === 'emerald'
+                                  ? 'bg-emerald-50 font-semibold text-emerald-800'
+                                  : 'bg-surface text-slate-600'
+                          }`}
+                        >
+                          {item.badgeText}
+                        </span>
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
 
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={fetchUsers}
-              disabled={isLoading}
-              className="border-slate-700 bg-slate-800 text-xs text-slate-200 hover:bg-slate-700 hover:text-white"
+        {/* Bottom Pinned Telemetry & Account Box */}
+        <div className="space-y-2.5 border-t border-line pt-3 text-[11px]">
+          <div className="rounded-xl border border-line bg-surface/70 p-3">
+            <div className="flex items-center justify-between font-medium text-slate-700">
+              <span>Monthly AI Credits</span>
+              <span className="font-mono font-semibold tabular-nums text-slate-900">
+                {stats.totalAiCreditsUsed}
+              </span>
+            </div>
+            <div className="mt-1 text-[10.5px] text-slate-400">
+              500 calls/day platform circuit breaker active
+            </div>
+          </div>
+
+          <div className="truncate px-1 text-[11px] text-slate-400">
+            Signed in as <strong className="text-slate-700">{adminEmail}</strong>
+          </div>
+
+          <div className="grid grid-cols-2 gap-1.5">
+            <Link
+              href="/workspace"
+              className="inline-flex items-center justify-center gap-1 rounded-lg border border-line bg-white py-1.5 text-[11px] font-medium text-slate-700 hover:bg-surface"
             >
-              <RefreshCw
-                className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`}
-              />
-              Refresh
-            </Button>
-
-            <Link href="/workspace">
-              <Button
-                variant="outline"
-                size="sm"
-                className="border-slate-700 bg-slate-800 text-xs text-slate-200 hover:bg-slate-700 hover:text-white"
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                Founder Workspace
-              </Button>
+              <ArrowLeft className="h-3 w-3" />
+              <span>Workspace</span>
             </Link>
-
-            <Button
-              size="sm"
+            <button
+              type="button"
               onClick={async () => {
                 await logoutSuperAdminAction();
                 router.replace('/admin/login');
               }}
-              className="bg-rose-600 text-xs text-white hover:bg-rose-500"
+              className="inline-flex items-center justify-center gap-1 rounded-lg border border-rose-200 bg-rose-50/70 py-1.5 text-[11px] font-semibold text-rose-800 hover:bg-rose-100"
             >
-              <LogOut className="h-3.5 w-3.5" />
-              Sign Out
-            </Button>
+              <LogOut className="h-3 w-3" />
+              <span>Sign Out</span>
+            </button>
           </div>
+        </div>
+      </aside>
+
+      {/* ========================================================= */}
+      {/* MOBILE / TABLET COMPACT HEADER (< 1024px)                 */}
+      {/* ========================================================= */}
+      <header className="sticky top-0 z-30 border-b border-line bg-white px-4 py-3 lg:hidden">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white">
+              <ShieldCheck className="h-4 w-4 text-emerald-400" />
+            </div>
+            <div className="min-w-0">
+              <div className="truncate text-xs font-semibold text-slate-900">
+                Super Admin
+              </div>
+              <div className="truncate text-[10.5px] text-slate-400">
+                {dbConnected ? '● Cloud SQL Live' : '● Local Sync'} · {adminEmail}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <Link
+              href="/workspace"
+              className="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[11px] font-medium text-slate-700"
+            >
+              Workspace
+            </Link>
+            <button
+              type="button"
+              onClick={async () => {
+                await logoutSuperAdminAction();
+                router.replace('/admin/login');
+              }}
+              className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-[11px] font-semibold text-rose-800"
+            >
+              Sign Out
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-2.5 flex items-center gap-1.5 overflow-x-auto pb-0.5 scroll-thin">
+          {navGroups
+            .flatMap((g) => g.items)
+            .map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveAdminSection(item.id)}
+                className={`shrink-0 rounded-full border px-3 py-1 text-[11px] font-semibold transition ${
+                  activeAdminSection === item.id
+                    ? 'border-slate-900 bg-slate-900 text-white'
+                    : 'border-line bg-surface text-slate-600'
+                }`}
+              >
+                {item.shortLabel}
+              </button>
+            ))}
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl space-y-6 px-6 py-6">
-        {/* Status / Feedback Banner */}
-        {bannerMessage && (
-          <div
-            className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm shadow-2xs ${
-              bannerMessage.type === 'success'
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-950'
-                : 'border-amber-200 bg-amber-50 text-amber-950'
-            }`}
-          >
-            <div className="flex items-center gap-2.5">
-              {bannerMessage.type === 'success' ? (
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-              ) : (
-                <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
-              )}
-              <span>{bannerMessage.text}</span>
+      {/* ========================================================= */}
+      {/* MAIN SCROLLABLE STUDIO WORKSPACE                          */}
+      {/* ========================================================= */}
+      <main className="min-h-0 flex-1 overflow-y-auto px-4 py-6 sm:px-8 scroll-thin">
+        <div className="mx-auto max-w-6xl space-y-6">
+          {/* Active Studio Title Bar */}
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-4">
+            <div>
+              <h1 className="text-xl font-semibold tracking-tight text-slate-900">
+                {activeStudioMeta.title}
+              </h1>
+              <p className="mt-0.5 text-xs text-slate-500">
+                {activeStudioMeta.subtitle}
+              </p>
             </div>
-            <button
-              type="button"
-              onClick={() => setBannerMessage(null)}
-              className="rounded-lg p-1 text-slate-500 hover:bg-black/5"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        )}
 
-        {/* Top-Level Admin Section Navigation Tabs */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-2 shadow-2xs">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setActiveAdminSection('ACCOUNTS_AND_WAITLIST')}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
-                activeAdminSection === 'ACCOUNTS_AND_WAITLIST'
-                  ? 'bg-slate-900 text-white shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-              }`}
-            >
-              <Users className="h-4 w-4" />
-              <span>Accounts, Entitlements &amp; Waitlist</span>
-              <span
-                className={`rounded-full px-2 py-0.5 text-[10px] ${
-                  activeAdminSection === 'ACCOUNTS_AND_WAITLIST'
-                    ? 'bg-white/20 text-white'
-                    : 'bg-slate-200 text-slate-700'
-                }`}
-              >
-                {stats.totalAccounts}
-              </span>
-            </button>
+            <div className="flex items-center gap-2">
+              {dbConnected ? (
+                <span className="hidden items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 sm:inline-flex">
+                  <Database className="h-3 w-3" />
+                  PostgreSQL Live
+                </span>
+              ) : (
+                <span className="hidden items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-900 sm:inline-flex">
+                  <HardDrive className="h-3 w-3" />
+                  Local Sync
+                </span>
+              )}
 
-            <button
-              type="button"
-              onClick={() => setActiveAdminSection('GRANTS_CATALOG')}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
-                activeAdminSection === 'GRANTS_CATALOG'
-                  ? 'bg-emerald-700 text-white shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-              }`}
-            >
-              <Sparkles className="h-4 w-4" />
-              <span>Grants &amp; Funding Hub</span>
-              <span
-                className={`rounded-full px-2 py-0.5 text-[10px] ${
-                  activeAdminSection === 'GRANTS_CATALOG'
-                    ? 'bg-white/20 text-white'
-                    : grantsList.filter((g) => g.status === 'PENDING_REVIEW').length > 0
-                    ? 'bg-amber-100 text-amber-800'
-                    : 'bg-emerald-100 text-emerald-800'
-                }`}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={fetchUsers}
+                disabled={isLoading}
+                className="h-8 border-line bg-white text-xs text-slate-700 hover:bg-surface"
               >
-                {grantsList.filter((g) => g.status === 'PENDING_REVIEW').length > 0
-                  ? `${grantsList.filter((g) => g.status === 'PENDING_REVIEW').length} Review`
-                  : `${grantsList.filter((g) => g.status === 'ACTIVE').length} Live`}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveAdminSection('SURVEY_BOOST')}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
-                activeAdminSection === 'SURVEY_BOOST'
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-              }`}
-            >
-              <TrendingUp className="h-4 w-4" />
-              <span>Survey Boost &amp; Panels</span>
-              <span
-                className={`rounded-full px-2 py-0.5 text-[10px] ${
-                  activeAdminSection === 'SURVEY_BOOST'
-                    ? 'bg-white/20 text-white'
-                    : 'bg-emerald-100 text-emerald-800'
-                }`}
-              >
-                Prolific API
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveAdminSection('VOUCHERS_AND_COHORTS')}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
-                activeAdminSection === 'VOUCHERS_AND_COHORTS'
-                  ? 'bg-amber-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-              }`}
-            >
-              <Crown className="h-4 w-4" />
-              <span>Vouchers &amp; Cohorts Studio</span>
-              <span
-                className={`rounded-full px-2 py-0.5 text-[10px] ${
-                  activeAdminSection === 'VOUCHERS_AND_COHORTS'
-                    ? 'bg-white/20 text-white'
-                    : 'bg-amber-100 text-amber-900'
-                }`}
-              >
-                {voucherStats.totalVouchers} codes
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveAdminSection('PARTNERS_AND_REFERRALS')}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
-                activeAdminSection === 'PARTNERS_AND_REFERRALS'
-                  ? 'bg-emerald-700 text-white shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-              }`}
-            >
-              <Handshake className="h-4 w-4" />
-              <span>Partners &amp; Referrals Studio</span>
-              <span
-                className={`rounded-full px-2 py-0.5 text-[10px] ${
-                  activeAdminSection === 'PARTNERS_AND_REFERRALS'
-                    ? 'bg-white/20 text-white'
-                    : 'bg-emerald-100 text-emerald-900'
-                }`}
-              >
-                {partnerOffersList.filter((o) => o.isActive).length} Active
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveAdminSection('SYSTEM_EMAILS')}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
-                activeAdminSection === 'SYSTEM_EMAILS'
-                  ? 'bg-emerald-700 text-white shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-              }`}
-            >
-              <Mail className="h-4 w-4" />
-              <span>Emails &amp; Resend</span>
-              <span
-                className={`rounded-full px-2 py-0.5 text-[10px] ${
-                  activeAdminSection === 'SYSTEM_EMAILS'
-                    ? 'bg-white/20 text-white'
-                    : 'bg-emerald-100 text-emerald-900'
-                }`}
-              >
-                Resend
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveAdminSection('SUPPORT_AND_BUGS')}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
-                activeAdminSection === 'SUPPORT_AND_BUGS'
-                  ? 'bg-emerald-700 text-white shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-              }`}
-            >
-              <Bug className="h-4 w-4" />
-              <span>Support &amp; Bug Tracker</span>
-              <span
-                className={`rounded-full px-2 py-0.5 text-[10px] ${
-                  activeAdminSection === 'SUPPORT_AND_BUGS'
-                    ? 'bg-white/20 text-white'
-                    : 'bg-amber-100 text-amber-800'
-                }`}
-              >
-                {
-                  supportTicketsList.filter(
-                    (t) => t.status === 'OPEN' || t.status === 'IN_PROGRESS'
-                  ).length
-                }{' '}
-                Open
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveAdminSection('PERSONA_UX_LAB')}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
-                activeAdminSection === 'PERSONA_UX_LAB'
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-              }`}
-            >
-              <Sparkles className="h-4 w-4" />
-              <span>Persona &amp; UX Audit Lab</span>
-              <span
-                className={`rounded-full px-2 py-0.5 text-[10px] ${
-                  activeAdminSection === 'PERSONA_UX_LAB'
-                    ? 'bg-white/20 text-white'
-                    : 'bg-emerald-100 text-emerald-800'
-                }`}
-              >
-                L1–L4 • 3 Screens
-              </span>
-            </button>
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`}
+                />
+                Refresh
+              </Button>
+            </div>
           </div>
 
-          <span className="hidden pr-2 text-xs text-slate-400 md:inline">
-            {activeAdminSection === 'SUPPORT_AND_BUGS'
-              ? 'QA Bug Backlog, UX Improvements & Phase 2 Founder Support Hub'
-              : activeAdminSection === 'PERSONA_UX_LAB'
-                ? 'Synthetic Founder Personas, L1–L4 Literacy Lever, Mobile/Tablet/Laptop & Fix Prompt Generator'
-                : activeAdminSection === 'VOUCHERS_AND_COHORTS'
-                  ? 'Batch Generator, CSV Exports, Lifetime & Time-Limited Passes, Safe Refund Downgrades'
-                  : activeAdminSection === 'PARTNERS_AND_REFERRALS'
-                    ? 'Module Step Slot Mapper, Warm Intro Intake Builder, Affiliate Links & Bounty Ledger'
-                    : 'Manage Founder Tiers, Lifetime Access & Early-Access Leads'}
-          </span>
-        </div>
+          {/* Status / Feedback Banner */}
+          {bannerMessage && (
+            <div
+              className={`flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${
+                bannerMessage.type === 'success'
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-950'
+                  : 'border-amber-200 bg-amber-50 text-amber-950'
+              }`}
+            >
+              <div className="flex items-center gap-2.5">
+                {bannerMessage.type === 'success' ? (
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                ) : (
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
+                )}
+                <span>{bannerMessage.text}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setBannerMessage(null)}
+                className="rounded-lg p-1 text-slate-500 hover:bg-black/5"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          )}
 
-        {activeAdminSection === 'GRANTS_CATALOG' ? (
-          <GrantsManagementStudioTab
-            initialGrants={grantsList}
-            onRefresh={fetchUsers}
-            onNotify={(type, text) =>
-              setBannerMessage({
-                type: type === 'error' ? 'warning' : 'success',
-                text,
-              })
-            }
-          />
-        ) : activeAdminSection === 'SURVEY_BOOST' ? (
-          <SurveyBoostStudioTab
-            onNotify={(type, text) =>
-              setBannerMessage({
-                type: type === 'error' ? 'warning' : 'success',
-                text,
-              })
-            }
-          />
-        ) : activeAdminSection === 'VOUCHERS_AND_COHORTS' ? (
-          <VouchersCohortsStudioTab
-            vouchers={vouchersList}
-            cohorts={cohortsList}
-            inquiries={cohortInquiriesList}
-            stats={voucherStats}
-            onRefresh={fetchUsers}
-            onNotify={(type, text) =>
-              setBannerMessage({
-                type: type === 'error' ? 'warning' : 'success',
-                text,
-              })
-            }
-          />
-        ) : activeAdminSection === 'PARTNERS_AND_REFERRALS' ? (
-          <PartnersReferralsStudioTab
-            offers={partnerOffersList}
-            events={partnerReferralEventsList}
-            onUpdateOffers={setPartnerOffersList}
-            onUpdateEvents={setPartnerReferralEventsList}
-            onRefresh={fetchUsers}
-            onNotify={(type, text) => setBannerMessage({ type, text })}
-          />
-        ) : activeAdminSection === 'SYSTEM_EMAILS' ? (
-          <SystemEmailsStudioTab
-            adminEmail={adminEmail}
-            onNotify={(type, text) =>
-              setBannerMessage({
-                type: type === 'error' ? 'warning' : 'success',
-                text,
-              })
-            }
-          />
-        ) : activeAdminSection === 'SUPPORT_AND_BUGS' ? (
-          <SupportBugTrackerTab
-            tickets={supportTicketsList}
-            adminEmail={adminEmail}
-            onCreateTicket={handleCreateSupportTicket}
-            onUpdateTicket={handleUpdateSupportTicket}
-            onDeleteTicket={handleDeleteSupportTicket}
-            onNotify={(type, text) => setBannerMessage({ type, text })}
-          />
-        ) : activeAdminSection === 'PERSONA_UX_LAB' ? (
-          <PersonaUxAuditLabTab
-            onCreateSupportTicket={handleCreateSupportTicket}
-            onNotify={(type, text) => setBannerMessage({ type, text })}
-          />
-        ) : (
-          <>
-            {/* 4 KPI Summary Cards */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Card>
-            <CardContent className="p-5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  Active Founders
-                </span>
-                <Users className="h-4 w-4 text-emerald-700" />
-              </div>
-              <div className="mt-2 flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-slate-900">
-                  {stats.activeCount}
-                </span>
-                <span className="text-xs text-slate-500">
-                  of {stats.totalAccounts} total
-                </span>
-              </div>
-              <p className="mt-1 text-xs text-slate-500">
-                {stats.suspendedCount} suspended • {stats.trashCount} in trash
-              </p>
-            </CardContent>
-          </Card>
+          {activeAdminSection === 'GRANTS_CATALOG' ? (
+            <GrantsManagementStudioTab
+              initialGrants={grantsList}
+              onRefresh={fetchUsers}
+              onNotify={(type, text) =>
+                setBannerMessage({
+                  type: type === 'error' ? 'warning' : 'success',
+                  text,
+                })
+              }
+            />
+          ) : activeAdminSection === 'SURVEY_BOOST' ? (
+            <SurveyBoostStudioTab
+              onNotify={(type, text) =>
+                setBannerMessage({
+                  type: type === 'error' ? 'warning' : 'success',
+                  text,
+                })
+              }
+            />
+          ) : activeAdminSection === 'VOUCHERS_AND_COHORTS' ? (
+            <VouchersCohortsStudioTab
+              vouchers={vouchersList}
+              cohorts={cohortsList}
+              inquiries={cohortInquiriesList}
+              stats={voucherStats}
+              onRefresh={fetchUsers}
+              onNotify={(type, text) =>
+                setBannerMessage({
+                  type: type === 'error' ? 'warning' : 'success',
+                  text,
+                })
+              }
+            />
+          ) : activeAdminSection === 'PARTNERS_AND_REFERRALS' ? (
+            <PartnersReferralsStudioTab
+              offers={partnerOffersList}
+              events={partnerReferralEventsList}
+              onUpdateOffers={setPartnerOffersList}
+              onUpdateEvents={setPartnerReferralEventsList}
+              onRefresh={fetchUsers}
+              onNotify={(type, text) => setBannerMessage({ type, text })}
+            />
+          ) : activeAdminSection === 'SYSTEM_EMAILS' ? (
+            <SystemEmailsStudioTab
+              adminEmail={adminEmail}
+              onNotify={(type, text) =>
+                setBannerMessage({
+                  type: type === 'error' ? 'warning' : 'success',
+                  text,
+                })
+              }
+            />
+          ) : activeAdminSection === 'SUPPORT_AND_BUGS' ? (
+            <SupportBugTrackerTab
+              tickets={supportTicketsList}
+              adminEmail={adminEmail}
+              onCreateTicket={handleCreateSupportTicket}
+              onUpdateTicket={handleUpdateSupportTicket}
+              onDeleteTicket={handleDeleteSupportTicket}
+              onNotify={(type, text) => setBannerMessage({ type, text })}
+            />
+          ) : activeAdminSection === 'PERSONA_UX_LAB' ? (
+            <PersonaUxAuditLabTab
+              onCreateSupportTicket={handleCreateSupportTicket}
+              onNotify={(type, text) => setBannerMessage({ type, text })}
+            />
+          ) : (
+            <>
+              {/* 4 KPI Summary Cards (Focus Canvas Standard) */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="rounded-2xl border border-line bg-white p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-slate-500">
+                      Active founders
+                    </span>
+                    <Users className="h-4 w-4 text-emerald-700" />
+                  </div>
+                  <div className="mt-1.5 flex items-baseline gap-2">
+                    <span className="font-mono text-2xl font-bold tabular-nums text-slate-900">
+                      {stats.activeCount}
+                    </span>
+                    <span className="text-xs text-slate-400">
+                      of {stats.totalAccounts}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[11px] text-slate-400">
+                    {stats.suspendedCount} suspended • {stats.trashCount} in trash
+                  </p>
+                </div>
 
-          <Card className="border-slate-200 bg-gradient-to-br from-emerald-50/60 to-white">
-            <CardContent className="p-5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-emerald-800">
-                  Lifetime Full Access
-                </span>
-                <Crown className="h-4 w-4 text-amber-500" />
-              </div>
-              <div className="mt-2 flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-slate-900">
-                  {stats.lifetimeFullCount}
-                </span>
-                <Badge variant="default" className="text-[10px]">
-                  Everything Unlocked
-                </Badge>
-              </div>
-              <p className="mt-1 text-xs text-slate-600">
-                All Modules A–G, 25 Plans, 5 Seats &amp; White-Label
-              </p>
-            </CardContent>
-          </Card>
+                <div className="rounded-2xl border border-line bg-white p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-slate-500">
+                      Lifetime full access
+                    </span>
+                    <Crown className="h-4 w-4 text-emerald-700" />
+                  </div>
+                  <div className="mt-1.5 flex items-baseline gap-2">
+                    <span className="font-mono text-2xl font-bold tabular-nums text-emerald-800">
+                      {stats.lifetimeFullCount}
+                    </span>
+                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+                      All Unlocked
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[11px] text-slate-400">
+                    Modules A–L, 25 Plans, 5 Seats &amp; White-Label
+                  </p>
+                </div>
 
-          <Card>
-            <CardContent className="p-5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  Free Hook Accounts
-                </span>
-                <Sparkles className="h-4 w-4 text-emerald-600" />
-              </div>
-              <div className="mt-2 flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-slate-900">
-                  {stats.freeHookCount}
-                </span>
-                <span className="text-xs text-slate-500">Module A only</span>
-              </div>
-              <p className="mt-1 text-xs text-slate-500">
-                Upgrade any user to Lifetime in 1 click below
-              </p>
-            </CardContent>
-          </Card>
+                <div className="rounded-2xl border border-line bg-white p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-slate-500">
+                      Free hook accounts
+                    </span>
+                    <FileCheck2 className="h-4 w-4 text-slate-500" />
+                  </div>
+                  <div className="mt-1.5 flex items-baseline gap-2">
+                    <span className="font-mono text-2xl font-bold tabular-nums text-slate-900">
+                      {stats.freeHookCount}
+                    </span>
+                    <span className="text-xs text-slate-400">Module A only</span>
+                  </div>
+                  <p className="mt-1 text-[11px] text-slate-400">
+                    Upgrade any user in 1 click below
+                  </p>
+                </div>
 
-          <Card>
-            <CardContent className="p-5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  Plans &amp; AI Telemetry
-                </span>
-                <Zap className="h-4 w-4 text-amber-500" />
+                <div className="rounded-2xl border border-line bg-white p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-slate-500">
+                      Plans &amp; AI telemetry
+                    </span>
+                    <Zap className="h-4 w-4 text-emerald-700" />
+                  </div>
+                  <div className="mt-1.5 flex items-baseline gap-2">
+                    <span className="font-mono text-2xl font-bold tabular-nums text-slate-900">
+                      {stats.totalPlans}
+                    </span>
+                    <span className="text-xs text-slate-400">Startup plans</span>
+                  </div>
+                  <p className="mt-1 font-mono text-[11px] tabular-nums text-slate-400">
+                    {stats.totalAiCreditsUsed} AI credits used this month
+                  </p>
+                </div>
               </div>
-              <div className="mt-2 flex items-baseline gap-2">
-                <span className="text-2xl font-bold text-slate-900">
-                  {stats.totalPlans}
-                </span>
-                <span className="text-xs text-slate-500">Startup Plans</span>
-              </div>
-              <p className="mt-1 text-xs text-slate-500">
-                {stats.totalAiCreditsUsed} AI credits used this month
-              </p>
-            </CardContent>
-          </Card>
-        </div>
 
         {/* Landing Page Early-Access Waitlist Leads Card */}
         <Card className="border-slate-200">
-          <CardHeader className="border-b border-slate-100 bg-gradient-to-r from-slate-50 via-white to-slate-50 pb-4">
+          <CardHeader className="border-b border-slate-100 bg-surface/60 pb-4">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2">
@@ -1897,7 +1988,7 @@ export default function AdminDashboardPage() {
 
                             {/* Current Account Tier Badge */}
                             {hasLifetimeFull ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-emerald-700 to-teal-800 px-2.5 py-0.5 text-[11px] font-bold text-white shadow-2xs">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-700 px-2.5 py-0.5 text-[11px] font-bold text-white">
                                 <Crown className="h-3 w-3 text-amber-300" />
                                 Lifetime Full Access
                               </span>
@@ -1944,8 +2035,8 @@ export default function AdminDashboardPage() {
                             <span>
                               <strong>Modules:</strong>{' '}
                               {user.entitlement.planType === 'FREE_HOOK'
-                                ? 'Module A Only (Locked B–G)'
-                                : 'All Modules A–G Unlocked'}
+                                ? 'Module A Only (Locked B–L)'
+                                : 'All Modules A–L Unlocked'}
                             </span>
                             <span>
                               <strong>Startup Plans:</strong> {user.plansCount}{' '}
@@ -2016,7 +2107,7 @@ export default function AdminDashboardPage() {
                                   onClick={() =>
                                     handlePresetChange(user, 'LIFETIME_FULL')
                                   }
-                                  className="bg-gradient-to-r from-emerald-700 to-teal-800 text-xs font-bold text-white shadow-xs hover:from-emerald-800 hover:to-teal-900"
+                                  className="bg-emerald-700 text-xs font-bold text-white shadow-xs hover:bg-emerald-800"
                                 >
                                   <Crown className="h-3.5 w-3.5 text-amber-300" />
                                   Grant Lifetime Full Access
@@ -2156,8 +2247,9 @@ export default function AdminDashboardPage() {
             )}
           </CardContent>
         </Card>
-          </>
-        )}
+            </>
+          )}
+        </div>
       </main>
 
       {/* ========================================================= */}

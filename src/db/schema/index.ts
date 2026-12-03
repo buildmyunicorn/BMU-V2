@@ -204,7 +204,11 @@ export const users = pgTable('users', {
       founderStage?: string;
       teamStructure?: string;
       primaryHat?: StartupHat;
+      otherHatText?: string;
       regionOrCounty?: string;
+      defaultCountryCode?: string;
+      notifyOnSurveyResponse?: boolean;
+      notifyOnGrantDeadlines?: boolean;
       lastActivePlanId?: string;
       termsAcceptedAt?: string;
       termsVersion?: string;
@@ -1042,6 +1046,206 @@ export const systemSettings = pgTable('system_settings', {
 });
 
 // ==========================================
+// 7E. MULTIPLAYER BUSINESS MODEL CANVAS SANDBOX (AIR-GAPPED REFERENCE BOARDS)
+// ==========================================
+export type BmcBlockKey =
+  | 'partners'
+  | 'activities'
+  | 'resources'
+  | 'value'
+  | 'relationships'
+  | 'channels'
+  | 'segments'
+  | 'costs'
+  | 'revenue';
+
+export type BmcStickyColourKey =
+  | 'canary'
+  | 'mint'
+  | 'sky'
+  | 'coral'
+  | 'peach'
+  | 'teal'
+  | 'sand'
+  | 'lime'
+  | 'mentor';
+
+export interface BmcSynthesizedBrief {
+  conceptSummary: string;
+  consensusBets: Array<{
+    blockKey: BmcBlockKey;
+    blockTitle: string;
+    text: string;
+    authorName: string;
+    votesCount: number;
+  }>;
+  competingDebates: string[];
+  blindSpots: string[];
+  synthesizedFromNotesCount: number;
+  engineMode: 'gemini-2.5-flash' | 'smart-synthesizer';
+  synthesizedAtIso: string;
+}
+
+export const bmcBoards = pgTable(
+  'bmc_boards',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    planId: uuid('plan_id')
+      .references(() => startupPlans.id, { onDelete: 'cascade' })
+      .notNull(),
+    ownerUserId: uuid('owner_user_id')
+      .references(() => users.id, { onDelete: 'cascade' })
+      .notNull(),
+    title: text('title').notNull(),
+    shareToken: text('share_token').notNull().unique(),
+    isLocked: boolean('is_locked').default(false).notNull(),
+    summaryJson: jsonb('summary_json').$type<BmcSynthesizedBrief | null>().default(null),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (table) => ({
+    shareTokenIdx: uniqueIndex('bmc_boards_share_token_idx').on(table.shareToken),
+  })
+);
+
+export const bmcParticipants = pgTable('bmc_participants', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  boardId: uuid('board_id')
+    .references(() => bmcBoards.id, { onDelete: 'cascade' })
+    .notNull(),
+  userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
+  displayName: text('display_name').notNull(),
+  colourKey: text('colour_key').$type<BmcStickyColourKey>().notNull(),
+  isOwner: boolean('is_owner').default(false).notNull(),
+  isMentor: boolean('is_mentor').default(false).notNull(),
+  lastSeenAt: timestamp('last_seen_at').defaultNow().notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+export const bmcStickyNotes = pgTable('bmc_sticky_notes', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  boardId: uuid('board_id')
+    .references(() => bmcBoards.id, { onDelete: 'cascade' })
+    .notNull(),
+  participantId: uuid('participant_id').references(() => bmcParticipants.id, {
+    onDelete: 'set null',
+  }),
+  authorName: text('author_name').notNull(),
+  colourKey: text('colour_key').$type<BmcStickyColourKey>().notNull(),
+  isMentorNote: boolean('is_mentor_note').default(false).notNull(),
+  isAddressed: boolean('is_addressed').default(false).notNull(),
+  blockKey: text('block_key').$type<BmcBlockKey>().notNull(),
+  content: text('content').notNull(),
+  votesCount: integer('votes_count').default(0).notNull(),
+  voterParticipantIdsJson: jsonb('voter_participant_ids_json')
+    .$type<string[]>()
+    .default([])
+    .notNull(),
+  downvotesCount: integer('downvotes_count').default(0).notNull(),
+  downvoterParticipantIdsJson: jsonb('downvoter_participant_ids_json')
+    .$type<string[]>()
+    .default([])
+    .notNull(),
+  version: integer('version').default(1).notNull(),
+  tiltAngle: integer('tilt_angle').default(0).notNull(),
+  sortOrder: integer('sort_order').default(0).notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
+// ==========================================
+// 7F. MULTIPLAYER IDEA SHOOTOUT SANDBOX (BLIND SCORING & LEADERBOARD)
+// ==========================================
+export type ShootoutPhase = 'BLIND' | 'REVEALED';
+
+export const shootoutBoards = pgTable(
+  'shootout_boards',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    planId: uuid('plan_id')
+      .references(() => startupPlans.id, { onDelete: 'cascade' })
+      .notNull(),
+    ownerUserId: uuid('owner_user_id')
+      .references(() => users.id, { onDelete: 'cascade' })
+      .notNull(),
+    title: text('title').notNull(),
+    shareToken: text('share_token').notNull().unique(),
+    phase: text('phase').$type<ShootoutPhase>().default('BLIND').notNull(),
+    isLocked: boolean('is_locked').default(false).notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (table) => ({
+    shareTokenIdx: uniqueIndex('shootout_boards_share_token_idx').on(
+      table.shareToken
+    ),
+  })
+);
+
+export const shootoutParticipants = pgTable('shootout_participants', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  boardId: uuid('board_id')
+    .references(() => shootoutBoards.id, { onDelete: 'cascade' })
+    .notNull(),
+  userId: uuid('user_id').references(() => users.id, { onDelete: 'set null' }),
+  displayName: text('display_name').notNull(),
+  colourKey: text('colour_key').$type<BmcStickyColourKey>().notNull(),
+  isOwner: boolean('is_owner').default(false).notNull(),
+  isMentor: boolean('is_mentor').default(false).notNull(),
+  lastSeenAt: timestamp('last_seen_at').defaultNow().notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+export const shootoutIdeas = pgTable('shootout_ideas', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  boardId: uuid('board_id')
+    .references(() => shootoutBoards.id, { onDelete: 'cascade' })
+    .notNull(),
+  participantId: uuid('participant_id').references(
+    () => shootoutParticipants.id,
+    { onDelete: 'set null' }
+  ),
+  pitcherName: text('pitcher_name').notNull(),
+  pitcherColourKey: text('pitcher_colour_key')
+    .$type<BmcStickyColourKey>()
+    .notNull(),
+  title: text('title').notNull(),
+  pitchText: text('pitch_text').notNull(),
+  mentorNote: text('mentor_note'),
+  mentorAuthorName: text('mentor_author_name'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
+export const shootoutScores = pgTable(
+  'shootout_scores',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    boardId: uuid('board_id')
+      .references(() => shootoutBoards.id, { onDelete: 'cascade' })
+      .notNull(),
+    ideaId: uuid('idea_id')
+      .references(() => shootoutIdeas.id, { onDelete: 'cascade' })
+      .notNull(),
+    participantId: uuid('participant_id')
+      .references(() => shootoutParticipants.id, { onDelete: 'cascade' })
+      .notNull(),
+    painScore: integer('pain_score').notNull(),
+    accessScore: integer('access_score').notNull(),
+    speedScore: integer('speed_score').notNull(),
+    excitementScore: integer('excitement_score').notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (table) => ({
+    ideaParticipantIdx: uniqueIndex('shootout_scores_idea_participant_idx').on(
+      table.ideaId,
+      table.participantId
+    ),
+  })
+);
+
+// ==========================================
 // 8. DRIZZLE RELATIONS
 // ==========================================
 export const tenantsRelations = relations(tenants, ({ many }) => ({
@@ -1231,3 +1435,42 @@ export const quotePartnerResponsesRelations = relations(
     }),
   })
 );
+
+export const bmcBoardsRelations = relations(bmcBoards, ({ one, many }) => ({
+  plan: one(startupPlans, {
+    fields: [bmcBoards.planId],
+    references: [startupPlans.id],
+  }),
+  owner: one(users, {
+    fields: [bmcBoards.ownerUserId],
+    references: [users.id],
+  }),
+  participants: many(bmcParticipants),
+  stickyNotes: many(bmcStickyNotes),
+}));
+
+export const bmcParticipantsRelations = relations(
+  bmcParticipants,
+  ({ one, many }) => ({
+    board: one(bmcBoards, {
+      fields: [bmcParticipants.boardId],
+      references: [bmcBoards.id],
+    }),
+    user: one(users, {
+      fields: [bmcParticipants.userId],
+      references: [users.id],
+    }),
+    stickyNotes: many(bmcStickyNotes),
+  })
+);
+
+export const bmcStickyNotesRelations = relations(bmcStickyNotes, ({ one }) => ({
+  board: one(bmcBoards, {
+    fields: [bmcStickyNotes.boardId],
+    references: [bmcBoards.id],
+  }),
+  participant: one(bmcParticipants, {
+    fields: [bmcStickyNotes.participantId],
+    references: [bmcParticipants.id],
+  }),
+}));

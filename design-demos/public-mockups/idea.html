@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Startup Preflight — Module A · Idea (Focus Canvas)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="shared.js?v=3"></script>
+<script src="focus-engine.js?v=3"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="shared.css" />
+</head>
+<body class="h-screen overflow-hidden bg-white text-slate-900">
+<div class="flex h-full">
+  <nav id="rail"></nav>
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header id="topbar"></header>
+    <div id="view" class="min-h-0 flex-1"></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   MODULE A — IDEATION & FOUNDER FIT
+   Maps 1:1 to today's steps:
+   1 Raw Idea Capture · 2 1-Page Concept Canvas · 3 Personal Ambition & Weekly Time
+   4 Team Structure & Starting Budget · 5 Reality Check & Non-Negotiables
+   6 Grant & Funding Eligibility Check · 7 Blind-Spot Review · Brief
+   ========================================================= */
+const state = {
+  idea: 'A pay-as-you-throw pottery studio in Galway. People drop in after work and pay per session — no 6-week course. Weekend workshops for groups, and an online shop selling our own glazes. I’ve done pottery for 8 years and teach evening classes at the arts centre.',
+  name: 'Kiln & Co.',
+  problem: 'Pottery classes in Galway are booked out for weeks and only run as fixed 6-week courses.',
+  customer: 'Galway adults, 25–45, who have tried a craft class and want a regular hobby.',
+  solution: '', advantage: '', money: '',
+  motivation: 'LEAVE_JOB', hours: '40', vision: 'Studio open, 250 regulars a month, paying myself €2,500 a month.',
+  team: 'COFOUNDERS', skills: 'MOSTLY', budget: '5-20k',
+  access: 'INSIDER', urgency: '6-12', dealbreakers: ['NO_VC'], growth: 'GRANTS', worry: 'PAY',
+  grantsChecked: false,
+  bs: { i: 0, res: {} },
+};
+
+const DRAFTS = {
+  solution: 'A drop-in studio with wheels and kilns. Book a 1-hour session online, pay per visit, come back any time.',
+  advantage: '8 years of pottery, a teaching following at the arts centre, and my own glaze recipes.',
+  money: 'Pay-per-session (€25–€45), weekend workshops, and online glaze sales. Fits LEO Feasibility and Priming grants.',
+};
+
+/* ---------- live concept card (right panel) ---------- */
+function fitScore() {
+  const time = { '5-10': 30, '15-25': 65, '40': 100, Other: 60 }[state.hours] || 60;
+  const skills = { YES: 100, MOSTLY: 70, NEED: 35, Other: 60 }[state.skills] || 60;
+  const access = { INSIDER: 100, WARM: 75, COLD: 35, Other: 60 }[state.access] || 60;
+  const drive = state.motivation ? 85 : 40;
+  return { total: Math.round((time + skills + access + drive) / 4), parts: [['Drive', drive], ['Time', time], ['Skills', skills], ['Access', access]] };
+}
+function domainChips() {
+  const slug = (state.name || 'yourname').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '');
+  const taken = slug.length < 6;
+  return [['.ie', true], ['.com', taken ? false : false], ['.co.uk', true]].map(([tld, ok]) =>
+    `<span class="flex items-center gap-1.5 rounded-full ${ok ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-400 line-through'} px-2.5 py-1 text-xs"><span class="num">${slug}${tld}</span></span>`).join('');
+}
+function conceptCard(highlight) {
+  const rows = [['problem', 'Problem'], ['customer', 'Customer'], ['solution', 'Solution'], ['advantage', 'Why you'], ['money', 'Money']];
+  const filled = rows.filter(([k]) => (state[k] || '').length > 5).length;
+  const f = fitScore();
+  return `
+    <div class="text-sm text-slate-500">Your concept</div>
+    <div class="mt-1 flex items-baseline justify-between">
+      <div class="text-2xl font-semibold">${state.name || 'Untitled idea'}</div>
+      <span class="num text-sm text-slate-500">${filled}/5</span>
+    </div>
+    <div class="mt-3 flex flex-wrap gap-1.5">${domainChips()}</div>
+    <div class="mt-6 divide-y divide-line rounded-2xl bg-white">
+      ${rows.map(([k, l]) => `
+        <div class="flex gap-4 px-5 py-4 ${highlight === k ? 'bg-emerald-50/60' : ''}">
+          <span class="w-20 shrink-0 text-xs font-medium text-slate-500 pt-0.5">${l}</span>
+          <span class="flex-1 text-sm leading-snug ${state[k] ? 'text-slate-800' : 'text-slate-300'}">${state[k] || '—'}</span>
+          ${(state[k] || '').length > 5 ? icon('check', 'h-4 w-4 shrink-0 text-emerald-700') : ''}
+        </div>`).join('')}
+    </div>
+    <div class="mt-6 flex items-center gap-6 rounded-2xl bg-white p-5">
+      ${bigRing(f.total, 'fit', 92).replace(f.total + '%', f.total)}
+      <div class="flex-1 space-y-2.5">
+        <div class="text-sm font-medium">Founder–idea fit</div>
+        ${f.parts.map(([l, v]) => `<div class="flex items-center gap-3 text-xs"><span class="w-12 text-slate-500">${l}</span><div class="h-1.5 flex-1 rounded-full bg-surface"><div class="h-1.5 rounded-full ${v >= 70 ? 'bg-emerald-700' : 'bg-amber-500'}" style="width:${v}%"></div></div></div>`).join('')}
+      </div>
+    </div>`;
+}
+
+/* ---------- 6. GRANTS (custom screen) ---------- */
+const GRANTS_NOW = [['LEO Feasibility Grant', 15000, 'Test your idea before you launch'], ['LEO Digital for Business', 2700, 'Free digital plan with an advisor'], ['Trading Online Voucher', 2500, 'Build your booking site']];
+const GRANTS_LATER = [['LEO Priming Grant', 37500, 'Register your company', 'Set up'], ['Revenue SURE (6-yr PAYE Refund)', 20500, 'Register your LTD — claim back up to 41% of PAYE tax paid in the last 6 years', 'Set up'], ['Grow Digital & AI Voucher', 5000, 'Start trading', 'Set up']];
+function vGrants() {
+  const now = GRANTS_NOW.reduce((a, g) => a + g[1], 0), later = GRANTS_LATER.reduce((a, g) => a + g[1], 0);
+  const left = !state.grantsChecked ? `
+    <div class="q flex flex-col items-start">
+      ${H('Which grants could<br/>Kiln &amp; Co. get?', 'We check your answers against Irish grant rules.')}
+      <button onclick="state.grantsChecked=true; FE.draw()" class="mt-10 flex items-center gap-2 rounded-xl bg-emerald-700 px-6 py-4 text-[15px] font-semibold text-white hover:bg-emerald-800">${icon('landmark')} Check my grants</button>
+      ${helpChips('Most founders miss grants because they apply in the wrong order.', 'Feasibility first, then register the company, then Priming.')}
+    </div>` : `
+    <div class="q">
+      <div class="text-sm text-slate-500">You could get up to</div>
+      <div class="num mt-1 text-5xl font-semibold tracking-tight">${eur(now + later)}</div>
+      <div class="mt-10 text-sm font-medium text-emerald-800">Qualify now · <span class="num">${eur(now)}</span></div>
+      <div class="mt-3 divide-y divide-line rounded-2xl border border-line">
+        ${GRANTS_NOW.map(([n, v, d]) => `<div class="flex items-center gap-4 px-5 py-4">${icon('check-circle-2', 'h-5 w-5 text-emerald-700')}<span class="flex-1"><span class="block text-[15px] font-medium">${n}</span><span class="block text-xs text-slate-500">${d}</span></span><span class="num text-[15px]">${eur(v)}</span></div>`).join('')}
+      </div>
+      <div class="mt-8 text-sm font-medium text-slate-700">Unlock later · <span class="num">${eur(later)}</span></div>
+      <div class="mt-3 divide-y divide-line rounded-2xl border border-dashed border-slate-300">
+        ${GRANTS_LATER.map(([n, v, d, m]) => `<div class="flex items-center gap-4 px-5 py-4">${icon('lock', 'h-5 w-5 text-slate-300')}<span class="flex-1"><span class="block text-[15px] font-medium text-slate-700">${n}</span><span class="block text-xs text-slate-500">Unlocks when you: ${d.toLowerCase()}</span></span><span class="num text-[15px] text-slate-500">${eur(v)}</span></div>`).join('')}
+      </div>
+      <div class="mt-10 flex justify-end"><button onclick="FE.next()" class="flex items-center gap-2 rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white">Next: Blind spots ${icon('arrow-right')}</button></div>
+    </div>`;
+  const checks = [['Based in Ireland', true], ['Fewer than 10 staff', true], ['Not trading yet', true], ['Paid PAYE tax in last 6 years (SURE)', true], ['Founder works full time on it', state.hours === '40'], ['Company registered', false]];
+  return `
+  <div class="grid h-full grid-cols-2">
+    <div class="flex flex-col overflow-y-auto px-14 pb-24 pt-12 scroll-thin">${left}</div>
+    <aside class="overflow-y-auto border-l border-line bg-surface px-10 pb-24 pt-12 scroll-thin">
+      <div class="text-sm text-slate-500">What we checked</div>
+      <div class="mt-6 space-y-2">
+        ${checks.map(([t, ok]) => `<div class="flex items-center gap-3 rounded-xl bg-white p-4 text-[15px]">${ok ? icon('check-circle-2', 'h-5 w-5 text-emerald-700') : icon('circle', 'h-5 w-5 text-slate-300')}<span class="${ok ? '' : 'text-slate-500'}">${t}</span></div>`).join('')}
+      </div>
+      <div class="mt-6 rounded-2xl border border-line bg-white p-5 text-sm text-slate-600">
+        <div class="flex items-center gap-2 font-medium text-slate-900">${icon('route', 'h-4 w-4 text-slate-400')} Best order</div>
+        <ol class="mt-3 space-y-2">
+          <li class="flex gap-3"><span class="num text-slate-400">1</span>Feasibility grant</li>
+          <li class="flex gap-3"><span class="num text-slate-400">2</span>Register company <span class="text-slate-400">(Set up)</span></li>
+          <li class="flex gap-3"><span class="num text-slate-400">3</span>Claim Revenue SURE <span class="text-slate-400">(6-yr PAYE refund)</span></li>
+          <li class="flex gap-3"><span class="num text-slate-400">4</span>Priming grant</li>
+        </ol>
+      </div>
+    </aside>
+  </div>`;
+}
+
+/* ---------- 7. BLIND SPOTS ---------- */
+const BLIND = [
+  { tag: 'Market', icon: 'sun-snow', t: 'Pottery is seasonal', d: 'Summer brings tourists, January is quiet. Plan for your slowest months, not your best.' },
+  { tag: 'Operations', icon: 'flame', t: 'Your kiln limits how many people you can serve', d: 'Each firing takes 8–12 hours. Check how many pieces a week you can actually fire.' },
+  { tag: 'Founder', icon: 'graduation-cap', t: 'Teaching isn’t the same as running a studio', d: 'Who will handle bookings, cleaning, accounts and broken wheels?' },
+  { tag: 'Money', icon: 'key-round', t: 'A lease is a big early commitment', d: 'Try pop-up sessions before signing a 3-year lease.' },
+  { tag: 'Team', icon: 'users', t: 'You haven’t agreed a co-founder split', d: 'Agree roles and equity now, while it’s easy.', fix: "FE.goId('team')" },
+  { tag: 'Model', icon: 'repeat', t: 'Drop-in needs people to come back', d: 'Your plan needs regulars, not one-off visitors. What brings them back weekly?' },
+];
+
+/* ---------- 8. BRIEF ---------- */
+function vBrief() {
+  const f = fitScore();
+  const reviewed = Object.keys(state.bs.res).length;
+  return `
+  <div class="grid h-full grid-cols-2">
+    <div class="overflow-y-auto bg-surface px-10 pb-24 pt-10 scroll-thin">
+      <article class="mx-auto max-w-[560px] rounded-2xl border border-line bg-white px-12 py-12">
+        <div class="text-xs text-slate-400">Startup concept &amp; readiness brief</div>
+        <h1 class="doc mt-2 text-[30px] font-semibold leading-tight">${state.name}</h1>
+        <p class="doc mt-3 text-[17px] italic leading-relaxed text-slate-600">${state.solution || DRAFTS.solution}</p>
+        <div class="mt-8 space-y-4 font-sans">
+          ${[['Problem', state.problem], ['Customer', state.customer], ['Why you', state.advantage || DRAFTS.advantage], ['Money', state.money || DRAFTS.money]].map(([l, v]) => `
+            <div class="grid grid-cols-[90px_1fr] gap-4 border-t border-slate-100 pt-4 text-sm"><span class="text-slate-500">${l}</span><span class="doc text-[15px] text-slate-800">${v}</span></div>`).join('')}
+        </div>
+        <div class="mt-8 grid grid-cols-3 gap-3 font-sans">
+          <div class="rounded-xl bg-surface p-4"><div class="num text-2xl font-semibold">${f.total}</div><div class="text-xs text-slate-500">Founder fit</div></div>
+          <div class="rounded-xl bg-surface p-4"><div class="num text-2xl font-semibold">€20.2k</div><div class="text-xs text-slate-500">Grants now</div></div>
+          <div class="rounded-xl bg-surface p-4"><div class="num text-2xl font-semibold">${reviewed}/${BLIND.length}</div><div class="text-xs text-slate-500">Blind spots seen</div></div>
+        </div>
+      </article>
+    </div>
+    <div class="overflow-y-auto px-14 pb-24 pt-12 scroll-thin">
+      ${H('Your idea is ready<br/>to test', 'Next, find out who will really buy it.')}
+      <div class="mt-10 divide-y divide-line rounded-2xl border border-line">
+        ${['Raw idea', 'Concept', 'Ambition', 'Team', 'Reality check', 'Grants', 'Blind spots'].map((l, i) => `
+          <button onclick="FE.goStep(${i})" class="flex w-full items-center justify-between px-5 py-3.5 text-left text-[15px] hover:bg-surface">
+            <span class="flex items-center gap-3">${((i===5 && !state.grantsChecked) || (i===6 && Object.keys(state.bs.res).length < BLIND.length)) ? icon('circle', 'h-4 w-4 text-slate-300') : icon('check-circle-2', 'h-4 w-4 text-emerald-700')}${l}</span>${icon('chevron-right', 'h-4 w-4 text-slate-300')}</button>`).join('')}
+      </div>
+      <div class="mt-8 grid grid-cols-2 gap-3">
+        <button onclick="toast('Brief downloaded')" class="flex items-center justify-center gap-2 rounded-xl border border-line py-3.5 text-sm font-medium hover:bg-surface">${icon('download')} Download</button>
+        <button onclick="toast('Copied to clipboard')" class="flex items-center justify-center gap-2 rounded-xl border border-line py-3.5 text-sm font-medium hover:bg-surface">${icon('copy')} Copy</button>
+      </div>
+      <a href="market.html" class="mt-3 flex items-center justify-center gap-2 rounded-xl bg-emerald-700 py-4 text-[15px] font-semibold text-white hover:bg-emerald-800">Start Market ${icon('arrow-right')}</a>
+    </div>
+  </div>`;
+}
+
+/* ---------- STEPS ---------- */
+FE.init({
+  title: 'Idea',
+  state,
+  start: 1,
+  isDone: (s, i) => i < 5 || (i === 5 && state.grantsChecked) || (i === 6 && Object.keys(state.bs.res).length === BLIND.length),
+  right: (st) => {
+    const hl = st.id === 'canvas' ? ['problem', 'customer', 'solution', 'advantage', 'money'][FE.q] : null;
+    return conceptCard(hl);
+  },
+  steps: [
+    { id: 'idea', label: 'Idea', qs: [
+      () => H('Tell us your idea<br/>in your own words', 'Messy is fine. We’ll tidy it up.') + textQ('idea', 'What do you want to build, and for who?', 6) +
+            `<div class="mt-2 flex items-center justify-between text-xs text-slate-400"><span><span id="wc-idea" class="num">${state.idea.trim().split(/\s+/).length}</span> words</span><button class="flex items-center gap-1.5 text-slate-600 hover:text-slate-900">${icon('mic', 'h-3.5 w-3.5')} Speak instead</button></div>` +
+            helpChips('Getting it all out first stops you editing too early.', 'One founder wrote 3 messy lines and it became a LEO-funded studio.'),
+      () => H('What’s it called?', 'You can change this any time.') + textQ('name', 'Business name') +
+            `<p class="mt-4 text-sm text-slate-500">Live domain check on the right.</p>` + helpChips('A matching .ie domain and email look more credible to customers and LEO.'),
+    ] },
+    { id: 'canvas', label: 'Concept', qs: [
+      () => H('What problem<br/>are you solving?', 'One sentence. Their problem, not your product.') + textQ('problem', 'People struggle to…', 3) + helpChips('Assessors fund problems, not ideas.', '“Small cafés throw away 15% of stock every week.”'),
+      () => H('Who has this problem<br/>most?', 'Be specific. “Everyone” is no one.') + textQ('customer', 'e.g. Busy parents in Cork', 3) + helpChips('A narrow first customer is easier to find and win.'),
+      () => H('How will you solve it?') + textQ('solution', 'We help them by…', 3) + draftBox('solution', DRAFTS.solution) + helpChips('Describe what they experience, not the tech behind it.'),
+      () => H('Why are you the one<br/>to do this?') + textQ('advantage', 'What do you have that others don’t?', 3) + draftBox('advantage', DRAFTS.advantage) + helpChips('Experience, contacts or know-how count as an advantage.'),
+      () => H('How will it make money?') + textQ('money', 'Who pays, for what?', 3) + draftBox('money', DRAFTS.money) + helpChips('Name who pays and roughly how much.'),
+    ] },
+    { id: 'ambition', label: 'Ambition', qs: [
+      () => H('What do you want<br/>this to give you?') + cards('motivation', [
+        ['LEAVE_JOB', 'Be my own boss', 'briefcase', 'Leave my 9-to-5'], ['SIDE', 'A side income', 'moon', 'Alongside my job'],
+        ['MISSION', 'A mission', 'globe', 'Something I care about'], ['SCALE', 'Grow big', 'rocket', 'High-growth startup'],
+        ['SELL', 'Build and sell', 'trophy', 'Exit one day'], ['Other', 'Other', 'more-horizontal', 'Your own goal']]),
+      () => H('How many hours a week<br/>can you give it?') + pills('hours', [['5-10', '5–10 hrs'], ['15-25', '15–25 hrs'], ['40', '40+ hrs'], 'Other']) + helpChips('LEO looks for founders working on the business full time.'),
+      () => H('What does success look like<br/>in 12 months?') + textQ('vision', 'In 12 months I want…', 3) + helpChips('A clear target makes every later number easier.', '“€4,000 a month and 100 paying customers.”'),
+    ] },
+    { id: 'team', label: 'Team', qs: [
+      () => H('Who’s building this?') + cards('team', [
+        ['SOLO', 'Just me', 'user', ''], ['SOLO_AI', 'Me and AI', 'bot', 'Solo with AI tools'],
+        ['SEEKING', 'Me, looking for a co-founder', 'user-plus', ''],
+        ['COFOUNDERS', 'Two or more founders', 'users', ''], ['CONTRACTORS', 'Me plus freelancers', 'wrench', ''], ['Other', 'Other', 'more-horizontal', '']]),
+      () => H('Can your team build<br/>version 1 yourselves?') + cards('skills', [
+        ['YES', 'Yes, all of it', 'check-circle-2', ''], ['MOSTLY', 'Mostly', 'puzzle', 'Need help with some parts'],
+        ['NEED', 'We need a builder', 'hammer', 'Hire or partner'], ['Other', 'Other', 'more-horizontal', '']]),
+      () => H('How much can you put in<br/>to get started?') + pills('budget', [['0', '€0'], ['<1k', 'Under €1k'], ['1-5k', '€1k–€5k'], ['5-20k', '€5k–€20k'], ['20k+', '€20k+'], 'Other']) + helpChips('Most grants need you to match part of the money yourself.'),
+    ] },
+    { id: 'reality', label: 'Reality', qs: [
+      () => H('How well do you know<br/>this industry?') + cards('access', [
+        ['INSIDER', 'Insider', 'key-round', 'I’ve lived the problem'], ['WARM', 'Warm contacts', 'handshake', 'Can message 5 buyers today'],
+        ['COLD', 'Starting cold', 'compass', 'Spotted it from outside'], ['Other', 'Other', 'more-horizontal', '']]),
+      () => H('When do you need it<br/>to pay you?') + pills('urgency', [['12+', 'No rush (12+ months)'], ['6-12', '6–12 months'], ['1-3', '1–3 months'], 'Other']),
+      () => H('What won’t you do?', 'Pick any.') + pills('dealbreakers', [['NO_TEAM', 'Manage a big team'], ['NO_PREMISES', 'Run a premises'], ['NO_SALES', 'Cold sales'], ['NO_VC', 'Take investors'], ['NO_WEEKENDS', 'Weekend emergencies'], 'Other'], true) + helpChips('Knowing your limits now saves a painful pivot later.'),
+      () => H('How do you want to fund<br/>and grow it?') + pills('growth', [['BOOTSTRAP', 'Customer sales only'], ['GRANTS', 'Sales plus grants'], ['EQUITY', 'Share with a co-founder'], ['RAISE', 'Raise investment'], 'Other']),
+      () => H('What worries you most?') + pills('worry', [['PAY', 'Will anyone pay?'], ['FIRST10', 'Finding first customers'], ['BUILD', 'How to build it'], ['COMPETE', 'Competitors'], ['TIME', 'Running out of time or cash'], 'Other']) + helpChips('We use this to focus your blind-spot review.'),
+    ] },
+    { id: 'grants', label: 'Grants', view: vGrants },
+    { id: 'blindspots', label: 'Blind spots', view: () => blindSpotView(BLIND, 'bs', 'brief') },
+    { id: 'brief', label: 'Brief', view: vBrief },
+  ],
+});
+renderRail('A');
+renderDemoNav('idea.html');
+document.addEventListener('DOMContentLoaded', () => { FE.draw(); refreshIcons(); });
+</script>
+</body>
+</html>

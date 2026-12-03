@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Super Admin Console — 3 Design Options (Focus Canvas)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { surface: '#f6f7f6', line: '#e8eae8' },
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; background: #f6f7f6; color: #0f172a; -webkit-font-smoothing: antialiased; }
+    .num { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .scroll-thin::-webkit-scrollbar { width: 7px; height: 7px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: #dce0dc; border-radius: 8px; }
+  </style>
+</head>
+<body class="h-screen overflow-hidden flex flex-col bg-surface text-slate-900">
+
+  <!-- OPTION PICKER BAR -->
+  <div class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-950 px-5 py-2.5 text-xs text-white">
+    <div class="flex items-center gap-2.5">
+      <span class="rounded-md bg-emerald-700 px-2 py-0.5 text-[11px] font-semibold">Tier 3 · Admin</span>
+      <span class="font-semibold">Super Admin Console</span>
+      <span class="hidden md:inline text-slate-400">· All 8 admin studios · Click sections, filter users, or test actions</span>
+    </div>
+    <div id="option-tabs" class="inline-flex rounded-full bg-slate-900 p-1 border border-slate-800"></div>
+  </div>
+
+  <!-- LIVE APP -->
+  <div id="app-root" class="min-h-0 flex-1 overflow-hidden flex flex-col"></div>
+
+  <script>
+    const SECTIONS = [
+      { id: 'ACCOUNTS', group: 'Platform', short: 'Users', label: 'Accounts & Users', badge: '' },
+      { id: 'COHORTS', group: 'Platform', short: 'Cohorts', label: 'Vouchers & Cohorts', badge: '4' },
+      { id: 'GRANTS', group: 'Platform', short: 'Grants', label: 'Grants Catalog', badge: '14' },
+      { id: 'PARTNERS', group: 'Revenue', short: 'Partners', label: 'Partners & Referrals', badge: '18' },
+      { id: 'BOOST', group: 'Revenue', short: 'Boost', label: 'Survey Boost', badge: '1' },
+      { id: 'SUPPORT', group: 'Operations', short: 'Bugs', label: 'Support & Bugs', badge: '2' },
+      { id: 'EMAILS', group: 'Operations', short: 'Emails', label: 'System Emails', badge: '' },
+      { id: 'UXLAB', group: 'Operations', short: 'UX Lab', label: 'Persona UX Lab', badge: '' },
+    ];
+
+    const USERS = [
+      { id: 'u1', name: 'Thomas Walsh', email: 'thomas@startupsidekick.ie', tier: 'LIFETIME_FULL', tierLabel: 'AppSumo Tier 3', status: 'ACTIVE', plans: 3, aiUsed: 48, aiCap: 300, country: 'IE', lastSeen: '12m ago' },
+      { id: 'u2', name: 'Sinead Kelly', email: 'sinead@biowave.ie', tier: 'COHORT_PASS', tierLabel: 'Cohort · NF Dublin', status: 'ACTIVE', plans: 1, aiUsed: 29, aiCap: 200, country: 'IE', lastSeen: '1h ago' },
+      { id: 'u3', name: 'Oliver Grant', email: 'oliver@brightgrid.co.uk', tier: 'SIX_MONTH_PASS', tierLabel: '6-Month Co-Founder', status: 'ACTIVE', plans: 2, aiUsed: 64, aiCap: 250, country: 'GB', lastSeen: '3h ago' },
+      { id: 'u4', name: 'Ciara Doyle', email: 'ciara@craftloom.ie', tier: 'FREE_HOOK', tierLabel: 'Free Hook (Mod A)', status: 'ACTIVE', plans: 1, aiUsed: 7, aiCap: 15, country: 'IE', lastSeen: '1d ago' },
+      { id: 'u5', name: 'Spam Test Bot', email: 'bot99@throwaway.xyz', tier: 'FREE_HOOK', tierLabel: 'Free Hook', status: 'SUSPENDED', plans: 0, aiUsed: 15, aiCap: 15, country: 'US', lastSeen: '4d ago' },
+    ];
+
+    const state = {
+      option: 1, // 1 | 2 | 3
+      section: 'ACCOUNTS',
+      userFilter: 'ALL_ACTIVE', // ALL_ACTIVE | PAID | FREE | SUSPENDED
+      search: '',
+      selectedUserId: 'u1',
+      drawerOpen: false,
+      aiCallsToday: 142,
+      aiCeiling: 500,
+      toast: '',
+    };
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      state.toast = msg;
+      render();
+      setTimeout(() => { state.toast = ''; render(); }, 2200);
+    }
+
+    function getFilteredUsers() {
+      return USERS.filter(u => {
+        if (state.userFilter === 'ALL_ACTIVE' && u.status === 'SUSPENDED') return false;
+        if (state.userFilter === 'PAID' && u.tier === 'FREE_HOOK') return false;
+        if (state.userFilter === 'FREE' && u.tier !== 'FREE_HOOK') return false;
+        if (state.userFilter === 'SUSPENDED' && u.status !== 'SUSPENDED') return false;
+        if (state.search.trim()) {
+          const q = state.search.toLowerCase();
+          return u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || u.tierLabel.toLowerCase().includes(q);
+        }
+        return true;
+      });
+    }
+
+    function tierBadge(u) {
+      if (u.status === 'SUSPENDED') return `<span class="rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-[10.5px] font-semibold text-red-800">Suspended</span>`;
+      if (u.tier === 'FREE_HOOK') return `<span class="rounded-full border border-slate-200 bg-surface px-2 py-0.5 text-[10.5px] font-medium text-slate-600">${esc(u.tierLabel)}</span>`;
+      return `<span class="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-800">${esc(u.tierLabel)}</span>`;
+    }
+
+    function toggleSuspend(id) {
+      const u = USERS.find(x => x.id === id);
+      if (!u) return;
+      u.status = u.status === 'SUSPENDED' ? 'ACTIVE' : 'SUSPENDED';
+      showToast(`${u.name} marked ${u.status}`);
+    }
+
+    function upgradeLifetime(id) {
+      const u = USERS.find(x => x.id === id);
+      if (!u) return;
+      u.tier = 'LIFETIME_FULL';
+      u.tierLabel = 'Lifetime Full';
+      u.aiCap = 300;
+      showToast(`Granted Lifetime Full access to ${u.name}`);
+    }
+
+    function renderSectionStub(sec) {
+      const map = {
+        COHORTS: { title: 'Vouchers & Institutional Cohorts', desc: 'Manage New Frontiers / LEO cohorts, AppSumo redemption codes, and batch seat limits.', metrics: [['Active Cohorts', '4'], ['Total Cohort Seats', '120'], ['AppSumo Codes Redeemed', '64']] },
+        GRANTS: { title: 'IE & UK Grants Directory Catalog', desc: 'Edit official LEO, Enterprise Ireland, Innovate UK, and HMRC SEIS/EIS funding rules & portal links.', metrics: [['IE Grants', '8'], ['UK Grants', '6'], ['Last Verified', 'Today']] },
+        PARTNERS: { title: 'Partners & Referral Engine (<PartnerSlot />)', desc: 'Configure country-filtered banking, incorporation, accounting & insurance partner cards and click tracking.', metrics: [['Active Offers', '18'], ['30d Clicks', '312'], ['Active Slots', '11']] },
+        BOOST: { title: 'Survey Boost Fulfillment Queue', desc: 'Track paid audience panel orders from Module C surveys and mark batches delivered.', metrics: [['Pending Orders', '1'], ['Completed Panels', '9'], ['Avg Turnaround', '36h']] },
+        SUPPORT: { title: 'Support & Bug Escalation Queue', desc: 'Review founder bug reports captured with active Plan ID & module step context.', metrics: [['Open Tickets', '2'], ['Resolved (7d)', '11'], ['Avg Response', '2h']] },
+        EMAILS: { title: 'System Emails & Resend Logs', desc: 'Inspect transactional auth, cohort invite, and waitlist emails plus delivery telemetry.', metrics: [['Sent (24h)', '84'], ['Delivered', '99.2%'], ['Bounced', '0']] },
+        UXLAB: { title: 'Persona UX Audit Lab', desc: 'Run L1–L4 literacy audits across synthetic founder personas and generate UI fix prompts.', metrics: [['Saved Personas', '6'], ['Last Audit Score', '94%'], ['Focus Standard', '1-Q / Page']] },
+      };
+      const info = map[sec] || map.COHORTS;
+      return `
+        <div class="space-y-5">
+          <div class="rounded-2xl border border-line bg-white p-6">
+            <h2 class="text-lg font-semibold text-slate-900">${info.title}</h2>
+            <p class="mt-1 text-xs text-slate-500">${info.desc}</p>
+            <div class="mt-5 grid grid-cols-3 gap-3">
+              ${info.metrics.map(([k, v]) => `
+                <div class="rounded-xl border border-line bg-surface/60 p-3.5">
+                  <div class="text-[11px] text-slate-500">${k}</div>
+                  <div class="num mt-1 text-xl font-bold text-slate-900">${v}</div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="mt-5 rounded-xl border border-dashed border-line bg-surface/40 p-5 text-center text-xs text-slate-500">
+              Existing live studio component (<code>${sec}</code>) mounts cleanly right inside this Focus Canvas shell with zero lost features.
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderUserInspector(u, showClose = false) {
+      if (!u) return `<div class="p-6 text-xs text-slate-400">Select an account to manage.</div>`;
+      const pct = Math.min(100, Math.round((u.aiUsed / u.aiCap) * 100));
+      return `
+        <div class="space-y-4 text-xs">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-lg font-semibold text-slate-900">${esc(u.name)}</h3>
+                ${tierBadge(u)}
+              </div>
+              <div class="mt-0.5 text-slate-500">${esc(u.email)} · ${u.country} · Seen ${u.lastSeen}</div>
+            </div>
+            ${showClose ? `<button type="button" onclick="state.drawerOpen=false; render();" class="rounded-lg border border-line bg-white px-2.5 py-1 text-slate-500">✕</button>` : ''}
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="rounded-xl border border-line bg-white p-3.5">
+              <div class="text-[11px] text-slate-400">Startup plans</div>
+              <div class="num mt-1 text-xl font-bold text-slate-900">${u.plans}</div>
+            </div>
+            <div class="rounded-xl border border-line bg-white p-3.5">
+              <div class="text-[11px] text-slate-400">Monthly AI credits</div>
+              <div class="num mt-1 text-xl font-bold text-emerald-800">${u.aiUsed} / ${u.aiCap}</div>
+              <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface"><div class="h-full rounded-full bg-emerald-700" style="width:${pct}%"></div></div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-line bg-white p-4 space-y-2.5">
+            <div class="font-semibold text-slate-900">Quick Admin Actions</div>
+            <button type="button" onclick="showToast('Impersonating ${esc(u.name)} in Founder Workspace...')"
+              class="w-full rounded-xl bg-emerald-700 py-2.5 font-semibold text-white hover:bg-emerald-800">
+              View As User (Impersonate) →
+            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="upgradeLifetime('${u.id}')"
+                class="rounded-xl border border-line bg-surface py-2 font-semibold text-slate-700 hover:bg-slate-200/70">
+                Grant Lifetime
+              </button>
+              <button type="button" onclick="toggleSuspend('${u.id}')"
+                class="rounded-xl border ${u.status==='SUSPENDED' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-amber-200 bg-amber-50 text-amber-900'} py-2 font-semibold">
+                ${u.status==='SUSPENDED' ? 'Reinstate Account' : 'Suspend Account'}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderUsersTable(list, openDrawerOnClick) {
+      return `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap gap-1.5">
+              ${[['ALL_ACTIVE','All active'],['PAID','Paid & Cohorts'],['FREE','Free Hook'],['SUSPENDED','Suspended']].map(([k, l]) => `
+                <button type="button" onclick="state.userFilter='${k}'; render();"
+                  class="rounded-full border px-3 py-1 text-xs font-medium ${state.userFilter===k ? 'border-slate-900 bg-slate-900 text-white' : 'border-line bg-white text-slate-600 hover:bg-surface'}">${l}</button>
+              `).join('')}
+            </div>
+            <input type="text" value="${esc(state.search)}" oninput="state.search=this.value; render();"
+              placeholder="Search name or email..."
+              class="w-full sm:w-56 rounded-xl border border-line bg-white px-3 py-1.5 text-xs outline-none focus:border-emerald-700" />
+          </div>
+
+          <div class="overflow-x-auto rounded-2xl border border-line bg-white">
+            <table class="w-full min-w-[660px] text-left text-xs">
+              <thead class="border-b border-line bg-surface/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <tr>
+                  <th class="px-5 py-3">Founder</th>
+                  <th class="px-4 py-3">Entitlement</th>
+                  <th class="px-4 py-3">Plans</th>
+                  <th class="px-4 py-3">AI Credits</th>
+                  <th class="px-4 py-3">Last Seen</th>
+                  <th class="px-5 py-3 text-right">Manage</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${list.map(u => `
+                  <tr onclick="state.selectedUserId='${u.id}'; ${openDrawerOnClick ? 'state.drawerOpen=true;' : ''} render();"
+                    class="cursor-pointer transition hover:bg-emerald-50/40">
+                    <td class="px-5 py-3.5">
+                      <div class="font-semibold text-slate-900">${esc(u.name)}</div>
+                      <div class="text-[11px] text-slate-400">${esc(u.email)}</div>
+                    </td>
+                    <td class="px-4 py-3.5">${tierBadge(u)}</td>
+                    <td class="px-4 py-3.5 num font-semibold text-slate-800">${u.plans}</td>
+                    <td class="px-4 py-3.5 num text-slate-600">${u.aiUsed} / ${u.aiCap}</td>
+                    <td class="px-4 py-3.5 text-slate-500">${u.lastSeen}</td>
+                    <td class="px-5 py-3.5 text-right font-semibold text-emerald-800">Manage ›</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ======================================================================
+       OPTION 1: CALM LEFT-RAIL OPERATIONS CONSOLE (Recommended)
+       ====================================================================== */
+    function renderOption1(list) {
+      const groups = ['Platform', 'Revenue', 'Operations'];
+      const activeUser = USERS.find(u => u.id === state.selectedUserId) || USERS[0];
+      const aiPct = Math.round((state.aiCallsToday / state.aiCeiling) * 100);
+
+      return `
+        <div class="flex min-h-0 flex-1">
+          <!-- Left Grouped Sidebar -->
+          <aside class="hidden md:flex w-60 shrink-0 flex-col justify-between border-r border-line bg-white p-4">
+            <div class="space-y-5 overflow-y-auto scroll-thin">
+              <div class="flex items-center gap-2.5 px-2">
+                <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-900 text-xs font-bold text-white">SP</div>
+                <div>
+                  <div class="text-xs font-semibold text-slate-900">Super Admin</div>
+                  <div class="text-[10.5px] text-emerald-700 font-medium">● Cloud SQL Connected</div>
+                </div>
+              </div>
+
+              ${groups.map(g => `
+                <div>
+                  <div class="px-2 pb-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">${g}</div>
+                  <div class="space-y-0.5">
+                    ${SECTIONS.filter(s => s.group === g).map(s => `
+                      <button type="button" onclick="state.section='${s.id}'; render();"
+                        class="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-xs font-medium transition ${state.section===s.id ? 'bg-emerald-50 font-semibold text-emerald-900' : 'text-slate-600 hover:bg-surface'}">
+                        <span>${s.label}</span>
+                        ${s.badge ? `<span class="num rounded-full px-1.5 py-0.5 text-[10px] ${state.section===s.id ? 'bg-emerald-700 text-white' : 'bg-surface text-slate-600'}">${s.badge}</span>` : ''}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- AI Ceiling Circuit Breaker Widget -->
+            <div class="rounded-xl border border-line bg-surface/70 p-3 text-[11px]">
+              <div class="flex justify-between font-medium text-slate-700">
+                <span>Daily AI Ceiling</span>
+                <span class="num font-semibold">${state.aiCallsToday}/${state.aiCeiling}</span>
+              </div>
+              <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white">
+                <div class="h-full rounded-full bg-emerald-700" style="width:${aiPct}%"></div>
+              </div>
+              <div class="mt-2 flex items-center justify-between text-[10.5px] text-slate-400">
+                <span>Circuit breaker active</span>
+                <button type="button" onclick="showToast('Signed out of Admin Console')" class="font-semibold text-slate-600 hover:text-slate-900">Sign out</button>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Main Content -->
+          <main class="min-h-0 flex-1 overflow-y-auto bg-surface p-6 sm:p-8 scroll-thin">
+            <div class="mx-auto max-w-5xl space-y-6">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h1 class="text-xl font-semibold tracking-tight text-slate-900">${SECTIONS.find(s => s.id === state.section)?.label}</h1>
+                  <p class="mt-0.5 text-xs text-slate-500">Live production telemetry &amp; entitlement controls</p>
+                </div>
+                <button type="button" onclick="showToast('Refreshed live Cloud SQL snapshot')" class="rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-surface">↻ Refresh</button>
+              </div>
+
+              ${state.section === 'ACCOUNTS' ? `
+                <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  <div class="rounded-2xl border border-line bg-white p-4"><div class="text-xs text-slate-500">Active founders</div><div class="num mt-1 text-2xl font-bold">184</div></div>
+                  <div class="rounded-2xl border border-line bg-white p-4"><div class="text-xs text-slate-500">Paid &amp; Cohort seats</div><div class="num mt-1 text-2xl font-bold text-emerald-800">68</div></div>
+                  <div class="rounded-2xl border border-line bg-white p-4"><div class="text-xs text-slate-500">Daily AI calls</div><div class="num mt-1 text-2xl font-bold">${state.aiCallsToday} <span class="text-xs font-normal text-slate-400">/ 500</span></div></div>
+                  <div class="rounded-2xl border border-line bg-white p-4"><div class="text-xs text-slate-500">Open bug tickets</div><div class="num mt-1 text-2xl font-bold text-amber-800">2</div></div>
+                </div>
+                ${renderUsersTable(list, true)}
+              ` : renderSectionStub(state.section)}
+            </div>
+          </main>
+        </div>
+
+        ${state.drawerOpen ? `
+          <div class="fixed inset-0 z-40 flex justify-end bg-slate-950/35" onclick="if(event.target===this){state.drawerOpen=false; render();}">
+            <div class="h-full w-full max-w-md overflow-y-auto border-l border-line bg-surface p-6 shadow-2xl scroll-thin">
+              ${renderUserInspector(activeUser, true)}
+            </div>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    /* ======================================================================
+       OPTION 2: TRIAGE COMMAND HUB (TOP NAV + HEALTH QUEUE + FULL WIDTH)
+       ====================================================================== */
+    function renderOption2(list) {
+      const activeUser = USERS.find(u => u.id === state.selectedUserId) || USERS[0];
+      return `
+        <header class="shrink-0 border-b border-line bg-white px-5 sm:px-8">
+          <div class="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-900 text-xs font-bold text-white">SP</div>
+              <span class="text-sm font-semibold text-slate-900">Super Admin</span>
+              <span class="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-800">● DB Live</span>
+            </div>
+            <div class="flex items-center gap-1.5 overflow-x-auto text-xs scroll-thin">
+              ${SECTIONS.map(s => `
+                <button type="button" onclick="state.section='${s.id}'; render();"
+                  class="shrink-0 rounded-full px-3 py-1 font-medium transition ${state.section===s.id ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-surface'}">
+                  ${s.short}${s.badge ? ` (${s.badge})` : ''}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </header>
+
+        <main class="min-h-0 flex-1 overflow-y-auto bg-surface px-5 py-6 sm:px-8 scroll-thin">
+          <div class="mx-auto max-w-7xl space-y-5">
+            <!-- Platform Health & Action Queue Bar -->
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div class="flex items-center justify-between rounded-2xl border border-line bg-white px-4 py-3 text-xs">
+                <div><div class="text-slate-500">Global AI Billing Guardrail</div><div class="num mt-0.5 text-base font-bold text-slate-900">${state.aiCallsToday} / ${state.aiCeiling} calls today</div></div>
+                <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">Healthy</span>
+              </div>
+              <button type="button" onclick="state.section='SUPPORT'; render();" class="flex items-center justify-between rounded-2xl border border-amber-200 bg-amber-50/60 px-4 py-3 text-left text-xs hover:bg-amber-50">
+                <div><div class="text-amber-900 font-semibold">2 Open Support / Bug Reports</div><div class="text-amber-800/80">Click to triage founder escalations</div></div>
+                <span class="font-bold text-amber-900">→</span>
+              </button>
+              <button type="button" onclick="state.section='BOOST'; render();" class="flex items-center justify-between rounded-2xl border border-line bg-white px-4 py-3 text-left text-xs hover:bg-surface">
+                <div><div class="font-semibold text-slate-900">1 Survey Boost Order Waiting</div><div class="text-slate-500">Click to open fulfillment queue</div></div>
+                <span class="font-bold text-emerald-800">→</span>
+              </button>
+            </div>
+
+            ${state.section === 'ACCOUNTS' ? renderUsersTable(list, true) : renderSectionStub(state.section)}
+          </div>
+        </main>
+
+        ${state.drawerOpen ? `
+          <div class="fixed inset-0 z-40 flex justify-end bg-slate-950/35" onclick="if(event.target===this){state.drawerOpen=false; render();}">
+            <div class="h-full w-full max-w-md overflow-y-auto border-l border-line bg-surface p-6 shadow-2xl scroll-thin">
+              ${renderUserInspector(activeUser, true)}
+            </div>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    /* ======================================================================
+       OPTION 3: FOCUS CANVAS ICON RAIL + MASTER-DETAIL SPLIT
+       ====================================================================== */
+    function renderOption3(list) {
+      const activeUser = list.find(u => u.id === state.selectedUserId) || list[0] || USERS[0];
+      return `
+        <div class="flex min-h-0 flex-1">
+          <!-- 82px Focus Canvas Icon + Word Rail -->
+          <aside class="flex w-[84px] shrink-0 flex-col items-center gap-1 border-r border-line bg-white py-3 overflow-y-auto scroll-thin">
+            <div class="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-xs font-bold text-white">AD</div>
+            ${SECTIONS.map(s => `
+              <button type="button" onclick="state.section='${s.id}'; render();"
+                class="flex w-16 flex-col items-center rounded-xl py-2 text-[10.5px] font-medium transition ${state.section===s.id ? 'bg-emerald-50 font-semibold text-emerald-900' : 'text-slate-500 hover:bg-surface'}">
+                <span class="text-xs font-bold">${s.short.slice(0,2).toUpperCase()}</span>
+                <span class="mt-0.5 truncate max-w-[60px]">${s.short}</span>
+              </button>
+            `).join('')}
+          </aside>
+
+          ${state.section === 'ACCOUNTS' ? `
+            <div class="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-12">
+              <div class="flex min-h-0 flex-col border-r border-line bg-white lg:col-span-5">
+                <div class="border-b border-line p-4 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-sm font-semibold text-slate-900">Founder Accounts (${list.length})</span>
+                    <span class="num text-[11px] text-emerald-800 font-semibold">AI ${state.aiCallsToday}/500</span>
+                  </div>
+                  <input type="text" value="${esc(state.search)}" oninput="state.search=this.value; render();"
+                    placeholder="Search founder..."
+                    class="w-full rounded-xl border border-line bg-surface/60 px-3 py-2 text-xs outline-none focus:border-emerald-700 focus:bg-white" />
+                </div>
+                <div class="flex-1 overflow-y-auto divide-y divide-slate-100 scroll-thin">
+                  ${list.map(u => {
+                    const on = activeUser && activeUser.id === u.id;
+                    return `
+                      <button type="button" onclick="state.selectedUserId='${u.id}'; render();"
+                        class="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition ${on ? 'bg-emerald-50/70 border-l-2 border-l-emerald-700' : 'hover:bg-surface/60'}">
+                        <div class="min-w-0">
+                          <div class="truncate text-xs font-semibold text-slate-900">${esc(u.name)}</div>
+                          <div class="truncate text-[11px] text-slate-400">${esc(u.email)}</div>
+                          <div class="mt-1.5">${tierBadge(u)}</div>
+                        </div>
+                        <div class="text-right text-[11px] shrink-0">
+                          <div class="num font-semibold text-slate-800">${u.plans} plans</div>
+                          <div class="text-slate-400">${u.lastSeen}</div>
+                        </div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div class="min-h-0 overflow-y-auto bg-surface p-6 sm:p-8 lg:col-span-7 scroll-thin">
+                <div class="mx-auto max-w-[560px]">
+                  ${renderUserInspector(activeUser, false)}
+                </div>
+              </div>
+            </div>
+          ` : `
+            <main class="min-h-0 flex-1 overflow-y-auto bg-surface p-6 sm:p-8 scroll-thin">
+              <div class="mx-auto max-w-5xl">${renderSectionStub(state.section)}</div>
+            </main>
+          `}
+        </div>
+      `;
+    }
+
+    function render() {
+      const opts = [
+        [1, 'Option 1 · Left-Rail Ops Console (Recommended)'],
+        [2, 'Option 2 · Triage Command Hub'],
+        [3, 'Option 3 · Focus Icon Rail + Split'],
+      ];
+      document.getElementById('option-tabs').innerHTML = opts.map(([n, lbl]) => `
+        <button type="button" onclick="state.option=${n}; state.drawerOpen=false; render();"
+          class="rounded-full px-3 py-1 text-xs font-medium transition ${state.option===n ? 'bg-emerald-700 text-white' : 'text-slate-300 hover:text-white'}">${lbl}</button>
+      `).join('');
+
+      const list = getFilteredUsers();
+      const root = document.getElementById('app-root');
+      let html = '';
+      if (state.option === 1) html = renderOption1(list);
+      else if (state.option === 2) html = renderOption2(list);
+      else html = renderOption3(list);
+
+      if (state.toast) {
+        html += `<div class="fixed bottom-5 right-5 z-50 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white shadow-lg">✓ ${esc(state.toast)}</div>`;
+      }
+      root.innerHTML = html;
+    }
+
+    render();
+  </script>
+</body>
+</html>

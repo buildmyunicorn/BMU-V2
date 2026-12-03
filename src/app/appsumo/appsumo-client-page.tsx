@@ -2,857 +2,350 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { ArrowRight, Check } from 'lucide-react';
 import {
-  Rocket,
-  Sparkles,
-  CheckCircle2,
-  ArrowRight,
-  ShieldCheck,
-  TrendingUp,
-  Layers,
-  Award,
-  KeyRound,
-  Users,
-  MessageSquareText,
-  X,
-  Lock,
-  Globe,
-  Check,
-  ChevronDown,
-  Zap,
-  FileSpreadsheet,
-  SlidersHorizontal,
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { BrandLogo } from '@/components/ui/brand-logo';
+  MarketingHeader,
+  MarketingFooter,
+} from '@/components/marketing/marketing-layout-nav';
 import {
-  HeroInteractiveProductShowcase,
-  BentoFeatureVisualCards,
-} from '@/components/marketing/platform-ui-previews';
+  FC_CONTAINER,
+  EditorialRule,
+  EditorialSectionHeading,
+  EditorialFaqAccordion,
+} from '@/components/marketing/editorial-kit';
+import { FocusBusinessPlanPreview } from '@/components/marketing/focus-canvas-previews';
 
-const TWELVE_MODULES = [
+const APPSUMO_TIERS = [
   {
-    code: 'Module A',
-    title: 'Idea, Storyboard & Fit Scorecard',
-    desc: 'Capture your vision in plain English, map a 4-panel customer storyboard, check live domain availability, and score your Founder-Idea Fit out of 100.',
-    tag: 'Ideation',
+    name: 'Tier 1',
+    codes: 1,
+    price: 59,
+    featured: false,
+    features: [
+      '1 plan · 1 seat',
+      'All 12 modules',
+      'Hosted survey & waitlist page',
+      '150 AI credits / month',
+      'Standard, IE & UK plan formats',
+    ],
   },
   {
-    code: 'Module B',
-    title: 'Market Sizing & Competitor Scout',
-    desc: 'Build a bottom-up TAM/SAM/SOM model in plain English, define your beachhead customer persona, and map your competitive wedge.',
-    tag: 'Market',
-  },
-  {
-    code: 'Module C',
-    title: 'Customer Surveys & Waitlist Engine',
-    desc: 'Publish a hosted "Mom Test" validation survey & waitlist page (/v/[slug]) with QR code distribution and AI sentiment synthesis.',
-    tag: 'Validation',
-  },
-  {
-    code: 'Module D',
-    title: 'Product Build & V1 Scope Filter',
-    desc: 'Compare Own vs. Rent channels, get a 3-Tier Build-vs-Buy recommendation, ruthlessly filter V1 features, and structure Work Packages (WP1–WPn).',
-    tag: 'Product',
-  },
-  {
-    code: 'Module E',
-    title: 'Operations, Suppliers & Risk Register',
-    desc: 'Map a Day in the Life of an Order, build your equipment schedule, and complete a 4-category risk register & compliance checklist.',
-    tag: 'Operations',
-  },
-  {
-    code: 'Module F',
-    title: 'Co-Founder Alignment & Team',
-    desc: 'Run the Blind-Reveal 12 Awkward Questions Survey, view your Side-by-Side Alignment Heatmap, calculate fair equity splits, and plan 3-year hiring.',
-    tag: 'Team',
-  },
-  {
-    code: 'Module G',
-    title: 'Getting Set Up (Launchpad Hub)',
-    desc: 'Track your 0–100% Operations Readiness Score across entity registration, domain/email, banking, bookkeeping, insurance, and baseline IP/GDPR.',
-    tag: 'Setup',
-  },
-  {
-    code: 'Module H',
-    title: 'Pricing & 3-Year Pocket Profit Engine',
-    desc: 'Interactive visual breakeven graph pulling COGS, fees, and payroll automatically — plus a non-destructive What-If stress-test sandbox.',
-    tag: 'Unit Economics',
-  },
-  {
-    code: 'Module I',
-    title: 'Go-To-Market & First 10 Customers',
-    desc: 'Build your brand positioning, 4Ps strategy, First 10 Customers playbook, and reverse-engineered marketing budget calculator.',
-    tag: 'Marketing',
-  },
-  {
-    code: 'Module J',
-    title: 'No-Spreadsheet 36-Month Finance',
-    desc: 'Generate 3-year P&L, localized employer taxes/VAT, sensitivity analysis, and your 36-month cashflow trough & funding gap automatically.',
-    tag: 'Finance',
-  },
-  {
-    code: 'Module K',
-    title: 'Funding, Loans & Tax Relief Hub',
-    desc: 'Match against non-dilutive startup grants, loans, and investor tax relief schemes (including IE & UK programmes where applicable).',
-    tag: 'Funding',
-  },
-  {
-    code: 'Module L',
-    title: 'Business Plan & Compiler Vault',
-    desc: 'Compile your live modules, financials, and customer survey proof into a boardroom-ready Business Plan & Pre-Flight AI Audit.',
-    tag: 'Compiler',
+    name: 'Tier 2',
+    codes: 2,
+    price: 118,
+    featured: true,
+    features: [
+      '3 plans · 3 seats',
+      'Everything in Tier 1',
+      'Co-founder alignment survey',
+      '450 AI credits / month',
+      'Full pre-flight grant audit',
+    ],
   },
 ];
 
 const APPSUMO_FAQS = [
   {
-    q: 'How does the AppSumo Lifetime Deal work compared to the 6-Month Pass?',
-    a: 'Standard customers pay $139–$219 every 6 months (or a recurring monthly vault fee). With an AppSumo Lifetime Deal code, you pay once and unlock permanent lifetime access to all 12 Startup Preflight modules (Modules A–L) with zero recurring subscription fees.',
+    question: 'How is this different from the 6-month pass?',
+    answer:
+      'The standard pass costs $139–$219 for six months. This deal gives you lifetime access across all 12 modules for a one-off price.',
   },
   {
-    q: 'How does stacking work (Tier 1 vs. Tier 2)?',
-    a: '1 Code (Tier 1) is ideal for a solo founder working on a single startup idea (1 Plan, 1 Seat, 150 AI credits/month). 2 Codes (Tier 2 — Most Popular) unlocks 3 Active Startup Plans, 3 Team Seats, 450 AI credits/month, and the flagship Module F Blind-Reveal Co-Founder Alignment Engine with side-by-side alignment heatmap.',
+    question: 'Can I stack codes?',
+    answer:
+      'Yes. Two codes unlock Tier 2 (3 plans, 3 seats, and Co-Founder Alignment). Three or more codes unlock 10 plans, 5 seats, white-label exports, and BYOK.',
   },
   {
-    q: 'Does Startup Preflight work for my country and currency?',
-    a: 'Yes! Every startup plan supports USD ($), EUR (€), GBP (£), CAD ($), and AUD ($). You can use the Global Business Plan compiler anywhere in the world, and if you are incorporating or expanding in Ireland or the UK, you also get full access to the localized IE (LEO / Enterprise Ireland) and UK (Start Up Loans / Innovate UK / HMRC SEIS) compilers.',
+    question: 'Do AI credits roll over?',
+    answer: 'No. Your monthly AI credit allowance resets on the first of each month.',
   },
   {
-    q: 'How do monthly AI credits work?',
-    a: 'Every AppSumo tier includes a generous monthly allowance of built-in Gemini AI calls that resets automatically every month for life (150/mo on Tier 1, 450/mo on Tier 2). There are no surprise bills or pay-per-token overage fees.',
-  },
-  {
-    q: 'How do I redeem my AppSumo code?',
-    a: 'Click "Redeem Code" in the top navigation bar (or visit /redeem), create or sign in to your founder account, and enter your AppSumo code(s). Your account entitlement upgrades immediately and stacks automatically if you enter 2 codes.',
+    question: 'Where do I redeem?',
+    answer:
+      'Enter your code below to jump straight to registration with your voucher attached, or visit /redeem anytime inside your account.',
   },
 ];
 
 export function AppSumoClientPage() {
-  const [isModulesModalOpen, setIsModulesModalOpen] = useState(false);
-  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
+  const router = useRouter();
+  const [voucherCode, setVoucherCode] = useState('');
+
+  const handleRedeem = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = voucherCode.trim().toUpperCase();
+    if (!cleaned) {
+      router.push('/redeem');
+      return;
+    }
+    router.push(`/register?voucher=${encodeURIComponent(cleaned)}`);
+  };
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-emerald-700 selection:text-white">
-      {/* ===================================================================== */}
-      {/* MODERN SINGLE-BAR FLOATING-PILL HEADER                                */}
-      {/* ===================================================================== */}
-      <header className="sticky top-0 z-40 w-full border-b border-slate-200/70 bg-white/85 backdrop-blur-md">
-        <div className="flex h-16 w-full items-center justify-between px-4 sm:px-6 lg:px-8 xl:px-12">
-          {/* Left: Clean Brand Logo + AppSumo Pill */}
-          <div className="flex items-center gap-2.5">
-            <Link href="/" className="group flex items-center">
-              <BrandLogo variant="full" size="sm" theme="light" />
-            </Link>
-            <span className="hidden items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-900 sm:inline-flex">
-              🌮 AppSumo LTD
-            </span>
-          </div>
+    <div className="flex min-h-screen flex-col bg-white text-slate-900">
+      <MarketingHeader />
 
-          {/* Center: Modern Floating Pill Links */}
-          <nav className="hidden items-center gap-1 rounded-full border border-slate-200/80 bg-slate-100/75 p-1 lg:flex">
-            <a
-              href="#preview"
-              className="rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition-all hover:bg-white hover:text-slate-900 hover:shadow-2xs"
-            >
-              Live Preview
-            </a>
-            <a
-              href="#features"
-              className="rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition-all hover:bg-white hover:text-slate-900 hover:shadow-2xs"
-            >
-              4 Flagship Engines
-            </a>
-            <button
-              type="button"
-              onClick={() => setIsModulesModalOpen(true)}
-              className="rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition-all hover:bg-white hover:text-slate-900 hover:shadow-2xs"
-            >
-              12 Modules
-            </button>
-            <a
-              href="#comparison"
-              className="rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition-all hover:bg-white hover:text-slate-900 hover:shadow-2xs"
-            >
-              Compare
-            </a>
-            <a
-              href="#tiers"
-              className="rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-900 shadow-2xs transition-all"
-            >
-              Deal Tiers
-            </a>
-            <a
-              href="#faq"
-              className="rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-600 transition-all hover:bg-white hover:text-slate-900 hover:shadow-2xs"
-            >
-              FAQ
-            </a>
-          </nav>
-
-          {/* Right: Redeem & Claim Actions */}
-          <div className="flex items-center gap-2">
-            <Link
-              href="/login"
-              className="hidden px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:text-slate-900 sm:inline-block"
-            >
-              Sign In
-            </Link>
-            <Link href="/redeem">
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-9 rounded-full border-amber-300 bg-amber-50/80 px-3.5 text-xs font-bold text-amber-900 hover:bg-amber-100"
-              >
-                <KeyRound className="mr-1.5 h-3.5 w-3.5 text-amber-600" />
-                Redeem Code
-              </Button>
-            </Link>
-            <a href="#tiers">
-              <Button
-                size="sm"
-                className="h-9 rounded-full bg-slate-900 px-4 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700"
-              >
-                View LTD Tiers
-                <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
-              </Button>
-            </a>
-          </div>
-        </div>
-      </header>
-
-      {/* ===================================================================== */}
-      {/* HERO SECTION WITH LIVE INTERACTIVE WORKSPACE PREVIEW                  */}
-      {/* ===================================================================== */}
-      <section className="relative overflow-hidden border-b border-slate-200/80 bg-gradient-to-b from-white via-amber-50/20 to-slate-50 pt-10 pb-16 sm:pt-14 sm:pb-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="mx-auto max-w-4xl text-center">
-            {/* Top AppSumo Badge */}
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-300/90 bg-amber-50 px-4 py-1.5 text-xs font-bold text-amber-900 shadow-2xs">
-              <Award className="h-3.5 w-3.5 text-amber-600" />
-              <span>EXCLUSIVE APPSUMO LIFETIME DEAL • PAY ONCE, OWN FOREVER</span>
-            </div>
-
-            <h1 className="text-3xl font-black tracking-tight text-slate-900 sm:text-5xl lg:text-[54px] lg:leading-[1.08]">
-              Turn Raw Startup Ideas Into{' '}
-              <span className="text-slate-950 font-extrabold">
-                Validated Business Plans &amp; 3-Year Financials
-              </span>{' '}
-              — For Life.
+      <main className="flex-1">
+        {/* 1. HERO */}
+        <section
+          className={`${FC_CONTAINER} grid items-center gap-12 pb-20 pt-14 sm:pt-20 lg:grid-cols-[1fr_1.1fr] lg:gap-16 lg:pb-24`}
+        >
+          <div>
+            <div className="text-sm text-slate-500">AppSumo lifetime deal</div>
+            <h1 className="mt-4 text-[38px] font-semibold leading-[1.06] tracking-tight text-slate-900 sm:text-[52px]">
+              Pay once. Plan every idea you have.
             </h1>
-
-            <p className="mx-auto mt-5 max-w-3xl text-sm leading-relaxed text-slate-600 sm:text-lg">
-              Ditch fragile Excel spreadsheets, $30/mo doc tools, and generic AI wrappers that only
-              agree with you. Startup Preflight is the 12-module{' '}
-              <strong className="font-semibold text-slate-900">
-                Supportive Co-Founder &amp; Blind-Spot Engine
-              </strong>{' '}
-              that validates customer demand, aligns co-founders, models 3-year Pocket Profit, and
-              compiles investor-ready plans.
+            <p className="mt-6 max-w-md text-lg leading-relaxed text-slate-500">
+              Validated business plans and 3-year numbers, with lifetime access
+              to all 12 modules.
             </p>
-
-            {/* Primary CTAs */}
-            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <a href="#tiers" className="w-full sm:w-auto">
-                <Button className="h-12 w-full rounded-xl bg-emerald-700 px-7 text-sm font-bold text-white shadow-lg shadow-slate-900/10 hover:bg-emerald-500 sm:w-auto">
-                  Explore Lifetime Deal Tiers ($59)
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
+            <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">
+              <a
+                href="#redeem"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-slate-800"
+              >
+                Redeem your code
+                <ArrowRight className="h-4 w-4" />
               </a>
-              <Link href="/redeem" className="w-full sm:w-auto">
-                <Button
-                  variant="outline"
-                  className="h-12 w-full rounded-xl border-amber-300 bg-amber-50/70 px-6 text-sm font-bold text-amber-950 hover:bg-amber-100 sm:w-auto"
-                >
-                  <KeyRound className="mr-2 h-4 w-4 text-amber-600" />
-                  Redeem AppSumo Code
-                </Button>
-              </Link>
-              <button
-                type="button"
-                onClick={() => setIsModulesModalOpen(true)}
-                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 shadow-2xs transition-colors hover:bg-slate-50 sm:w-auto"
+              <a
+                href="#tiers"
+                className="inline-flex items-center justify-center px-2 py-3 text-sm font-medium text-slate-700 transition hover:text-slate-900"
               >
-                <Layers className="h-4 w-4 text-emerald-700" />
-                See All 12 Modules
-              </button>
+                Compare tiers
+              </a>
             </div>
-
-            {/* Trust Strip */}
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-500">
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                Zero recurring subscription fees
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                Supports USD ($), EUR (€), GBP (£), CAD &amp; AUD
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                Stack 2 codes for 3 Plans &amp; Co-Founder Alignment
-              </span>
-            </div>
-          </div>
-
-          {/* LIVE INTERACTIVE PLATFORM UI SHOWCASE */}
-          <div id="preview" className="mt-10 scroll-mt-24 sm:mt-12">
-            <HeroInteractiveProductShowcase edition="GLOBAL" />
-          </div>
-        </div>
-      </section>
-
-      {/* ===================================================================== */}
-      {/* 4 STANDALONE TOOLS INCLUDED IN ONE LIFETIME DEAL                      */}
-      {/* ===================================================================== */}
-      <section id="features" className="scroll-mt-20 py-16 sm:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="mx-auto max-w-3xl text-center">
-            <Badge className="border-emerald-200 bg-emerald-50 text-emerald-800">
-              4 Flagship Engines in 1 Deal
-            </Badge>
-            <h2 className="mt-3 text-2xl font-black tracking-tight text-slate-900 sm:text-4xl">
-              Replace 4 Separate SaaS Subscriptions With One Connected Workspace
-            </h2>
-            <p className="mt-3 text-sm text-slate-600 sm:text-base">
-              Every module shares a single source of truth. Change a hiring role in Module F or a
-              product channel in Module D, and your 3-year Pocket Profit breakeven in Module H
-              updates automatically.
+            <p className="mt-8 text-sm text-slate-400">
+              Supports USD, EUR, GBP, CAD &amp; AUD · Codes stack
             </p>
           </div>
 
-          <div className="mt-12">
-            <BentoFeatureVisualCards edition="GLOBAL" />
+          <div className="fc-float-frame rounded-2xl">
+            <FocusBusinessPlanPreview edition="GLOBAL" />
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ===================================================================== */}
-      {/* COMPARISON TABLE: WHY APPSUMO BUYERS SWITCH TO STARTUP PREFLIGHT      */}
-      {/* ===================================================================== */}
-      <section
-        id="comparison"
-        className="scroll-mt-20 border-y border-slate-200/80 bg-white py-16 sm:py-24"
-      >
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="mx-auto max-w-3xl text-center">
-            <Badge className="border-emerald-200 bg-emerald-50 text-emerald-800">
-              Head-to-Head Comparison
-            </Badge>
-            <h2 className="mt-3 text-2xl font-black tracking-tight text-slate-900 sm:text-4xl">
-              Why Founders Ditch Generic Chatbots &amp; Legacy Plan Builders
-            </h2>
-            <p className="mt-3 text-sm text-slate-600 sm:text-base">
-              Most tools just generate walls of generic AI text that investors immediately ignore.
-              Startup Preflight builds an interconnected commercial, financial, and validation data
-              model.
-            </p>
-          </div>
+        <EditorialRule />
 
-          <div className="mt-10 overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-xs">
-            <table className="w-full min-w-[680px] border-collapse text-left text-xs sm:text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/80">
-                  <th className="p-4 font-bold text-slate-700">Capability</th>
-                  <th className="bg-emerald-50/80 p-4 font-black text-slate-950">
-                    Startup Preflight (LTD)
-                  </th>
-                  <th className="p-4 font-semibold text-slate-500">
-                    Generic AI / ChatGPT Wrappers
-                  </th>
-                  <th className="p-4 font-semibold text-slate-500">
-                    Legacy Plan Software ($30/mo)
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200">
-                <tr>
-                  <td className="p-4 font-semibold text-slate-900">
-                    &ldquo;Capture First, Expand Second&rdquo; Blind-Spot AI
-                  </td>
-                  <td className="bg-slate-50 p-4 font-bold text-emerald-700">
-                    ✓ Built-in across all 12 Modules
-                  </td>
-                  <td className="p-4 text-slate-500">✗ Sycophantic — agrees with bad ideas</td>
-                  <td className="p-4 text-slate-500">✗ Static text boxes only</td>
-                </tr>
-                <tr>
-                  <td className="p-4 font-semibold text-slate-900">
-                    Hosted Public Customer Survey &amp; Waitlist (/v/[slug])
-                  </td>
-                  <td className="bg-slate-50 p-4 font-bold text-emerald-700">
-                    ✓ Included + QR Kit &amp; AI Sentiment
-                  </td>
-                  <td className="p-4 text-slate-500">✗ Cannot host public forms</td>
-                  <td className="p-4 text-slate-500">✗ Requires separate Typeform ($29/mo)</td>
-                </tr>
-                <tr>
-                  <td className="p-4 font-semibold text-slate-900">
-                    Blind-Reveal Co-Founder Alignment &amp; Equity Calculator
-                  </td>
-                  <td className="bg-slate-50 p-4 font-bold text-emerald-700">
-                    ✓ 12 Awkward Questions + Heatmap
-                  </td>
-                  <td className="p-4 text-slate-500">✗ None</td>
-                  <td className="p-4 text-slate-500">✗ None</td>
-                </tr>
-                <tr>
-                  <td className="p-4 font-semibold text-slate-900">
-                    3-Year &ldquo;Pocket Profit&rdquo; &amp; What-If Stress Sandbox
-                  </td>
-                  <td className="bg-slate-50 p-4 font-bold text-emerald-700">
-                    ✓ Interactive visual breakeven engine
-                  </td>
-                  <td className="p-4 text-slate-500">✗ Hallucinates financial math</td>
-                  <td className="p-4 text-slate-500">✗ Rigid accounting tables</td>
-                </tr>
-                <tr>
-                  <td className="p-4 font-semibold text-slate-900">
-                    Pre-Flight Contradiction &amp; Underwriting Audit
-                  </td>
-                  <td className="bg-slate-50 p-4 font-bold text-emerald-700">
-                    ✓ Cross-checks narrative vs. financials
-                  </td>
-                  <td className="p-4 text-slate-500">✗ No cross-module memory</td>
-                  <td className="p-4 text-slate-500">✗ Manual human review required</td>
-                </tr>
-                <tr>
-                  <td className="p-4 font-semibold text-slate-900">Cost Over 3 Years</td>
-                  <td className="bg-slate-50 p-4 font-black text-emerald-800">
-                    $59 – $118 Once (Lifetime)
-                  </td>
-                  <td className="p-4 text-slate-500">$720+ ($20/mo recurring)</td>
-                  <td className="p-4 text-slate-500">$1,080+ ($30/mo recurring)</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      {/* ===================================================================== */}
-      {/* APPSUMO 2-TIER STACKABLE DEAL BREAKDOWN                               */}
-      {/* ===================================================================== */}
-      <section id="tiers" className="scroll-mt-20 py-16 sm:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="mx-auto max-w-3xl text-center">
-            <Badge className="border-amber-300 bg-amber-50 text-amber-900">
-              Stackable AppSumo Lifetime Tiers
-            </Badge>
-            <h2 className="mt-3 text-2xl font-black tracking-tight text-slate-900 sm:text-4xl">
-              Choose Your Lifetime Tier (Stack Up to 2 Codes)
-            </h2>
-            <p className="mt-3 text-sm text-slate-600 sm:text-base">
-              Every tier includes lifetime access to all 12 Startup Preflight modules (A–L), the
-              hosted Customer Survey &amp; Waitlist engine, and the 3-Year Pocket Profit model.
-              Stack 2 codes to unlock 3 Active Plans, 3 Co-Founder Seats, and the Blind-Reveal Co-Founder Alignment Engine.
-            </p>
-          </div>
-
-          <div className="mx-auto mt-12 grid max-w-4xl grid-cols-1 gap-6 lg:grid-cols-2">
-            {/* TIER 1: 1 CODE */}
-            <div className="flex flex-col justify-between rounded-3xl border border-slate-200/90 bg-white p-6 shadow-xs sm:p-8">
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">
-                    License Tier 1 • 1 Code
-                  </span>
-                  <span className="text-xs font-semibold text-slate-400 line-through">
-                    $278/yr value
-                  </span>
-                </div>
-                <h3 className="mt-4 text-xl font-black text-slate-900">Solo Founder LTD</h3>
-                <p className="mt-1 text-xs text-slate-500">
-                  Ideal for a solo founder turning one startup idea into a validated business plan.
-                </p>
-
-                <div className="mt-5 flex items-baseline gap-2 border-b border-slate-100 pb-5">
-                  <span className="text-4xl font-black tracking-tight text-slate-900">$59</span>
-                  <span className="text-xs font-semibold text-slate-500">
-                    one-time payment • lifetime access
-                  </span>
-                </div>
-
-                <ul className="mt-5 space-y-3 text-xs text-slate-700">
-                  <li className="flex items-start gap-2.5">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                    <span>
-                      <strong>1 Active Startup Plan</strong> (with Clone/Pivot support)
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                    <span>
-                      <strong>1 Founder Seat</strong>
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                    <span>
-                      <strong>All 12 Founder Modules (A–L)</strong> unlocked for life
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                    <span>
-                      <strong>Hosted Public Validation Survey &amp; Waitlist</strong> (/v/[slug])
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                    <span>
-                      <strong>150 AI Credits / month</strong> (resets monthly for life)
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                    <span>
-                      <strong>Standard Business Plan + IE/UK Compilers</strong>
-                    </span>
-                  </li>
-                </ul>
-              </div>
-
-              <div className="mt-8 space-y-2.5">
-                <Link href="/redeem?tier=1" className="block">
-                  <Button className="h-11 w-full rounded-xl bg-slate-900 text-xs font-bold text-white hover:bg-emerald-700">
-                    <KeyRound className="mr-1.5 h-4 w-4" />
-                    Redeem Tier 1 Code
-                  </Button>
-                </Link>
-                <Link
-                  href="/register"
-                  className="block text-center text-[11px] font-semibold text-slate-500 hover:text-emerald-700"
-                >
-                  New here? Create account &amp; redeem →
-                </Link>
-              </div>
+        {/* 2. TIERS */}
+        <section id="tiers" className={`${FC_CONTAINER} py-20 sm:py-24`}>
+          <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+            <div>
+              <EditorialSectionHeading
+                title="Two tiers. No renewals."
+                subtitle="Stack a second code to bring your co-founders."
+              />
             </div>
 
-            {/* TIER 2: 2 CODES (MOST POPULAR) */}
-            <div className="relative flex flex-col justify-between rounded-3xl border-2 border-emerald-700 bg-white p-6 shadow-xl shadow-slate-900/10 sm:p-8">
-              <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-emerald-700 px-4 py-1 text-[11px] font-bold tracking-wider text-white uppercase shadow-sm">
-                Most Popular • Co-Founder Ready
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">
-                    License Tier 2 • 2 Codes
-                  </span>
-                  <span className="text-xs font-semibold text-slate-400 line-through">
-                    $438/yr value
-                  </span>
-                </div>
-                <h3 className="mt-4 text-xl font-black text-slate-900">
-                  Co-Founder &amp; Multi-Bet LTD
-                </h3>
-                <p className="mt-1 text-xs text-slate-500">
-                  Test up to 3 startup ideas and unlock the Blind-Reveal Co-Founder Alignment
-                  Engine.
-                </p>
-
-                <div className="mt-5 flex items-baseline gap-2 border-b border-slate-100 pb-5">
-                  <span className="text-4xl font-black tracking-tight text-slate-900">$118</span>
-                  <span className="text-xs font-semibold text-slate-500">
-                    2 codes stacked • lifetime access
-                  </span>
-                </div>
-
-                <ul className="mt-5 space-y-3 text-xs text-slate-700">
-                  <li className="flex items-start gap-2.5">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
-                    <span>
-                      <strong>3 Active Startup Plans</strong> (compare multiple ideas side by side)
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
-                    <span>
-                      <strong>3 Collaborator / Co-Founder Seats</strong>
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
-                    <span>
-                      <strong>Unlocks Multi-Seat Module F Co-Founder Alignment:</strong> Blind-Reveal
-                      12 Awkward Questions Survey &amp; Heatmap
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
-                    <span>
-                      <strong>450 AI Credits / month</strong> (resets monthly for life)
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
-                    <span>
-                      <strong>Full Module L Pre-Flight Contradiction Audit</strong>
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
-                    <span>Everything in Tier 1 included</span>
-                  </li>
-                </ul>
-              </div>
-
-              <div className="mt-8 space-y-2.5">
-                <Link href="/redeem?tier=2" className="block">
-                  <Button className="h-11 w-full rounded-xl bg-emerald-700 text-xs font-bold text-white shadow-md hover:bg-emerald-500">
-                    <KeyRound className="mr-1.5 h-4 w-4" />
-                    Redeem / Stack 2 Codes (Tier 2)
-                  </Button>
-                </Link>
-                <Link
-                  href="/register"
-                  className="block text-center text-[11px] font-semibold text-emerald-700 hover:underline"
-                >
-                  New here? Create account &amp; stack codes →
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ===================================================================== */}
-      {/* FOUNDER NOTE FOR SUMO-LINGS                                           */}
-      {/* ===================================================================== */}
-      <section className="border-t border-slate-200/80 bg-white py-14 sm:py-20">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6">
-          <div className="rounded-3xl border border-slate-200/90 bg-gradient-to-br from-slate-50 via-white to-slate-50 p-6 shadow-xs sm:p-10">
-            <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
-              <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-                <div className="h-24 w-24 shrink-0 overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-sm">
-                  <img
-                    src="/images/founder-thomas-walsh.jpg"
-                    alt="Thomas Walsh — Founder of Startup Preflight"
-                    width={96}
-                    height={96}
-                    className="h-full w-full object-cover object-top"
-                  />
-                </div>
-                <div className="max-w-xl">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-800">
-                    <Sparkles className="h-3.5 w-3.5" />A Note to Sumo-lings from Founder Thomas
-                    Walsh
-                  </span>
-                  <h3 className="mt-2.5 text-xl font-black text-slate-900 sm:text-2xl">
-                    Built on 20+ Years of Engineering &amp; 400+ Startups Scaled
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-slate-600 sm:text-sm">
-                    &ldquo;We didn&apos;t build Startup Preflight as a quick weekend AI wrapper.
-                    Every module encodes two decades of real-world software architecture, commercial
-                    modeling, and startup underwriting. Whether you&apos;re launching your first
-                    SaaS, opening a physical business, or advising clients, our goal is to help you
-                    spot fatal blind spots on paper before they cost you real money.&rdquo;
-                  </p>
-                </div>
-              </div>
-              <div className="flex shrink-0 flex-col gap-2.5 sm:flex-row md:flex-col">
-                <Link href="/about-founder">
-                  <Button
-                    variant="outline"
-                    className="h-10 w-full rounded-xl border-slate-300 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                  >
-                    Read Thomas&apos;s Story →
-                  </Button>
-                </Link>
-                <a
-                  href="https://www.linkedin.com/in/twalsh-start-ups/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-10 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 text-xs font-semibold text-emerald-800 transition-colors hover:bg-emerald-100"
-                >
-                  Connect on LinkedIn ↗
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ===================================================================== */}
-      {/* APPSUMO FAQ ACCORDION                                                 */}
-      {/* ===================================================================== */}
-      <section id="faq" className="scroll-mt-20 border-t border-slate-200/80 bg-slate-50 py-16 sm:py-24">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6">
-          <div className="text-center">
-            <Badge className="border-slate-300 bg-white text-slate-700">
-              AppSumo Buyer FAQ
-            </Badge>
-            <h2 className="mt-3 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">
-              Frequently Asked Questions About the Lifetime Deal
-            </h2>
-          </div>
-
-          <div className="mt-10 space-y-3">
-            {APPSUMO_FAQS.map((item, idx) => {
-              const isOpen = openFaqIdx === idx;
-              return (
+            <div className="grid gap-5 sm:grid-cols-2">
+              {APPSUMO_TIERS.map((tier) => (
                 <div
-                  key={item.q}
-                  className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs transition-colors"
+                  key={tier.name}
+                  className={`flex flex-col rounded-2xl border ${
+                    tier.featured ? 'border-slate-900' : 'border-[#E8EAE8]'
+                  } bg-white p-6 sm:p-8`}
                 >
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-bold text-slate-900 hover:bg-slate-50/70"
-                  >
-                    <span>{item.q}</span>
-                    <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${
-                        isOpen ? 'rotate-180 text-emerald-700' : ''
-                      }`}
-                    />
-                  </button>
-                  {isOpen && (
-                    <div className="border-t border-slate-100 px-5 py-4 text-xs leading-relaxed text-slate-600 sm:text-sm">
-                      {item.a}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ===================================================================== */}
-      {/* 12-MODULE DRAWER MODAL                                                */}
-      {/* ===================================================================== */}
-      {isModulesModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-          <div className="relative max-h-[88vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl sm:p-8">
-            <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
-              <div>
-                <Badge className="border-emerald-200 bg-emerald-50 text-emerald-800">
-                  Complete 12-Module System
-                </Badge>
-                <h3 className="mt-1 text-xl font-black text-slate-900">
-                  All 12 Modules Included in Every AppSumo Tier
-                </h3>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  Every step includes &ldquo;Why Are We Asking This?&rdquo; micro-coaching, industry
-                  examples, and a &ldquo;Things to Consider&rdquo; blind-spot review.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsModulesModalOpen(false)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {TWELVE_MODULES.map((m) => (
-                <div
-                  key={m.code}
-                  className="rounded-2xl border border-slate-200/90 bg-slate-50/60 p-4"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-extrabold text-emerald-700">{m.code}</span>
-                    <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600">
-                      {m.tag}
+                  <div className="flex items-baseline justify-between">
+                    <h3 className="text-base font-semibold text-slate-900">
+                      {tier.name}
+                    </h3>
+                    <span className="text-xs text-slate-500">
+                      <span className="fc-num">{tier.codes}</span> code
+                      {tier.codes > 1 ? 's' : ''}
                     </span>
                   </div>
-                  <h4 className="mt-1.5 text-sm font-bold text-slate-900">{m.title}</h4>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600">{m.desc}</p>
+                  <div className="mt-6 flex items-baseline gap-2">
+                    <span className="fc-num text-4xl font-semibold tracking-tight text-slate-900">
+                      ${tier.price}
+                    </span>
+                    <span className="text-sm text-slate-500">lifetime</span>
+                  </div>
+                  <ul className="mt-6 space-y-3 text-sm text-slate-700">
+                    {tier.features.map((feat) => (
+                      <li key={feat} className="flex items-start gap-3">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <a
+                    href="#redeem"
+                    className={`mt-8 rounded-xl px-4 py-3 text-center text-sm font-semibold transition ${
+                      tier.featured
+                        ? 'bg-slate-900 text-white hover:bg-slate-800'
+                        : 'border border-[#E8EAE8] text-slate-900 hover:bg-[#F6F7F6]'
+                    }`}
+                  >
+                    Redeem {tier.name}
+                  </a>
                 </div>
               ))}
             </div>
           </div>
-        </div>
-      )}
+        </section>
 
-      {/* ===================================================================== */}
-      {/* UNIFIED MODERN FOOTER                                                 */}
-      {/* ===================================================================== */}
-      <footer className="border-t border-slate-200 bg-slate-950 py-12 text-slate-400">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="grid grid-cols-1 gap-8 pb-10 md:grid-cols-4">
-            <div className="md:col-span-2">
-              <div className="flex items-center gap-2.5">
-                <BrandLogo variant="full" size="sm" theme="dark" />
+        {/* 3. COMPARISON TABLE */}
+        <section className="border-y border-[#E8EAE8] bg-[#F6F7F6]">
+          <div className={`${FC_CONTAINER} py-20 sm:py-24`}>
+            <EditorialSectionHeading
+              title="What it replaces."
+              subtitle="Over three years, at typical monthly prices."
+            />
+
+            <div className="mt-12 overflow-x-auto rounded-2xl border border-[#E8EAE8] bg-white">
+              <table className="w-full min-w-[560px] text-sm">
+                <thead>
+                  <tr className="border-b border-[#E8EAE8] text-left text-xs text-slate-500">
+                    <th className="px-6 py-3 font-medium">Option</th>
+                    <th className="py-3 font-medium">Grant formats</th>
+                    <th className="py-3 font-medium">Evidence linked</th>
+                    <th className="px-6 py-3 text-right font-medium">
+                      3-year cost
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(
+                    [
+                      ['Generic AI chat', false, false, '$720+'],
+                      ['Plan software + survey tool', false, false, '$2,100+'],
+                      ['Startup Preflight', true, true, '$59'],
+                    ] as [string, boolean, boolean, string][]
+                  ).map(([label, hasFormats, hasEvidence, cost], idx) => (
+                    <tr
+                      key={label}
+                      className={
+                        idx < 2
+                          ? 'border-b border-[#E8EAE8]'
+                          : 'bg-emerald-50/50'
+                      }
+                    >
+                      <td
+                        className={`px-6 py-4 ${
+                          idx === 2
+                            ? 'font-medium text-slate-900'
+                            : 'text-slate-600'
+                        }`}
+                      >
+                        {label}
+                      </td>
+                      {[hasFormats, hasEvidence].map((val, colIdx) => (
+                        <td key={colIdx} className="py-4">
+                          {val ? (
+                            <Check className="h-4 w-4 text-emerald-700" />
+                          ) : (
+                            <span className="text-slate-300">—</span>
+                          )}
+                        </td>
+                      ))}
+                      <td
+                        className={`fc-num px-6 py-4 text-right ${
+                          idx === 2
+                            ? 'font-semibold text-slate-900'
+                            : 'text-slate-600'
+                        }`}
+                      >
+                        {cost}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        {/* 4. FOUNDER QUOTE */}
+        <section
+          className={`${FC_CONTAINER} grid gap-10 py-20 sm:py-24 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16`}
+        >
+          <div className="flex items-center gap-4 self-start">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-base font-semibold text-emerald-800">
+              TW
+            </div>
+            <div>
+              <div className="text-[15px] font-medium text-slate-900">
+                Thomas Walsh
               </div>
-              <p className="mt-3 max-w-md text-xs leading-relaxed text-slate-400">
-                The Supportive Co-Founder &amp; Blind-Spot Engine. Capture your vision in plain
-                English, validate customer demand, align co-founders, model 3-year Pocket Profit,
-                and compile investor- and grant-ready business plans.
-              </p>
-            </div>
-
-            <div>
-              <p className="text-xs font-bold tracking-wider text-white uppercase">
-                Regional Editions
-              </p>
-              <ul className="mt-3 space-y-2 text-xs">
-                <li>
-                  <Link href="/" className="hover:text-white">
-                    🌍 Global Business Plan Edition
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/ie" className="hover:text-white">
-                    🇮🇪 Ireland Grants &amp; LEO Edition (/ie)
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/uk" className="hover:text-white">
-                    🇬🇧 UK Loans, Innovate UK &amp; SEIS Edition (/uk)
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/appsumo" className="text-white">
-                    🌮 AppSumo Lifetime Deal Hub
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <p className="text-xs font-bold tracking-wider text-white uppercase">Platform</p>
-              <ul className="mt-3 space-y-2 text-xs">
-                <li>
-                  <Link href="/redeem" className="hover:text-white">
-                    Redeem AppSumo Code
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/register" className="hover:text-white">
-                    Start Module A Free
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/login" className="hover:text-white">
-                    Founder Sign In
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/about-founder" className="hover:text-white">
-                    Meet the Founder (Thomas Walsh)
-                  </Link>
-                </li>
-              </ul>
+              <div className="text-sm text-slate-500">
+                Founder ·{' '}
+                <Link
+                  href="/about-founder"
+                  className="hover:text-slate-900 hover:underline"
+                >
+                  About
+                </Link>
+              </div>
             </div>
           </div>
 
-          <div className="flex flex-col items-center justify-between gap-4 border-t border-slate-800/80 pt-6 text-[11px] text-slate-500 sm:flex-row">
-            <p>© {new Date().getFullYear()} Startup Preflight. All rights reserved.</p>
-            <div className="flex items-center gap-4">
-              <span className="inline-flex items-center gap-1">
-                <Globe className="h-3.5 w-3.5 text-emerald-600" />
-                GDPR Compliant • AES-256 Encrypted Vault
-              </span>
+          <blockquote>
+            <p className="fc-doc text-[24px] leading-[1.4] text-slate-900 sm:text-[28px]">
+              &ldquo;I watched hundreds of brilliant founders get rejected
+              because their great idea was trapped in a messy document or broken
+              spreadsheet.&rdquo;
+            </p>
+            <div className="mt-4 text-sm text-slate-500">
+              20+ years in software · 400+ startups supported
             </div>
+          </blockquote>
+        </section>
+
+        <EditorialRule />
+
+        {/* 5. FAQ */}
+        <section
+          className={`${FC_CONTAINER} grid gap-10 py-20 sm:py-24 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16`}
+        >
+          <EditorialSectionHeading title="Deal questions." />
+          <EditorialFaqAccordion items={APPSUMO_FAQS} />
+        </section>
+
+        {/* 6. REDEEM BAND */}
+        <section
+          id="redeem"
+          className={`${FC_CONTAINER} scroll-mt-20 pb-20 sm:pb-24`}
+        >
+          <div className="grid gap-8 rounded-2xl bg-slate-900 p-8 text-white sm:p-12 lg:grid-cols-2 lg:items-center">
+            <div>
+              <h2 className="text-[26px] font-semibold leading-tight tracking-tight text-white sm:text-[32px]">
+                Redeem your code.
+              </h2>
+              <p className="mt-2 text-base text-slate-400">
+                You&rsquo;ll create your account next, or{' '}
+                <Link
+                  href="/redeem"
+                  className="text-emerald-300 underline underline-offset-4 hover:text-emerald-200"
+                >
+                  apply it to an existing account
+                </Link>
+                .
+              </p>
+            </div>
+
+            <form
+              onSubmit={handleRedeem}
+              className="flex flex-col gap-3 sm:flex-row"
+            >
+              <input
+                required
+                type="text"
+                value={voucherCode}
+                onChange={(e) => setVoucherCode(e.target.value)}
+                placeholder="AS-XXXX-XXXX"
+                className="fc-num flex-1 rounded-xl border border-white/10 bg-white/5 px-4 py-3.5 text-base uppercase tracking-wider text-white outline-none placeholder:text-slate-500 focus:border-emerald-400 sm:text-sm"
+              />
+              <button
+                type="submit"
+                className="rounded-xl bg-emerald-500 px-5 py-3.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400"
+              >
+                Redeem
+              </button>
+            </form>
           </div>
-        </div>
-      </footer>
+        </section>
+      </main>
+
+      <MarketingFooter />
     </div>
   );
 }

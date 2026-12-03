@@ -5,9 +5,9 @@ import { LandingSeoJsonLd } from '@/components/marketing/seo-json-ld';
 
 export const metadata: Metadata = {
   title:
-    'Startup Preflight UK 🇬🇧 — 6-Month Program for Start Up Loans & Innovate UK Grants',
+    'Startup Preflight UK — Start Up Loans, Innovate UK & SEIS Plans',
   description:
-    'Join the 6-month program to unlock British Business Bank Start Up Loans (up to £25,000), Innovate UK Smart Grants (9-Question format), and HMRC SEIS/EIS Advance Assurance with a guided 36-month cashflow and Personal Survival Budget.',
+    'Plain questions in; a British Business Bank Start Up Loans workbook, Personal Survival Budget, Innovate UK 9-question answers, and HMRC SEIS/EIS pack out.',
   keywords: [
     'UK startup grant program',
     'British Business Bank Start Up Loans program',

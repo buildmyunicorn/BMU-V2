@@ -36,6 +36,7 @@ export interface AccountProfileData {
     founderStage?: string;
     teamStructure?: string;
     primaryHat?: StartupHat;
+    otherHatText?: string;
     regionOrCounty?: string;
     defaultCountryCode?: SupportedCountryCode;
     notifyOnSurveyResponse?: boolean;
@@ -117,6 +118,7 @@ export async function getAccountDetailsAction(): Promise<{
           founderStage: founderProfile.founderStage || 'VALIDATING_IDEA',
           teamStructure: founderProfile.teamStructure || 'SOLO_FOUNDER',
           primaryHat: founderProfile.primaryHat || 'VISION_INVESTOR',
+          otherHatText: founderProfile.otherHatText || '',
           regionOrCounty: founderProfile.regionOrCounty || '',
           defaultCountryCode: founderProfile.defaultCountryCode || 'IE',
           notifyOnSurveyResponse: founderProfile.notifyOnSurveyResponse ?? true,
@@ -152,6 +154,7 @@ export async function getAccountDetailsAction(): Promise<{
 export async function updateFounderProfileAction(input: {
   name: string;
   primaryHat?: StartupHat;
+  otherHatText?: string;
   regionOrCounty?: string;
   defaultCountryCode?: SupportedCountryCode;
   notifyOnSurveyResponse?: boolean;
@@ -183,6 +186,10 @@ export async function updateFounderProfileAction(input: {
     const updatedJson = {
       ...existingJson,
       primaryHat: input.primaryHat ?? existingJson.primaryHat,
+      otherHatText:
+        typeof input.otherHatText === 'string'
+          ? input.otherHatText.trim().slice(0, 120)
+          : existingJson.otherHatText,
       regionOrCounty:
         typeof input.regionOrCounty === 'string'
           ? input.regionOrCounty.trim().slice(0, 120)

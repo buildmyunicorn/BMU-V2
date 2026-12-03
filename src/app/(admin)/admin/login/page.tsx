@@ -1,24 +1,25 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ShieldCheck, Lock, ArrowRight, Loader2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+  AlertCircle,
+  ArrowRight,
+  Eye,
+  EyeOff,
+  Loader2,
+  Lock,
+  Mail,
+  ShieldCheck,
+} from 'lucide-react';
 import { loginSuperAdminAction } from '@/app/actions/admin';
 
 export default function SuperAdminLoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -47,88 +48,109 @@ export default function SuperAdminLoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-slate-950 px-6 py-12 text-slate-100">
-      <div className="mx-auto w-full max-w-md space-y-6">
-        <div className="space-y-2 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-600 text-white shadow-lg">
-            <ShieldCheck className="h-6 w-6" />
+    <div className="flex min-h-screen flex-col items-center justify-center bg-surface px-4 py-10 font-sans text-slate-900">
+      <div className="w-full max-w-[420px] space-y-6">
+        {/* Header */}
+        <div className="text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-line bg-slate-900 text-white">
+            <ShieldCheck className="h-6 w-6 text-emerald-400" />
           </div>
-          <h1 className="text-xl font-bold tracking-tight text-white">
-            Startup Preflight • Super Admin Portal
+          <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+            Restricted Operations Access
+          </div>
+          <h1 className="mt-2.5 text-2xl font-semibold tracking-tight text-slate-900">
+            Super Admin Console
           </h1>
-          <p className="text-xs text-slate-400">
-            Restricted access. Only authorized Super Administrators can sign in.
+          <p className="mt-1 text-xs text-slate-500">
+            Startup Preflight · Entitlements, Cohorts, Grants &amp; Partners
           </p>
         </div>
 
-        <Card className="border-slate-800 bg-slate-900 text-slate-100 shadow-2xl">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base text-white">
-              <Lock className="h-4 w-4 text-amber-400" />
-              Super Admin Authentication
-            </CardTitle>
-            <CardDescription className="text-xs text-slate-400">
-              Enter your dedicated Super Admin credentials to manage founder
-              accounts and entitlements.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleAdminLogin} className="space-y-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="admin-email" className="text-slate-200">
-                  Super Admin Email
-                </Label>
-                <Input
+        {/* White Focus Auth Sheet */}
+        <div className="rounded-2xl border border-line bg-white p-6 sm:p-8">
+          <form onSubmit={handleAdminLogin} className="space-y-4">
+            {errorMsg ? (
+              <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{errorMsg}</span>
+              </div>
+            ) : null}
+
+            <label className="block text-xs">
+              <span className="font-medium text-slate-700">
+                Super Admin Email
+              </span>
+              <div className="relative mt-1">
+                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
                   id="admin-email"
                   type="email"
+                  required
                   placeholder="admin@startuppreflight.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="border-slate-700 bg-slate-950 text-white placeholder:text-slate-500"
+                  className="w-full rounded-xl border border-line bg-white py-2.5 pl-9 pr-3.5 text-base text-slate-900 outline-none focus:border-emerald-700 sm:text-sm"
                 />
               </div>
+            </label>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="admin-password" className="text-slate-200">
-                  Super Admin Password
-                </Label>
-                <Input
+            <label className="block text-xs">
+              <span className="font-medium text-slate-700">
+                Super Admin Password
+              </span>
+              <div className="relative mt-1">
+                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
                   id="admin-password"
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
+                  required
                   placeholder="Enter Super Admin password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="border-slate-700 bg-slate-950 text-white placeholder:text-slate-500"
+                  className="w-full rounded-xl border border-line bg-white py-2.5 pl-9 pr-10 text-base text-slate-900 outline-none focus:border-emerald-700 sm:text-sm"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
               </div>
+            </label>
 
-              {errorMsg && (
-                <div className="rounded-lg border border-rose-500/40 bg-rose-950/60 p-3 text-xs font-medium text-rose-200">
-                  {errorMsg}
-                </div>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-60"
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>Verifying Super Admin...</span>
+                </>
+              ) : (
+                <>
+                  <span>Sign In to Admin Console</span>
+                  <ArrowRight className="h-4 w-4" />
+                </>
               )}
+            </button>
+          </form>
+        </div>
 
-              <Button
-                type="submit"
-                size="lg"
-                disabled={isSubmitting}
-                className="w-full bg-emerald-700 text-white hover:bg-emerald-600"
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Verifying Super Admin...
-                  </>
-                ) : (
-                  <>
-                    Sign In to Admin Panel
-                    <ArrowRight className="h-4 w-4" />
-                  </>
-                )}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+        <div className="flex items-center justify-between px-1 text-xs text-slate-500">
+          <Link href="/login" className="hover:text-slate-900 hover:underline">
+            ← Founder sign in
+          </Link>
+          <Link href="/" className="hover:text-slate-900 hover:underline">
+            Public homepage
+          </Link>
+        </div>
       </div>
     </div>
   );

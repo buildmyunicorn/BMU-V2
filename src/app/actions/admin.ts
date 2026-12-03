@@ -193,6 +193,16 @@ export async function loginSuperAdminAction(input: {
       .limit(1);
 
     if (existingUser) {
+      if (
+        (existingUser.status !== 'ACTIVE' || existingUser.deletedAt) &&
+        !matchesMasterCredentials
+      ) {
+        return {
+          ok: false,
+          error: 'This Super Admin account is suspended or inactive.',
+        };
+      }
+
       // Must either be SUPER_ADMIN in DB or match master credentials (which promotes the record to SUPER_ADMIN)
       if (existingUser.role !== 'SUPER_ADMIN' && !matchesMasterCredentials) {
         return {
@@ -1048,15 +1058,21 @@ export async function submitEarlyAccessWaitlistAction(input: {
     };
   }
 
+  const clientIp = await getTrustedClientIp();
+  const ipRateLimit = checkRateLimit(
+    `waitlist:submit:ip:${clientIp}`,
+    10,
+    10 * 60_000
+  );
   const rateLimit = checkRateLimit(
     `waitlist:submit:${cleanEmail}`,
     5,
     10 * 60_000
   );
-  if (!rateLimit.allowed) {
+  if (!rateLimit.allowed || !ipRateLimit.allowed) {
     return {
       ok: false,
-      error: `Too many requests. Please wait ${rateLimit.retryAfterSeconds} seconds.`,
+      error: `Too many requests. Please wait ${Math.max(rateLimit.retryAfterSeconds, ipRateLimit.retryAfterSeconds)} seconds.`,
     };
   }
 

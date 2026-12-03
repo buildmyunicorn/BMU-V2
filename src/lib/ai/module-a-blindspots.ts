@@ -96,20 +96,36 @@ export function buildDynamicModuleABlindSpots(
     : input.planTitle;
   const advantageSnippet = canvas.unfairAdvantage?.trim();
 
+  const isPhysicalOrCraft =
+    /e-commerce|physical|food|drink|craft|hardware|retail|manufactur/i.test(
+      input.industryCategory || ''
+    );
+  const surveySlugCandidate = (input.planTitle || 'my-startup')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48) || 'my-startup';
+
   const card1: BlindSpotItem = {
     id: 'live-bs-1-concept',
     category: 'OPERATIONAL_REALITY',
     severity: 'INFO',
     title: `🔌 1. Simplifying Version 1 for Your Target Buyers (Steps 1–2)`,
-    explanation: `You are building "${solutionSnippet}" for "${customerSnippet}".${
-      advantageSnippet
-        ? ` To prove your unfair advantage ("${advantageSnippet.replace(/\.$/, '')}"),`
-        : ' In this sector,'
-    } busy customers rarely rip-and-replace their existing workflow on Day 1. Can a customer test your core value in under 15 minutes before you build complex integrations?`,
+    explanation: isPhysicalOrCraft
+      ? `You are making "${solutionSnippet}" for "${customerSnippet}".${
+          advantageSnippet
+            ? ` To prove your unfair advantage ("${advantageSnippet.replace(/\.$/, '')}"),`
+            : ' For physical products,'
+        } avoid tying up cash in too many sizes, finishes, or custom requests on Day 1. Start with 1–3 core flagship items you can make and ship profitably.`
+      : `You are building "${solutionSnippet}" for "${customerSnippet}".${
+          advantageSnippet
+            ? ` To prove your unfair advantage ("${advantageSnippet.replace(/\.$/, '')}"),`
+            : ' In this sector,'
+        } busy customers rarely switch habits overnight on Day 1. Can a buyer experience your core value quickly before you build a complex offering?`,
     suggestedAction:
       canvas.revenueAndGrantFit?.trim()
-        ? `Test whether 5 buyers will commit to your pricing model ("${canvas.revenueAndGrantFit.trim().replace(/\.$/, '')}") using a simple pilot first.`
-        : `Offer a zero-friction pilot at ${benchmarkPrice} before building advanced features.`,
+        ? `Test whether 5 buyers will pay real money under your model ("${canvas.revenueAndGrantFit.trim().replace(/\.$/, '')}") using a small first batch or pilot.`
+        : `Sell a small first batch or pilot at ${benchmarkPrice} before expanding your range.`,
   };
 
   // ============================================================================
@@ -186,48 +202,64 @@ export function buildDynamicModuleABlindSpots(
   const teamLabel =
     team.teamStructureType === 'SOLO_FOUNDER'
       ? 'a Solo Founder'
-      : team.teamStructureType === 'SEEKING_COFOUNDER'
-        ? 'Solo (Looking for a Co-Founder)'
-        : team.teamStructureType === 'COFOUNDER_TEAM'
-          ? 'a Co-Founder Team (2+ Founders)'
-          : team.teamStructureType === 'OTHER' &&
-              team.otherTeamStructureText?.trim()
-            ? team.otherTeamStructureText.trim()
-            : 'Solo + Freelancers/Contractors';
+      : team.teamStructureType === 'SOLO_PLUS_AI'
+        ? 'a Solo Founder working with AI Tools'
+        : team.teamStructureType === 'SEEKING_COFOUNDER'
+          ? 'Solo (Looking for a Co-Founder)'
+          : team.teamStructureType === 'COFOUNDER_TEAM'
+            ? 'a Co-Founder Team (2+ Founders)'
+            : team.teamStructureType === 'OTHER' &&
+                team.otherTeamStructureText?.trim()
+              ? team.otherTeamStructureText.trim()
+              : 'Solo + Freelancers/Contractors';
 
   const teamNotes = team.teamAndFundingNotes?.trim();
   const teamNotesSentence = teamNotes
     ? ` You noted: "${teamNotes.replace(/\.$/, '')}".`
     : '';
 
-  let card3Title = `👤 3. Team & Build Execution (${teamLabel} • Step 4)`;
+  const teamBadgeLabel =
+    team.teamStructureType === 'SOLO_FOUNDER'
+      ? 'Solo Founder'
+      : team.teamStructureType === 'SOLO_PLUS_AI'
+        ? 'Solo Founder + AI Tools'
+        : team.teamStructureType === 'SEEKING_COFOUNDER'
+          ? 'Seeking Co-Founder'
+          : team.teamStructureType === 'COFOUNDER_TEAM'
+            ? 'Co-Founder Team'
+            : team.teamStructureType === 'OTHER' &&
+                team.otherTeamStructureText?.trim()
+              ? team.otherTeamStructureText.trim()
+              : 'Solo + Freelancers';
+
+  let card3Title = `👤 3. Team & Build Execution (${teamBadgeLabel} • Step 4)`;
   let card3Explanation = '';
   let card3Action = '';
   let card3Severity: 'INFO' | 'WARNING' = 'INFO';
 
   if (team.skillCoverage === 'NEED_EXTERNAL_BUILDER') {
     card3Severity = 'WARNING';
-    card3Title = `🛠️ 3. Bridging Your Build Gap as ${teamLabel} (Step 4)`;
-    card3Explanation = `You indicated you are ${teamLabel} and will need an external builder or technical partner to build Version 1.${teamNotesSentence} The #1 trap here is paying an agency thousands upfront or giving away 50% equity before proving customers will pay.`;
+    card3Title = `🛠️ 3. Bridging Your Build Gap (${teamBadgeLabel} • Step 4)`;
+    card3Explanation = `You indicated you are ${teamLabel} and will need an external builder or specialist partner to build Version 1.${teamNotesSentence} The #1 trap here is paying thousands upfront or giving away 50% equity before proving customers will pay.`;
     card3Action =
-      'Validate demand using a clickable mockup or manual "Concierge MVP" in Module C first — 5 pre-orders will make recruiting a builder 10x easier.';
+      'Validate demand using a small sample or manual pilot in Surveys first — 5 pre-orders will make hiring or partnering 10x easier.';
   } else if (
     team.skillCoverage === 'PARTIAL_SKILLS' ||
     team.skillCoverage === 'OTHER'
   ) {
-    card3Title = `🧩 3. Covering Your Missing Skill Gaps (${teamLabel} • Step 4)`;
-    card3Explanation = `You are operating as ${teamLabel}${team.skillCoverage === 'OTHER' && team.otherSkillCoverageText?.trim() ? ` (${team.otherSkillCoverageText.trim()})` : ' with strong domain/commercial skills, but need support on part of the build'}.${teamNotesSentence} Keep Version 1 lean using no-code/off-the-shelf tools for the parts outside your core skillset.`;
+    card3Title = `🧩 3. Covering Your Missing Skill Gaps (${teamBadgeLabel} • Step 4)`;
+    card3Explanation = `You are operating as ${teamLabel}${team.skillCoverage === 'OTHER' && team.otherSkillCoverageText?.trim() ? ` (${team.otherSkillCoverageText.trim()})` : ' with strong hands-on/commercial skills, but need support on part of the setup'}.${teamNotesSentence} Keep Version 1 lean using simple off-the-shelf tools for anything outside your core skillset.`;
     card3Action =
       team.teamStructureType === 'SEEKING_COFOUNDER'
-        ? 'Use Module F to define the exact Startup Hats your future co-founder must own.'
-        : 'Only pay specialists for narrow, fixed-price milestones after customer validation.';
+        ? 'Use the Team step to define the exact roles your future co-founder must own.'
+        : 'Only pay specialists for narrow, fixed-price jobs after customer validation.';
   } else {
-    card3Title = `✅ 3. In-House Build Advantage (${teamLabel} • Step 4)`;
-    card3Explanation = `Because you are ${teamLabel} and have the skills in-house to build Version 1 yourself, you save huge upfront cash.${teamNotesSentence} However, the biggest blind spot for self-sufficient builders is spending months perfecting the product in isolation before talking to buyers.`;
+    card3Title = `✅ 3. In-House Build Advantage (${teamBadgeLabel} • Step 4)`;
+    card3Explanation = `Because you are ${teamLabel} and have the skills to make Version 1 yourself, you save huge upfront cash.${teamNotesSentence} However, the biggest blind spot for hands-on makers and builders is spending months perfecting the product alone before talking to buyers.`;
     card3Action =
       team.teamStructureType === 'COFOUNDER_TEAM'
-        ? 'Split roles clearly: one co-founder builds Version 1 while the other runs customer interviews in Module C.'
-        : 'Follow a strict 50/50 rule: spend half your weekly hours talking to customers before adding new features.';
+        ? 'Split roles clearly: one co-founder builds Version 1 while the other runs customer chats in Surveys.'
+        : 'Follow a strict 50/50 rule: spend half your weekly hours talking to customers and selling before expanding your range.';
   }
 
   const card3: BlindSpotItem = {
@@ -372,7 +404,7 @@ export function buildDynamicModuleABlindSpots(
       title:
         '📣 6. Tackling Your #1 Worry: "Finding My First 10 Customers" (Step 5)',
       explanation: `Most founders worry about how to get their first 10 customers without spending a fortune on ads.${customWorrySuffix} Your first 10 customers never come from scale marketing — they come from direct, helpful conversations.`,
-      action: `Use the Module C shareable survey (/v/my-startup) to start 15 non-sales conversations in ${countryPack.countryName} this week.`,
+      action: `Use your Surveys link (/v/${surveySlugCandidate}) to start 15 non-sales customer conversations in ${countryPack.countryName} this week.`,
     },
     HOW_TO_BUILD: {
       title:

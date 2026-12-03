@@ -12,5 +12,6 @@ dist
 /backups
 backups
 backups/
+design-demos/
 codebase.txt
 *.sql

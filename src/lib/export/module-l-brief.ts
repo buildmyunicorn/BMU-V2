@@ -280,8 +280,8 @@ export function buildModuleLStandaloneHtmlDocument(data: ModuleLBriefExportData)
   return renderBmuStandaloneHtmlDocument({
     documentTitle: `${data.planTitle} — Official Grant & Business Plan Dossier`,
     eyebrow: data.whiteLabelEnabled
-      ? `${data.planTitle.toUpperCase()} • OFFICIAL BUSINESS PLAN &amp; GRANT DOSSIER`
-      : 'STARTUP PREFLIGHT • MODULE L BUSINESS PLAN &amp; GRANT COMPILER',
+      ? `${data.planTitle.toUpperCase()} • OFFICIAL BUSINESS PLAN & GRANT DOSSIER`
+      : 'STARTUP PREFLIGHT • MODULE L BUSINESS PLAN & GRANT COMPILER',
     planTitle: data.planTitle,
     founderName: data.founderName,
     countryName: isUK ? 'United Kingdom' : 'Ireland',

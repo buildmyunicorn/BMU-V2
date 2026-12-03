@@ -417,12 +417,21 @@ export async function generateModuleDScopeFilterWithAiAction(input: {
   selectedTrack: ProductTrackType;
   otherProductTrackText?: string;
   formFactor?: ProductFormFactorType;
+  formFactorsSummary?: string;
+  productDescription?: string;
+  buildMethodsSummary?: string;
+  launchTimelineSummary?: string;
+  sowSummary?: string;
   primaryChannel?: SalesChannelOptionType;
+  channelsSummary?: string;
+  onboardingSummary?: string;
   brainDumpText?: string;
   coreProblem?: string;
   targetCustomer?: string;
   proposedSolution?: string;
+  uniqueValueProposition?: string;
   beachheadSegment?: string;
+  competitorGapsSummary?: string;
   validatedPainSummary?: string;
   currentScopeItems?: ScopeFilterItem[];
 }): Promise<ModuleDScopeFilterGenerationResult> {
@@ -528,9 +537,12 @@ export async function generateModuleDBuildVsBuyWithAiAction(input: {
   planTitle: string;
   industryCategory: string;
   hqCountryCode: SupportedCountryCode;
+  baseCurrency?: string;
   selectedTrack: ProductTrackType;
   otherProductTrackText?: string;
   formFactor?: ProductFormFactorType;
+  productDescription?: string;
+  buildMethodsSummary?: string;
   primaryChannel?: SalesChannelOptionType;
   brainDumpText?: string;
   coreProblem?: string;
@@ -540,7 +552,7 @@ export async function generateModuleDBuildVsBuyWithAiAction(input: {
   validatedPainSummary?: string;
   v1MustHaveTitles?: string[];
   currentBoardItems?: BuildVsBuyItem[];
-  mode?: 'POPULATE_BOARD_AND_CHARTER' | 'CHARTER_ONLY';
+  mode?: 'POPULATE_BOARD_AND_CHARTER' | 'CHARTER_ONLY' | 'GUIDE_EXISTING_PARTS';
 }): Promise<ModuleDBuildVsBuyGenerationResult> {
   return generateModuleDBuildVsBuyViaRouter(input);
 }
@@ -644,9 +656,14 @@ export async function generateModuleDWorkPackagesWithAiAction(input: {
   planTitle: string;
   industryCategory: string;
   hqCountryCode: SupportedCountryCode;
+  baseCurrency?: string;
   selectedTrack: ProductTrackType;
   otherProductTrackText?: string;
   formFactor?: ProductFormFactorType;
+  productDescription?: string;
+  buildMethodsSummary?: string;
+  launchTimelineSummary?: string;
+  sowSummary?: string;
   primaryChannel?: SalesChannelOptionType;
   brainDumpText?: string;
   coreProblem?: string;
@@ -655,12 +672,18 @@ export async function generateModuleDWorkPackagesWithAiAction(input: {
   beachheadSegment?: string;
   validatedPainSummary?: string;
   v1MustHaveTitles?: string[];
+  currentScopeItems?: ScopeFilterItem[];
   buildVsBuyItems?: BuildVsBuyItem[];
+  currentBuildVsBuyItems?: BuildVsBuyItem[];
   currentWorkPackages?: ProductWorkPackageItem[];
   currentFlowStages?: ProductFlowStageItem[];
-  mode?: 'POPULATE_WPS_AND_FLOW' | 'CHARTER_ONLY';
+  mode?: 'POPULATE_WPS_AND_FLOW' | 'CHARTER_ONLY' | 'GANTT_FROM_BUILD_OR_BUY';
 }): Promise<ModuleDWorkPackagesGenerationResult> {
-  return generateModuleDWorkPackagesViaRouter(input);
+  return generateModuleDWorkPackagesViaRouter({
+    ...input,
+    currentBuildVsBuyItems:
+      input.currentBuildVsBuyItems || input.buildVsBuyItems,
+  });
 }
 
 /**

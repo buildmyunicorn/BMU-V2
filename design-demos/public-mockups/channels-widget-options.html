@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Startup Preflight — 5 Channels Widget Options (Focus Canvas)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="shared.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="shared.css" />
+</head>
+<body class="h-screen overflow-hidden bg-surface text-slate-900 flex flex-col">
+
+<!-- Top Mockup Option Selector Bar -->
+<div class="shrink-0 border-b border-line bg-slate-950 px-5 py-2.5 text-white">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5">
+      <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700 text-xs font-bold text-white">D</div>
+      <div class="text-sm font-semibold leading-tight">Product · Channels Widget — 5 Alternatives</div>
+    </div>
+
+    <!-- 5 Layout Option Tabs -->
+    <div id="optTabs" class="flex flex-wrap items-center gap-1 rounded-xl bg-white/10 p-1"></div>
+
+    <!-- Quick Channel Count Tester -->
+    <div class="flex items-center gap-2">
+      <span class="text-xs text-slate-400">Test with:</span>
+      <div id="presetTabs" class="flex items-center gap-1 rounded-xl bg-white/10 p-1 text-xs"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Option Rationale Strip -->
+<div id="descStrip" class="shrink-0 flex flex-wrap items-center justify-between gap-4 border-b border-line bg-white px-6 py-2 text-sm"></div>
+
+<!-- Live Focus Canvas Frame -->
+<div class="relative flex min-h-0 flex-1 overflow-hidden bg-white">
+  <!-- Left 82px Icon + Word Rail -->
+  <nav class="hidden h-full w-[82px] shrink-0 flex-col items-center border-r border-line bg-white py-3 md:flex">
+    <div class="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-xs font-bold text-white">SP</div>
+    <div class="flex flex-1 flex-col items-center gap-1 text-[11px] font-medium text-slate-500">
+      <div class="flex w-16 flex-col items-center gap-1 rounded-xl py-2"><i data-lucide="lightbulb" class="h-4 w-4"></i><span>Idea</span></div>
+      <div class="flex w-16 flex-col items-center gap-1 rounded-xl py-2"><i data-lucide="compass" class="h-4 w-4"></i><span>Market</span></div>
+      <div class="flex w-16 flex-col items-center gap-1 rounded-xl py-2"><i data-lucide="message-square" class="h-4 w-4"></i><span>Surveys</span></div>
+      <div class="flex w-16 flex-col items-center gap-1 rounded-xl bg-emerald-50 py-2 font-semibold text-emerald-900"><i data-lucide="package" class="h-4 w-4 text-emerald-700"></i><span>Product</span></div>
+      <div class="flex w-16 flex-col items-center gap-1 rounded-xl py-2"><i data-lucide="tag" class="h-4 w-4"></i><span>Pricing</span></div>
+    </div>
+  </nav>
+
+  <!-- Main Workspace Column -->
+  <div class="flex min-w-0 flex-1 flex-col">
+    <!-- Module D Topbar -->
+    <header class="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-line bg-white px-6">
+      <div class="flex min-w-0 items-center gap-4">
+        <span class="shrink-0 text-[15px] font-semibold">Product</span>
+        <span class="hidden rounded-full bg-surface px-2.5 py-1 text-xs font-medium text-slate-600 lg:inline-flex">Acme Cloud · IE ▾</span>
+        <div class="flex items-center gap-1 rounded-xl bg-surface p-1 text-sm">
+          <span class="rounded-lg px-2.5 py-1.5 text-slate-500"><span class="num text-xs text-emerald-700">✓</span> Format</span>
+          <span class="rounded-lg bg-white px-3 py-1.5 font-medium text-slate-900 shadow-sm"><span class="num text-xs text-emerald-700">2</span> Channels</span>
+          <span class="rounded-lg px-2.5 py-1.5 text-slate-500"><span class="num text-xs text-slate-300">3</span> Scope</span>
+          <span class="rounded-lg px-2.5 py-1.5 text-slate-500"><span class="num text-xs text-slate-300">4</span> Make or buy</span>
+          <span class="rounded-lg px-2.5 py-1.5 text-slate-500"><span class="num text-xs text-slate-300">5</span> Work plan</span>
+        </div>
+      </div>
+      <div class="flex shrink-0 items-center gap-3 text-sm text-slate-500">
+        <span class="hidden items-center gap-1.5 sm:flex"><i data-lucide="check" class="h-4 w-4 text-emerald-700"></i> Saved</span>
+      </div>
+    </header>
+
+    <!-- Split Focus Canvas: Left Question + Right Widget Alternative -->
+    <main class="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[1fr_440px]">
+      <!-- Left Question Pane (Interactive so you can click channels on/off!) -->
+      <div class="flex flex-col overflow-y-auto bg-white px-6 pb-20 pt-10 sm:px-14 scroll-thin">
+        <div class="mb-6 flex items-center justify-between text-sm text-slate-500">
+          <span>Channels · <span class="num" id="qCounter">1</span> of <span class="num">2</span></span>
+          <div class="flex rounded-lg bg-surface p-0.5 text-xs">
+            <button onclick="setLeftQ(1)" id="btnQ1" class="rounded-md bg-white px-2.5 py-1 font-medium text-slate-900 shadow-xs">Q1 · Channels</button>
+            <button onclick="setLeftQ(2)" id="btnQ2" class="rounded-md px-2.5 py-1 text-slate-500">Q2 · Onboarding</button>
+          </div>
+        </div>
+
+        <div id="leftPaneContent" class="flex-1"></div>
+      </div>
+
+      <!-- Right Widget Pane (Renders Option 1..5) -->
+      <aside id="rightWidgetPane" class="overflow-y-auto border-t border-line bg-surface px-6 pb-20 pt-9 sm:px-9 lg:border-l lg:border-t-0 scroll-thin"></aside>
+    </main>
+  </div>
+</div>
+
+<script>
+const ALL_CHANNELS = [
+  { code: 'DIRECT_WEB', label: 'Own website checkout', own: true, defaultFee: 3 },
+  { code: 'B2B_INVOICE', label: 'Direct B2B invoice', own: true, defaultFee: 0 },
+  { code: 'DEAL_MP', label: 'Deal / launch marketplace', own: false, defaultFee: 30 },
+  { code: 'APP_STORE', label: 'App store / plugin directory', own: false, defaultFee: 15 },
+  { code: 'RESELLER', label: 'Partner / reseller network', own: false, defaultFee: 20 },
+  { code: 'AFFILIATE', label: 'Affiliate / creator referrals', own: true, defaultFee: 15 },
+  { code: 'BULK_LICENCE', label: 'Institutional / bulk seat licence', own: true, defaultFee: 0 },
+  { code: 'COMMUNITY', label: 'Community / social checkout', own: true, defaultFee: 3 },
+  { code: 'EVENTS', label: 'In-person / demos / trade events', own: true, defaultFee: 2 },
+  { code: 'TENDER', label: 'Public tender / procurement', own: true, defaultFee: 0 },
+];
+
+const ONBOARDING_OPTS = [
+  'Instant self-serve signup',
+  '15-min founder onboarding call',
+  'Self-serve + cohort invite',
+];
+
+const OPTIONS = [
+  {
+    id: 1,
+    name: '1 · Calm Receipt',
+    tag: 'Zero-clutter statement',
+    summary: 'Looks like a clean financial statement — zero tiny input boxes. Click a role pill (Primary / Split / Minor) or fee pill to tweak.',
+    why: 'Calmest visual hierarchy · Works effortlessly with 1 to 8+ channels',
+  },
+  {
+    id: 2,
+    name: '2 · Visual Bars',
+    tag: 'Tactile sliders',
+    summary: 'Each channel is a smooth horizontal bar you drag to set its sales share, with click-to-edit fee badges.',
+    why: 'Most intuitive feel · Instant visual comparison across channels',
+  },
+  {
+    id: 3,
+    name: '3 · Keep Ring + Accordion',
+    tag: 'Expand one row at a time',
+    summary: 'Pairs the signature Focus Canvas ring with whisper-clean channel rows — click any single row to expand its mix & fee controls.',
+    why: 'Stays ultra-compact even with 6+ channels selected',
+  },
+  {
+    id: 4,
+    name: '4 · €100 Money Ribbon',
+    tag: 'Preset pills + custom drawer',
+    summary: 'Shows a proportional €100 ribbon across your channels plus 1-click mix presets (Mostly direct · Even · Custom).',
+    why: 'Fastest for founders who don’t want to do percentage math',
+  },
+  {
+    id: 5,
+    name: '5 · Executive Card + Tune Drawer',
+    tag: 'Matches Step 1 card style',
+    summary: 'Mirrors the clean 4-row summary card from Format, tucking per-channel % & fee inputs inside a clean “Fine-tune mix & fees” toggle.',
+    why: '100% consistent with Step 1 · Maximum whitespace by default',
+  },
+];
+
+let activeOpt = 1;
+let leftQ = 1;
+let selectedCodes = ['DIRECT_WEB', 'APP_STORE', 'RESELLER', 'AFFILIATE'];
+let shares = { DIRECT_WEB: 55, APP_STORE: 20, RESELLER: 15, AFFILIATE: 10 };
+let fees = {};
+let activeOnboarding = ONBOARDING_OPTS[0];
+let expandedCode = 'DIRECT_WEB'; // for Option 3
+let editingFeeCode = null; // for Option 1 & 2
+let mixPreset = 'CUSTOM'; // for Option 4 ('DIRECT_HEAVY' | 'EVEN' | 'CUSTOM')
+let tuneDrawerOpen = false; // for Option 5
+
+function getFee(code) {
+  if (fees[code] !== undefined) return fees[code];
+  const f = ALL_CHANNELS.find((c) => c.code === code);
+  return f ? f.defaultFee : 3;
+}
+
+function getShare(code) {
+  if (shares[code] !== undefined) return shares[code];
+  return Math.round(100 / Math.max(1, selectedCodes.length));
+}
+
+function computeStats() {
+  const rows = selectedCodes.map((code) => {
+    const meta = ALL_CHANNELS.find((c) => c.code === code);
+    return {
+      code,
+      label: meta.label,
+      own: meta.own,
+      fee: getFee(code),
+      rawShare: Math.max(0, getShare(code)),
+    };
+  });
+  const totalRaw = rows.reduce((s, r) => s + r.rawShare, 0);
+  const enriched = rows.map((r) => ({
+    ...r,
+    pct: totalRaw > 0 ? (r.rawShare / totalRaw) * 100 : 100 / Math.max(1, rows.length),
+  }));
+  const blendedFee = enriched.reduce((s, r) => s + (r.fee * r.pct) / 100, 0);
+  const kept = Math.max(0, 100 - blendedFee);
+  const ownPct = Math.round(
+    enriched.filter((r) => r.own).reduce((s, r) => s + r.pct, 0)
+  );
+  const feeAt10k = Math.round((10000 * blendedFee) / 100);
+  const keptAt10k = 10000 - feeAt10k;
+  return { rows: enriched, totalRaw, blendedFee, kept, ownPct, feeAt10k, keptAt10k };
+}
+
+function applyPresetCount(mode) {
+  if (mode === '1') {
+    selectedCodes = ['DIRECT_WEB'];
+    shares = { DIRECT_WEB: 100 };
+  } else if (mode === '3') {
+    selectedCodes = ['DIRECT_WEB', 'APP_STORE', 'AFFILIATE'];
+    shares = { DIRECT_WEB: 65, APP_STORE: 20, AFFILIATE: 15 };
+  } else {
+    selectedCodes = ['DIRECT_WEB', 'B2B_INVOICE', 'DEAL_MP', 'APP_STORE', 'RESELLER', 'AFFILIATE'];
+    shares = { DIRECT_WEB: 40, B2B_INVOICE: 20, DEAL_MP: 10, APP_STORE: 10, RESELLER: 10, AFFILIATE: 10 };
+  }
+  expandedCode = selectedCodes[0];
+  renderAll();
+}
+
+function toggleChannel(code) {
+  if (selectedCodes.includes(code)) {
+    if (selectedCodes.length === 1) return;
+    selectedCodes = selectedCodes.filter((c) => c !== code);
+  } else {
+    selectedCodes = [...selectedCodes, code];
+    if (shares[code] === undefined) shares[code] = 15;
+  }
+  if (!selectedCodes.includes(expandedCode)) expandedCode = selectedCodes[0];
+  renderAll();
+}
+
+function setEqualShares() {
+  const base = Math.floor(100 / selectedCodes.length);
+  const rem = 100 - base * selectedCodes.length;
+  selectedCodes.forEach((c, i) => {
+    shares[c] = base + (i < rem ? 1 : 0);
+  });
+  renderAll();
+}
+
+function setMostlyDirectShares() {
+  if (selectedCodes.length === 1) {
+    shares[selectedCodes[0]] = 100;
+  } else {
+    shares[selectedCodes[0]] = 70;
+    const rest = selectedCodes.slice(1);
+    const each = Math.floor(30 / rest.length);
+    rest.forEach((c, i) => {
+      shares[c] = i === rest.length - 1 ? 30 - each * (rest.length - 1) : each;
+    });
+  }
+  renderAll();
+}
+
+function cycleRoleWeight(code) {
+  const cur = getShare(code);
+  // Cycle cleanly: Primary (60) -> Balanced (25) -> Minor (10)
+  shares[code] = cur >= 45 ? 25 : cur >= 20 ? 10 : 60;
+  renderAll();
+}
+
+function updateShareVal(code, val) {
+  shares[code] = Math.max(0, Math.min(100, Number(val) || 0));
+  renderRightWidget();
+}
+
+function updateFeeVal(code, val) {
+  fees[code] = Math.max(0, Math.min(100, Number(val) || 0));
+  renderRightWidget();
+}
+
+function setLeftQ(q) {
+  leftQ = q;
+  renderLeftPane();
+}
+
+function renderTopBars() {
+  document.getElementById('optTabs').innerHTML = OPTIONS.map((o) => {
+    const on = o.id === activeOpt;
+    return `<button onclick="activeOpt=${o.id}; renderAll()" class="rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+      on ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-300 hover:bg-white/10 hover:text-white'
+    }">${o.name}</button>`;
+  }).join('');
+
+  const curCount = selectedCodes.length;
+  document.getElementById('presetTabs').innerHTML = [
+    ['1', '1 channel', curCount === 1],
+    ['3', '3 channels', curCount >= 2 && curCount <= 4],
+    ['6', '6 channels', curCount >= 5],
+  ].map(([k, lbl, on]) =>
+    `<button onclick="applyPresetCount('${k}')" class="rounded-lg px-2.5 py-1 font-medium transition ${
+      on ? 'bg-white text-slate-900' : 'text-slate-300 hover:text-white'
+    }">${lbl}</button>`
+  ).join('');
+
+  const meta = OPTIONS.find((o) => o.id === activeOpt);
+  document.getElementById('descStrip').innerHTML = `
+    <div class="flex flex-wrap items-center gap-2.5">
+      <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">${meta.tag}</span>
+      <span class="text-slate-700">${meta.summary}</span>
+    </div>
+    <div class="text-xs font-medium text-emerald-800">${meta.why}</div>
+  `;
+}
+
+function renderLeftPane() {
+  document.getElementById('qCounter').textContent = String(leftQ);
+  document.getElementById('btnQ1').className = leftQ === 1
+    ? 'rounded-md bg-white px-2.5 py-1 font-medium text-slate-900 shadow-xs'
+    : 'rounded-md px-2.5 py-1 text-slate-500 hover:text-slate-800';
+  document.getElementById('btnQ2').className = leftQ === 2
+    ? 'rounded-md bg-white px-2.5 py-1 font-medium text-slate-900 shadow-xs'
+    : 'rounded-md px-2.5 py-1 text-slate-500 hover:text-slate-800';
+
+  if (leftQ === 1) {
+    document.getElementById('leftPaneContent').innerHTML = `
+      <h1 class="text-[28px] font-semibold leading-tight tracking-tight text-slate-900 sm:text-[32px]">
+        Where will customers sign up and pay?
+      </h1>
+      <p class="mt-2 text-[15px] text-slate-500">Click pills below to see how the widget on the right handles 1, 3, or 6+ channels.</p>
+      <div class="mt-8 flex flex-wrap gap-2">
+        ${ALL_CHANNELS.map((ch) => {
+          const on = selectedCodes.includes(ch.code);
+          return `<button onclick="toggleChannel('${ch.code}')" class="rounded-full border px-4 py-2.5 text-[15px] transition ${
+            on ? 'border-emerald-700 bg-emerald-50 font-medium text-emerald-900' : 'border-line bg-white text-slate-600 hover:bg-surface'
+          }">${on ? '✓ ' : ''}${ch.label}</button>`;
+        }).join('')}
+      </div>
+    `;
+  } else {
+    document.getElementById('leftPaneContent').innerHTML = `
+      <h1 class="text-[28px] font-semibold leading-tight tracking-tight text-slate-900 sm:text-[32px]">
+        How do new customers get started?
+      </h1>
+      <div class="mt-8 flex flex-wrap gap-2">
+        ${ONBOARDING_OPTS.map((opt) => {
+          const on = activeOnboarding === opt;
+          return `<button onclick="activeOnboarding='${opt}'; renderAll()" class="rounded-full border px-4 py-2.5 text-[15px] transition ${
+            on ? 'border-emerald-700 bg-emerald-50 font-medium text-emerald-900' : 'border-line bg-white text-slate-600 hover:bg-surface'
+          }">${on ? '✓ ' : ''}${opt}</button>`;
+        }).join('')}
+      </div>
+    `;
+  }
+}
+
+/* =========================================================
+   OPTION 1: CALM RECEIPT (Statement Style — Zero Input Clutter)
+   ========================================================= */
+function renderOpt1(st) {
+  return `
+    <div>
+      <div class="text-xs font-medium uppercase tracking-wider text-slate-400">Channel economics</div>
+
+      <!-- Crisp Statement Card -->
+      <div class="mt-3 rounded-2xl border border-line bg-white p-6">
+        <div class="flex items-center justify-between text-sm text-slate-500">
+          <span>Every €100 in sales</span>
+          <span class="num text-slate-900">€100.00</span>
+        </div>
+        <div class="mt-2 flex items-center justify-between text-sm text-slate-500">
+          <span>Blended channel &amp; payment fees</span>
+          <span class="num text-amber-700">−€${st.blendedFee.toFixed(2)}</span>
+        </div>
+
+        <div class="my-4 border-t border-dashed border-line"></div>
+
+        <div class="flex items-baseline justify-between">
+          <span class="text-sm font-medium text-slate-900">You keep</span>
+          <span class="num text-4xl font-semibold tracking-tight text-emerald-800">€${st.kept.toFixed(2)}</span>
+        </div>
+
+        <div class="mt-4 flex h-2 overflow-hidden rounded-full bg-amber-200">
+          <div class="bg-emerald-700 transition-all" style="width:${st.kept}%"></div>
+        </div>
+
+        <div class="mt-3 flex items-center justify-between text-xs text-slate-500">
+          <span>At <b class="num text-slate-700">€10k/mo</b> sales → <b class="num text-slate-800">€${st.feeAt10k.toLocaleString()}/mo</b> in fees</span>
+          <span class="num font-medium text-emerald-800">${st.ownPct}% direct</span>
+        </div>
+      </div>
+
+      <!-- Clean Channel List (Click weight pill or fee pill to adjust) -->
+      <div class="mt-5 rounded-2xl border border-line bg-white">
+        <div class="flex items-center justify-between border-b border-line px-5 py-3 text-xs text-slate-400">
+          <span>Selected channels (${st.rows.length})</span>
+          ${st.rows.length > 1 ? `<button onclick="setEqualShares()" class="font-medium text-slate-500 hover:text-slate-900">Even split</button>` : '<span>100% share</span>'}
+        </div>
+        <div class="divide-y divide-line">
+          ${st.rows.map((r) => {
+            const weightTag = st.rows.length === 1 ? '100%' : `${Math.round(r.pct)}%`;
+            const isEditing = editingFeeCode === r.code;
+            return `
+              <div class="px-5 py-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex min-w-0 items-center gap-2.5">
+                    <span class="h-2 w-2 shrink-0 rounded-full ${r.own ? 'bg-emerald-600' : 'bg-amber-400'}"></span>
+                    <span class="truncate text-sm text-slate-800">${r.label}</span>
+                  </div>
+                  <div class="flex shrink-0 items-center gap-1.5">
+                    ${st.rows.length > 1 ? `
+                      <button onclick="editingFeeCode = editingFeeCode==='${r.code}' ? null : '${r.code}'; renderRightWidget()" title="Click to adjust share & fee" class="num rounded-lg bg-surface px-2 py-1 text-xs font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-900">
+                        ${weightTag} share
+                      </button>
+                    ` : ''}
+                    <button onclick="editingFeeCode = editingFeeCode==='${r.code}' ? null : '${r.code}'; renderRightWidget()" title="Click to edit fee %" class="num rounded-lg border border-line px-2 py-1 text-xs text-slate-500 hover:border-slate-400 hover:text-slate-900">
+                      ${r.fee}% fee
+                    </button>
+                  </div>
+                </div>
+                ${isEditing ? `
+                  <div class="mt-2.5 flex items-center gap-3 rounded-xl bg-surface px-3 py-2 text-xs">
+                    ${st.rows.length > 1 ? `
+                      <label class="flex flex-1 items-center gap-2 text-slate-600">
+                        <span>Mix</span>
+                        <input type="range" min="5" max="95" step="5" value="${Math.round(r.rawShare)}" oninput="updateShareVal('${r.code}', this.value)" class="flex-1 accent-emerald-700" />
+                      </label>
+                    ` : '<span class="flex-1 text-slate-500">Only channel (100%)</span>'}
+                    <label class="flex items-center gap-1.5 text-slate-600">
+                      <span>Fee</span>
+                      <input type="number" min="0" max="100" step="0.5" value="${r.fee}" oninput="updateFeeVal('${r.code}', this.value)" class="num w-14 rounded-lg border border-line bg-white px-2 py-1 text-right text-slate-900 outline-none" />
+                      <span>%</span>
+                    </label>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      <!-- Onboarding Pill -->
+      <div class="mt-4 flex items-center justify-between rounded-2xl border border-line bg-white px-5 py-3.5 text-xs">
+        <span class="text-slate-400">Onboarding</span>
+        <span class="font-medium text-slate-800">${activeOnboarding}</span>
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   OPTION 2: VISUAL BARS (Tactile Sliders)
+   ========================================================= */
+function renderOpt2(st) {
+  return `
+    <div>
+      <div class="flex items-baseline justify-between">
+        <div>
+          <div class="text-sm text-slate-500">Per €100 of sales you keep</div>
+          <div class="num mt-1 text-5xl font-semibold tracking-tight text-slate-900">€${st.kept.toFixed(2)}</div>
+        </div>
+        <div class="text-right">
+          <span class="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 num">${st.ownPct}% direct</span>
+          <div class="num mt-1.5 text-xs text-slate-500">−€${st.feeAt10k.toLocaleString()}/mo on €10k</div>
+        </div>
+      </div>
+
+      <div class="mt-4 flex h-2.5 overflow-hidden rounded-full bg-amber-200">
+        <div class="bg-emerald-700 transition-all" style="width:${st.kept}%"></div>
+      </div>
+
+      <div class="mt-6 flex items-center justify-between text-xs text-slate-500">
+        <span class="font-medium text-slate-700">Drag bars to set sales mix (${st.rows.length})</span>
+        ${st.rows.length > 1 ? `<button onclick="setEqualShares()" class="text-emerald-800 hover:underline">Reset equal</button>` : ''}
+      </div>
+
+      <div class="mt-2.5 space-y-2.5">
+        ${st.rows.map((r) => `
+          <div class="rounded-2xl border border-line bg-white p-4">
+            <div class="flex items-center justify-between gap-2 text-sm">
+              <span class="truncate font-medium text-slate-900">${r.label}</span>
+              <div class="flex shrink-0 items-center gap-2">
+                <span class="num text-xs font-semibold text-emerald-800">${Math.round(r.pct)}%</span>
+                <label class="flex items-center gap-0.5 rounded-md bg-surface px-1.5 py-0.5 text-xs text-slate-500">
+                  <input type="number" min="0" max="100" step="0.5" value="${r.fee}" oninput="updateFeeVal('${r.code}', this.value)" class="num w-9 bg-transparent text-right text-slate-700 outline-none" />
+                  <span>% fee</span>
+                </label>
+              </div>
+            </div>
+            ${st.rows.length > 1 ? `
+              <input type="range" min="0" max="100" step="5" value="${Math.round(r.rawShare)}" oninput="updateShareVal('${r.code}', this.value)" class="mt-3 h-1.5 w-full cursor-pointer appearance-none rounded-lg bg-surface accent-emerald-700" />
+            ` : `
+              <div class="mt-3 h-1.5 w-full rounded-full bg-emerald-700"></div>
+            `}
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="mt-4 flex items-center justify-between rounded-2xl bg-white px-5 py-3.5 text-xs">
+        <span class="text-slate-500">Customer onboarding</span>
+        <span class="font-medium text-slate-900">${activeOnboarding}</span>
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   OPTION 3: KEEP RING + ACCORDION ROWS (Signature Focus Ring)
+   ========================================================= */
+function renderOpt3(st) {
+  const size = 116;
+  const stroke = 10;
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const dash = (st.kept / 100) * c;
+
+  return `
+    <div>
+      <!-- Top Ring + 3 Key Facts Card -->
+      <div class="flex items-center gap-5 rounded-2xl border border-line bg-white p-5">
+        <div class="relative flex shrink-0 items-center justify-center" style="width:${size}px;height:${size}px">
+          <svg width="${size}" height="${size}" class="-rotate-90">
+            <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#FDE68A" stroke-width="${stroke}" />
+            <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#047857" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${dash} ${c}" />
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+            <span class="num text-lg font-bold text-slate-900">€${st.kept.toFixed(0)}</span>
+            <span class="text-[10px] text-slate-400">of €100</span>
+          </div>
+        </div>
+
+        <div class="min-w-0 flex-1 space-y-2 text-xs">
+          <div class="flex justify-between">
+            <span class="text-slate-500">Channel fees</span>
+            <span class="num font-semibold text-amber-700">€${st.blendedFee.toFixed(2)} / €100</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">At €10k/mo sales</span>
+            <span class="num font-semibold text-slate-900">−€${st.feeAt10k.toLocaleString()}/mo</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Direct owned</span>
+            <span class="num font-semibold text-emerald-800">${st.ownPct}%</span>
+          </div>
+          <div class="truncate border-t border-line pt-2 text-[11px] text-slate-500">
+            ${activeOnboarding}
+          </div>
+        </div>
+      </div>
+
+      <!-- Whisper-clean Accordion Channel List -->
+      <div class="mt-5">
+        <div class="mb-2 flex items-center justify-between px-1 text-xs text-slate-500">
+          <span>Click any channel to adjust share or fee</span>
+          ${st.rows.length > 1 ? `<button onclick="setEqualShares()" class="text-emerald-800 hover:underline">Equal</button>` : ''}
+        </div>
+        <div class="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
+          ${st.rows.map((row) => {
+            const open = expandedCode === row.code;
+            return `
+              <div>
+                <button onclick="expandedCode = expandedCode==='${row.code}' ? '' : '${row.code}'; renderRightWidget()" class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm hover:bg-surface/60">
+                  <span class="flex min-w-0 items-center gap-2.5">
+                    <span class="h-2 w-2 shrink-0 rounded-full ${row.own ? 'bg-emerald-600' : 'bg-amber-400'}"></span>
+                    <span class="truncate font-medium text-slate-800">${row.label}</span>
+                  </span>
+                  <span class="num shrink-0 text-xs text-slate-500">
+                    <b class="text-slate-800">${Math.round(row.pct)}%</b> · ${row.fee}% fee
+                  </span>
+                </button>
+                ${open ? `
+                  <div class="grid grid-cols-2 gap-3 border-t border-line bg-surface/70 px-4 py-3 text-xs">
+                    <div>
+                      <label class="block text-[11px] text-slate-500">Share of sales (%)</label>
+                      <input type="number" min="0" max="100" ${st.rows.length === 1 ? 'disabled' : ''} value="${st.rows.length === 1 ? 100 : Math.round(row.rawShare)}" oninput="updateShareVal('${row.code}', this.value)" class="num mt-1 w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm text-slate-900 outline-none focus:border-emerald-700" />
+                    </div>
+                    <div>
+                      <label class="block text-[11px] text-slate-500">Channel fee (%)</label>
+                      <input type="number" min="0" max="100" step="0.5" value="${row.fee}" oninput="updateFeeVal('${row.code}', this.value)" class="num mt-1 w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm text-slate-900 outline-none focus:border-emerald-700" />
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   OPTION 4: €100 MONEY RIBBON + PRESET MIX PILLS
+   ========================================================= */
+function renderOpt4(st) {
+  const palette = ['#047857', '#059669', '#10b981', '#34d399', '#0f766e', '#64748b'];
+  return `
+    <div>
+      <div class="text-sm text-slate-500">Where every €100 of sales goes</div>
+
+      <!-- 3 Clean KPI Tiles -->
+      <div class="mt-3 grid grid-cols-3 gap-2.5">
+        <div class="rounded-2xl bg-white p-4">
+          <div class="num text-2xl font-semibold text-emerald-800">€${st.kept.toFixed(1)}</div>
+          <div class="mt-0.5 text-[11px] text-slate-500">You keep</div>
+        </div>
+        <div class="rounded-2xl bg-white p-4">
+          <div class="num text-2xl font-semibold text-amber-700">€${st.blendedFee.toFixed(1)}</div>
+          <div class="mt-0.5 text-[11px] text-slate-500">Fees / €100</div>
+        </div>
+        <div class="rounded-2xl bg-white p-4">
+          <div class="num text-2xl font-semibold text-slate-900">€${st.feeAt10k.toLocaleString()}</div>
+          <div class="mt-0.5 text-[11px] text-slate-500">Fees on €10k</div>
+        </div>
+      </div>
+
+      <!-- Proportional Channel Ribbon -->
+      <div class="mt-4 rounded-2xl bg-white p-5">
+        <div class="flex items-center justify-between text-xs text-slate-500">
+          <span>Sales mix across ${st.rows.length} channel${st.rows.length === 1 ? '' : 's'}</span>
+          <span class="num font-medium text-emerald-800">${st.ownPct}% owned</span>
+        </div>
+
+        <div class="mt-3 flex h-7 overflow-hidden rounded-xl bg-surface gap-0.5">
+          ${st.rows.map((r, idx) => `
+            <div title="${r.label}: ${Math.round(r.pct)}% share (${r.fee}% fee)" style="width:${Math.max(4, r.pct)}%; background:${r.own ? palette[idx % 4] : '#f59e0b'}" class="flex items-center justify-center text-[10px] font-semibold text-white num transition-all">
+              ${r.pct >= 14 ? `${Math.round(r.pct)}%` : ''}
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- 1-Click Mix Presets -->
+        ${st.rows.length > 1 ? `
+          <div class="mt-4 flex flex-wrap gap-1.5">
+            <button onclick="mixPreset='DIRECT_HEAVY'; setMostlyDirectShares()" class="rounded-full border px-3 py-1 text-xs font-medium ${mixPreset==='DIRECT_HEAVY' ? 'border-emerald-700 bg-emerald-50 text-emerald-900' : 'border-line text-slate-600 hover:bg-surface'}">70% primary</button>
+            <button onclick="mixPreset='EVEN'; setEqualShares()" class="rounded-full border px-3 py-1 text-xs font-medium ${mixPreset==='EVEN' ? 'border-emerald-700 bg-emerald-50 text-emerald-900' : 'border-line text-slate-600 hover:bg-surface'}">Even split</button>
+            <button onclick="mixPreset='CUSTOM'; renderRightWidget()" class="rounded-full border px-3 py-1 text-xs font-medium ${mixPreset==='CUSTOM' ? 'border-emerald-700 bg-emerald-50 text-emerald-900' : 'border-line text-slate-600 hover:bg-surface'}">Custom %</button>
+          </div>
+        ` : ''}
+
+        <!-- Channel Legend / Custom Editor -->
+        <div class="mt-4 space-y-2 border-t border-line pt-3.5 text-xs">
+          ${st.rows.map((r, idx) => `
+            <div class="flex items-center justify-between gap-2">
+              <span class="flex min-w-0 items-center gap-2">
+                <span class="h-2.5 w-2.5 shrink-0 rounded-sm" style="background:${r.own ? palette[idx % 4] : '#f59e0b'}"></span>
+                <span class="truncate text-slate-700">${r.label}</span>
+              </span>
+              ${mixPreset === 'CUSTOM' ? `
+                <span class="flex shrink-0 items-center gap-1.5 num">
+                  <input type="number" min="0" max="100" value="${Math.round(r.rawShare)}" oninput="updateShareVal('${r.code}', this.value)" class="w-12 rounded border border-line px-1.5 py-0.5 text-right" />%
+                  <span class="text-slate-300">·</span>
+                  <input type="number" min="0" max="100" step="0.5" value="${r.fee}" oninput="updateFeeVal('${r.code}', this.value)" class="w-12 rounded border border-line px-1.5 py-0.5 text-right" />% fee
+                </span>
+              ` : `
+                <span class="num shrink-0 text-slate-500">${Math.round(r.pct)}% · ${r.fee}% fee</span>
+              `}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="mt-4 flex items-center justify-between rounded-2xl bg-white px-5 py-3.5 text-xs">
+        <span class="text-slate-500">Onboarding</span>
+        <span class="font-medium text-slate-900">${activeOnboarding}</span>
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   OPTION 5: EXECUTIVE CARD + TUNE DRAWER (Matches Step 1 Style)
+   ========================================================= */
+function renderOpt5(st) {
+  return `
+    <div>
+      <div class="text-sm text-slate-500">Of every €100 in sales you keep</div>
+      <div class="num mt-1 text-5xl font-semibold tracking-tight text-slate-900">€${st.kept.toFixed(2)}</div>
+      <div class="mt-3 flex h-2 overflow-hidden rounded-full bg-amber-200">
+        <div class="bg-emerald-700 transition-all" style="width:${st.kept}%"></div>
+      </div>
+
+      <!-- Clean 4-Row Summary Card (Identical language to Format Step 1) -->
+      <div class="mt-6 divide-y divide-line rounded-2xl bg-white">
+        <div class="flex items-center justify-between px-5 py-4 text-sm">
+          <span class="text-xs text-slate-500">At €10,000/mo sales</span>
+          <span class="num font-medium text-slate-900">€${st.keptAt10k.toLocaleString()} kept <span class="text-xs text-amber-700">(−€${st.feeAt10k.toLocaleString()} fees)</span></span>
+        </div>
+        <div class="flex items-center justify-between px-5 py-4 text-sm">
+          <span class="text-xs text-slate-500">Direct revenue owned</span>
+          <span class="num font-semibold text-emerald-800">${st.ownPct}%</span>
+        </div>
+        <div class="flex items-center justify-between px-5 py-4 text-sm">
+          <span class="text-xs text-slate-500">Active channels</span>
+          <span class="font-medium text-slate-900"><span class="num">${st.rows.length}</span> selected (<span class="num">${st.blendedFee.toFixed(1)}%</span> avg fee)</span>
+        </div>
+        <div class="flex items-center justify-between gap-4 px-5 py-4 text-sm">
+          <span class="shrink-0 text-xs text-slate-500">Onboarding</span>
+          <span class="truncate font-medium text-slate-900">${activeOnboarding}</span>
+        </div>
+      </div>
+
+      <!-- Compact Channel Pills + Optional Fine-Tune Drawer -->
+      <div class="mt-4 rounded-2xl bg-white p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500">Channel breakdown</span>
+          <button onclick="tuneDrawerOpen = !tuneDrawerOpen; renderRightWidget()" class="text-xs font-semibold text-emerald-800 hover:underline">
+            ${tuneDrawerOpen ? 'Done tuning' : 'Fine-tune mix & fees'}
+          </button>
+        </div>
+
+        ${!tuneDrawerOpen ? `
+          <div class="mt-3 flex flex-wrap gap-1.5">
+            ${st.rows.map((r) => `
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1.5 text-xs text-slate-700">
+                <span class="h-1.5 w-1.5 rounded-full ${r.own ? 'bg-emerald-600' : 'bg-amber-400'}"></span>
+                <span>${r.label}</span>
+                <span class="num text-slate-400">${Math.round(r.pct)}% · ${r.fee}%</span>
+              </span>
+            `).join('')}
+          </div>
+        ` : `
+          <div class="mt-3 space-y-2.5 border-t border-line pt-3">
+            ${st.rows.length > 1 ? `
+              <div class="flex justify-end">
+                <button onclick="setEqualShares()" class="text-[11px] text-slate-500 hover:text-slate-900">Reset equal split</button>
+              </div>
+            ` : ''}
+            ${st.rows.map((r) => `
+              <div class="grid grid-cols-[1fr_62px_62px] items-center gap-2 text-xs">
+                <span class="truncate text-slate-800">${r.label}</span>
+                <label class="relative">
+                  <input type="number" min="0" max="100" value="${Math.round(r.rawShare)}" oninput="updateShareVal('${r.code}', this.value)" class="num w-full rounded-lg border border-line px-2 py-1 pr-4 text-right" />
+                  <span class="absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">%</span>
+                </label>
+                <label class="relative">
+                  <input type="number" min="0" max="100" step="0.5" value="${r.fee}" oninput="updateFeeVal('${r.code}', this.value)" class="num w-full rounded-lg border border-line px-2 py-1 pr-4 text-right" />
+                  <span class="absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">%</span>
+                </label>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      </div>
+    </div>
+  `;
+}
+
+function renderRightWidget() {
+  const st = computeStats();
+  const html =
+    activeOpt === 1 ? renderOpt1(st) :
+    activeOpt === 2 ? renderOpt2(st) :
+    activeOpt === 3 ? renderOpt3(st) :
+    activeOpt === 4 ? renderOpt4(st) :
+    renderOpt5(st);
+  document.getElementById('rightWidgetPane').innerHTML = html;
+  if (window.lucide) lucide.createIcons();
+}
+
+function renderAll() {
+  renderTopBars();
+  renderLeftPane();
+  renderRightWidget();
+  if (window.lucide) lucide.createIcons();
+}
+
+renderAll();
+</script>
+</body>
+</html>

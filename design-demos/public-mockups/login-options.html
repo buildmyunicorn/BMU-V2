@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — 5 Focus Canvas Design Options</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: '#F6F7F6',
+            line: '#E8EAE8',
+            emerald: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              200: '#A7F3D0',
+              500: '#10B981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065F46',
+              900: '#064E3B',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background: #F6F7F6; color: #0F172A; }
+    .num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .doc { font-family: 'Newsreader', Georgia, serif; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Sticky Option Switcher Bar -->
+  <header class="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div>
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">
+          Focus Canvas · Tier 1 Auth (/login)
+        </div>
+        <h1 class="text-sm font-semibold text-slate-900">
+          5 Sign-In Page Options — Click each tab to compare live
+        </h1>
+      </div>
+      <div id="option-tabs" class="flex flex-wrap gap-1.5">
+        <button data-opt="1" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-slate-900 text-white">
+          1 · Quiet Focus Card
+        </button>
+        <button data-opt="2" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          2 · Editorial + Live Document
+        </button>
+        <button data-opt="3" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          3 · Sovereign Slate Split
+        </button>
+        <button data-opt="4" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          4 · Unified Sign In / Join Sheet
+        </button>
+        <button data-opt="5" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          5 · Architectural Ledger
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Option Context Banner -->
+  <div class="mx-auto max-w-7xl px-4 pt-4 sm:px-6">
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white px-5 py-3 text-xs">
+      <div>
+        <span id="opt-title" class="font-semibold text-slate-900"></span>
+        <span id="opt-desc" class="ml-2 text-slate-500"></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="toggle-error-btn" type="button" class="rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-200/60">
+          Preview error state
+        </button>
+        <span class="rounded-full bg-emerald-50 px-2.5 py-1 font-medium text-emerald-800">
+          Interactive inputs &amp; toggles
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Viewport Frame -->
+  <main class="mx-auto max-w-7xl px-4 py-4 sm:px-6 pb-12">
+    <div id="canvas-root" class="overflow-hidden rounded-3xl border border-line bg-surface shadow-sm min-h-[720px] flex flex-col"></div>
+  </main>
+
+  <script>
+    const state = {
+      activeOpt: 1,
+      showPassword: false,
+      showError: false,
+      forgotMode: false,
+      opt4Tab: 'login', // 'login' | 'register'
+      email: 'thomas@rotacare.ie',
+      password: '••••••••••••',
+      fullName: '',
+    };
+
+    const meta = {
+      1: {
+        title: 'Option 1 · Quiet Focus Card',
+        desc: 'Zero-distraction centered sheet on warm #F6F7F6 stone with top utility bar, Newsreader serif greeting, and crisp Focus Canvas controls.',
+      },
+      2: {
+        title: 'Option 2 · Editorial Split + Live Master Document Preview',
+        desc: 'Left white sign-in column paired with a tactile right-hand preview of the Focus Canvas Master Document & synced 12-module readiness strip.',
+      },
+      3: {
+        title: 'Option 3 · Sovereign Slate Split',
+        desc: 'Deep Slate (slate-950) architectural brief on the left showing the 4 Focus Canvas stages (Idea → Build → Money → Launch) + crisp white form on the right.',
+      },
+      4: {
+        title: 'Option 4 · Unified Auth Sheet (Sign In + Create Account Toggle)',
+        desc: 'Single cohesive card with an instant segmented switcher between Sign In and Create Account plus a dedicated Cohort / Voucher strip below.',
+      },
+      5: {
+        title: 'Option 5 · Asymmetric Architectural Ledger',
+        desc: 'Framed two-column dossier floating on stone — warm editorial brief & IE/UK readiness proof on the left, clean sign-in panel on the right.',
+      },
+    };
+
+    function brandLogoHtml(dark = false) {
+      const textCol = dark ? 'text-white' : 'text-slate-900';
+      const subCol = dark ? 'text-slate-400' : 'text-slate-500';
+      return `
+        <div class="inline-flex items-center gap-2.5">
+          <div class="flex h-8 w-8 items-center justify-center rounded-xl ${dark ? 'bg-emerald-600/20 ring-1 ring-emerald-500/40' : 'bg-slate-900'}">
+            <svg width="20" height="20" viewBox="0 0 48 48" fill="none">
+              <path d="M10 22L38 10L26 38L22 26L10 22Z" fill="${dark ? '#10B981' : '#10B981'}" />
+              <circle cx="38" cy="10" r="3" fill="#ECFDF5" />
+            </svg>
+          </div>
+          <div class="text-left">
+            <div class="text-sm font-semibold tracking-tight ${textCol} leading-none">Startup Preflight</div>
+            <div class="mt-0.5 text-[10px] font-medium ${subCol} leading-none">Founder Workspace</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function googleIconHtml() {
+      return `
+        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+          <path fill="#34A853" d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"/>
+          <path fill="#FBBC05" d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"/>
+          <path fill="#EA4335" d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+        </svg>
+      `;
+    }
+
+    function eyeIconHtml(open) {
+      if (open) {
+        return `<svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.58 10.58a2 2 0 102.83 2.83M9.88 5.09A9.77 9.77 0 0112 5c4.48 0 8.27 2.94 9.54 7a9.96 9.96 0 01-4.13 5.22M6.23 6.23A9.96 9.96 0 002.46 12c1.27 4.06 5.06 7 9.54 7 1.61 0 3.13-.39 4.47-1.08"/></svg>`;
+      }
+      return `<svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.46 12C3.73 7.94 7.52 5 12 5s8.27 2.94 9.54 7c-1.27 4.06-5.06 7-9.54 7s-8.27-2.94-9.54-7z"/><circle cx="12" cy="12" r="3"/></svg>`;
+    }
+
+    function coreAuthFormHtml({ compact = false, registerMode = false, hideFooterLink = false } = {}) {
+      if (state.forgotMode && !registerMode) {
+        return `
+          <div class="space-y-4">
+            <div class="rounded-xl border border-line bg-surface p-3.5 text-xs text-slate-600 leading-relaxed">
+              Enter the email linked to your Startup Preflight account and we’ll send a secure password reset link.
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1.5">Email address</label>
+              <input type="email" value="${state.email}" placeholder="you@company.com"
+                class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/10" />
+            </div>
+            <button type="button" class="w-full rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 flex items-center justify-center gap-2">
+              <span>Send reset link</span>
+              <span>→</span>
+            </button>
+            <button type="button" data-action="toggle-forgot" class="w-full text-center text-xs font-medium text-slate-500 hover:text-slate-900 pt-1">
+              ← Back to sign in
+            </button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-4">
+          <button type="button" class="w-full rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-surface flex items-center justify-center gap-2.5">
+            ${googleIconHtml()}
+            <span>${registerMode ? 'Sign up with Google' : 'Continue with Google'}</span>
+          </button>
+
+          <div class="relative flex items-center py-0.5">
+            <div class="flex-grow border-t border-line"></div>
+            <span class="mx-3 shrink-0 text-[11px] font-medium uppercase tracking-wider text-slate-400">or email</span>
+            <div class="flex-grow border-t border-line"></div>
+          </div>
+
+          ${state.showError ? `
+            <div class="rounded-xl border border-rose-200 bg-rose-50/80 px-3.5 py-2.5 text-xs font-medium text-rose-900 flex items-start gap-2">
+              <span class="mt-0.5 text-rose-600">●</span>
+              <span>Invalid email or password. Please double-check your credentials and try again.</span>
+            </div>
+          ` : ''}
+
+          <form onsubmit="event.preventDefault();" class="space-y-3.5">
+            ${registerMode ? `
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-1.5">Full name</label>
+                <input type="text" placeholder="e.g. Thomas Walsh"
+                  class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/10" />
+              </div>
+            ` : ''}
+
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1.5">Email address</label>
+              <input type="email" value="${registerMode ? '' : state.email}" placeholder="you@company.com"
+                class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/10" />
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="block text-xs font-medium text-slate-700">Password</label>
+                ${!registerMode ? `
+                  <button type="button" data-action="toggle-forgot" class="text-xs font-medium text-emerald-700 hover:text-emerald-800 hover:underline">
+                    Forgot password?
+                  </button>
+                ` : `<span class="text-[11px] text-slate-400">Min. 8 characters</span>`}
+              </div>
+              <div class="relative">
+                <input type="${state.showPassword ? 'text' : 'password'}" value="${registerMode ? '' : (state.showPassword ? 'RotaFlow2026!' : '••••••••••••')}" placeholder="${registerMode ? 'Create a strong password' : 'Enter your password'}"
+                  class="w-full rounded-xl border border-line bg-white pl-3.5 pr-10 py-2.5 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/10" />
+                <button type="button" data-action="toggle-pw" title="Show or hide password"
+                  class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-700">
+                  ${eyeIconHtml(state.showPassword)}
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 flex items-center justify-center gap-2 shadow-xs">
+              <span>${registerMode ? 'Create free workspace' : 'Sign in to workspace'}</span>
+              <span>→</span>
+            </button>
+          </form>
+
+          ${!hideFooterLink ? `
+            <div class="flex items-center justify-between border-t border-line pt-4 text-xs text-slate-500">
+              <span>New to Startup Preflight?</span>
+              <a href="#register" onclick="event.preventDefault();" class="font-semibold text-emerald-700 hover:text-emerald-800 hover:underline">
+                Create free account →
+              </a>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderOption1() {
+      return `
+        <div class="flex flex-1 flex-col justify-between bg-surface">
+          <!-- Minimal Top Bar -->
+          <div class="flex items-center justify-between px-6 py-5 sm:px-10">
+            <a href="#home" onclick="event.preventDefault();" class="inline-flex items-center gap-2 text-xs font-medium text-slate-500 hover:text-slate-900">
+              <span>←</span>
+              <span>startuppreflight.com</span>
+            </a>
+            <div class="flex items-center gap-4 text-xs">
+              <a href="#redeem" onclick="event.preventDefault();" class="text-slate-500 hover:text-slate-900">Redeem voucher</a>
+              <a href="#register" onclick="event.preventDefault();" class="rounded-lg border border-line bg-white px-3 py-1.5 font-semibold text-slate-800 hover:bg-slate-50">
+                Create account
+              </a>
+            </div>
+          </div>
+
+          <!-- Centered Quiet Card -->
+          <div class="mx-auto w-full max-w-[420px] px-4 py-8">
+            <div class="mb-6 text-center">
+              <div class="inline-flex justify-center mb-4">${brandLogoHtml(false)}</div>
+              <h2 class="doc text-3xl font-medium tracking-tight text-slate-900">
+                ${state.forgotMode ? 'Reset your password.' : 'Welcome back.'}
+              </h2>
+              <p class="mt-1.5 text-xs text-slate-500">
+                Pick up right where you left off in your startup plan.
+              </p>
+            </div>
+
+            <div class="rounded-2xl border border-line bg-white p-6 sm:p-7 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+              ${coreAuthFormHtml()}
+            </div>
+          </div>
+
+          <!-- Quiet Trust Footer -->
+          <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-6 py-5 text-[11px] text-slate-400">
+            <span>256-bit encrypted session</span>
+            <span>·</span>
+            <span>Private to your workspace</span>
+            <span>·</span>
+            <a href="#privacy" onclick="event.preventDefault();" class="hover:text-slate-600">Privacy</a>
+            <a href="#terms" onclick="event.preventDefault();" class="hover:text-slate-600">Terms</a>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOption2() {
+      return `
+        <div class="grid flex-1 grid-cols-1 lg:grid-cols-12 bg-white">
+          <!-- Left Sign-In Column -->
+          <div class="lg:col-span-5 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-line p-6 sm:p-10 lg:p-12">
+            <div class="flex items-center justify-between">
+              ${brandLogoHtml(false)}
+              <a href="#redeem" onclick="event.preventDefault();" class="text-xs font-medium text-slate-500 hover:text-emerald-700">
+                Have a code?
+              </a>
+            </div>
+
+            <div class="mx-auto w-full max-w-sm py-8">
+              <div class="mb-6">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 mb-1.5">
+                  Sign in
+                </div>
+                <h2 class="text-2xl font-semibold tracking-tight text-slate-900">
+                  ${state.forgotMode ? 'Reset password' : 'Open your workspace'}
+                </h2>
+                <p class="mt-1 text-xs text-slate-500 leading-relaxed">
+                  Your Master Document, surveys, financials, and grant readiness stay synced in one place.
+                </p>
+              </div>
+
+              ${coreAuthFormHtml()}
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span>© Startup Preflight</span>
+              <div class="flex gap-4">
+                <span>Privacy</span>
+                <span>Terms</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Editorial Master Document Preview -->
+          <div class="lg:col-span-7 bg-surface p-6 sm:p-10 lg:p-14 flex flex-col justify-center">
+            <div class="mx-auto w-full max-w-xl">
+              <div class="mb-4 flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-800">
+                  <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>
+                  Live Master Document Architecture
+                </span>
+                <span class="num text-[11px] text-slate-500">12 modules · 1 source of truth</span>
+              </div>
+
+              <!-- Tactile Editorial Paper Sheet -->
+              <div class="rounded-2xl border border-line bg-white p-7 sm:p-8 shadow-xs">
+                <div class="flex items-center justify-between border-b border-line pb-4">
+                  <div>
+                    <div class="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Executive Brief · Synced</div>
+                    <div class="doc mt-1 text-xl font-medium text-slate-900">RotaFlow Care Systems Ltd</div>
+                  </div>
+                  <span class="num rounded-lg bg-surface px-2.5 py-1 text-xs font-medium text-slate-700 border border-line">
+                    IE · EUR (€)
+                  </span>
+                </div>
+
+                <p class="doc mt-5 text-[15px] leading-[1.75] text-slate-700">
+                  “Independent care homes lose over six hours every week reconciling shift swaps, agency cover, and statutory staffing ratios across spreadsheets. Validated across 38 manager responses and 9 interviews, RotaFlow replaces manual scheduling with live compliance guardrails.”
+                </p>
+
+                <!-- Tabular Snapshot Strip -->
+                <div class="mt-6 grid grid-cols-3 gap-3 border-t border-line pt-5">
+                  <div class="rounded-xl bg-surface p-3 border border-line/80">
+                    <div class="text-[10px] font-medium text-slate-500">Validated WTP</div>
+                    <div class="num mt-1 text-sm font-semibold text-slate-900">€189 / mo</div>
+                  </div>
+                  <div class="rounded-xl bg-surface p-3 border border-line/80">
+                    <div class="text-[10px] font-medium text-slate-500">Breakeven</div>
+                    <div class="num mt-1 text-sm font-semibold text-emerald-700">34 homes</div>
+                  </div>
+                  <div class="rounded-xl bg-surface p-3 border border-line/80">
+                    <div class="text-[10px] font-medium text-slate-500">Chapters Synced</div>
+                    <div class="num mt-1 text-sm font-semibold text-slate-900">8 of 12</div>
+                  </div>
+                </div>
+
+                <!-- Module Pills -->
+                <div class="mt-4 flex flex-wrap gap-1.5 pt-1">
+                  ${['A · Idea', 'B · Market', 'C · Surveys', 'D · Product', 'H · Pricing', 'J · Finance', 'K · Grants', 'L · Plan']
+                    .map((m, idx) => `
+                      <span class="inline-flex items-center gap-1 rounded-md border ${idx < 5 ? 'border-emerald-200 bg-emerald-50/70 text-emerald-900' : 'border-line bg-surface text-slate-600'} px-2 py-0.5 text-[10px] font-medium">
+                        <span class="h-1.5 w-1.5 rounded-full ${idx < 5 ? 'bg-emerald-600' : 'bg-slate-300'}"></span>
+                        ${m}
+                      </span>
+                    `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOption3() {
+      const stages = [
+        { num: '01', name: 'Idea & Validation', detail: 'Concept canvas, market sizing & bias-free customer surveys' },
+        { num: '02', name: 'Product & Operations', detail: 'Scope, build-vs-buy, Gantt work plan, team & premises' },
+        { num: '03', name: 'Revenue & Finance', detail: '3-year pocket profit breakeven, marketing CAC & cashflow trough' },
+        { num: '04', name: 'Grants & Business Plan', detail: 'IE & UK grant matching, setup checklist & submission compiler' },
+      ];
+      return `
+        <div class="grid flex-1 grid-cols-1 lg:grid-cols-12 bg-white">
+          <!-- Left Sovereign Deep Slate Column -->
+          <div class="lg:col-span-5 bg-slate-950 text-white p-7 sm:p-10 lg:p-12 flex flex-col justify-between">
+            <div>
+              ${brandLogoHtml(true)}
+            </div>
+
+            <div class="my-10">
+              <div class="inline-flex items-center gap-2 rounded-full border border-slate-800 bg-slate-900 px-3 py-1 text-[11px] font-medium text-emerald-400 mb-5">
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                Structured Founder Operating System
+              </div>
+              <h2 class="doc text-3xl sm:text-[32px] font-normal leading-[1.22] text-white">
+                Turn raw founder instincts into an investor- and grant-ready plan.
+              </h2>
+              <p class="mt-3 text-xs leading-relaxed text-slate-400 max-w-md">
+                Every assumption you capture flows cleanly from customer validation through unit economics into your Master Document.
+              </p>
+
+              <div class="mt-8 space-y-3 border-t border-slate-800/90 pt-6">
+                ${stages.map((s) => `
+                  <div class="flex items-start gap-3.5 rounded-xl border border-slate-800/80 bg-slate-900/60 p-3">
+                    <span class="num mt-0.5 rounded-md bg-emerald-950 border border-emerald-800/60 px-2 py-0.5 text-[11px] font-semibold text-emerald-400">${s.num}</span>
+                    <div>
+                      <div class="text-xs font-semibold text-white">${s.name}</div>
+                      <div class="mt-0.5 text-[11px] text-slate-400">${s.detail}</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between border-t border-slate-800/80 pt-4 text-[11px] text-slate-400">
+              <span>Built for IE, UK &amp; Global Founders</span>
+              <span class="num text-slate-500">AES-256 · GDPR</span>
+            </div>
+          </div>
+
+          <!-- Right Crisp Light Sign-In Column -->
+          <div class="lg:col-span-7 bg-white p-6 sm:p-10 lg:p-14 flex flex-col justify-between">
+            <div class="flex items-center justify-end gap-3 text-xs">
+              <span class="text-slate-500">University cohort or AppSumo voucher?</span>
+              <a href="#redeem" onclick="event.preventDefault();" class="rounded-lg border border-line bg-surface px-3 py-1.5 font-semibold text-slate-800 hover:bg-slate-200/60">
+                Redeem code →
+              </a>
+            </div>
+
+            <div class="mx-auto w-full max-w-[400px] py-8">
+              <div class="mb-6">
+                <h1 class="text-2xl font-semibold tracking-tight text-slate-900">
+                  ${state.forgotMode ? 'Reset your password' : 'Sign in to Startup Preflight'}
+                </h1>
+                <p class="mt-1.5 text-xs text-slate-500">
+                  Continue with Google or enter your workspace email below.
+                </p>
+              </div>
+
+              ${coreAuthFormHtml()}
+            </div>
+
+            <div class="text-center text-[11px] text-slate-400">
+              Protected by HttpOnly session encryption · <a href="#privacy" onclick="event.preventDefault();" class="underline hover:text-slate-600">Privacy</a> · <a href="#terms" onclick="event.preventDefault();" class="underline hover:text-slate-600">Terms</a>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOption4() {
+      const isReg = state.opt4Tab === 'register';
+      return `
+        <div class="flex flex-1 flex-col justify-between bg-surface">
+          <div class="flex items-center justify-between px-6 py-5 sm:px-10">
+            ${brandLogoHtml(false)}
+            <a href="#home" onclick="event.preventDefault();" class="text-xs font-medium text-slate-500 hover:text-slate-900">
+              ← Back to home
+            </a>
+          </div>
+
+          <div class="mx-auto w-full max-w-[440px] px-4 py-6">
+            <div class="rounded-2xl border border-line bg-white p-6 sm:p-7 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+              <!-- Segmented Mode Switcher -->
+              <div class="grid grid-cols-2 rounded-xl bg-surface p-1 border border-line mb-6">
+                <button type="button" data-action="opt4-login"
+                  class="rounded-lg py-2 text-xs font-semibold transition ${!isReg ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'}">
+                  Sign in
+                </button>
+                <button type="button" data-action="opt4-register"
+                  class="rounded-lg py-2 text-xs font-semibold transition ${isReg ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'}">
+                  Create account
+                </button>
+              </div>
+
+              <div class="mb-5">
+                <h2 class="text-lg font-semibold tracking-tight text-slate-900">
+                  ${isReg ? 'Start Module A for free' : (state.forgotMode ? 'Reset your password' : 'Welcome back')}
+                </h2>
+                <p class="mt-1 text-xs text-slate-500">
+                  ${isReg
+                    ? 'Test your startup idea and Founder-Idea Fit Scorecard — no card required.'
+                    : 'Sign in to access your Startup Plans and Master Document.'}
+                </p>
+              </div>
+
+              ${coreAuthFormHtml({ registerMode: isReg, hideFooterLink: true })}
+            </div>
+
+            <!-- Dedicated Cohort / Voucher Strip Below Sheet -->
+            <div class="mt-3 flex items-center justify-between rounded-2xl border border-line bg-white px-5 py-3.5 text-xs">
+              <div>
+                <div class="font-semibold text-slate-800">Have an accelerator, LEO, or voucher code?</div>
+                <div class="text-[11px] text-slate-500">Activate your cohort or lifetime pass directly.</div>
+              </div>
+              <a href="#redeem" onclick="event.preventDefault();" class="shrink-0 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 font-semibold text-emerald-800 hover:bg-emerald-100">
+                Redeem →
+              </a>
+            </div>
+          </div>
+
+          <div class="px-6 py-5 text-center text-[11px] text-slate-400">
+            Startup Preflight · Encrypted Founder Vault · Privacy &amp; Terms
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOption5() {
+      return `
+        <div class="flex flex-1 flex-col justify-between bg-surface p-4 sm:p-8">
+          <div class="mx-auto flex w-full max-w-4xl items-center justify-between py-2">
+            ${brandLogoHtml(false)}
+            <div class="flex items-center gap-3 text-xs text-slate-500">
+              <span class="hidden sm:inline">Need an account?</span>
+              <a href="#register" onclick="event.preventDefault();" class="font-semibold text-emerald-700 hover:underline">
+                Start free →
+              </a>
+            </div>
+          </div>
+
+          <!-- Framed Two-Column Architectural Ledger -->
+          <div class="mx-auto my-6 w-full max-w-4xl overflow-hidden rounded-3xl border border-line bg-white shadow-[0_2px_10px_rgba(15,23,42,0.03)] grid grid-cols-1 md:grid-cols-12">
+            <!-- Left Warm Stone Editorial Ledger -->
+            <div class="md:col-span-5 bg-[#FAF9F6] border-b md:border-b-0 md:border-r border-line p-7 sm:p-9 flex flex-col justify-between">
+              <div>
+                <div class="inline-flex items-center gap-1.5 rounded-md border border-line bg-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-emerald-800">
+                  Focus Canvas 2.0
+                </div>
+                <h2 class="doc mt-5 text-2xl sm:text-[26px] leading-[1.3] text-slate-900">
+                  Clarity before capital. Evidence before code.
+                </h2>
+                <p class="mt-3 text-xs leading-relaxed text-slate-600">
+                  Work calmly through 12 connected modules—from your first customer interviews to bank- and grant-ready financials.
+                </p>
+              </div>
+
+              <div class="mt-8 space-y-3 border-t border-line pt-5 text-xs">
+                <div class="flex items-start gap-2.5">
+                  <span class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-[10px] font-bold text-white">✓</span>
+                  <span class="text-slate-700"><strong>12 synced chapters</strong> feeding one live Master Document</span>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <span class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-[10px] font-bold text-white">✓</span>
+                  <span class="text-slate-700"><strong>Localized tax &amp; grant rules</strong> for Ireland, UK &amp; global plans</span>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <span class="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-[10px] font-bold text-white">✓</span>
+                  <span class="text-slate-700"><strong>Multi-plan &amp; co-founder seats</strong> with private vault security</span>
+                </div>
+              </div>
+
+              <div class="mt-8 pt-4 border-t border-line flex items-center justify-between text-[11px] text-slate-500">
+                <span>Have a voucher code?</span>
+                <a href="#redeem" onclick="event.preventDefault();" class="font-semibold text-slate-800 hover:text-emerald-700">Redeem voucher →</a>
+              </div>
+            </div>
+
+            <!-- Right Crisp Sign-In Panel -->
+            <div class="md:col-span-7 bg-white p-7 sm:p-10 flex flex-col justify-center">
+              <div class="mx-auto w-full max-w-sm">
+                <div class="mb-6">
+                  <h3 class="text-xl font-semibold tracking-tight text-slate-900">
+                    ${state.forgotMode ? 'Reset password' : 'Sign in to your account'}
+                  </h3>
+                  <p class="mt-1 text-xs text-slate-500">
+                    Enter your credentials to open your startup plans.
+                  </p>
+                </div>
+
+                ${coreAuthFormHtml()}
+              </div>
+            </div>
+          </div>
+
+          <div class="mx-auto flex w-full max-w-4xl items-center justify-between text-[11px] text-slate-400">
+            <span>© Startup Preflight</span>
+            <span>256-bit SSL · Privacy · Terms</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const root = document.getElementById('canvas-root');
+      document.getElementById('opt-title').textContent = meta[state.activeOpt].title;
+      document.getElementById('opt-desc').textContent = '— ' + meta[state.activeOpt].desc;
+
+      document.querySelectorAll('.opt-tab').forEach((btn) => {
+        const isAct = Number(btn.dataset.opt) === state.activeOpt;
+        btn.className = 'opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition ' +
+          (isAct ? 'bg-slate-900 text-white' : 'bg-surface text-slate-600 hover:text-slate-900');
+      });
+
+      const errBtn = document.getElementById('toggle-error-btn');
+      errBtn.textContent = state.showError ? 'Hide error state' : 'Preview error state';
+      errBtn.className = state.showError
+        ? 'rounded-lg border border-rose-300 bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-800'
+        : 'rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-200/60';
+
+      if (state.activeOpt === 1) root.innerHTML = renderOption1();
+      else if (state.activeOpt === 2) root.innerHTML = renderOption2();
+      else if (state.activeOpt === 3) root.innerHTML = renderOption3();
+      else if (state.activeOpt === 4) root.innerHTML = renderOption4();
+      else root.innerHTML = renderOption5();
+    }
+
+    document.getElementById('option-tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.opt-tab');
+      if (!btn) return;
+      state.activeOpt = Number(btn.dataset.opt);
+      state.forgotMode = false;
+      render();
+    });
+
+    document.getElementById('toggle-error-btn').addEventListener('click', () => {
+      state.showError = !state.showError;
+      render();
+    });
+
+    document.getElementById('canvas-root').addEventListener('click', (e) => {
+      const act = e.target.closest('[data-action]');
+      if (!act) return;
+      const action = act.dataset.action;
+      if (action === 'toggle-pw') {
+        state.showPassword = !state.showPassword;
+        render();
+      } else if (action === 'toggle-forgot') {
+        state.forgotMode = !state.forgotMode;
+        render();
+      } else if (action === 'opt4-login') {
+        state.opt4Tab = 'login';
+        state.forgotMode = false;
+        render();
+      } else if (action === 'opt4-register') {
+        state.opt4Tab = 'register';
+        state.forgotMode = false;
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

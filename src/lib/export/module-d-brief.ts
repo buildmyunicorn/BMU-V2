@@ -63,6 +63,13 @@ export interface ModuleDBriefData {
   interviewCount?: number;
   thingsToConsider?: BlindSpotItem[];
   whiteLabelEnabled?: boolean;
+  sowSummary?: {
+    title: string;
+    supplierCategory: string;
+    timelineLabel: string;
+    budgetLabel: string;
+    notes?: string;
+  };
 }
 
 export const PRODUCT_TRACK_LABELS: Record<ProductTrackType, string> = {
@@ -105,10 +112,10 @@ export const FORM_FACTOR_LABELS: Record<ProductFormFactorType, string> = {
 };
 
 export const PROTOTYPE_APPROACH_LABELS: Record<V1PrototypeApproachType, string> = {
-  FOCUSED_FULL_CODE_V1: 'Focused Full-Code V1 + AI Co-Pilot (Next.js / Modern Stack)',
-  NO_CODE_LOW_CODE_MVP: 'No-Code / Low-Code Rapid MVP (Webflow, Bubble, FlutterFlow)',
+  FOCUSED_FULL_CODE_V1: 'Focused Custom-Code V1',
+  NO_CODE_LOW_CODE_MVP: 'No-Code / Low-Code Rapid MVP',
   CONCIERGE_AI_ASSISTED_MVP: 'Wizard-of-Oz / Concierge + AI-Assisted MVP',
-  CLICKABLE_PROTOTYPE_PREORDER: 'Clickable Figma Prototype + Stripe Pre-Orders',
+  CLICKABLE_PROTOTYPE_PREORDER: 'Clickable Prototype + Pre-Orders',
   IN_HOUSE_SMALL_BATCH_WORKSHOP: 'In-House Small-Batch Workshop Production',
   WHITE_LABEL_CUSTOMISED_PILOT: 'Customised Base Product / White-Label Pilot',
   LOCAL_CO_PACKER_MAKER_RUN: 'Local Contract Maker / Micro-Batch Run',
@@ -127,64 +134,81 @@ export const PROTOTYPE_APPROACH_LABELS: Record<V1PrototypeApproachType, string> 
   OFF_THE_SHELF_HARDWARE_PLUS_WEB: 'Off-the-Shelf Hardware + Custom Web Software',
   SMALL_BATCH_PHYSICAL_PLUS_CONCIERGE: 'Small-Batch Physical Kit + Guided Digital Setup',
   CUSTOM_HARDWARE_AND_APP: 'Custom Hardware Prototype + Companion App',
-  OTHER: 'Custom V1 Build Approach',
+  OTHER: 'Custom Build Approach',
 };
 
 export const LAUNCH_TIMELINE_LABELS: Record<V1LaunchTimelineType, string> = {
   UNDER_4_WEEKS: 'Under 4 Weeks (Fast Pilot)',
-  '1_TO_3_MONTHS': '1 to 3 Months (Lean V1 Launch)',
+  '1_TO_3_MONTHS': '1 to 3 Months (Lean Launch)',
   '3_TO_6_MONTHS': '3 to 6 Months (Structured Build)',
   OVER_6_MONTHS: '6+ Months (Deep R&D / Regulated)',
   OTHER: 'Custom Launch Timeline',
 };
 
 export const SALES_CHANNEL_LABELS: Record<SalesChannelOptionType, string> = {
-  DIRECT_WEB_STRIPE: 'Direct Web Checkout (Stripe / Paddle / LemonSqueezy)',
-  LTD_LAUNCH_MARKETPLACE: 'Software Launch Directories & Partner Bundles (ProductHunt / G2)',
-  B2B_INSTITUTIONAL_INVOICE: 'Direct B2B / University / Enterprise Annual Invoice',
-  APP_STORE_PLUGIN_MARKETPLACE: 'Apple / Google App Store or Ecosystem Marketplace',
-  ETSY_MARKETPLACE: 'Etsy Marketplace (Handmade & Gift Buyers)',
-  AMAZON_FBA: 'Amazon FBA (Prime Fulfillment)',
-  AMAZON_FBM: 'Amazon FBM / Custom Workshop Dispatch',
-  DIRECT_WEB_CRAFT_MARKETS: 'Own Brand Website (Shopify/Woo) + Local Markets',
-  WHOLESALE_RETAIL_STOCKISTS: 'Boutique & Retail Stockists (Wholesale B2B)',
-  DIRECT_WEB_PORTAL_STRIPE: 'Direct Web Portal + Stripe Checkout',
-  HOSTED_COURSE_COMMUNITY: 'All-in-One Course Platform (Kajabi / Skool / Circle)',
-  CHARITY_CLINIC_PARTNERSHIPS: 'Charities, Clinics & Institutional Referrals',
-  MOBILE_IN_APP_PURCHASE: 'Apple App Store / Google Play In-App Subscription',
-  DIRECT_WEB_MANAGED_ESCROW: 'Direct Web Platform + Managed Stripe Connect Escrow',
-  B2B_ANNUAL_SUBSCRIPTION_PLUS_TAKE: 'Annual Subscription + Transaction Take-Rate',
-  SOCIAL_COMMUNITY_REFERRAL_LOOP: 'Private Community & Direct Referral Loop',
-  DIRECT_STRIPE_SUBSCRIPTION_LINK: 'Direct Stripe Subscription Link / Productized Checkout',
-  B2B_INVOICE_BANK_TRANSFER: 'Direct B2B Invoice (SEPA / Faster Payments / ACH)',
-  FREELANCE_EXPERT_MARKETPLACE: 'Expert Marketplace / Partner Referral Network',
-  DIRECT_HARDWARE_BUNDLE_WEB: 'Direct Website Bundle (Hardware + Companion Subscription)',
-  AMAZON_PLUS_COMPANION_PORTAL: 'Amazon/Retail for Device + Direct Web Activation',
-  B2B_CHANNEL_RESELLER: 'B2B Installers, Clinics, or Reseller Partners',
+  DIRECT_WEB_STRIPE: 'Own Website Checkout',
+  LTD_LAUNCH_MARKETPLACE: 'Deal / Launch Marketplace',
+  B2B_INSTITUTIONAL_INVOICE: 'Direct B2B Invoice',
+  APP_STORE_PLUGIN_MARKETPLACE: 'App Store / Plugin Directory',
+  ETSY_MARKETPLACE: 'Craft / Niche Marketplace',
+  AMAZON_FBA: 'Large Retail Marketplace (Fulfilled)',
+  AMAZON_FBM: 'Large Retail Marketplace (Direct Dispatch)',
+  DIRECT_WEB_CRAFT_MARKETS: 'Own Online Store + Local Markets',
+  WHOLESALE_RETAIL_STOCKISTS: 'Wholesale / Retail Stockists',
+  DIRECT_WEB_PORTAL_STRIPE: 'Own Website Portal Checkout',
+  HOSTED_COURSE_COMMUNITY: 'Course Marketplace',
+  CHARITY_CLINIC_PARTNERSHIPS: 'Institutional / B2B Invoice & Referrals',
+  MOBILE_IN_APP_PURCHASE: 'Mobile App Store',
+  DIRECT_WEB_MANAGED_ESCROW: 'Direct Website Checkout & Escrow',
+  B2B_ANNUAL_SUBSCRIPTION_PLUS_TAKE: 'Supplier Membership + Take-Rate',
+  SOCIAL_COMMUNITY_REFERRAL_LOOP: 'Community / Newsletter / Social Checkout',
+  DIRECT_STRIPE_SUBSCRIPTION_LINK: 'Own Website Checkout',
+  B2B_INVOICE_BANK_TRANSFER: 'Direct B2B Invoice / Bank Transfer',
+  FREELANCE_EXPERT_MARKETPLACE: 'Partner / Expert Marketplace',
+  DIRECT_HARDWARE_BUNDLE_WEB: 'Own Website Bundle + Subscription',
+  AMAZON_PLUS_COMPANION_PORTAL: 'Online Marketplace + Direct Web Activation',
+  B2B_CHANNEL_RESELLER: 'Partner / Reseller Network',
+  AFFILIATE_CREATOR_REFERRAL: 'Affiliate / Creator Referrals',
+  INSTITUTIONAL_BULK_LICENCE: 'Institutional / Bulk Seat Licence',
+  IN_PERSON_DEMOS_EVENTS: 'In-Person / Demos / Trade Events',
+  PUBLIC_TENDER_PROCUREMENT: 'Public Tender / Procurement',
   OTHER: 'Custom Sales Channel',
 };
 
 export const DELIVERY_MODEL_LABELS: Record<DeliveryFulfillmentModelType, string> = {
-  INSTANT_SELF_SERVE_ONBOARDING: 'Instant Self-Serve Account + Guided Onboarding Flow',
-  HYBRID_SELF_SERVE_PLUS_COHORT_CODE: 'Self-Serve Checkout + Voucher / Cohort Code Redemption',
-  FOUNDER_CONCIERGE_SETUP_CALL: 'White-Glove 15-Minute Founder Onboarding Call',
-  WORKSHOP_PACK_AND_COURIER: 'Packed In-House (Workshop / Studio) + Tracked Courier Drop',
-  HYBRID_FBA_STANDARD_WORKSHOP_CUSTOM: 'Hybrid: Amazon FBA for Standard SKUs + Workshop Ship for Custom',
-  THIRD_PARTY_3PL_WAREHOUSE: 'Outsourced 3PL Fulfillment Warehouse',
-  LOCAL_PICKUP_AND_MARKETS: 'Local Craft Markets, Click & Collect + Regional Delivery',
-  INSTANT_24_7_PORTAL_PLUS_PRINTABLES: 'Instant 24/7 Portal Access + Downloadable Printables',
-  HYBRID_ON_DEMAND_PLUS_LIVE_QA: 'On-Demand Lessons + Weekly Group Live Q&A Office Hours',
-  SCHEDULED_COHORT_START_DATES: 'Fixed-Date Cohort Enrolments (e.g. 4 Intakes per Year)',
-  MANUAL_CONCIERGE_FULFILLMENT: 'Manual Concierge Matching & Booking Coordination',
-  CLIENT_PORTAL_ASYNC_DELIVERY: '5-Minute Intake Form + Shared Client Portal (Async Delivery)',
-  HARDWARE_SHIP_PLUS_QR_ACTIVATION: 'Tracked Courier Kit + In-Box QR Code Web Activation',
+  INSTANT_SELF_SERVE_ONBOARDING: 'Instant Self-Serve Signup',
+  HYBRID_SELF_SERVE_PLUS_COHORT_CODE: 'Self-Serve + Cohort / Voucher Invite',
+  FOUNDER_CONCIERGE_SETUP_CALL: '15-Minute Founder Onboarding Call',
+  FREE_TRIAL_OR_FREEMIUM: 'Free Trial or Freemium Account',
+  GUIDED_IN_APP_WALKTHROUGH: 'Guided In-App Walkthrough / Setup Wizard',
+  DONE_FOR_YOU_MIGRATION: 'Done-For-You Setup & Data Migration',
+  LIVE_DEMO_TAILORED_ROLLOUT: 'Live Demo → Tailored Rollout',
+  GROUP_ONBOARDING_WORKSHOP: 'Group Onboarding / Team Training Session',
+  API_DEVELOPER_SELF_INTEGRATION: 'Developer Docs & API Integration',
+  PARTNER_RESELLER_ONBOARDING: 'Partner / Reseller Onboarding',
+  WORKSHOP_PACK_AND_COURIER: 'Packed In-House + Tracked Courier',
+  HYBRID_FBA_STANDARD_WORKSHOP_CUSTOM: 'Marketplace Fulfilment + In-House Custom Dispatch',
+  THIRD_PARTY_3PL_WAREHOUSE: 'Outsourced 3PL Fulfilment Warehouse',
+  LOCAL_PICKUP_AND_MARKETS: 'Local Collection, Click & Collect & Markets',
+  DROPSHIP_DIRECT_FROM_MAKER: 'Direct Dispatch from Manufacturer / Co-Packer',
+  SUBSCRIPTION_AUTO_DISPATCH: 'Scheduled Recurring Box / Refill Dispatch',
+  WHOLESALE_PALLET_STOCKIST: 'Bulk / Pallet Delivery to Retail Stockists',
+  INSTANT_24_7_PORTAL_PLUS_PRINTABLES: 'Instant 24/7 Portal Access + Toolkits',
+  HYBRID_ON_DEMAND_PLUS_LIVE_QA: 'On-Demand Lessons + Live Q&A',
+  SCHEDULED_COHORT_START_DATES: 'Scheduled Cohort Intakes',
+  IN_PERSON_CONSULTATION_BOOKING: 'In-Person Consultation / Intake Visit',
+  HOME_OR_ONSITE_VISIT: 'Mobile / On-Site Visit at Customer Location',
+  DIGITAL_DOWNLOAD_INSTANT: 'Instant Digital Download or Voucher',
+  MANUAL_CONCIERGE_FULFILLMENT: 'Manual Concierge Matching & Coordination',
+  CLIENT_PORTAL_ASYNC_DELIVERY: 'Client Intake Form + Shared Portal (Async)',
+  HARDWARE_SHIP_PLUS_QR_ACTIVATION: 'Tracked Courier Kit + QR Activation',
   OTHER: 'Custom Delivery Model',
 };
 
 export const SCOPE_BUCKET_LABELS: Record<ScopeBucketType, string> = {
-  MUST_HAVE_V1: '🟢 Day-1 V1 Core (Launch Blocker)',
-  FAST_FOLLOW_V1_5: '🟡 Version 1.5 (Fast-Follow, Weeks 2–8)',
-  PARKING_LOT_V2: '🔴 Phase 2 / V2 Backlog (Do Not Build Yet)',
+  MUST_HAVE_V1: 'Phase 1 · Initial Launch',
+  FAST_FOLLOW_V1_5: 'Phase 2 · Full Commercial Product',
+  PARKING_LOT_V2: 'Parked for Phase 3+',
 };
 
 export const BUILD_VS_BUY_TIER_LABELS: Record<BuildVsBuyTierType, string> = {
@@ -216,6 +240,37 @@ export function formatTrackLabel(track: ProductTrackType, otherText?: string): s
 export function formatFormFactorLabel(ff: ProductFormFactorType, otherText?: string): string {
   if (ff === 'OTHER' && otherText?.trim()) return `Other: ${otherText.trim()}`;
   return FORM_FACTOR_LABELS[ff] || ff;
+}
+
+const BUILD_PRODUCTION_METHOD_LABELS: Record<string, string> = {
+  BUILD_MYSELF: 'Build / make it myself (in-house)',
+  BRING_COFOUNDER: 'Bring in a co-founder',
+  HIRE_TEAM: 'Hire an in-house team',
+  OUTSOURCE_AGENCY_MAKER: 'Outsource to freelancers, agency or contract maker',
+  NO_CODE_OFF_THE_SHELF: 'No-code, AI tools or off-the-shelf platform',
+  WHITE_LABEL_SUPPLIER: 'White-label, source from suppliers or partner',
+  OTHER: 'Other',
+};
+
+export function formatBuildMethodsLabel(
+  step1: ProductVehicleStep1Data
+): string {
+  if (
+    step1.buildAndProductionMethods &&
+    step1.buildAndProductionMethods.length > 0
+  ) {
+    return step1.buildAndProductionMethods
+      .map((code) =>
+        code === 'OTHER' && step1.otherV1PrototypeApproachText?.trim()
+          ? `Other: ${step1.otherV1PrototypeApproachText.trim()}`
+          : BUILD_PRODUCTION_METHOD_LABELS[code] || code.replace(/_/g, ' ')
+      )
+      .join(' + ');
+  }
+  return formatV1ApproachLabel(
+    step1.v1PrototypeApproach,
+    step1.otherV1PrototypeApproachText
+  );
 }
 
 export function formatV1ApproachLabel(app: V1PrototypeApproachType, otherText?: string): string {
@@ -303,14 +358,38 @@ export function buildModuleDMarkdownBrief(data: ModuleDBriefData): string {
   const netRevenueKeptPercent = Number((100 - step2Data.estimatedBlendedFeePercent).toFixed(1));
 
   const trackLabel = formatTrackLabel(step1Data.productTrack, step1Data.otherProductTrackText);
-  const formFactorLabel = formatFormFactorLabel(step1Data.formFactor, step1Data.otherFormFactorText);
-  const v1ApproachLabel = formatV1ApproachLabel(step1Data.v1PrototypeApproach, step1Data.otherV1PrototypeApproachText);
+  const formFactorLabel =
+    step1Data.formFactors && step1Data.formFactors.length > 0
+      ? step1Data.formFactors
+          .map((ff) =>
+            formatFormFactorLabel(
+              ff,
+              ff === 'OTHER' ? step1Data.otherFormFactorText : undefined
+            )
+          )
+          .join(' + ')
+      : formatFormFactorLabel(step1Data.formFactor, step1Data.otherFormFactorText);
+  const v1ApproachLabel = formatBuildMethodsLabel(step1Data);
   const timelineLabel = formatTimelineLabel(step1Data.launchTimeline, step1Data.otherLaunchTimelineText);
   const primaryChannelLabel = formatChannelLabel(step2Data.primaryChannel, step2Data.otherPrimaryChannelText);
   const secondaryChannelLabels = step2Data.secondaryChannels.map((sc) =>
     formatChannelLabel(sc, sc === 'OTHER' ? step2Data.otherSecondaryChannelText : undefined)
   );
-  const deliveryModelLabel = formatDeliveryLabel(step2Data.deliveryFulfillmentModel, step2Data.otherDeliveryFulfillmentText);
+  const deliveryModelLabel =
+    step2Data.deliveryFulfillmentModels &&
+    step2Data.deliveryFulfillmentModels.length > 0
+      ? step2Data.deliveryFulfillmentModels
+          .map((d) =>
+            formatDeliveryLabel(
+              d,
+              d === 'OTHER' ? step2Data.otherDeliveryFulfillmentText : undefined
+            )
+          )
+          .join(' + ')
+      : formatDeliveryLabel(
+          step2Data.deliveryFulfillmentModel,
+          step2Data.otherDeliveryFulfillmentText
+        );
   const readinessLabel = formatReadinessLabel(step6Data.readinessConfidence, step6Data.otherReadinessConfidenceText);
 
   const lines: string[] = [
@@ -339,11 +418,11 @@ export function buildModuleDMarkdownBrief(data: ModuleDBriefData): string {
     `- **Why Channel Mix Fits Margins:** ${step2Data.channelWhyItFitsNotes || '—'}`,
     `- **Estimated Cost Structure (Synced to Module H):** ${formatPlanCurrency(combinedOneOff, currency)} once-off | ${formatPlanCurrency(combinedMonthly, currency)}/mo recurring | ${formatPlanCurrency(combinedUnitCogs, currency)}/unit direct variable COGS`,
     '',
-    `## 3. Ruthless V1 Scope Filter (Step 3)`,
+    `## 3. Product Scope & Phased Rollout (Step 3)`,
     step3Data.scopeDisciplineRule ? `- **Scope Discipline Rule:** ${step3Data.scopeDisciplineRule.replace(/_/g, ' ')}${step3Data.otherScopeDisciplineRuleText ? ` (${step3Data.otherScopeDisciplineRuleText})` : ''}` : '',
-    `- **🟢 Day-1 V1 Core — Launch Now (${day1Items.length}):** ${day1Items.map((i) => `${i.title}${i.categoryTag ? ` [${i.categoryTag}]` : ''} (${i.effortImpact} effort)${i.rationaleOrNote ? `: ${i.rationaleOrNote}` : ''}`).join('; ') || 'None added'}`,
-    `- **🟡 Version 1.5 — Fast-Follow (${v15Items.length}):** ${v15Items.map((i) => `${i.title}${i.categoryTag ? ` [${i.categoryTag}]` : ''} (${i.effortImpact} effort)`).join('; ') || 'None'}`,
-    `- **🔴 Phase 2 / V2 Backlog — Do Not Build Yet (${v2Items.length}):** ${v2Items.map((i) => `${i.title}${i.categoryTag ? ` [${i.categoryTag}]` : ''}`).join('; ') || 'None'}`,
+    `- **Phase 1 — Initial Launch (${day1Items.length}):** ${day1Items.map((i) => `${i.title}${i.categoryTag ? ` [${i.categoryTag}]` : ''}${i.rationaleOrNote ? `: ${i.rationaleOrNote}` : ''}`).join('; ') || 'None added'}`,
+    `- **Phase 2 — Full Product (${v15Items.length}):** ${v15Items.map((i) => `${i.title}${i.categoryTag ? ` [${i.categoryTag}]` : ''}`).join('; ') || 'None'}`,
+    `- **Parked for Phase 3+ (${v2Items.length}):** ${v2Items.map((i) => `${i.title}${i.categoryTag ? ` [${i.categoryTag}]` : ''}`).join('; ') || 'None'}`,
     `- **What We Explicitly Refuse to Build in V1:** ${step3Data.whatWeRefuseToBuildInV1Narrative || '—'}`,
     `- **Why Lean V1 Wins Faster:** ${step3Data.whyThisLeanV1WinsFasterNarrative || '—'}`,
     '',
@@ -370,20 +449,25 @@ export function buildModuleDMarkdownBrief(data: ModuleDBriefData): string {
     `**Work Package Milestone Schedule (WP1–WP${step5Data.workPackages.length}):**`,
     ...step5Data.workPackages.map(
       (wp) =>
-        `- **${wp.wpCode}: ${wp.title}** (${wp.timelineWindow.replace(/_/g, ' ')}) — Mode: ${wp.executionMode.replace(/_/g, ' ')} | Cost: ${wp.costModel === 'SWEAT_EQUITY_ZERO' ? 'Sweat Equity' : `${formatPlanCurrency(wp.estimatedCostAmount, currency)} (${wp.costModel.replace(/_/g, ' ')})`} | Deliverable: ${wp.deliverableMilestone || wp.deliverableMilestoneProof || '—'} | Proof Gate: ${wp.verificationGateOrDeRisking || wp.linkedTaskSummary || '—'}${wp.isGrantEligibleRAndDOrPrototype ? ' [★ Grant Eligible R&D/Prototype]' : ''}`
+        `- **${wp.wpCode}: ${wp.title}** (${wp.otherTimelineWindowText || wp.timelineWindow.replace(/_/g, ' ')}) — Owner: ${wp.otherExecutionModeText || wp.executionMode.replace(/_/g, ' ')}${wp.linkedTaskSummary ? ` | ${wp.linkedTaskSummary}` : ''} | Budget: ${wp.estimatedCostAmount > 0 ? formatPlanCurrency(wp.estimatedCostAmount, currency) : 'In-house / €0'} | Proof Gate: ${wp.deliverableMilestone || wp.deliverableMilestoneProof || '—'}`
     ),
+    ...(data.sowSummary
+      ? [
+          '',
+          `## 6. Statement of Work (SoW) Summary`,
+          `- **Brief Title:** ${data.sowSummary.title}`,
+          `- **Supplier Category:** ${data.sowSummary.supplierCategory}`,
+          `- **Target Delivery Window:** ${data.sowSummary.timelineLabel}`,
+          `- **Target Budget:** ${data.sowSummary.budgetLabel}`,
+          ...(data.sowSummary.notes ? [`- **Additional Notes:** ${data.sowSummary.notes}`] : []),
+        ]
+      : []),
     `- **Technical Merit & State-of-the-Art Innovation:** ${step5Data.technicalMeritAndInnovationNarrative || '—'}`,
     `- **Bottleneck & Critical Path De-Risking:** ${step5Data.bottleneckAndDeRiskingNarrative || '—'}`,
     '',
-    `## 6. Constructive "Things to Consider" & Mitigations (Step 6)`,
-    ...step6Data.blindSpots.map(
-      (bs) =>
-        `- **[${bs.isResolved ? 'RESOLVED' : bs.severity}] ${bs.title} (${bs.category.replace(/_/g, ' ')}):** ${bs.whyItMatters} -> *Action:* ${bs.recommendedActionOrFix}${bs.founderMitigationNote ? ` | *Founder Mitigation:* ${bs.founderMitigationNote}` : ''}`
-    ),
-    '',
     whiteLabelEnabled
       ? `_Generated for ${planTitle}_`
-      : `_Generated with Startup Preflight — Module D Product & Technical Blueprint_`,
+      : `_Generated with Startup Preflight — Product & Rollout Brief_`,
   ].filter(Boolean);
 
   return lines.join('\n');
@@ -459,14 +543,38 @@ export function buildModuleDStandaloneHtmlBrief(data: ModuleDBriefData): string 
   const netRevenueKeptPercent = Number((100 - step2Data.estimatedBlendedFeePercent).toFixed(1));
 
   const trackLabel = formatTrackLabel(step1Data.productTrack, step1Data.otherProductTrackText);
-  const formFactorLabel = formatFormFactorLabel(step1Data.formFactor, step1Data.otherFormFactorText);
-  const v1ApproachLabel = formatV1ApproachLabel(step1Data.v1PrototypeApproach, step1Data.otherV1PrototypeApproachText);
+  const formFactorLabel =
+    step1Data.formFactors && step1Data.formFactors.length > 0
+      ? step1Data.formFactors
+          .map((ff) =>
+            formatFormFactorLabel(
+              ff,
+              ff === 'OTHER' ? step1Data.otherFormFactorText : undefined
+            )
+          )
+          .join(' + ')
+      : formatFormFactorLabel(step1Data.formFactor, step1Data.otherFormFactorText);
+  const v1ApproachLabel = formatBuildMethodsLabel(step1Data);
   const timelineLabel = formatTimelineLabel(step1Data.launchTimeline, step1Data.otherLaunchTimelineText);
   const primaryChannelLabel = formatChannelLabel(step2Data.primaryChannel, step2Data.otherPrimaryChannelText);
   const secondaryChannelLabels = step2Data.secondaryChannels.map((sc) =>
     formatChannelLabel(sc, sc === 'OTHER' ? step2Data.otherSecondaryChannelText : undefined)
   );
-  const deliveryModelLabel = formatDeliveryLabel(step2Data.deliveryFulfillmentModel, step2Data.otherDeliveryFulfillmentText);
+  const deliveryModelLabel =
+    step2Data.deliveryFulfillmentModels &&
+    step2Data.deliveryFulfillmentModels.length > 0
+      ? step2Data.deliveryFulfillmentModels
+          .map((d) =>
+            formatDeliveryLabel(
+              d,
+              d === 'OTHER' ? step2Data.otherDeliveryFulfillmentText : undefined
+            )
+          )
+          .join(' + ')
+      : formatDeliveryLabel(
+          step2Data.deliveryFulfillmentModel,
+          step2Data.otherDeliveryFulfillmentText
+        );
   const readinessLabel = formatReadinessLabel(step6Data.readinessConfidence, step6Data.otherReadinessConfidenceText);
 
   const marketsDisplay =
@@ -585,9 +693,9 @@ export function buildModuleDStandaloneHtmlBrief(data: ModuleDBriefData): string 
       }
     </div>
 
-    <!-- STEP 3: RUTHLESS 3-BUCKET V1 SCOPE FILTER -->
+    <!-- STEP 3: PRODUCT SCOPE & PHASED ROLLOUT -->
     <div class="section">
-      <div class="section-title">2. Ruthless 3-Bucket V1 Scope Filter (Anti-Scope-Creep Engine)</div>
+      <div class="section-title">2. Product Scope &amp; Phased Rollout</div>
       ${
         step3Data.scopeDisciplineRule
           ? `<div style="font-size: 11px; color: #065f46; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 6px 12px; border-radius: 6px; margin-bottom: 10px;">
@@ -597,47 +705,47 @@ export function buildModuleDStandaloneHtmlBrief(data: ModuleDBriefData): string 
       }
       <div class="grid-3" style="margin-bottom: 12px;">
         <div class="card" style="border-color: #a7f3d0; background: #f0fdf4;">
-          <div class="card-label" style="color: #047857;">🟢 Day-1 V1 Core — Launch Blocker (${day1Items.length})</div>
+          <div class="card-label" style="color: #047857;">Phase 1 &bull; Initial Launch (${day1Items.length})</div>
           <ul style="margin: 6px 0 0 16px; padding: 0; font-size: 12px; color: #14532d;">
             ${
               day1Items.length > 0
                 ? day1Items
                     .map(
                       (it) =>
-                        `<li style="margin-bottom: 4px;"><strong>${escapeHtml(it.title)}</strong>${it.categoryTag ? ` <span style="font-size: 10px; opacity: 0.8;">[${escapeHtml(it.categoryTag)}]</span>` : ''} <span style="font-size: 10px; color: #059669;">(${escapeHtml(it.effortImpact)} effort)</span>${it.rationaleOrNote ? `<br/><span style="font-size: 11px; color: #334155;">${escapeHtml(it.rationaleOrNote)}</span>` : ''}</li>`
+                        `<li style="margin-bottom: 4px;"><strong>${escapeHtml(it.title)}</strong>${it.categoryTag ? ` <span style="font-size: 10px; opacity: 0.8;">[${escapeHtml(it.categoryTag)}]</span>` : ''}${it.rationaleOrNote ? `<br/><span style="font-size: 11px; color: #334155;">${escapeHtml(it.rationaleOrNote)}</span>` : ''}</li>`
                     )
                     .join('')
-                : '<li>No Day-1 core items recorded yet.</li>'
+                : '<li>No Phase 1 items recorded yet.</li>'
             }
           </ul>
         </div>
-        <div class="card" style="border-color: #a7f3d0; background: #ecfdf5;">
-          <div class="card-label" style="color: #065f46;">🟡 Version 1.5 — Fast-Follow (${v15Items.length})</div>
+        <div class="card" style="border-color: #cbd5e1; background: #f8fafc;">
+          <div class="card-label" style="color: #334155;">Phase 2 &bull; Full Product (${v15Items.length})</div>
           <ul style="margin: 6px 0 0 16px; padding: 0; font-size: 12px; color: #0f172a;">
             ${
               v15Items.length > 0
                 ? v15Items
                     .map(
                       (it) =>
-                        `<li style="margin-bottom: 4px;"><strong>${escapeHtml(it.title)}</strong>${it.categoryTag ? ` <span style="font-size: 10px; opacity: 0.8;">[${escapeHtml(it.categoryTag)}]</span>` : ''} <span style="font-size: 10px; color: #047857;">(${escapeHtml(it.effortImpact)} effort)</span>${it.rationaleOrNote ? `<br/><span style="font-size: 11px; color: #475569;">${escapeHtml(it.rationaleOrNote)}</span>` : ''}</li>`
+                        `<li style="margin-bottom: 4px;"><strong>${escapeHtml(it.title)}</strong>${it.categoryTag ? ` <span style="font-size: 10px; opacity: 0.8;">[${escapeHtml(it.categoryTag)}]</span>` : ''}${it.rationaleOrNote ? `<br/><span style="font-size: 11px; color: #475569;">${escapeHtml(it.rationaleOrNote)}</span>` : ''}</li>`
                     )
                     .join('')
-                : '<li>None deferred to V1.5 yet.</li>'
+                : '<li>No Phase 2 items listed yet.</li>'
             }
           </ul>
         </div>
-        <div class="card" style="border-color: #fecdd3; background: #fff1f2;">
-          <div class="card-label" style="color: #be123c;">🔴 Phase 2 / V2 Backlog (${v2Items.length})</div>
-          <ul style="margin: 6px 0 0 16px; padding: 0; font-size: 12px; color: #881337;">
+        <div class="card" style="border-color: #e2e8f0; background: #f8fafc;">
+          <div class="card-label" style="color: #64748b;">Parked for Phase 3+ (${v2Items.length})</div>
+          <ul style="margin: 6px 0 0 16px; padding: 0; font-size: 12px; color: #475569;">
             ${
               v2Items.length > 0
                 ? v2Items
                     .map(
                       (it) =>
-                        `<li style="margin-bottom: 4px;"><del>${escapeHtml(it.title)}</del>${it.categoryTag ? ` <span style="font-size: 10px; opacity: 0.8;">[${escapeHtml(it.categoryTag)}]</span>` : ''}${it.rationaleOrNote ? `<br/><span style="font-size: 11px; color: #9f1239;">${escapeHtml(it.rationaleOrNote)}</span>` : ''}</li>`
+                        `<li style="margin-bottom: 4px;">${escapeHtml(it.title)}${it.categoryTag ? ` <span style="font-size: 10px; opacity: 0.8;">[${escapeHtml(it.categoryTag)}]</span>` : ''}${it.rationaleOrNote ? `<br/><span style="font-size: 11px; color: #64748b;">${escapeHtml(it.rationaleOrNote)}</span>` : ''}</li>`
                     )
                     .join('')
-                : '<li>None placed in V2 backlog yet.</li>'
+                : '<li>None parked for Phase 3+ yet.</li>'
             }
           </ul>
         </div>
@@ -787,20 +895,17 @@ export function buildModuleDStandaloneHtmlBrief(data: ModuleDBriefData): string 
                     .map(
                       (wp) => `
                     <tr>
-                      <td style="padding: 8px 10px; border: 1px solid #e2e8f0;"><strong>${escapeHtml(wp.wpCode)}</strong></td>
+                      <td style="padding: 8px 10px; border: 1px solid #e2e8f0;"><strong>${escapeHtml(wp.wpCode)}</strong>${wp.linkedTaskSummary ? `<br/><span style="font-size: 10px; color: #047857;">${escapeHtml(wp.linkedTaskSummary)}</span>` : ''}</td>
                       <td style="padding: 8px 10px; border: 1px solid #e2e8f0;">
                         <strong>${escapeHtml(wp.title)}</strong><br/>
-                        <span style="font-size: 10px; color: #64748b;">${escapeHtml(wp.executionMode.replace(/_/g, ' '))}</span>
+                        <span style="font-size: 10px; color: #64748b;">${escapeHtml(wp.otherExecutionModeText || wp.executionMode.replace(/_/g, ' '))}</span>
                       </td>
-                      <td style="padding: 8px 10px; border: 1px solid #e2e8f0; white-space: nowrap;">${escapeHtml(wp.timelineWindow.replace(/_/g, ' '))}</td>
+                      <td style="padding: 8px 10px; border: 1px solid #e2e8f0; white-space: nowrap;">${escapeHtml(wp.otherTimelineWindowText || wp.timelineWindow.replace(/_/g, ' '))}</td>
                       <td style="padding: 8px 10px; border: 1px solid #e2e8f0;">
-                        ${escapeHtml(wp.deliverableMilestone || wp.deliverableMilestoneProof || '—')}<br/>
-                        <span style="font-size: 11px; color: #047857;"><strong>Proof Gate:</strong> ${escapeHtml(wp.verificationGateOrDeRisking || wp.linkedTaskSummary || '—')}</span>
+                        ${escapeHtml(wp.deliverableMilestone || wp.deliverableMilestoneProof || '—')}
                       </td>
                       <td style="padding: 8px 10px; border: 1px solid #e2e8f0; white-space: nowrap;">
-                        <strong>${wp.costModel === 'SWEAT_EQUITY_ZERO' ? 'Sweat Equity' : escapeHtml(formatPlanCurrency(wp.estimatedCostAmount, currency))}</strong><br/>
-                        <span style="font-size: 10px; color: #64748b;">${escapeHtml(wp.costModel.replace(/_/g, ' '))}</span>
-                        ${wp.isGrantEligibleRAndDOrPrototype ? `<br/><span style="display:inline-block; margin-top:2px; font-size: 9px; font-weight:700; background:#dcfce7; color:#15803d; border:1px solid #bbf7d0; border-radius:4px; padding:1px 4px;">★ Grant Eligible R&amp;D</span>` : ''}
+                        <strong>${wp.estimatedCostAmount > 0 ? escapeHtml(formatPlanCurrency(wp.estimatedCostAmount, currency)) : 'In-house / ' + escapeHtml(formatPlanCurrency(0, currency))}</strong>
                       </td>
                     </tr>`
                     )
@@ -811,65 +916,24 @@ export function buildModuleDStandaloneHtmlBrief(data: ModuleDBriefData): string 
         </table>
       </div>
 
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-label">Technical Merit &amp; Innovation Narrative</div>
-          <div class="card-value" style="font-size: 12px; color: #334155; line-height: 1.5;">
-            ${escapeHtml(step5Data.technicalMeritAndInnovationNarrative || 'Outlines novel technical approaches, software architecture advancements, or proprietary craft processes.')}
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-label">Bottleneck &amp; De-Risking Strategy</div>
-          <div class="card-value" style="font-size: 12px; color: #334155; line-height: 1.5;">
-            ${escapeHtml(step5Data.bottleneckAndDeRiskingNarrative || 'Identifies single points of failure and establishes concrete verification gates before unlocking subsequent capital spend.')}
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- STEP 6: BLIND-SPOT AUDIT & FOUNDER MITIGATIONS -->
-    <div class="section">
-      <div class="section-title">5. Constructive &ldquo;Things to Consider&rdquo; &amp; Founder Mitigations (${step6Data.blindSpots.length})</div>
-      <div class="card" style="border-color: #cbd5e1; background: #ffffff;">
-        <ul style="margin: 4px 0 0 16px; padding: 0; font-size: 12px; color: #1e293b;">
-          ${
-            step6Data.blindSpots.length > 0
-              ? step6Data.blindSpots
-                  .map(
-                    (bs) => `
-                    <li style="margin-bottom: 8px;">
-                      <strong>${escapeHtml(bs.title)}</strong>
-                      <span style="display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin-left: 4px; ${
-                        bs.isResolved
-                          ? 'background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0;'
-                          : bs.severity === 'CRITICAL'
-                          ? 'background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca;'
-                          : 'background: #fef3c7; color: #b45309; border: 1px solid #fde68a;'
-                      }">
-                        ${bs.isResolved ? '✓ ADDRESSED' : escapeHtml(bs.severity)}
-                      </span>
-                      <span style="font-size: 11px; color: #64748b; margin-left: 4px;">[${escapeHtml(bs.category.replace(/_/g, ' '))}]</span>
-                      <div style="font-size: 11px; color: #475569; margin-top: 2px;">${escapeHtml(bs.whyItMatters)}</div>
-                      <div style="font-size: 11px; color: #065f46; margin-top: 2px;">&bull; <strong>Recommended Action:</strong> ${escapeHtml(bs.recommendedActionOrFix)}</div>
-                      ${
-                        bs.founderMitigationNote
-                          ? `<div style="font-size: 11px; color: #047857; margin-top: 2px; background: #f0fdf4; padding: 4px 6px; border-radius: 4px; border: 1px solid #bbf7d0;">
-                              <strong>Founder Plan:</strong> ${escapeHtml(bs.founderMitigationNote)}
-                            </div>`
-                          : ''
-                      }
-                    </li>`
-                  )
-                  .join('')
-              : '<li>No blind spots identified yet. Complete Step 6 audit to generate constructive reviews.</li>'
-          }
-        </ul>
-      </div>
+      ${
+        data.sowSummary
+          ? `<div class="card" style="margin-top: 12px;">
+              <div class="card-label">Statement of Work (SoW) Summary</div>
+              <div class="card-value" style="font-size: 12px; color: #1e293b; line-height: 1.55;">
+                <strong>${escapeHtml(data.sowSummary.title)}</strong> &bull; ${escapeHtml(data.sowSummary.supplierCategory)}<br/>
+                <strong>Delivery Window:</strong> ${escapeHtml(data.sowSummary.timelineLabel)} &bull; <strong>Target Budget:</strong> ${escapeHtml(data.sowSummary.budgetLabel)}
+                ${data.sowSummary.notes ? `<br/><strong>Notes:</strong> ${escapeHtml(data.sowSummary.notes)}` : ''}
+              </div>
+            </div>`
+          : ''
+      }
     </div>
   `;
 
-  const footerCtaHtml = `<strong>Ready for Module E (Operations, Equipment &amp; Risk Register)?</strong>
-    Your Module D Product &amp; Technical Brief is complete. Continue to Module E inside Startup Preflight to map your Day-in-the-Life order flow, schedule LEO/Innovate UK compliant equipment quotes, and construct your 4-category Project Risk Register.`;
+  const footerCtaHtml = whiteLabelEnabled
+    ? `<div><strong>Product &amp; Rollout Brief</strong> &bull; Prepared for ${escapeHtml(founderName)}</div><div>${escapeHtml(dateStr)}</div>`
+    : `<div><strong>Startup Preflight</strong> &bull; Product &amp; Rollout Brief</div><div>Prepared ${escapeHtml(dateStr)}</div>`;
 
   return renderBmuStandaloneHtmlDocument({
     documentTitle: `${planTitle} — Product, Scope & Work Package Brief`,

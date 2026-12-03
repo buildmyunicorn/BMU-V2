@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Startup Preflight — Dashboard (Focus Canvas)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="shared.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="shared.css" />
+</head>
+<!--
+  DASHBOARD — "TODAY" VIEW
+  Replaces today's ~15 dashboard blocks with 5 zones:
+    1 Next step (+ readiness)      ← hero, Resume CTA, Guided Focus Mode
+    2 Journey                      ← 4-stage Venture Map
+    3 Outputs pipeline             ← Workspace → Master Document → Business Plan Studio → Grant Application Center
+    4 Tools (one number each)      ← Surveys, Pocket Profit, Grants Radar, Launchpad, 3-Quote Concierge, Parked questions
+    5 Needs you (right column)     ← Ask My Startup, alerts, deadlines, recent activity, team / invite
+  Moved out: Coming Soon roadmap → "What's new" in the account menu · Clone/Pivot/New plan/Invite → plan menu.
+  Adapts: new founders (Module A < 100%) see only the next step + journey + what they'll unlock.
+-->
+<body class="h-screen overflow-hidden bg-surface text-slate-900">
+<div class="flex h-full">
+  <nav id="rail"></nav>
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header class="relative flex h-16 shrink-0 items-center justify-between gap-6 border-b border-line bg-white px-8">
+      <div class="relative">
+        <button id="planBtn" onclick="$('planMenu').classList.toggle('hidden')" class="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-surface">
+          <span class="text-[15px] font-semibold">Kiln &amp; Co.</span>
+          <span class="text-sm text-slate-400">IE · EUR</span>
+          <i data-lucide="chevron-down" class="h-4 w-4 text-slate-400"></i>
+        </button>
+        <div id="planMenu" class="absolute left-0 top-12 z-40 hidden w-72 rounded-2xl border border-line bg-white p-2 shadow-xl">
+          <div class="px-3 py-2 text-xs text-slate-400">Your plans · <span class="num">2/3</span></div>
+          <button class="flex w-full items-center justify-between rounded-xl bg-emerald-50 px-3 py-2.5 text-sm font-medium">Kiln &amp; Co. <i data-lucide="check" class="h-4 w-4 text-emerald-700"></i></button>
+          <button class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm text-slate-700 hover:bg-surface">Kiln &amp; Co. — Team Days <span class="text-xs text-slate-400">Pivot</span></button>
+          <div class="my-2 h-px bg-line"></div>
+          <button class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-700 hover:bg-surface"><i data-lucide="plus" class="h-4 w-4 text-slate-400"></i>New plan</button>
+          <button class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-700 hover:bg-surface"><i data-lucide="git-branch" class="h-4 w-4 text-slate-400"></i>Copy as a pivot</button>
+          <button class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-700 hover:bg-surface"><i data-lucide="user-plus" class="h-4 w-4 text-slate-400"></i>Invite co-founder</button>
+        </div>
+      </div>
+      <button class="flex w-[420px] items-center gap-2 rounded-xl border border-line bg-surface px-4 py-2 text-sm text-slate-400">
+        <i data-lucide="search" class="h-4 w-4"></i> Ask or jump to anything <span class="num ml-auto text-xs">⌘K</span>
+      </button>
+      <div class="flex items-center gap-3">
+        <div class="flex items-center rounded-xl bg-surface p-1 text-xs">
+          <button id="mNew" onclick="setMode('new')" class="rounded-lg px-3 py-1.5">New founder</button>
+          <button id="mRet" onclick="setMode('ret')" class="rounded-lg px-3 py-1.5">Returning</button>
+        </div>
+        <button class="relative flex h-9 w-9 items-center justify-center rounded-xl hover:bg-surface"><i data-lucide="bell" class="h-4 w-4 text-slate-500"></i><span class="absolute right-2 top-2 h-2 w-2 rounded-full bg-emerald-500"></span></button>
+        <div class="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-100 text-sm font-semibold text-emerald-800">AB</div>
+      </div>
+    </header>
+    <main id="main" class="min-h-0 flex-1 overflow-y-auto scroll-thin"></main>
+  </div>
+</div>
+
+<script>
+let mode = location.hash === '#new' ? 'new' : 'ret';
+
+function journey(newFounder) {
+  return `
+  <section class="rounded-2xl border border-line bg-white p-6">
+    <div class="flex items-baseline justify-between">
+      <h2 class="text-base font-semibold">Your journey</h2>
+      <span class="text-sm text-slate-500">${newFounder ? 'Start with Idea' : '<span class="num">3</span> of <span class="num">12</span> done'}</span>
+    </div>
+    <div class="mt-6 grid grid-cols-4 gap-6">
+      ${STAGES.map(st => {
+        const mods = MODULES.filter(m => m.s === st);
+        const avg = newFounder ? 0 : Math.round(mods.reduce((a, m) => a + m.p, 0) / 3);
+        return `<div>
+          <div class="flex items-center justify-between text-sm"><span class="font-medium">${st}</span><span class="num text-xs text-slate-400">${avg}%</span></div>
+          <div class="mt-2 h-1.5 rounded-full bg-surface"><div class="h-1.5 rounded-full bg-emerald-700" style="width:${avg}%"></div></div>
+          <div class="mt-4 space-y-1">
+            ${mods.map(m => {
+              const p = newFounder ? (m.l === 'A' ? 10 : 0) : m.p;
+              const active = newFounder ? m.l === 'A' : m.l === 'H';
+              return `<a href="${m.href || '#'}" class="flex items-center gap-3 rounded-xl p-1.5 hover:bg-surface ${active ? 'bg-emerald-50' : ''}">
+                <span class="relative flex h-8 w-8 shrink-0 items-center justify-center">
+                  ${p === 100 ? `<span class="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-700 text-white">${icon('check', 'h-3.5 w-3.5')}</span>` : ring(p, 32) + icon(m.icon, 'h-3.5 w-3.5 ' + (p || active ? 'text-slate-700' : 'text-slate-300'))}
+                </span>
+                <span class="text-sm ${p || active ? 'text-slate-800' : 'text-slate-400'} ${active ? 'font-semibold' : ''}">${m.n}</span>
+              </a>`;
+            }).join('')}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  </section>`;
+}
+
+function vReturning() {
+  const pipeline = [
+    ['layout-grid', 'Workspace', '7 of 12', 'modules started', 'pricing.html'],
+    ['book-open', 'Master document', '5 / 11', 'chapters synced', '#'],
+    ['file-text', 'Business plan', '4 / 7', 'sections written', 'business-plan.html'],
+    ['landmark', 'Grant application', '58%', 'ready for LEO', 'business-plan.html#audit'],
+  ];
+  const tools = [
+    ['message-square', '37', 'Survey answers', 'survey.html#results', '+4 this week'],
+    ['trending-up', 'Month 15', 'Breakeven', 'pricing.html', ''],
+    ['landmark', '€62.7k', 'Grants found', 'idea.html#grants', '6 matches'],
+    ['building-2', '2 / 6', 'Set up', '#', ''],
+    ['receipt', '2 / 3', 'Kiln quotes', 'business-plan.html#appendices', ''],
+    ['bookmark', '4', 'Parked questions', '#', ''],
+  ];
+  return `
+  <div class="mx-auto grid max-w-[1280px] grid-cols-[1fr_360px] gap-6 px-8 pb-24 pt-8">
+    <div class="space-y-6">
+      <section class="flex items-stretch gap-6 rounded-2xl bg-slate-900 p-8 text-white">
+        <div class="flex flex-1 flex-col">
+          <div class="text-sm text-slate-400">Good afternoon, Aoife · next up, about 4 min</div>
+          <h1 class="mt-3 text-[30px] font-semibold leading-tight tracking-tight">When does Kiln &amp; Co.<br/>start making money?</h1>
+          <div class="mt-auto flex items-center gap-3 pt-8">
+            <a href="pricing.html" class="flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-emerald-400">Continue Pricing ${icon('arrow-right')}</a>
+            <button class="rounded-xl px-4 py-3 text-sm text-slate-300 hover:bg-white/10">Pick something else</button>
+          </div>
+        </div>
+        <div class="flex w-48 flex-col items-center justify-center rounded-2xl bg-white/5">
+          <div class="relative h-28 w-28">
+            <svg viewBox="0 0 48 48" class="absolute inset-0 -rotate-90"><circle cx="24" cy="24" r="20" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="4"/><circle cx="24" cy="24" r="20" fill="none" stroke="#34D399" stroke-width="4" stroke-linecap="round" stroke-dasharray="125.7" stroke-dashoffset="${(125.7 * 0.54).toFixed(1)}"/></svg>
+            <div class="absolute inset-0 flex items-center justify-center"><span class="num text-2xl font-semibold">46%</span></div>
+          </div>
+          <div class="mt-3 text-sm text-slate-300">Plan ready</div>
+        </div>
+      </section>
+
+      ${journey(false)}
+
+      <section class="rounded-2xl border border-line bg-white p-6">
+        <div class="flex items-baseline justify-between">
+          <h2 class="text-base font-semibold">From answers to application</h2>
+          <span class="text-sm text-slate-500">Everything flows left to right</span>
+        </div>
+        <div class="mt-6 flex items-stretch">
+          ${pipeline.map(([ic, n, v, d, h], i) => `
+            <a href="${h}" class="group flex-1 rounded-2xl border border-line p-5 hover:border-emerald-300">
+              <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-surface text-slate-500 group-hover:bg-emerald-50 group-hover:text-emerald-700">${icon(ic, 'h-5 w-5')}</div>
+              <div class="mt-4 text-sm font-medium">${n}</div>
+              <div class="num mt-1 text-2xl font-semibold">${v}</div>
+              <div class="text-xs text-slate-500">${d}</div>
+            </a>
+            ${i < pipeline.length - 1 ? `<div class="flex w-8 shrink-0 items-center justify-center text-slate-300">${icon('chevron-right', 'h-5 w-5')}</div>` : ''}`).join('')}
+        </div>
+      </section>
+
+      <section>
+        <h2 class="mb-3 px-1 text-base font-semibold">Tools</h2>
+        <div class="grid grid-cols-3 gap-4">
+          ${tools.map(([ic, v, l, h, sub]) => `
+            <a href="${h}" class="group flex items-center gap-4 rounded-2xl border border-line bg-white p-5 hover:border-emerald-300">
+              <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface text-slate-500 group-hover:bg-emerald-50 group-hover:text-emerald-700">${icon(ic, 'h-5 w-5')}</div>
+              <div class="min-w-0 flex-1"><div class="num text-xl font-semibold">${v}</div><div class="text-sm text-slate-500">${l}</div><div class="text-xs ${sub ? 'text-emerald-700' : 'text-transparent'}">${sub || '·'}</div></div>
+            </a>`).join('')}
+        </div>
+      </section>
+    </div>
+
+    <aside class="space-y-6">
+      <section class="rounded-2xl border border-line bg-white p-5">
+        <div class="flex items-center gap-2 text-sm font-medium">${icon('message-circle', 'h-4 w-4 text-slate-400')} Ask about your startup</div>
+        <input placeholder="What’s my breakeven month?" class="mt-3 w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm outline-none focus:border-emerald-600 focus:bg-white" />
+        <div class="mt-3 flex flex-wrap gap-2">
+          ${['Am I ready for LEO?', 'Biggest risk?', 'What’s missing?'].map(q => `<button class="rounded-full border border-line px-3 py-1.5 text-xs text-slate-600 hover:bg-surface">${q}</button>`).join('')}
+        </div>
+      </section>
+
+      <section class="rounded-2xl border border-line bg-white p-5">
+        <div class="flex items-baseline justify-between"><h2 class="text-sm font-medium">Needs you</h2><span class="num text-xs text-slate-400">3</span></div>
+        <div class="mt-4 space-y-3">
+          <div class="rounded-xl bg-amber-50 p-4">
+            <div class="flex items-center gap-2 text-sm font-medium text-amber-900">${icon('calendar-clock', 'h-4 w-4')} LEO committee in <span class="num">16</span> days</div>
+            <div class="mt-1 text-xs text-amber-800">Tax clearance still missing.</div>
+            <a href="business-plan.html#appendices" class="mt-3 inline-block rounded-lg bg-white px-3 py-1.5 text-xs font-medium text-amber-900">Upload</a>
+          </div>
+          <div class="rounded-xl bg-surface p-4">
+            <div class="flex items-center gap-2 text-sm font-medium">${icon('receipt', 'h-4 w-4 text-slate-400')} A kiln quote came back</div>
+            <div class="mt-1 text-xs text-slate-500">Potclays Ltd · <span class="num">€6,480</span></div>
+            <button class="mt-3 rounded-lg bg-white px-3 py-1.5 text-xs font-medium">Review</button>
+          </div>
+          <div class="rounded-xl bg-surface p-4">
+            <div class="flex items-center gap-2 text-sm font-medium">${icon('git-compare', 'h-4 w-4 text-slate-400')} 2 numbers don’t match</div>
+            <div class="mt-1 text-xs text-slate-500">Found by the pre-flight audit.</div>
+            <a href="business-plan.html#audit" class="mt-3 inline-block rounded-lg bg-white px-3 py-1.5 text-xs font-medium">Fix</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="rounded-2xl border border-line bg-white p-5">
+        <h2 class="text-sm font-medium">Recent</h2>
+        <div class="mt-4 space-y-3 text-sm">
+          ${[['message-square', 'Survey answer #37', '2h'], ['trending-up', 'Pricing step 2 saved', '3h'], ['landmark', 'New grant match', '1d'], ['user-check', 'Cian joined', '2d']].map(([ic, t, w]) => `
+            <div class="flex items-center gap-3">${icon(ic, 'h-4 w-4 text-slate-400')}<span class="flex-1 text-slate-700">${t}</span><span class="num text-xs text-slate-400">${w}</span></div>`).join('')}
+        </div>
+      </section>
+
+      <section class="flex items-center justify-between rounded-2xl border border-line bg-white p-5">
+        <div class="flex -space-x-2">
+          <div class="flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-emerald-100 text-xs font-semibold text-emerald-800">AB</div>
+          <div class="flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-slate-200 text-xs font-semibold text-slate-700">CM</div>
+        </div>
+        <span class="text-sm text-slate-500"><span class="num">2</span> of <span class="num">3</span> seats</span>
+        <button class="rounded-lg border border-line px-3 py-1.5 text-xs font-medium hover:bg-surface">Invite</button>
+      </section>
+    </aside>
+  </div>`;
+}
+
+function vNew() {
+  const unlocks = [['file-check-2', 'A one-page concept brief'], ['landmark', 'Grants you qualify for'], ['message-square', 'A survey to test demand'], ['file-text', 'A grant-ready business plan']];
+  return `
+  <div class="mx-auto max-w-[1080px] space-y-6 px-8 pb-24 pt-10">
+    <section class="grid grid-cols-[1fr_340px] gap-6">
+      <div class="flex flex-col rounded-2xl bg-slate-900 p-10 text-white">
+        <div class="text-sm text-emerald-300">Welcome, Aoife · about 5 min</div>
+        <h1 class="mt-4 text-[36px] font-semibold leading-tight tracking-tight">Tell us your idea.<br/>Messy is fine.</h1>
+        <p class="mt-3 max-w-md text-[15px] text-slate-300">We’ll turn it into a clear plan, one question at a time.</p>
+        <div class="mt-10 flex items-center gap-3">
+          <a href="idea.html#idea" class="flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3.5 text-sm font-semibold text-slate-950 hover:bg-emerald-400">Start ${icon('arrow-right')}</a>
+          <button class="flex items-center gap-2 rounded-xl px-4 py-3.5 text-sm text-slate-300 hover:bg-white/10">${icon('play-circle')} How it works</button>
+        </div>
+      </div>
+      <div class="rounded-2xl border border-line bg-white p-6">
+        <div class="text-sm font-medium">What you’ll get</div>
+        <div class="mt-5 space-y-4">
+          ${unlocks.map(([ic, t], i) => `
+            <div class="flex items-center gap-3">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${i === 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-surface text-slate-400'}">${icon(ic, 'h-4 w-4')}</span>
+              <span class="text-sm ${i === 0 ? 'text-slate-900' : 'text-slate-500'}">${t}</span>
+            </div>`).join('')}
+        </div>
+        <div class="mt-6 rounded-xl bg-surface p-4 text-xs text-slate-500">The first module is free. No card needed.</div>
+      </div>
+    </section>
+    ${journey(true)}
+  </div>`;
+}
+
+function setMode(m) {
+  mode = m;
+  history.replaceState(null, '', m === 'new' ? '#new' : '#');
+  $('mNew').className = 'rounded-lg px-3 py-1.5 ' + (m === 'new' ? 'bg-white font-medium shadow-sm' : 'text-slate-500');
+  $('mRet').className = 'rounded-lg px-3 py-1.5 ' + (m === 'ret' ? 'bg-white font-medium shadow-sm' : 'text-slate-500');
+  $('main').innerHTML = m === 'new' ? vNew() : vReturning();
+  refreshIcons();
+}
+
+renderRail(null);
+renderDemoNav('index.html');
+document.addEventListener('click', e => { if (!e.target.closest('#planMenu') && !e.target.closest('#planBtn')) $('planMenu').classList.add('hidden'); });
+document.addEventListener('DOMContentLoaded', () => { setMode(mode); refreshIcons(); });
+</script>
+</body>
+</html>

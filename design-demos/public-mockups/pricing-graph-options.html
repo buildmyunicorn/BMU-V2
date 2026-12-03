@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pricing Graph — 5 Visualization Options (Focus Canvas)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #F6F7F6;
+      --bg-card: #FFFFFF;
+      --line: #E8EAE8;
+      --line-soft: #F1F3F1;
+      --ink: #0F172A;
+      --ink-mid: #475569;
+      --ink-muted: #94A3B8;
+      --emerald: #047857;
+      --emerald-mid: #10B981;
+      --emerald-soft: #D1FAE5;
+      --emerald-tint: #ECFDF5;
+      --amber: #D97706;
+      --amber-soft: #FEF3C7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #ECEEED;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 64px;
+    }
+    .num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .doc { font-family: 'Newsreader', Georgia, serif; }
+
+    /* Sticky Switcher Header */
+    .top-switcher {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 24px;
+    }
+    .switcher-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tab-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink-mid);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { border-color: #CBD5E1; color: var(--ink); }
+    .tab-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+
+    /* Live Test Controls Bar */
+    .controls-bar {
+      max-width: 1240px;
+      margin: 18px auto 0;
+      padding: 0 24px;
+    }
+    .controls-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 12.5px;
+      color: var(--ink-mid);
+    }
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill-select {
+      border: 1px solid var(--line);
+      background: var(--bg-canvas);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    /* Demo Split Frame */
+    .stage {
+      max-width: 1240px;
+      margin: 18px auto 0;
+      padding: 0 24px;
+    }
+    .split-frame {
+      display: grid;
+      grid-template-columns: 1fr 540px;
+      min-height: 690px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    @media (max-width: 1024px) {
+      .split-frame { grid-template-columns: 1fr; }
+    }
+
+    /* Left Context Column */
+    .left-pane {
+      padding: 44px 48px;
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .badge-opt {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--emerald);
+      background: var(--emerald-tint);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .left-title {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+    .left-sub {
+      margin-top: 10px;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--ink-mid);
+    }
+    .why-list {
+      margin-top: 24px;
+      border-top: 1px solid var(--line-soft);
+      padding-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .why-item {
+      display: flex;
+      gap: 10px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--ink-mid);
+    }
+    .why-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--emerald);
+      margin-top: 7px;
+      flex-shrink: 0;
+    }
+
+    /* Simulated Tier List on Left */
+    .sim-tiers {
+      margin-top: 28px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .sim-tier-row {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+    .sim-tier-row:last-child { border-bottom: none; }
+
+    /* Right Breakeven Panel (Focus Canvas Stone Surface) */
+    .right-pane {
+      background: var(--bg-canvas);
+      padding: 36px 36px 40px;
+      display: flex;
+      flex-direction: column;
+    }
+    .rp-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .rp-kicker { font-size: 13px; color: var(--ink-mid); }
+    .horizon-pills {
+      display: flex;
+      background: #fff;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+    }
+    .hz-btn {
+      border: none;
+      background: transparent;
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-mid);
+      cursor: pointer;
+    }
+    .hz-btn.active { background: var(--ink); color: #fff; }
+
+    .rp-hero {
+      font-size: 42px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      margin-top: 4px;
+      line-height: 1.08;
+    }
+    .rp-sub {
+      font-size: 13px;
+      color: var(--ink-mid);
+      margin-top: 4px;
+    }
+
+    .chart-card {
+      margin-top: 22px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px 18px 14px;
+    }
+    .legend-row {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11.5px;
+      color: var(--ink-mid);
+    }
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+    .leg-swatch {
+      display: inline-block;
+      width: 12px;
+      height: 3px;
+      border-radius: 2px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    .leg-box {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .kpi-grid {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 13px 14px;
+    }
+    .kpi-lbl { font-size: 11.5px; color: var(--ink-mid); }
+    .kpi-val { font-size: 19px; font-weight: 600; color: var(--ink); margin-top: 3px; }
+    .kpi-sub { font-size: 11px; color: var(--ink-muted); margin-top: 2px; }
+
+    .tier-split-card {
+      margin-top: 10px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 15px;
+    }
+    .ts-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--ink-mid);
+      margin-bottom: 6px;
+    }
+    .ts-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-top: 1px solid var(--line-soft);
+      font-size: 12.5px;
+    }
+
+    /* Scrubber in Option 5 */
+    .scrubber-wrap {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line-soft);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11.5px;
+      color: var(--ink-mid);
+    }
+    .scrubber-wrap input[type="range"] {
+      flex: 1;
+      accent-color: var(--emerald);
+    }
+
+    /* Milestone pills in Option 5 */
+    .ms-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .ms-pill {
+      background: var(--bg-canvas);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .ms-pill-k { font-size: 10.5px; color: var(--ink-mid); }
+    .ms-pill-v { font-size: 13px; font-weight: 600; color: var(--ink); margin-top: 2px; }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Option Switcher -->
+  <header class="top-switcher">
+    <div class="switcher-inner">
+      <div>
+        <div style="font-size: 14px; font-weight: 600;">Pricing Graph — 5 Clean Ways to Visualize Multi-Tier + Cohort + Team Growth</div>
+        <div style="font-size: 12px; color: var(--ink-mid);">Use the live test controls below to see how each option reacts when Cohort batches or Team hires change.</div>
+      </div>
+      <div class="tabs" id="option-tabs">
+        <button class="tab-btn active" data-opt="1">1 · Smoothed + Pulse Pins</button>
+        <button class="tab-btn" data-opt="2">2 · Stacked Tier Bars</button>
+        <button class="tab-btn" data-opt="3">3 · Net Profit (+/- Zero Line)</button>
+        <button class="tab-btn" data-opt="4">4 · Cumulative Cash Runway</button>
+        <button class="tab-btn" data-opt="5">5 · Stream Ribbon + Scrubber</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Live Interactive Controls so user can feel Cohort & Hiring reactivity -->
+  <div class="controls-bar">
+    <div class="controls-card">
+      <div style="font-weight: 600; color: var(--ink);">Live Test Inputs:</div>
+      <div class="ctrl-group">
+        <span>Cohorts (€3,500 every 3 mo, from M3):</span>
+        <select id="ctrl-cohorts" class="pill-select num">
+          <option value="0">0 cohorts</option>
+          <option value="1">1 every 3 mo</option>
+          <option value="3">3 every 3 mo</option>
+          <option value="5" selected>5 every 3 mo (€17.5k/qtr)</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <span>Solo Pass (€129):</span>
+        <select id="ctrl-solo-mode" class="pill-select">
+          <option value="ONE_OFF" selected>One-off (6/mo +12%/mo)</option>
+          <option value="MONTHLY">Recurring /mo (stacks)</option>
+        </select>
+      </div>
+      <label class="ctrl-group" style="cursor:pointer;">
+        <input type="checkbox" id="ctrl-hires" checked style="accent-color: var(--emerald);" />
+        <span>Include Team Hires (M7 +€5.1k, M13 +€3.9k, M16 +€6.0k)</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Split Focus Canvas Stage -->
+  <main class="stage">
+    <div class="split-frame">
+      <div class="left-pane" id="left-pane"></div>
+      <aside class="right-pane" id="right-pane"></aside>
+    </div>
+  </main>
+
+  <script>
+    const state = {
+      opt: 1,
+      horizon: 24,
+      cohortBatch: 5,
+      soloMode: 'ONE_OFF',
+      includeHires: true,
+      scrubMonth: 12,
+    };
+
+    const OPTION_META = {
+      1: {
+        badge: 'Option 1 · Smoothed Run-Rate + Pulse Pins',
+        title: 'Smooth run-rate line with quarterly Cohort markers',
+        sub: 'Spreads lumpy 3-month Cohort deals into your monthly run-rate so the breakeven curve stays calm and readable — while marking exact Cohort landing months (M3, M6, M9…) right on the curve.',
+        bullets: [
+          'No confusing sawtooth spikes: changing Cohorts from 1 to 5 immediately lifts the entire green curve from Month 3 onward.',
+          'Hollow emerald markers on M3, M6, M9, M12 show exactly when cash batches actually hit your bank.',
+          'Stepped grey cost line clearly shows your M7, M13, and M16 Team hires.'
+        ]
+      },
+      2: {
+        badge: 'Option 2 · Stacked Tier Revenue Bars vs. Cost Line',
+        title: 'Stacked monthly bars by tier against your cost hurdle',
+        sub: 'Every month is a stacked bar broken down by tier — everyday Passes at the base, and quarterly Cohort batches visibly stacked on top in M3, M6, M9, M12.',
+        bullets: [
+          'Zero guesswork: you literally see the Cohort block appear every 3rd bar and grow taller as you go from 1 to 5 cohorts.',
+          'Any bar that rises above the stepped dark cost line is a profitable month.',
+          'Ideal when founders have mixed business models (everyday self-serve + lumpy B2B contracts).'
+        ]
+      },
+      3: {
+        badge: 'Option 3 · Net Pocket Profit (+ / − Zero Line)',
+        title: 'One unmistakable zero line: monthly burn vs. pocket profit',
+        sub: 'Instead of comparing two moving lines, plots your Net Monthly Pocket Profit (Money in minus Money out) around a bold €0 breakeven line.',
+        bullets: [
+          'Amber bars below €0 = monthly burn; Emerald bars above €0 = pure pocket profit.',
+          'Shows smoothed monthly run-rate bars plus subtle outline caps in Cohort landing months (M3, M6, M9).',
+          'Makes the impact of hiring in Month 7 or Month 13 immediately obvious.'
+        ]
+      },
+      4: {
+        badge: 'Option 4 · Cumulative Cash Runway ("The J-Curve")',
+        title: 'Cumulative bank balance impact, cash trough & full payback',
+        sub: 'Plots your running cumulative net cash from Month 1 — showing your deepest cash trough (how much funding buffer you need) and when you pay back every early euro spent.',
+        bullets: [
+          'Quarterly Cohort batches look completely natural here: every 3 months your cumulative cash stair-steps upward without crashing back down.',
+          'Automatically highlights TWO critical milestones: Monthly Breakeven AND Cumulative Cash Payback.',
+          'Directly answers the #1 grant & investor question: "How deep is your cash trough before breakeven?"'
+        ]
+      },
+      5: {
+        badge: 'Option 5 · Layered Stream Ribbon + Interactive Month Scrubber',
+        title: 'Separated base & Cohort ribbons with a live month scrubber',
+        sub: 'Splits Money In into two stacked smooth bands — dark emerald for everyday Passes/MRR and soft mint for smoothed Cohort run-rate — with a slider to inspect any month.',
+        bullets: [
+          'Increasing Cohorts from 1 to 5 visibly widens the top Cohort band immediately.',
+          'Drag the month scrubber (M1 → M24) to inspect exact revenue, team payroll, and profit in any single month.',
+          '3 milestone pills at the top summarize Breakeven, Cash Trough, and M24 Profit at a glance.'
+        ]
+      }
+    };
+
+    function simulate() {
+      const months = [];
+      let soloActive = 0;
+      let vaultActive = 0;
+      let cumCashSmoothed = 0;
+      let cumCashActual = 0;
+      let minTrough = 0;
+      let minTroughMonth = 1;
+
+      for (let m = 1; m <= 36; m++) {
+        // Tier 1: Solo €129 (Stripe 2.5%), starts M1 at 6, +12%/mo
+        const newSolo = 6 * Math.pow(1.12, m - 1);
+        soloActive = state.soloMode === 'MONTHLY' ? soloActive * 0.95 + newSolo : newSolo;
+        const soloRev = soloActive * 129;
+        const soloVar = soloActive * (2.2 + 129 * 0.025);
+
+        // Tier 2: Co-Founder €199 One-off (Stripe 2.5%), starts M1 at 3, +10%/mo
+        const cfUnits = 3 * Math.pow(1.10, m - 1);
+        const cfRev = cfUnits * 199;
+        const cfVar = cfUnits * (2.2 + 199 * 0.025);
+
+        // Tier 3: Living Vault €9/mo recurring, starts M2 at 8, +12%/mo
+        const newVault = m >= 2 ? 8 * Math.pow(1.12, m - 2) : 0;
+        vaultActive = vaultActive * 0.96 + newVault;
+        const vaultRev = vaultActive * 9;
+        const vaultVar = vaultActive * (0.5 + 9 * 0.025);
+
+        // Tier 4: Cohort €3,500 (0% B2B Invoice), starts M3, N every 3 mo
+        const isCohortLanding = m >= 3 && (m - 3) % 3 === 0 && state.cohortBatch > 0;
+        const cohortUnitsActual = isCohortLanding ? state.cohortBatch : 0;
+        const cohortUnitsSmooth = m >= 3 ? state.cohortBatch / 3 : 0;
+
+        const cohortRevActual = cohortUnitsActual * 3500;
+        const cohortRevSmooth = cohortUnitsSmooth * 3500;
+
+        const baseRev = soloRev + cfRev + vaultRev;
+        const revActual = baseRev + cohortRevActual;
+        const revSmooth = baseRev + cohortRevSmooth;
+
+        // Fixed + Stepped Team Hires (M1 €2,820; M7 +€5,090; M13 +€3,890; M16 +€6,020; M25 +€5,090)
+        let fixed = 2820;
+        let hireLabel = null;
+        if (state.includeHires) {
+          if (m >= 7) fixed += 5090;
+          if (m >= 13) fixed += 3890;
+          if (m >= 16) fixed += 6020;
+          if (m >= 25) fixed += 5090;
+          if (m === 7) hireLabel = '+Eng #1';
+          if (m === 13) hireLabel = '+CS';
+          if (m === 16) hireLabel = '+Sr Eng';
+          if (m === 25) hireLabel = '+Growth';
+        }
+
+        const varCost = soloVar + cfVar + vaultVar;
+        const out = fixed + varCost;
+
+        const profitSmooth = revSmooth - out;
+        const profitActual = revActual - out;
+
+        cumCashSmoothed += profitSmooth;
+        cumCashActual += profitActual;
+        if (cumCashActual < minTrough) {
+          minTrough = cumCashActual;
+          minTroughMonth = m;
+        }
+
+        months.push({
+          m,
+          soloUnits: soloActive,
+          cfUnits,
+          vaultUnits: vaultActive,
+          cohortUnitsActual,
+          cohortUnitsSmooth,
+          isCohortLanding,
+          baseRev,
+          cohortRevActual,
+          cohortRevSmooth,
+          revActual,
+          revSmooth,
+          fixed,
+          out,
+          profitSmooth,
+          profitActual,
+          cumCashActual,
+          cumCashSmoothed,
+          hireLabel
+        });
+      }
+
+      const beSmooth = months.find(x => x.revSmooth >= x.out)?.m || 99;
+      const paybackMonth = months.find((x, i) => i > 0 && x.cumCashActual >= 0 && months.slice(0, i).some(p => p.cumCashActual < 0))?.m
+        || (months[0].cumCashActual >= 0 ? 1 : 99);
+
+      return { months, beSmooth, paybackMonth, minTrough, minTroughMonth };
+    }
+
+    function fmtK(v) {
+      const abs = Math.abs(v);
+      const sign = v < 0 ? '−' : '';
+      if (abs >= 1000) {
+        const k = abs / 1000;
+        return `${sign}€${k >= 10 ? Math.round(k) : k.toFixed(1).replace(/\.0$/, '')}k`;
+      }
+      return `${sign}€${Math.round(abs)}`;
+    }
+
+    function renderLeft() {
+      const meta = OPTION_META[state.opt];
+      document.getElementById('left-pane').innerHTML = `
+        <div>
+          <span class="badge-opt">${meta.badge}</span>
+          <h1 class="left-title">${meta.title}</h1>
+          <p class="left-sub">${meta.sub}</p>
+
+          <div class="why-list">
+            ${meta.bullets.map(b => `<div class="why-item"><span class="why-dot"></span><span>${b}</span></div>`).join('')}
+          </div>
+
+          <div class="sim-tiers">
+            <div style="padding:10px 16px; background:var(--bg-canvas); font-size:11.5px; font-weight:600; color:var(--ink-mid);">
+              Active Tiers Feeding the Graph Right Now
+            </div>
+            <div class="sim-tier-row">
+              <div>
+                <div style="font-weight:500;">Solo Founder Pass</div>
+                <div style="font-size:11.5px; color:var(--ink-muted);">Website / Stripe (2.5%) · Start M1 · 6/mo (+12%/mo)</div>
+              </div>
+              <div class="num" style="font-weight:600;">€129 <span style="font-weight:400; color:var(--ink-muted);">${state.soloMode === 'MONTHLY' ? '/mo' : 'one-off'}</span></div>
+            </div>
+            <div class="sim-tier-row">
+              <div>
+                <div style="font-weight:500;">Co-Founder Pass</div>
+                <div style="font-size:11.5px; color:var(--ink-muted);">Website / Stripe (2.5%) · Start M1 · 3/mo (+10%/mo)</div>
+              </div>
+              <div class="num" style="font-weight:600;">€199 <span style="font-weight:400; color:var(--ink-muted);">one-off</span></div>
+            </div>
+            <div class="sim-tier-row">
+              <div>
+                <div style="font-weight:500;">Living Vault Micro-Sub</div>
+                <div style="font-size:11.5px; color:var(--ink-muted);">Website / Stripe (2.5%) · Start M2 · 8/mo (+12%/mo)</div>
+              </div>
+              <div class="num" style="font-weight:600;">€9 <span style="font-weight:400; color:var(--ink-muted);">/mo</span></div>
+            </div>
+            <div class="sim-tier-row" style="background:${state.cohortBatch > 0 ? '#ECFDF5' : '#fff'};">
+              <div>
+                <div style="font-weight:600; color:var(--ink);">Accelerator Cohort Licence</div>
+                <div style="font-size:11.5px; color:var(--emerald);">B2B Invoice (0% fee) · Start M3 · <strong>${state.cohortBatch} every 3 mo</strong></div>
+              </div>
+              <div class="num" style="font-weight:600;">€3,500 <span style="font-weight:400; color:var(--ink-muted);">one-off</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:24px; font-size:12px; color:var(--ink-muted);">
+          Tip: Toggle <strong>Cohorts (0 → 5)</strong> or <strong>Team Hires</strong> in the top bar to compare how each chart communicates lumpy revenue and stepped hiring.
+        </div>
+      `;
+    }
+
+    function renderChartSvg(sim) {
+      const N = state.horizon;
+      const slice = sim.months.slice(0, N);
+      const W = 468, H = 228, L = 48, R = 14, T = 22, B = 26;
+      const x = (m) => L + ((m - 1) / Math.max(1, N - 1)) * (W - L - R);
+      const ticks = N === 12 ? [1, 3, 6, 9, 12] : N === 36 ? [1, 9, 18, 27, 36] : [1, 6, 12, 18, 24];
+
+      /* OPTION 1: Smoothed Run-Rate + Pulse Pins */
+      if (state.opt === 1) {
+        const maxY = Math.max(...slice.map(s => Math.max(s.revSmooth, s.out))) * 1.15;
+        const y = (v) => T + (1 - v / maxY) * (H - T - B);
+        const revPts = slice.map(s => `${x(s.m).toFixed(1)},${y(s.revSmooth).toFixed(1)}`);
+        const outPts = slice.map(s => `${x(s.m).toFixed(1)},${y(s.out).toFixed(1)}`);
+        const areaD = `M${revPts.join(' L')} L${outPts.slice().reverse().join(' L')} Z`;
+        const cx = sim.beSmooth <= N ? x(sim.beSmooth) : W + 20;
+
+        return `
+          <svg viewBox="0 0 ${W} ${H}" width="100%">
+            <defs>
+              <clipPath id="c1-pre"><rect x="${L}" y="0" width="${Math.max(0, cx - L)}" height="${H}"/></clipPath>
+              <clipPath id="c1-post"><rect x="${Math.max(L, cx)}" y="0" width="${W}" height="${H}"/></clipPath>
+            </defs>
+            ${[0, 0.5, 1].map(f => `
+              <line x1="${L}" x2="${W-R}" y1="${y(maxY*f)}" y2="${y(maxY*f)}" stroke="#F1F3F1"/>
+              <text x="${L-6}" y="${y(maxY*f)+3.5}" font-size="10" fill="#94A3B8" text-anchor="end" class="num">${fmtK(maxY*f)}</text>
+            `).join('')}
+            <path d="${areaD}" fill="#FEF3C7" opacity="0.7" clip-path="url(#c1-pre)"/>
+            <path d="${areaD}" fill="#D1FAE5" opacity="0.8" clip-path="url(#c1-post)"/>
+            <polyline points="${outPts.join(' ')}" fill="none" stroke="#94A3B8" stroke-width="2"/>
+            <polyline points="${revPts.join(' ')}" fill="none" stroke="#047857" stroke-width="2.5"/>
+            ${slice.filter(s => s.isCohortLanding).map(s => `
+              <circle cx="${x(s.m)}" cy="${y(s.revSmooth)}" r="4" fill="#ECFDF5" stroke="#047857" stroke-width="2"/>
+            `).join('')}
+            ${slice.filter(s => s.hireLabel).map(s => `
+              <text x="${x(s.m)}" y="${y(s.out) - 6}" font-size="9" fill="#64748B" text-anchor="middle">${s.hireLabel}</text>
+            `).join('')}
+            ${sim.beSmooth <= N ? `
+              <line x1="${cx}" x2="${cx}" y1="${T}" y2="${H-B}" stroke="#0F172A" stroke-dasharray="3 3"/>
+              <circle cx="${cx}" cy="${y(slice[sim.beSmooth-1].revSmooth)}" r="5" fill="#fff" stroke="#0F172A" stroke-width="2"/>
+              <text x="${Math.min(W-35, Math.max(L+35, cx))}" y="13" font-size="10.5" font-weight="600" fill="#0F172A" text-anchor="middle" class="num">Breakeven · M${sim.beSmooth}</text>
+            ` : ''}
+            ${ticks.map((m, i) => `<text x="${x(m)}" y="${H-7}" font-size="10.5" fill="#94A3B8" text-anchor="${i===0?'start':i===ticks.length-1?'end':'middle'}" class="num">M${m}</text>`).join('')}
+          </svg>
+        `;
+      }
+
+      /* OPTION 2: Stacked Tier Bars vs Stepped Cost Line */
+      if (state.opt === 2) {
+        const maxY = Math.max(...slice.map(s => Math.max(s.revActual, s.out))) * 1.14;
+        const y = (v) => T + (1 - v / maxY) * (H - T - B);
+        const slotW = (W - L - R) / N;
+        const barW = Math.max(4, slotW * 0.66);
+        const bx = (m) => L + (m - 0.5) * slotW;
+        const outPts = slice.map(s => `${bx(s.m).toFixed(1)},${y(s.out).toFixed(1)}`);
+
+        return `
+          <svg viewBox="0 0 ${W} ${H}" width="100%">
+            ${[0, 0.5, 1].map(f => `
+              <line x1="${L}" x2="${W-R}" y1="${y(maxY*f)}" y2="${y(maxY*f)}" stroke="#F1F3F1"/>
+              <text x="${L-6}" y="${y(maxY*f)+3.5}" font-size="10" fill="#94A3B8" text-anchor="end" class="num">${fmtK(maxY*f)}</text>
+            `).join('')}
+            ${slice.map(s => {
+              const baseH = ((H - T - B) * s.baseRev) / maxY;
+              const cohH = ((H - T - B) * s.cohortRevActual) / maxY;
+              const yBase = H - B - baseH;
+              const yCoh = yBase - cohH;
+              return `
+                <rect x="${(bx(s.m) - barW/2).toFixed(1)}" y="${yBase.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(0, baseH).toFixed(1)}" rx="2" fill="#047857"/>
+                ${cohH > 0 ? `<rect x="${(bx(s.m) - barW/2).toFixed(1)}" y="${yCoh.toFixed(1)}" width="${barW.toFixed(1)}" height="${cohH.toFixed(1)}" rx="2" fill="#6EE7B7" stroke="#047857" stroke-width="0.6"/>` : ''}
+              `;
+            }).join('')}
+            <polyline points="${outPts.join(' ')}" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-dasharray="4 2"/>
+            ${ticks.map((m) => `<text x="${bx(m)}" y="${H-7}" font-size="10.5" fill="#94A3B8" text-anchor="middle" class="num">M${m}</text>`).join('')}
+          </svg>
+        `;
+      }
+
+      /* OPTION 3: Net Pocket Profit (+/- Zero Line) */
+      if (state.opt === 3) {
+        const vals = slice.flatMap(s => [s.profitSmooth, s.profitActual]);
+        const maxPos = Math.max(2000, ...vals);
+        const maxNeg = Math.min(-2000, ...vals);
+        const span = (maxPos - maxNeg) * 1.15;
+        const topVal = maxPos * 1.08;
+        const y = (v) => T + ((topVal - v) / span) * (H - T - B);
+        const yZero = y(0);
+        const slotW = (W - L - R) / N;
+        const barW = Math.max(4, slotW * 0.64);
+        const bx = (m) => L + (m - 0.5) * slotW;
+
+        return `
+          <svg viewBox="0 0 ${W} ${H}" width="100%">
+            <line x1="${L}" x2="${W-R}" y1="${y(maxPos)}" y2="${y(maxPos)}" stroke="#F1F3F1"/>
+            <text x="${L-6}" y="${y(maxPos)+3.5}" font-size="10" fill="#94A3B8" text-anchor="end" class="num">+${fmtK(maxPos)}</text>
+            <line x1="${L}" x2="${W-R}" y1="${y(maxNeg)}" y2="${y(maxNeg)}" stroke="#F1F3F1"/>
+            <text x="${L-6}" y="${y(maxNeg)+3.5}" font-size="10" fill="#94A3B8" text-anchor="end" class="num">${fmtK(maxNeg)}</text>
+
+            ${slice.map(s => {
+              const p = s.profitSmooth;
+              const top = p >= 0 ? y(p) : yZero;
+              const h = Math.max(2, Math.abs(y(p) - yZero));
+              const fill = p >= 0 ? '#047857' : '#F59E0B';
+              const spikeTop = y(s.profitActual);
+              return `
+                ${s.isCohortLanding && s.profitActual > p ? `<rect x="${(bx(s.m) - barW/2).toFixed(1)}" y="${spikeTop.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(0, yZero - spikeTop).toFixed(1)}" rx="2" fill="#D1FAE5" stroke="#047857" stroke-dasharray="2 2" stroke-width="0.8"/>` : ''}
+                <rect x="${(bx(s.m) - barW/2).toFixed(1)}" y="${top.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${fill}" opacity="${p >= 0 ? 0.92 : 0.78}"/>
+              `;
+            }).join('')}
+
+            <line x1="${L}" x2="${W-R}" y1="${yZero}" y2="${yZero}" stroke="#0F172A" stroke-width="1.5"/>
+            <text x="${L-6}" y="${yZero+3.5}" font-size="10" font-weight="600" fill="#0F172A" text-anchor="end" class="num">€0</text>
+            ${ticks.map((m) => `<text x="${bx(m)}" y="${H-7}" font-size="10.5" fill="#94A3B8" text-anchor="middle" class="num">M${m}</text>`).join('')}
+          </svg>
+        `;
+      }
+
+      /* OPTION 4: Cumulative Cash J-Curve */
+      if (state.opt === 4) {
+        const vals = slice.map(s => s.cumCashActual);
+        const maxPos = Math.max(5000, ...vals);
+        const maxNeg = Math.min(-3000, ...vals);
+        const topVal = maxPos * 1.1;
+        const span = (topVal - maxNeg * 1.15);
+        const y = (v) => T + ((topVal - v) / span) * (H - T - B);
+        const yZero = y(0);
+        const pts = slice.map(s => `${x(s.m).toFixed(1)},${y(s.cumCashActual).toFixed(1)}`);
+        const areaPos = `M${L},${yZero} L${pts.join(' L')} L${x(N)},${yZero} Z`;
+
+        return `
+          <svg viewBox="0 0 ${W} ${H}" width="100%">
+            <defs>
+              <clipPath id="c4-above"><rect x="${L}" y="0" width="${W-L-R}" height="${Math.max(0, yZero)}"/></clipPath>
+              <clipPath id="c4-below"><rect x="${L}" y="${yZero}" width="${W-L-R}" height="${H}"/></clipPath>
+            </defs>
+            <line x1="${L}" x2="${W-R}" y1="${y(maxPos)}" y2="${y(maxPos)}" stroke="#F1F3F1"/>
+            <text x="${L-6}" y="${y(maxPos)+3.5}" font-size="10" fill="#94A3B8" text-anchor="end" class="num">+${fmtK(maxPos)}</text>
+            <line x1="${L}" x2="${W-R}" y1="${y(maxNeg)}" y2="${y(maxNeg)}" stroke="#F1F3F1"/>
+            <text x="${L-6}" y="${y(maxNeg)+3.5}" font-size="10" fill="#94A3B8" text-anchor="end" class="num">${fmtK(maxNeg)}</text>
+
+            <path d="${areaPos}" fill="#D1FAE5" opacity="0.75" clip-path="url(#c4-above)"/>
+            <path d="${areaPos}" fill="#FEF3C7" opacity="0.85" clip-path="url(#c4-below)"/>
+            <line x1="${L}" x2="${W-R}" y1="${yZero}" y2="${yZero}" stroke="#94A3B8" stroke-dasharray="3 3"/>
+            <text x="${L-6}" y="${yZero+3.5}" font-size="10" font-weight="600" fill="#0F172A" text-anchor="end" class="num">€0</text>
+
+            <polyline points="${pts.join(' ')}" fill="none" stroke="#047857" stroke-width="2.5"/>
+            ${sim.minTrough < 0 && sim.minTroughMonth <= N ? `
+              <circle cx="${x(sim.minTroughMonth)}" cy="${y(sim.minTrough)}" r="4.5" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+              <text x="${Math.max(L+42, x(sim.minTroughMonth))}" y="${Math.min(H-B-6, y(sim.minTrough)+14)}" font-size="9.5" font-weight="600" fill="#B45309" text-anchor="middle" class="num">Trough ${fmtK(sim.minTrough)} (M${sim.minTroughMonth})</text>
+            ` : ''}
+            ${sim.paybackMonth <= N ? `
+              <circle cx="${x(sim.paybackMonth)}" cy="${y(slice[sim.paybackMonth-1].cumCashActual)}" r="5" fill="#fff" stroke="#0F172A" stroke-width="2"/>
+              <text x="${Math.min(W-40, Math.max(L+40, x(sim.paybackMonth)))}" y="13" font-size="10.5" font-weight="600" fill="#0F172A" text-anchor="middle" class="num">Full Payback · M${sim.paybackMonth}</text>
+            ` : ''}
+            ${ticks.map((m, i) => `<text x="${x(m)}" y="${H-7}" font-size="10.5" fill="#94A3B8" text-anchor="${i===0?'start':i===ticks.length-1?'end':'middle'}" class="num">M${m}</text>`).join('')}
+          </svg>
+        `;
+      }
+
+      /* OPTION 5: Layered Base + Smoothed Cohort Ribbon + Scrubber */
+      const maxY = Math.max(...slice.map(s => Math.max(s.revSmooth, s.out))) * 1.15;
+      const y = (v) => T + (1 - v / maxY) * (H - T - B);
+      const basePts = slice.map(s => `${x(s.m).toFixed(1)},${y(s.baseRev).toFixed(1)}`);
+      const totPts = slice.map(s => `${x(s.m).toFixed(1)},${y(s.revSmooth).toFixed(1)}`);
+      const outPts = slice.map(s => `${x(s.m).toFixed(1)},${y(s.out).toFixed(1)}`);
+      const basePoly = `M${L},${H-B} L${basePts.join(' L')} L${x(N)},${H-B} Z`;
+      const cohBand = `M${totPts.join(' L')} L${basePts.slice().reverse().join(' L')} Z`;
+      const sm = Math.min(N, state.scrubMonth);
+      const sx = x(sm);
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" width="100%">
+          ${[0, 0.5, 1].map(f => `
+            <line x1="${L}" x2="${W-R}" y1="${y(maxY*f)}" y2="${y(maxY*f)}" stroke="#F1F3F1"/>
+            <text x="${L-6}" y="${y(maxY*f)+3.5}" font-size="10" fill="#94A3B8" text-anchor="end" class="num">${fmtK(maxY*f)}</text>
+          `).join('')}
+          <path d="${basePoly}" fill="#047857" opacity="0.18"/>
+          <path d="${cohBand}" fill="#10B981" opacity="0.38"/>
+          <polyline points="${basePts.join(' ')}" fill="none" stroke="#047857" stroke-width="1.5" stroke-dasharray="2 2"/>
+          <polyline points="${totPts.join(' ')}" fill="none" stroke="#047857" stroke-width="2.5"/>
+          <polyline points="${outPts.join(' ')}" fill="none" stroke="#0F172A" stroke-width="2"/>
+
+          <line x1="${sx}" x2="${sx}" y1="${T}" y2="${H-B}" stroke="#047857" stroke-width="1.2"/>
+          <circle cx="${sx}" cy="${y(slice[sm-1].revSmooth)}" r="4.5" fill="#047857" stroke="#fff" stroke-width="1.5"/>
+          <circle cx="${sx}" cy="${y(slice[sm-1].out)}" r="4" fill="#0F172A" stroke="#fff" stroke-width="1.5"/>
+
+          ${ticks.map((m, i) => `<text x="${x(m)}" y="${H-7}" font-size="10.5" fill="#94A3B8" text-anchor="${i===0?'start':i===ticks.length-1?'end':'middle'}" class="num">M${m}</text>`).join('')}
+        </svg>
+      `;
+    }
+
+    function renderLegend(sim) {
+      if (state.opt === 1) {
+        return `
+          <div class="legend-items">
+            <span><span class="leg-swatch" style="background:#047857;"></span>Money in (smoothed)</span>
+            <span><span class="leg-swatch" style="background:#94A3B8;"></span>Money out (incl. hires)</span>
+            ${state.cohortBatch > 0 ? `<span><span style="display:inline-block;width:7px;height:7px;border-radius:99px;border:2px solid #047857;margin-right:4px;vertical-align:middle;"></span>Cohort batch</span>` : ''}
+          </div>
+          <span class="num" style="color:var(--ink-muted);">M24: ${fmtK(sim.months[23].revSmooth)}/mo</span>
+        `;
+      }
+      if (state.opt === 2) {
+        return `
+          <div class="legend-items">
+            <span><span class="leg-box" style="background:#047857;"></span>Everyday tiers</span>
+            <span><span class="leg-box" style="background:#6EE7B7; border:1px solid #047857;"></span>Cohort batch (M3, M6…)</span>
+            <span><span class="leg-swatch" style="background:#0F172A;"></span>Monthly costs</span>
+          </div>
+        `;
+      }
+      if (state.opt === 3) {
+        return `
+          <div class="legend-items">
+            <span><span class="leg-box" style="background:#047857;"></span>Pocket profit (smoothed)</span>
+            <span><span class="leg-box" style="background:#F59E0B;"></span>Monthly burn</span>
+            ${state.cohortBatch > 0 ? `<span><span class="leg-box" style="background:#D1FAE5;border:1px dashed #047857;"></span>Cohort cash pulse</span>` : ''}
+          </div>
+        `;
+      }
+      if (state.opt === 4) {
+        return `
+          <div class="legend-items">
+            <span><span class="leg-swatch" style="background:#047857;"></span>Cumulative net cash</span>
+            <span><span class="leg-box" style="background:#FEF3C7;"></span>Funding trough</span>
+          </div>
+          <span class="num" style="color:var(--emerald); font-weight:600;">M24 bank: +${fmtK(sim.months[23].cumCashActual)}</span>
+        `;
+      }
+      const sm = Math.min(state.horizon, state.scrubMonth);
+      const snap = sim.months[sm - 1];
+      return `
+        <div style="width:100%;">
+          <div class="legend-items" style="justify-content:space-between;">
+            <div>
+              <span style="margin-right:12px;"><span class="leg-box" style="background:rgba(4,120,87,0.3);"></span>Passes & MRR</span>
+              <span style="margin-right:12px;"><span class="leg-box" style="background:rgba(16,185,129,0.55);"></span>Cohort band</span>
+              <span><span class="leg-swatch" style="background:#0F172A;"></span>Costs</span>
+            </div>
+            <span class="num" style="font-weight:600; color:var(--ink);">M${sm}: ${fmtK(snap.revSmooth)} in · ${fmtK(snap.out)} out</span>
+          </div>
+          <div class="scrubber-wrap">
+            <span class="num" style="font-weight:600; color:var(--ink);">Inspect M${sm}</span>
+            <input type="range" id="scrub-slider" min="1" max="${state.horizon}" value="${sm}" />
+            <span class="num" style="color:${snap.profitSmooth >= 0 ? 'var(--emerald)' : 'var(--amber)'}; font-weight:600;">
+              ${snap.profitSmooth >= 0 ? '+' : ''}${fmtK(snap.profitSmooth)} net
+            </span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRight() {
+      const sim = simulate();
+      const beText = sim.beSmooth > 36 ? 'Not in 3 years' : `Month ${sim.beSmooth}`;
+      const m12 = sim.months[11];
+
+      document.getElementById('right-pane').innerHTML = `
+        <div class="rp-top">
+          <div class="rp-kicker">${state.opt === 4 ? 'Full cash payback in' : 'Sustained breakeven in'}</div>
+          <div class="horizon-pills">
+            ${[12, 24, 36].map(h => `<button class="hz-btn ${state.horizon===h?'active':''}" data-hz="${h}">${h/12}Y</button>`).join('')}
+          </div>
+        </div>
+
+        <div class="rp-hero num">${state.opt === 4 ? (sim.paybackMonth > 36 ? 'Not in 3Y' : `Month ${sim.paybackMonth}`) : beText}</div>
+        <div class="rp-sub">
+          ${state.opt === 4
+            ? `Monthly breakeven in Month ${sim.beSmooth} · Max cash trough ${fmtK(sim.minTrough)} (M${sim.minTroughMonth})`
+            : `Includes smoothed €${Math.round((state.cohortBatch * 3500)/3).toLocaleString()}/mo from Cohorts${state.includeHires ? ' + stepped Team hires' : ''}`}
+        </div>
+
+        <div class="chart-card">
+          ${state.opt === 5 ? `
+            <div class="ms-strip">
+              <div class="ms-pill">
+                <div class="ms-pill-k">Breakeven</div>
+                <div class="ms-pill-v num">Month ${sim.beSmooth}</div>
+              </div>
+              <div class="ms-pill">
+                <div class="ms-pill-k">Cash trough</div>
+                <div class="ms-pill-v num">${fmtK(sim.minTrough)}</div>
+              </div>
+              <div class="ms-pill">
+                <div class="ms-pill-k">M24 net / mo</div>
+                <div class="ms-pill-v num" style="color:var(--emerald);">+${fmtK(sim.months[23].profitSmooth)}</div>
+              </div>
+            </div>
+          ` : ''}
+          ${renderChartSvg(sim)}
+          <div class="legend-row">
+            ${renderLegend(sim)}
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-lbl">M12 revenue</div>
+            <div class="kpi-val num">${fmtK(m12.revSmooth)}</div>
+            <div class="kpi-sub">smoothed / mo</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-lbl">M12 costs</div>
+            <div class="kpi-val num">${fmtK(m12.out)}</div>
+            <div class="kpi-sub">${state.includeHires ? 'incl. Eng #1' : 'founder baseline'}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-lbl">M12 pocket profit</div>
+            <div class="kpi-val num" style="color:${m12.profitSmooth >= 0 ? 'var(--emerald)' : 'var(--amber)'};">
+              ${m12.profitSmooth >= 0 ? '+' : ''}${fmtK(m12.profitSmooth)}
+            </div>
+            <div class="kpi-sub">per month</div>
+          </div>
+        </div>
+
+        <div class="tier-split-card">
+          <div class="ts-head">
+            <span>Month 12 monthly run-rate by tier</span>
+            <span class="num">${fmtK(m12.revSmooth)} / mo</span>
+          </div>
+          <div class="ts-row">
+            <span>Solo Founder Pass <span class="num" style="color:var(--ink-muted); font-size:11.5px;">(${Math.round(m12.soloUnits)}${state.soloMode==='MONTHLY'?' active':'/mo'})</span></span>
+            <span class="num" style="font-weight:600;">${fmtK(m12.soloUnits * 129)}/mo</span>
+          </div>
+          <div class="ts-row">
+            <span>Co-Founder Pass <span class="num" style="color:var(--ink-muted); font-size:11.5px;">(${Math.round(m12.cfUnits)}/mo)</span></span>
+            <span class="num" style="font-weight:600;">${fmtK(m12.cfUnits * 199)}/mo</span>
+          </div>
+          <div class="ts-row">
+            <span>Living Vault <span class="num" style="color:var(--ink-muted); font-size:11.5px;">(${Math.round(m12.vaultUnits)} active)</span></span>
+            <span class="num" style="font-weight:600;">${fmtK(m12.vaultUnits * 9)}/mo</span>
+          </div>
+          <div class="ts-row">
+            <span>Accelerator Cohort <span class="num" style="color:var(--emerald); font-size:11.5px;">(${state.cohortBatch} every 3 mo)</span></span>
+            <span class="num" style="font-weight:600; color:var(--emerald);">${fmtK((state.cohortBatch * 3500)/3)}/mo avg</span>
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll('.hz-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.horizon = Number(btn.dataset.hz);
+          if (state.scrubMonth > state.horizon) state.scrubMonth = state.horizon;
+          renderRight();
+        });
+      });
+
+      const scrub = document.getElementById('scrub-slider');
+      if (scrub) {
+        scrub.addEventListener('input', (e) => {
+          state.scrubMonth = Number(e.target.value);
+          renderRight();
+        });
+      }
+    }
+
+    function renderAll() {
+      renderLeft();
+      renderRight();
+    }
+
+    document.querySelectorAll('#option-tabs .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#option-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.opt = Number(btn.dataset.opt);
+        renderAll();
+      });
+    });
+
+    document.getElementById('ctrl-cohorts').addEventListener('change', (e) => {
+      state.cohortBatch = Number(e.target.value);
+      renderAll();
+    });
+    document.getElementById('ctrl-solo-mode').addEventListener('change', (e) => {
+      state.soloMode = e.target.value;
+      renderAll();
+    });
+    document.getElementById('ctrl-hires').addEventListener('change', (e) => {
+      state.includeHires = e.target.checked;
+      renderAll();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

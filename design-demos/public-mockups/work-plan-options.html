@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module D · Work Plan — 5 Design Options</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: '#F6F7F6',
+            line: '#E8EAE8',
+            emerald: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              200: '#A7F3D0',
+              600: '#059669',
+              700: '#047857',
+              800: '#065F46',
+              900: '#064E3B',
+            },
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background: #F6F7F6; color: #0F172A; }
+    .num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Top Option Switcher Bar -->
+  <header class="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div>
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">
+          Module D · Step 5 (Work Plan)
+        </div>
+        <h1 class="text-sm font-semibold text-slate-900">
+          5 Interactive Design Options — Click each tab to compare
+        </h1>
+      </div>
+      <div id="option-tabs" class="flex flex-wrap gap-1.5">
+        <button data-opt="1" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-slate-900 text-white">
+          1 · Interactive Gantt
+        </button>
+        <button data-opt="2" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          2 · Split Canvas + Live Roadmap
+        </button>
+        <button data-opt="3" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          3 · Phase 1 &amp; 2 Swimlanes
+        </button>
+        <button data-opt="4" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          4 · Launch Track Cards
+        </button>
+        <button data-opt="5" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          5 · Tabbed Executive Table
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Canvas Frame -->
+  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+    <!-- Option Description Strip -->
+    <div id="option-banner" class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white px-5 py-3.5 text-xs">
+      <div>
+        <span id="opt-title" class="font-semibold text-slate-900">Option 1 · Interactive Gantt + Milestone Details</span>
+        <span id="opt-desc" class="ml-2 text-slate-500">Click any month cell on the grid to adjust start/end months directly — built for grant panels &amp; agencies.</span>
+      </div>
+      <span class="rounded-full bg-emerald-50 px-2.5 py-1 font-medium text-emerald-800">
+        Interactive mockup — click bars, tabs &amp; controls
+      </span>
+    </div>
+
+    <div id="canvas-root" class="overflow-hidden rounded-3xl border border-line bg-white shadow-sm"></div>
+  </main>
+
+  <script>
+    const state = {
+      activeOpt: 1,
+      opt5SubTab: 'roadmap',
+      opt3Unit: 'months',
+      selectedWpId: 'wp1',
+      wps: [
+        {
+          id: 'wp1',
+          code: 'WP1',
+          phase: 'Phase 1',
+          title: 'Core architecture, login & cloud setup',
+          deliverable: 'Sign up, login, password reset & live staging URL',
+          owner: 'Developer / Agency',
+          budget: 2400,
+          startM: 1,
+          endM: 2,
+          weeks: 4,
+          parts: ['Sign up & login', 'Cloud hosting & SSL', 'Database'],
+        },
+        {
+          id: 'wp2',
+          code: 'WP2',
+          phase: 'Phase 1',
+          title: 'Main product workflow & checkout',
+          deliverable: 'End-to-end customer job + live card payments',
+          owner: 'Developer / Agency',
+          budget: 4200,
+          startM: 2,
+          endM: 3,
+          weeks: 6,
+          parts: ['Core workflow engine', 'Front-end web UI', 'Online checkout'],
+        },
+        {
+          id: 'wp3',
+          code: 'WP3',
+          phase: 'Phase 1',
+          title: 'Closed pilot with 10 early customers',
+          deliverable: '10 real users onboarded, critical bugs fixed',
+          owner: 'Founder (In-house)',
+          budget: 350,
+          startM: 3,
+          endM: 4,
+          weeks: 3,
+          parts: ['Guided onboarding', 'Automated emails'],
+        },
+        {
+          id: 'wp4',
+          code: 'WP4',
+          phase: 'Phase 2',
+          title: 'Team roles, reporting & public launch',
+          deliverable: 'Multi-user accounts, CSV/PDF exports & full launch',
+          owner: 'Developer + Founder',
+          budget: 2100,
+          startM: 4,
+          endM: 5,
+          weeks: 4,
+          parts: ['Team permissions', 'Reports & export', 'GDPR controls'],
+        },
+      ],
+      flow: [
+        { step: 1, title: 'Discover & sign up', detail: 'Own website checkout · 2-min self-serve' },
+        { step: 2, title: 'Guided setup', detail: 'In-app walkthrough or 15-min kickoff call' },
+        { step: 3, title: 'Core outcome delivered', detail: 'Automated workflow + saved outputs' },
+        { step: 4, title: 'Repeat habit & referral', detail: 'Weekly summary email + renewal' },
+      ],
+    };
+
+    const MONTHS = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'];
+
+    function totalBudget() {
+      return state.wps.reduce((s, w) => s + Number(w.budget || 0), 0);
+    }
+
+    function maxMonth() {
+      return Math.max(...state.wps.map((w) => w.endM), 4);
+    }
+
+    function fmtEur(n) {
+      return '€' + Number(n || 0).toLocaleString('en-IE');
+    }
+
+    function toggleMonthCell(wpId, m) {
+      const wp = state.wps.find((w) => w.id === wpId);
+      if (!wp) return;
+      if (m < wp.startM) {
+        wp.startM = m;
+      } else if (m > wp.endM) {
+        wp.endM = m;
+      } else if (m === wp.startM && wp.endM > wp.startM) {
+        wp.startM = m + 1;
+      } else if (m === wp.endM && wp.endM > wp.startM) {
+        wp.endM = m - 1;
+      } else {
+        wp.startM = m;
+        wp.endM = m;
+      }
+      render();
+    }
+
+    function shiftMonth(wpId, field, delta) {
+      const wp = state.wps.find((w) => w.id === wpId);
+      if (!wp) return;
+      if (field === 'startM') {
+        wp.startM = Math.max(1, Math.min(wp.endM, wp.startM + delta));
+      } else {
+        wp.endM = Math.max(wp.startM, Math.min(6, wp.endM + delta));
+      }
+      render();
+    }
+
+    function addWp() {
+      const idx = state.wps.length + 1;
+      const lastEnd = state.wps.length ? state.wps[state.wps.length - 1].endM : 1;
+      state.wps.push({
+        id: 'wp' + Date.now(),
+        code: 'WP' + idx,
+        phase: 'Phase 2',
+        title: 'New work package',
+        deliverable: 'Clear milestone proof gate',
+        owner: 'Founder (In-house)',
+        budget: 0,
+        startM: Math.min(6, lastEnd),
+        endM: Math.min(6, lastEnd + 1),
+        weeks: 3,
+        parts: [],
+      });
+      render();
+    }
+
+    const META = {
+      1: [
+        'Option 1 · Interactive Gantt + Milestone Details',
+        'Click any M1–M6 cell on the chart to expand or shrink bars directly, with synced budgets, owners & proof gates.',
+      ],
+      2: [
+        'Option 2 · Split Canvas + Live Visual Roadmap (Matches Scope & Build/Buy)',
+        'Left side for crisp editable Work Package cards; right side for live Launch Window, visual bars & customer flow.',
+      ],
+      3: [
+        'Option 3 · Phase 1 & Phase 2 Swimlanes (Grouped by Your Scope)',
+        'Groups work packages directly under Phase 1 (Initial Launch) and Phase 2 (Full Product) with linked Scope pills.',
+      ],
+      4: [
+        'Option 4 · Visual Launch Track Cards (Non-Tech Founder Friendly)',
+        'Replaces intimidating Gantt grids with a clear step-by-step launch track, duration steppers & "Done looks like" gates.',
+      ],
+      5: [
+        'Option 5 · Tabbed Executive Table (Roadmap | Customer Flow | Spend Curve)',
+        'Ultra-clean single table with inline mini-bars, plus dedicated tabs for Customer Flow and Month-by-Month Spend.',
+      ],
+    };
+
+    /* ================= OPTION 1 ================= */
+    function renderOption1() {
+      return `
+        <div class="bg-surface p-6 sm:p-10">
+          <div class="mx-auto max-w-5xl">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <div class="text-xs font-medium text-slate-500">Work plan · Synced from Scope &amp; Build or buy</div>
+                <h2 class="mt-1 text-[28px] font-semibold tracking-tight text-slate-900">
+                  Launch in <span class="num text-emerald-800">${maxMonth()}</span> months · <span class="num">${fmtEur(totalBudget())}</span> planned
+                </h2>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="addWp()" class="rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-surface">+ Add work package</button>
+                <button class="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-900 hover:bg-emerald-100">Draft plan with AI</button>
+              </div>
+            </div>
+
+            <section class="mt-7 overflow-x-auto rounded-2xl border border-line bg-white p-6">
+              <div class="mb-4 flex items-center justify-between text-xs text-slate-500">
+                <span>Click any <b>M1–M6</b> cell below to adjust a work package’s timing.</span>
+                <div class="flex items-center gap-3">
+                  <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-emerald-700"></span> Phase 1</span>
+                  <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-slate-800"></span> Phase 2</span>
+                </div>
+              </div>
+
+              <div class="min-w-[720px]">
+                <div class="grid grid-cols-[290px_1fr_95px] items-center gap-4 border-b border-line pb-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  <div>Work package &amp; proof gate</div>
+                  <div class="grid grid-cols-6 text-center">${MONTHS.map(m => `<span class="num">${m}</span>`).join('')}</div>
+                  <div class="text-right">Budget</div>
+                </div>
+
+                <div class="divide-y divide-line">
+                  ${state.wps.map(w => `
+                    <div class="grid grid-cols-[290px_1fr_95px] items-center gap-4 py-3.5">
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <span class="num rounded-md bg-surface px-1.5 py-0.5 text-[11px] font-semibold text-slate-700">${w.code}</span>
+                          <span class="text-sm font-semibold text-slate-900">${w.title}</span>
+                        </div>
+                        <div class="mt-1 text-xs text-slate-500">Done: ${w.deliverable}</div>
+                        <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+                          <span class="rounded bg-surface px-1.5 py-0.5 text-slate-600">${w.owner}</span>
+                          <span class="rounded px-1.5 py-0.5 font-medium ${w.phase === 'Phase 1' ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-700'}">${w.phase}</span>
+                        </div>
+                      </div>
+
+                      <div class="grid h-10 grid-cols-6 gap-1">
+                        ${[1,2,3,4,5,6].map(m => {
+                          const on = m >= w.startM && m <= w.endM;
+                          const color = w.phase === 'Phase 1' ? 'bg-emerald-700 text-white' : 'bg-slate-800 text-white';
+                          return `
+                            <button onclick="toggleMonthCell('${w.id}', ${m})" title="Click to toggle M${m}" class="flex items-center justify-center rounded-lg border text-[11px] font-medium transition ${on ? color + ' border-transparent' : 'border-line bg-surface/60 text-slate-400 hover:border-emerald-300 hover:bg-emerald-50/40'}">
+                              ${on ? (m === w.startM ? 'M'+m : '') : ''}
+                            </button>
+                          `;
+                        }).join('')}
+                      </div>
+
+                      <div class="num text-right text-sm font-semibold text-slate-900">${fmtEur(w.budget)}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </section>
+
+            <!-- Compact Customer Flow Strip -->
+            <section class="mt-5 rounded-2xl border border-line bg-white p-6">
+              <div class="flex items-center justify-between">
+                <div class="text-sm font-semibold text-slate-900">How a customer gets served (4-stage flow)</div>
+                <span class="text-xs text-slate-400">Editable in live app</span>
+              </div>
+              <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-4">
+                ${state.flow.map(f => `
+                  <div class="rounded-xl border border-line bg-surface/40 p-4">
+                    <div class="num text-[11px] font-semibold text-emerald-800">0${f.step}</div>
+                    <div class="mt-1 text-sm font-semibold text-slate-900">${f.title}</div>
+                    <div class="mt-0.5 text-xs text-slate-500">${f.detail}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ================= OPTION 2 ================= */
+    function renderOption2() {
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-[1fr_390px]">
+          <!-- Left: Editable WP Cards -->
+          <div class="bg-white p-6 sm:p-10">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div class="text-sm text-slate-500">Work plan</div>
+                <h2 class="mt-1 text-[28px] font-semibold tracking-tight text-slate-900">
+                  Sequence your build into clear milestones
+                </h2>
+                <p class="mt-1 text-sm text-slate-500">
+                  Group your Phase 1 &amp; Phase 2 parts into bite-sized work packages with clear proof gates.
+                </p>
+              </div>
+              <button class="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-900 hover:bg-emerald-100">
+                Draft plan with AI
+              </button>
+            </div>
+
+            <div class="mt-6 space-y-3">
+              ${state.wps.map(w => `
+                <div class="rounded-2xl border border-line bg-white p-4 transition hover:border-emerald-300">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="num rounded-lg bg-slate-900 px-2 py-0.5 text-xs font-semibold text-white">${w.code}</span>
+                      <span class="text-[15px] font-semibold text-slate-900">${w.title}</span>
+                      <span class="rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${w.phase === 'Phase 1' ? 'bg-emerald-50 text-emerald-800' : 'bg-surface text-slate-600'}">${w.phase}</span>
+                    </div>
+                    <div class="num text-sm font-semibold text-slate-900">${fmtEur(w.budget)}</div>
+                  </div>
+
+                  <p class="mt-1.5 text-xs text-slate-500">
+                    <b class="text-slate-700">Proof gate:</b> ${w.deliverable}
+                  </p>
+
+                  <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-xs">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="rounded-full bg-surface px-2.5 py-0.5 text-slate-600">${w.owner}</span>
+                      ${w.parts.map(pt => `<span class="rounded-full border border-line px-2 py-0.5 text-[11px] text-slate-500">${pt}</span>`).join('')}
+                    </div>
+
+                    <div class="num flex items-center gap-1 rounded-lg bg-surface px-2 py-1 text-slate-700">
+                      <button onclick="shiftMonth('${w.id}','startM',-1)" class="px-1 hover:text-emerald-700">−</button>
+                      <span class="font-semibold">M${w.startM}</span>
+                      <button onclick="shiftMonth('${w.id}','startM',1)" class="px-1 hover:text-emerald-700">+</button>
+                      <span class="text-slate-400">→</span>
+                      <button onclick="shiftMonth('${w.id}','endM',-1)" class="px-1 hover:text-emerald-700">−</button>
+                      <span class="font-semibold">M${w.endM}</span>
+                      <button onclick="shiftMonth('${w.id}','endM',1)" class="px-1 hover:text-emerald-700">+</button>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <button onclick="addWp()" class="mt-4 w-full rounded-xl border border-dashed border-line py-3 text-xs font-semibold text-slate-600 hover:border-emerald-600 hover:bg-emerald-50/40 hover:text-emerald-900">
+              + Add another work package
+            </button>
+          </div>
+
+          <!-- Right: Live Visual Roadmap & Customer Flow -->
+          <aside class="border-l border-line bg-surface p-6 sm:p-8">
+            <div class="text-sm text-slate-500">Target launch timeline</div>
+            <div class="num mt-1 text-4xl font-semibold tracking-tight text-slate-900">
+              ${maxMonth()} months
+            </div>
+            <p class="mt-1 text-xs text-slate-500">
+              <span class="num font-semibold text-slate-800">${state.wps.length}</span> work packages · <span class="num font-semibold text-slate-800">${fmtEur(totalBudget())}</span> budgeted
+            </p>
+
+            <!-- Mini Visual Gantt -->
+            <div class="mt-6 rounded-2xl bg-white p-5">
+              <div class="mb-3 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <span>Live roadmap</span>
+                <div class="num flex gap-3">${MONTHS.map(m => `<span>${m}</span>`).join('')}</div>
+              </div>
+              <div class="space-y-3">
+                ${state.wps.map(w => `
+                  <div>
+                    <div class="mb-1 flex justify-between text-xs">
+                      <span class="font-medium text-slate-800"><span class="num text-slate-400">${w.code}</span> ${w.title.slice(0, 24)}…</span>
+                      <span class="num text-slate-500">M${w.startM}–M${w.endM}</span>
+                    </div>
+                    <div class="relative h-2.5 rounded-full bg-surface">
+                      <div class="absolute top-0 h-2.5 rounded-full ${w.phase === 'Phase 1' ? 'bg-emerald-700' : 'bg-slate-800'}"
+                        style="left:${((w.startM - 1) / 6) * 100}%; width:${((w.endM - w.startM + 1) / 6) * 100}%"></div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Vertical Customer Flow -->
+            <div class="mt-4 rounded-2xl bg-white p-5">
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">How a customer gets served</div>
+              <div class="mt-3 space-y-3">
+                ${state.flow.map(f => `
+                  <div class="flex items-start gap-3">
+                    <span class="num flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-[11px] font-semibold text-emerald-800">${f.step}</span>
+                    <div>
+                      <div class="text-xs font-semibold text-slate-900">${f.title}</div>
+                      <div class="text-[11px] text-slate-500">${f.detail}</div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <button class="mt-6 w-full rounded-xl bg-emerald-700 py-3.5 text-sm font-semibold text-white hover:bg-emerald-800">
+              Next: Blind spots →
+            </button>
+          </aside>
+        </div>
+      `;
+    }
+
+    /* ================= OPTION 3 ================= */
+    function renderOption3() {
+      const p1 = state.wps.filter(w => w.phase === 'Phase 1');
+      const p2 = state.wps.filter(w => w.phase === 'Phase 2');
+      return `
+        <div class="bg-white p-6 sm:p-10">
+          <div class="mx-auto max-w-5xl">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <div class="text-xs font-medium text-slate-500">Phase-aligned work plan</div>
+                <h2 class="mt-1 text-[28px] font-semibold tracking-tight text-slate-900">
+                  From Phase 1 launch to full commercial product
+                </h2>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="flex rounded-xl bg-surface p-0.5 text-xs">
+                  <button onclick="state.opt3Unit='weeks'; render()" class="rounded-lg px-3 py-1.5 font-medium ${state.opt3Unit === 'weeks' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500'}">Weeks</button>
+                  <button onclick="state.opt3Unit='months'; render()" class="rounded-lg px-3 py-1.5 font-medium ${state.opt3Unit === 'months' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500'}">Months</button>
+                </div>
+                <button class="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-900">Auto-group with AI</button>
+              </div>
+            </div>
+
+            <!-- Phase 1 Swimlane -->
+            <div class="mt-7 rounded-2xl border border-emerald-200 bg-emerald-50/30 p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-4">
+                <div class="flex items-center gap-2">
+                  <span class="h-2.5 w-2.5 rounded-full bg-emerald-700"></span>
+                  <span class="text-sm font-semibold text-emerald-950">Phase 1 · Initial Launch</span>
+                  <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-900">${p1.length} work packages</span>
+                </div>
+                <span class="num text-xs font-semibold text-emerald-900">
+                  ${fmtEur(p1.reduce((s,w)=>s+w.budget,0))} · Ready to take first orders
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+                ${p1.map(w => `
+                  <div class="rounded-xl border border-line bg-white p-4">
+                    <div class="flex items-center justify-between">
+                      <span class="num text-xs font-semibold text-emerald-800">${w.code}</span>
+                      <span class="num rounded-md bg-surface px-2 py-0.5 text-[11px] font-medium text-slate-700">
+                        ${state.opt3Unit === 'weeks' ? w.weeks + ' wks' : 'M' + w.startM + '–M' + w.endM}
+                      </span>
+                    </div>
+                    <div class="mt-2 text-sm font-semibold text-slate-900">${w.title}</div>
+                    <div class="mt-1 text-xs text-slate-500">${w.deliverable}</div>
+                    <div class="mt-3 flex flex-wrap gap-1">
+                      ${w.parts.map(pt => `<span class="rounded bg-surface px-1.5 py-0.5 text-[10px] text-slate-600">${pt}</span>`).join('')}
+                    </div>
+                    <div class="mt-3 flex items-center justify-between border-t border-line pt-2.5 text-xs">
+                      <span class="text-slate-500">${w.owner}</span>
+                      <span class="num font-semibold text-slate-900">${fmtEur(w.budget)}</span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Launch Gate Divider -->
+            <div class="my-4 flex items-center gap-3">
+              <div class="h-px flex-1 bg-line"></div>
+              <span class="rounded-full bg-slate-900 px-3 py-1 text-[11px] font-semibold text-white">
+                ★ Phase 1 Commercial Launch Gate (Month ${Math.max(...p1.map(w=>w.endM), 3)})
+              </span>
+              <div class="h-px flex-1 bg-line"></div>
+            </div>
+
+            <!-- Phase 2 Swimlane -->
+            <div class="rounded-2xl border border-line bg-surface/60 p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-4">
+                <div class="flex items-center gap-2">
+                  <span class="h-2.5 w-2.5 rounded-full bg-slate-800"></span>
+                  <span class="text-sm font-semibold text-slate-900">Phase 2 · Full Commercial Product</span>
+                  <span class="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-700">${p2.length} work package</span>
+                </div>
+                <span class="num text-xs font-semibold text-slate-700">${fmtEur(p2.reduce((s,w)=>s+w.budget,0))}</span>
+              </div>
+
+              <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+                ${p2.map(w => `
+                  <div class="rounded-xl border border-line bg-white p-4">
+                    <div class="flex items-center justify-between">
+                      <span class="num text-xs font-semibold text-slate-700">${w.code}</span>
+                      <span class="num rounded-md bg-surface px-2 py-0.5 text-[11px] font-medium text-slate-700">
+                        ${state.opt3Unit === 'weeks' ? w.weeks + ' wks' : 'M' + w.startM + '–M' + w.endM}
+                      </span>
+                    </div>
+                    <div class="mt-2 text-sm font-semibold text-slate-900">${w.title}</div>
+                    <div class="mt-1 text-xs text-slate-500">${w.deliverable}</div>
+                    <div class="mt-3 flex flex-wrap gap-1">
+                      ${w.parts.map(pt => `<span class="rounded bg-surface px-1.5 py-0.5 text-[10px] text-slate-600">${pt}</span>`).join('')}
+                    </div>
+                    <div class="mt-3 flex items-center justify-between border-t border-line pt-2.5 text-xs">
+                      <span class="text-slate-500">${w.owner}</span>
+                      <span class="num font-semibold text-slate-900">${fmtEur(w.budget)}</span>
+                    </div>
+                  </div>
+                `).join('')}
+                <button onclick="addWp()" class="flex flex-col items-center justify-center rounded-xl border border-dashed border-line bg-white/60 p-6 text-xs font-semibold text-slate-500 hover:border-emerald-600 hover:text-emerald-800">
+                  + Add Phase 2 package
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ================= OPTION 4 ================= */
+    function renderOption4() {
+      const sel = state.wps.find(w => w.id === state.selectedWpId) || state.wps[0];
+      return `
+        <div class="bg-surface p-6 sm:p-10">
+          <div class="mx-auto max-w-5xl">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <div class="text-xs font-medium text-slate-500">Step-by-step launch track</div>
+                <h2 class="mt-1 text-[28px] font-semibold tracking-tight text-slate-900">
+                  How you’ll get from idea to live customers
+                </h2>
+              </div>
+              <button class="rounded-xl border border-emerald-200 bg-white px-3.5 py-2 text-xs font-semibold text-emerald-900 hover:bg-emerald-50">
+                Suggest timeline with AI
+              </button>
+            </div>
+
+            <!-- Horizontal Connected Track -->
+            <div class="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              ${state.wps.map((w, idx) => {
+                const active = w.id === sel.id;
+                return `
+                  <button onclick="state.selectedWpId='${w.id}'; render()" class="relative rounded-2xl border p-5 text-left transition ${active ? 'border-emerald-700 bg-white ring-2 ring-emerald-700/15' : 'border-line bg-white hover:border-slate-300'}">
+                    <div class="flex items-center justify-between">
+                      <span class="num rounded-lg px-2 py-0.5 text-xs font-semibold ${active ? 'bg-emerald-700 text-white' : 'bg-surface text-slate-600'}">Step ${idx + 1}</span>
+                      <span class="num text-xs font-semibold text-slate-500">${w.weeks} wks</span>
+                    </div>
+                    <div class="mt-3 text-sm font-semibold text-slate-900">${w.title}</div>
+                    <div class="mt-2 text-xs text-slate-500">✓ ${w.deliverable}</div>
+                    <div class="mt-4 flex items-center justify-between border-t border-line pt-2.5 text-xs">
+                      <span class="text-slate-400">${w.phase}</span>
+                      <span class="num font-semibold text-slate-900">${fmtEur(w.budget)}</span>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Focused Detail Editor for Selected Stage -->
+            <div class="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
+              <div class="rounded-2xl border border-line bg-white p-6">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-emerald-800">Editing ${sel.code}</span>
+                  <span class="num text-xs text-slate-500">Month ${sel.startM} → Month ${sel.endM}</span>
+                </div>
+                <div class="mt-4 space-y-3 text-xs">
+                  <div>
+                    <label class="font-medium text-slate-600">Milestone title</label>
+                    <input value="${sel.title}" class="mt-1 w-full rounded-xl border border-line px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-700" />
+                  </div>
+                  <div>
+                    <label class="font-medium text-slate-600">What “done” looks like (proof gate)</label>
+                    <input value="${sel.deliverable}" class="mt-1 w-full rounded-xl border border-line px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-700" />
+                  </div>
+                  <div class="grid grid-cols-2 gap-3">
+                    <div>
+                      <label class="font-medium text-slate-600">Who owns this?</label>
+                      <input value="${sel.owner}" class="mt-1 w-full rounded-xl border border-line px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-700" />
+                    </div>
+                    <div>
+                      <label class="font-medium text-slate-600">Estimated spend</label>
+                      <input value="${fmtEur(sel.budget)}" class="num mt-1 w-full rounded-xl border border-line px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-700" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Side-by-side Customer Journey -->
+              <div class="rounded-2xl border border-line bg-white p-6">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-400">Once live · How a customer gets served</div>
+                <div class="mt-4 space-y-3">
+                  ${state.flow.map(f => `
+                    <div class="flex items-center gap-3 rounded-xl bg-surface/60 px-3.5 py-2.5">
+                      <span class="num flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-700 text-xs font-semibold text-white">${f.step}</span>
+                      <div class="min-w-0 flex-1">
+                        <div class="text-xs font-semibold text-slate-900">${f.title}</div>
+                        <div class="text-[11px] text-slate-500">${f.detail}</div>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ================= OPTION 5 ================= */
+    function renderOption5() {
+      const monthlySpend = [1,2,3,4,5,6].map(m => {
+        const active = state.wps.filter(w => m >= w.startM && m <= w.endM);
+        return active.reduce((s, w) => s + Math.round(w.budget / (w.endM - w.startM + 1)), 0);
+      });
+      const maxSpend = Math.max(...monthlySpend, 1000);
+
+      return `
+        <div class="bg-white p-6 sm:p-10">
+          <div class="mx-auto max-w-5xl">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div class="text-xs font-medium text-slate-500">Work plan</div>
+                <h2 class="mt-1 text-[28px] font-semibold tracking-tight text-slate-900">
+                  Build schedule &amp; customer delivery
+                </h2>
+              </div>
+              <div class="flex rounded-xl bg-surface p-1 text-xs">
+                <button onclick="state.opt5SubTab='roadmap'; render()" class="rounded-lg px-3 py-1.5 font-semibold ${state.opt5SubTab === 'roadmap' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500'}">1 · Roadmap (${state.wps.length})</button>
+                <button onclick="state.opt5SubTab='flow'; render()" class="rounded-lg px-3 py-1.5 font-semibold ${state.opt5SubTab === 'flow' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500'}">2 · Customer flow</button>
+                <button onclick="state.opt5SubTab='spend'; render()" class="rounded-lg px-3 py-1.5 font-semibold ${state.opt5SubTab === 'spend' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-500'}">3 · Spend curve</button>
+              </div>
+            </div>
+
+            ${state.opt5SubTab === 'roadmap' ? `
+              <div class="mt-6 overflow-x-auto rounded-2xl border border-line">
+                <table class="w-full min-w-[680px] text-left text-xs">
+                  <thead class="border-b border-line bg-surface/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <tr>
+                      <th class="px-4 py-3">WP</th>
+                      <th class="px-4 py-3">Work package &amp; proof gate</th>
+                      <th class="px-4 py-3">Owner</th>
+                      <th class="px-4 py-3 w-44">Timeline (M1–M6)</th>
+                      <th class="px-4 py-3 text-right">Budget</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-line">
+                    ${state.wps.map(w => `
+                      <tr class="hover:bg-surface/40">
+                        <td class="num px-4 py-3.5 font-semibold text-emerald-800">${w.code}</td>
+                        <td class="px-4 py-3.5">
+                          <div class="text-sm font-medium text-slate-900">${w.title}</div>
+                          <div class="mt-0.5 text-slate-500">${w.deliverable}</div>
+                        </td>
+                        <td class="px-4 py-3.5 text-slate-600">${w.owner}</td>
+                        <td class="px-4 py-3.5">
+                          <div class="num mb-1 text-[11px] font-medium text-slate-500">M${w.startM} → M${w.endM}</div>
+                          <div class="relative h-2 rounded-full bg-surface">
+                            <div class="absolute top-0 h-2 rounded-full ${w.phase === 'Phase 1' ? 'bg-emerald-700' : 'bg-slate-800'}"
+                              style="left:${((w.startM - 1) / 6) * 100}%; width:${((w.endM - w.startM + 1) / 6) * 100}%"></div>
+                          </div>
+                        </td>
+                        <td class="num px-4 py-3.5 text-right text-sm font-semibold text-slate-900">${fmtEur(w.budget)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+              <div class="mt-4 flex items-center justify-between">
+                <button onclick="addWp()" class="rounded-xl border border-line px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-surface">+ Add work package</button>
+                <div class="num text-sm font-semibold text-slate-900">Total planned: ${fmtEur(totalBudget())} across ${maxMonth()} months</div>
+              </div>
+            ` : state.opt5SubTab === 'flow' ? `
+              <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-4">
+                ${state.flow.map(f => `
+                  <div class="rounded-2xl border border-line bg-surface/40 p-5">
+                    <div class="num inline-flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-700 text-xs font-semibold text-white">0${f.step}</div>
+                    <div class="mt-4 text-sm font-semibold text-slate-900">${f.title}</div>
+                    <p class="mt-1 text-xs leading-relaxed text-slate-500">${f.detail}</p>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `
+              <div class="mt-6 rounded-2xl border border-line bg-surface/40 p-6">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Estimated pre-launch cash spend by month</div>
+                <div class="mt-6 grid h-48 grid-cols-6 items-end gap-4">
+                  ${monthlySpend.map((val, i) => `
+                    <div class="flex flex-col items-center gap-2">
+                      <span class="num text-xs font-semibold text-slate-800">${val > 0 ? fmtEur(val) : '—'}</span>
+                      <div class="w-full rounded-t-xl ${val > 0 ? 'bg-emerald-700' : 'bg-line'}" style="height:${Math.max(8, Math.round((val / maxSpend) * 130))}px"></div>
+                      <span class="num text-xs text-slate-500">M${i + 1}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      document.querySelectorAll('.opt-tab').forEach(btn => {
+        const on = Number(btn.dataset.opt) === state.activeOpt;
+        btn.className = 'opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition ' +
+          (on ? 'bg-slate-900 text-white' : 'bg-surface text-slate-600 hover:text-slate-900');
+      });
+      document.getElementById('opt-title').textContent = META[state.activeOpt][0];
+      document.getElementById('opt-desc').textContent = META[state.activeOpt][1];
+
+      const root = document.getElementById('canvas-root');
+      if (state.activeOpt === 1) root.innerHTML = renderOption1();
+      else if (state.activeOpt === 2) root.innerHTML = renderOption2();
+      else if (state.activeOpt === 3) root.innerHTML = renderOption3();
+      else if (state.activeOpt === 4) root.innerHTML = renderOption4();
+      else root.innerHTML = renderOption5();
+    }
+
+    document.querySelectorAll('.opt-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeOpt = Number(btn.dataset.opt);
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>

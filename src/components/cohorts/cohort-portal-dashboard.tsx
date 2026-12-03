@@ -1,56 +1,73 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
-  GraduationCap,
-  CheckCircle2,
   AlertTriangle,
-  TrendingUp,
-  Users,
-  Target,
-  Copy,
-  ExternalLink,
-  FileText,
-  Check,
-  Gift,
-  Search,
-  MessageSquare,
-  ShieldCheck,
-  ArrowUpRight,
   ArrowRight,
-  Layers,
-  RefreshCw,
-  Building2,
-  Globe,
-  Mail,
-  HelpCircle,
+  Check,
+  CheckCircle2,
+  Copy,
+  Download,
+  ExternalLink,
   Eye,
   EyeOff,
+  FileText,
+  Gift,
+  GraduationCap,
+  Layers,
+  Link2,
+  Loader2,
+  Mail,
+  Search,
+  Trash2,
+  UserPlus,
+  Users,
+  X,
 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Textarea } from '@/components/ui/textarea';
-import { formatRelativeTime, formatFullDateTime } from '@/lib/utils';
+import { formatRelativeTime } from '@/lib/utils';
 import type {
   CohortPortalData,
   CohortPortalStartup,
 } from '@/app/actions/cohort-portal';
 import {
-  updateCohortStartupMentorNoteAction,
+  openCohortStartupTeamCanvasAction,
   reviewCohortMilestoneClaimAction,
+  updateCohortStartupMentorNoteAction,
 } from '@/app/actions/cohort-portal';
+import {
+  generateStaffMagicLinkAction,
+  inviteCohortTeamMemberAction,
+  removeCohortTeamMemberAction,
+} from '@/app/actions/cohort-staff-auth';
 
 interface CohortPortalDashboardProps {
   initialData: CohortPortalData;
 }
 
-export function CohortPortalDashboard({ initialData }: CohortPortalDashboardProps) {
+type RosterFilter =
+  | 'ALL'
+  | 'GRANT_READY'
+  | 'ON_TRACK'
+  | 'NEEDS_ATTENTION'
+  | 'MILESTONE_CLAIMED';
+
+function csvEscape(val: unknown): string {
+  const s = String(val ?? '');
+  if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+  return s;
+}
+
+export function CohortPortalDashboard({
+  initialData,
+}: CohortPortalDashboardProps) {
   const [data, setData] = useState<CohortPortalData>(initialData);
   const [isPreviewMode, setIsPreviewMode] = useState(false);
 
   const isCohortEmpty = data.startups.length === 0;
-  const currentStartups =
+  const currentStartups: CohortPortalStartup[] =
     isCohortEmpty && isPreviewMode && data.sampleStartups
       ? data.sampleStartups
       : data.startups;
@@ -58,9 +75,40 @@ export function CohortPortalDashboard({ initialData }: CohortPortalDashboardProp
   const [selectedStartupId, setSelectedStartupId] = useState<string>(
     currentStartups[0]?.id || ''
   );
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
-  // Group counts of ventures per founder to show multi-venture badges
-  const founderPlanCounts = React.useMemo(() => {
+  const [filter, setFilter] = useState<RosterFilter>('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  // Mentor Note state
+  const [editingNote, setEditingNote] = useState(false);
+  const [noteText, setNoteText] = useState('');
+  const [isSavingNote, setIsSavingNote] = useState(false);
+
+  // Approval & toast state
+  const [approvingId, setApprovingId] = useState<string | null>(null);
+  const [copiedInvite, setCopiedInvite] = useState(false);
+  const [notification, setNotification] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
+
+  // Team & Mentors modal state
+  const [showTeamModal, setShowTeamModal] = useState(false);
+  const [teamMembers, setTeamMembers] = useState(data.staff || []);
+  const [inviteEmail, setInviteEmail] = useState('');
+  const [inviteName, setInviteName] = useState('');
+  const [inviteRole, setInviteRole] = useState<'DIRECTOR' | 'MENTOR'>('MENTOR');
+  const [isInviting, setIsInviting] = useState(false);
+  const [lastGeneratedInviteUrl, setLastGeneratedInviteUrl] = useState<
+    string | null
+  >(null);
+  const [isRemovingStaffId, setIsRemovingStaffId] = useState<string | null>(
+    null
+  );
+
+  // Multi-venture badge map
+  const founderPlanCounts = useMemo(() => {
     const map = new Map<string, number>();
     for (const s of currentStartups) {
       const key = (s.founderEmail || s.founders || '').toLowerCase().trim();
@@ -71,107 +119,154 @@ export function CohortPortalDashboard({ initialData }: CohortPortalDashboardProp
     return map;
   }, [currentStartups]);
 
-  // Sync selected startup if preview mode toggles
-  React.useEffect(() => {
-    if (currentStartups.length > 0 && !currentStartups.some((s) => s.id === selectedStartupId)) {
-      setSelectedStartupId(currentStartups[0]?.id || '');
+  const effectiveAggregates = useMemo(() => {
+    if (isCohortEmpty && isPreviewMode && data.sampleStartups) {
+      const list = data.sampleStartups;
+      return {
+        totalStartups: list.length,
+        averageBatchProgress:
+          list.length > 0
+            ? Math.round(
+                list.reduce((sum, s) => sum + s.overallProgress, 0) /
+                  list.length
+              )
+            : 0,
+        grantReadyCount: list.filter((s) => s.overallProgress >= 80).length,
+        customerSignalsTotal: list.reduce(
+          (sum, s) => sum + s.surveyResponsesCount,
+          0
+        ),
+        milestoneClaimsPendingCount: list.filter(
+          (s) => s.milestoneStatus === 'CLAIMED_PARTNER_NOTIFIED'
+        ).length,
+        milestoneClaimsApprovedCount: list.filter(
+          (s) => s.milestoneStatus === 'REWARD_ACTIVATED'
+        ).length,
+        attentionNeededCount: list.filter((s) => s.status === 'NEEDS_ATTENTION')
+          .length,
+      };
     }
-  }, [currentStartups, selectedStartupId]);
+    return data.aggregates;
+  }, [isCohortEmpty, isPreviewMode, data]);
 
-  const [filter, setFilter] = useState<
-    'ALL' | 'GRANT_READY' | 'ON_TRACK' | 'NEEDS_ATTENTION' | 'MILESTONE_CLAIMED'
-  >('ALL');
-  const [searchQuery, setSearchQuery] = useState('');
+  const pendingClaimsList = useMemo(
+    () =>
+      currentStartups.filter(
+        (s) => s.milestoneStatus === 'CLAIMED_PARTNER_NOTIFIED'
+      ),
+    [currentStartups]
+  );
 
-  // Mentor Note state
-  const [editingNote, setEditingNote] = useState(false);
-  const [noteText, setNoteText] = useState('');
-  const [isSavingNote, setIsSavingNote] = useState(false);
+  const filteredStartups = useMemo(() => {
+    return currentStartups.filter((s) => {
+      if (filter === 'GRANT_READY' && s.status !== 'GRANT_READY') return false;
+      if (filter === 'ON_TRACK' && s.status !== 'ON_TRACK') return false;
+      if (filter === 'NEEDS_ATTENTION' && s.status !== 'NEEDS_ATTENTION')
+        return false;
+      if (
+        filter === 'MILESTONE_CLAIMED' &&
+        s.milestoneStatus !== 'CLAIMED_PARTNER_NOTIFIED' &&
+        s.milestoneStatus !== 'REWARD_ACTIVATED'
+      ) {
+        return false;
+      }
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase().trim();
+        return (
+          s.name.toLowerCase().includes(q) ||
+          s.founders.toLowerCase().includes(q) ||
+          s.category.toLowerCase().includes(q) ||
+          s.oneLiner.toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+  }, [currentStartups, filter, searchQuery]);
 
-  // Approval state
-  const [isApproving, setIsApproving] = useState(false);
-  const [notification, setNotification] = useState<{
-    type: 'success' | 'error';
-    message: string;
-  } | null>(null);
-
-  // Dynamic Aggregates based on active view
-  const effectiveAggregates =
-    isCohortEmpty && isPreviewMode && data.sampleStartups
-      ? {
-          totalStartups: data.sampleStartups.length,
-          averageBatchProgress: Math.round(
-            data.sampleStartups.reduce((sum, s) => sum + s.overallProgress, 0) /
-              data.sampleStartups.length
-          ),
-          grantReadyCount: data.sampleStartups.filter((s) => s.overallProgress >= 80).length,
-          customerSignalsTotal: data.sampleStartups.reduce(
-            (sum, s) => sum + s.surveyResponsesCount,
-            0
-          ),
-          milestoneClaimsPendingCount: data.sampleStartups.filter(
-            (s) => s.milestoneStatus === 'CLAIMED_PARTNER_NOTIFIED'
-          ).length,
-          milestoneClaimsApprovedCount: data.sampleStartups.filter(
-            (s) => s.milestoneStatus === 'REWARD_ACTIVATED'
-          ).length,
-          attentionNeededCount: data.sampleStartups.filter(
-            (s) => s.status === 'NEEDS_ATTENTION'
-          ).length,
-        }
-      : data.aggregates;
-
-  // Filtered Startups
-  const filteredStartups = currentStartups.filter((s) => {
-    // Category / Status Filter
-    if (filter === 'GRANT_READY' && s.status !== 'GRANT_READY') return false;
-    if (filter === 'ON_TRACK' && s.status !== 'ON_TRACK') return false;
-    if (filter === 'NEEDS_ATTENTION' && s.status !== 'NEEDS_ATTENTION') return false;
-    if (
-      filter === 'MILESTONE_CLAIMED' &&
-      s.milestoneStatus !== 'CLAIMED_PARTNER_NOTIFIED' &&
-      s.milestoneStatus !== 'REWARD_ACTIVATED'
-    ) {
-      return false;
-    }
-
-    // Search query
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase().trim();
-      const matchName = s.name.toLowerCase().includes(q);
-      const matchFounders = s.founders.toLowerCase().includes(q);
-      const matchCategory = s.category.toLowerCase().includes(q);
-      const matchOneLiner = s.oneLiner.toLowerCase().includes(q);
-      return matchName || matchFounders || matchCategory || matchOneLiner;
-    }
-
-    return true;
-  });
-
-  // Active Startup (prefers selected startup within filtered list, falling back to first visible)
-  const activeStartup =
-    filteredStartups.find((s) => s.id === selectedStartupId) ||
-    filteredStartups[0] ||
-    currentStartups[0];
-
-  // Set note text when startup changes
-  React.useEffect(() => {
-    if (activeStartup) {
-      setNoteText(activeStartup.mentorNotes || '');
-      setEditingNote(false);
-    }
-  }, [activeStartup?.id]);
+  const activeStartup = useMemo(
+    () =>
+      currentStartups.find((s) => s.id === selectedStartupId) ||
+      filteredStartups[0] ||
+      currentStartups[0],
+    [currentStartups, filteredStartups, selectedStartupId]
+  );
 
   const magicOnboardingUrl = `https://startuppreflight.com/register?cohort=${data.cohort.inviteCode}`;
+  const initials =
+    data.cohort.name
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase())
+      .join('') || 'CP';
 
   function triggerNotify(type: 'success' | 'error', message: string) {
     setNotification({ type, message });
     setTimeout(() => {
       setNotification(null);
-    }, 4500);
+    }, 4200);
   }
 
-  // Handle Save Mentor Note
+  function openStartupDrawer(s: CohortPortalStartup) {
+    setSelectedStartupId(s.id);
+    setNoteText(s.mentorNotes || '');
+    setEditingNote(false);
+    setDrawerOpen(true);
+  }
+
+  function handleCopyInviteCode() {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      void navigator.clipboard.writeText(data.cohort.inviteCode);
+    }
+    setCopiedInvite(true);
+    triggerNotify(
+      'success',
+      `Copied cohort invite code ${data.cohort.inviteCode}`
+    );
+    setTimeout(() => setCopiedInvite(false), 1800);
+  }
+
+  function handleExportCsv() {
+    const headers = [
+      'Startup',
+      'Founders',
+      'Email',
+      'Sector',
+      'Status',
+      'Overall Progress (%)',
+      'Survey Responses',
+      'Grant Focus',
+      'Target Grant',
+      'Milestone Status',
+      'Mentor Notes',
+    ];
+    const rows = filteredStartups.map((s) => [
+      s.name,
+      s.founders,
+      s.founderEmail,
+      s.category,
+      s.status,
+      s.overallProgress,
+      s.surveyResponsesCount,
+      s.grantFocus,
+      s.targetGrantAmount,
+      s.milestoneStatus,
+      s.mentorNotes || '',
+    ]);
+    const csv = [
+      headers.map(csvEscape).join(','),
+      ...rows.map((r) => r.map(csvEscape).join(',')),
+    ].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${data.cohort.inviteCode.toLowerCase()}-cohort-roster.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    triggerNotify('success', 'Exported cohort roster CSV.');
+  }
+
   async function handleSaveMentorNote() {
     if (!activeStartup) return;
     setIsSavingNote(true);
@@ -180,9 +275,7 @@ export function CohortPortalDashboard({ initialData }: CohortPortalDashboardProp
         planId: activeStartup.id,
         mentorNote: noteText,
       });
-
       if (res.success) {
-        // Update local state
         setData((prev) => ({
           ...prev,
           startups: prev.startups.map((s) =>
@@ -190,27 +283,26 @@ export function CohortPortalDashboard({ initialData }: CohortPortalDashboardProp
           ),
         }));
         setEditingNote(false);
-        triggerNotify('success', 'Mentor intelligence note saved successfully.');
+        triggerNotify('success', 'Mentor intelligence note saved.');
       } else {
         triggerNotify('error', res.error || 'Failed to save mentor note.');
       }
     } catch {
-      triggerNotify('error', 'An unexpected error occurred while saving.');
+      triggerNotify('error', 'Unexpected error saving mentor note.');
     } finally {
       setIsSavingNote(false);
     }
   }
 
-  // Handle Milestone Approval
   async function handleApproveMilestone(planId: string) {
-    setIsApproving(true);
+    setApprovingId(planId);
     try {
       const res = await reviewCohortMilestoneClaimAction({
         planId,
         decision: 'APPROVE',
-        approvalNotes: 'Approved by Cohort Director via Institutional Command Center.',
+        approvalNotes:
+          'Approved by Cohort Director via Institutional Command Center.',
       });
-
       if (res.success) {
         setData((prev) => ({
           ...prev,
@@ -221,7 +313,7 @@ export function CohortPortalDashboard({ initialData }: CohortPortalDashboardProp
                   milestoneStatus: 'REWARD_ACTIVATED',
                   status: 'MILESTONE_CLAIMED',
                   statusBadge: {
-                    label: 'Milestone Activated 🎁',
+                    label: 'Milestone Activated',
                     bg: 'bg-emerald-100 text-emerald-800 border-emerald-300',
                     dot: 'bg-emerald-500',
                   },
@@ -229,934 +321,975 @@ export function CohortPortalDashboard({ initialData }: CohortPortalDashboardProp
               : s
           ),
         }));
-        triggerNotify('success', 'Milestone Reward approved & activated! Founder has been notified.');
+        triggerNotify(
+          'success',
+          'Milestone reward approved & activated. Founder notified.'
+        );
       } else {
         triggerNotify('error', res.error || 'Failed to approve milestone.');
       }
     } catch {
       triggerNotify('error', 'Unexpected error approving milestone.');
     } finally {
-      setIsApproving(false);
+      setApprovingId(null);
     }
   }
 
+  async function handleInviteTeamMember(e: React.FormEvent) {
+    e.preventDefault();
+    const cleanEmail = inviteEmail.trim().toLowerCase();
+    if (!cleanEmail || !cleanEmail.includes('@')) {
+      triggerNotify('error', 'Please enter a valid work email.');
+      return;
+    }
+    setIsInviting(true);
+    try {
+      const res = await inviteCohortTeamMemberAction({
+        cohortId: data.cohort.id,
+        email: cleanEmail,
+        name: inviteName.trim() || undefined,
+        role: inviteRole,
+        sendEmail: true,
+      });
+      if (!res.ok || !res.staff) {
+        triggerNotify('error', res.error || 'Failed to invite team member.');
+        return;
+      }
+      if (res.inviteUrl) {
+        setLastGeneratedInviteUrl(res.inviteUrl);
+        navigator.clipboard?.writeText(res.inviteUrl);
+      }
+      setTeamMembers((prev) => [
+        ...prev.filter((m) => m.id !== res.staff!.id),
+        {
+          id: res.staff!.id,
+          name: res.staff!.name,
+          email: res.staff!.email,
+          role: res.staff!.role,
+        },
+      ]);
+      setInviteEmail('');
+      setInviteName('');
+      triggerNotify(
+        'success',
+        `${inviteRole === 'DIRECTOR' ? 'Co-Director' : 'Mentor'} invited & link copied.`
+      );
+    } catch {
+      triggerNotify('error', 'Error inviting team member.');
+    } finally {
+      setIsInviting(false);
+    }
+  }
+
+  async function handleCopyStaffLink(staffId: string) {
+    try {
+      const res = await generateStaffMagicLinkAction({
+        cohortId: data.cohort.id,
+        staffId,
+        sendEmail: false,
+      });
+      if (res.ok && res.inviteUrl) {
+        navigator.clipboard?.writeText(res.inviteUrl);
+        setLastGeneratedInviteUrl(res.inviteUrl);
+        triggerNotify('success', 'Copied magic login link to clipboard.');
+      } else {
+        triggerNotify('error', res.error || 'Failed to generate link.');
+      }
+    } catch {
+      triggerNotify('error', 'Error generating magic link.');
+    }
+  }
+
+  async function handleResendStaffEmail(staffId: string, email: string) {
+    try {
+      const res = await generateStaffMagicLinkAction({
+        cohortId: data.cohort.id,
+        staffId,
+        sendEmail: true,
+      });
+      if (res.ok) {
+        triggerNotify('success', `Activation email sent to ${email}`);
+      } else {
+        triggerNotify('error', res.error || 'Failed to send invite email.');
+      }
+    } catch {
+      triggerNotify('error', 'Error sending activation email.');
+    }
+  }
+
+  async function handleRemoveStaff(staffId: string) {
+    setIsRemovingStaffId(staffId);
+    try {
+      const res = await removeCohortTeamMemberAction({
+        cohortId: data.cohort.id,
+        staffId,
+      });
+      if (res.ok) {
+        setTeamMembers((prev) => prev.filter((m) => m.id !== staffId));
+        triggerNotify('success', 'Team member removed.');
+      } else {
+        triggerNotify('error', res.error || 'Failed to remove member.');
+      }
+    } catch {
+      triggerNotify('error', 'Error removing member.');
+    } finally {
+      setIsRemovingStaffId(null);
+    }
+  }
+
+  function renderStatusPill(s: CohortPortalStartup) {
+    if (s.status === 'GRANT_READY') {
+      return (
+        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+          Grant-ready
+        </span>
+      );
+    }
+    if (s.status === 'NEEDS_ATTENTION') {
+      return (
+        <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900">
+          Needs attention
+        </span>
+      );
+    }
+    if (s.status === 'MILESTONE_CLAIMED') {
+      return (
+        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+          Milestone active
+        </span>
+      );
+    }
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-surface px-2.5 py-0.5 text-[11px] font-medium text-slate-700">
+        {s.status === 'VALIDATING' ? 'Validating' : 'On track'}
+      </span>
+    );
+  }
+
+  function renderMilestoneCell(s: CohortPortalStartup) {
+    if (s.milestoneStatus === 'CLAIMED_PARTNER_NOTIFIED') {
+      return (
+        <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10.5px] font-semibold text-amber-900">
+          ● Claim pending
+        </span>
+      );
+    }
+    if (s.milestoneStatus === 'REWARD_ACTIVATED') {
+      return (
+        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-800">
+          ✓ Reward active
+        </span>
+      );
+    }
+    if (s.milestoneStatus === 'ELIGIBLE_TO_CLAIM') {
+      return (
+        <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-surface px-2 py-0.5 text-[10.5px] font-medium text-slate-700">
+          Eligible
+        </span>
+      );
+    }
+    return <span className="text-[11px] text-slate-400">In progress</span>;
+  }
+
   return (
-    <div className="min-h-screen bg-slate-950 text-white font-sans selection:bg-emerald-700 selection:text-white">
-      {/* Toast Notification */}
-      {notification && (
-        <div className="fixed top-4 right-4 z-50 flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/95 px-4 py-3 text-xs shadow-2xl backdrop-blur-md animate-in slide-in-from-top-2">
-          {notification.type === 'success' ? (
-            <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
-          ) : (
-            <AlertTriangle className="h-4 w-4 text-rose-400 shrink-0" />
-          )}
-          <span className="text-slate-200 font-medium">{notification.message}</span>
-        </div>
-      )}
-
-      {/* Top Banner if Demo Route */}
-      {data.isSampleData && (
-        <div className="border-b border-emerald-600/30 bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 px-4 py-2.5 text-xs text-slate-300 sm:px-6">
-          <div className="mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="flex h-2 w-2 rounded-full bg-emerald-600 animate-ping" />
-              <span className="font-semibold text-white">Interactive Demo Mode:</span>
-              <span>
-                Simulated NovaUCD &amp; Trinity Tangent venture batch command center.
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  navigator.clipboard.writeText(magicOnboardingUrl);
-                  triggerNotify('success', `Copied registration link: ${magicOnboardingUrl}`);
-                }}
-                className="h-7 text-[11px] border-emerald-400/40 bg-emerald-500/10 text-slate-300 hover:bg-emerald-500/20"
-              >
-                <Copy className="h-3 w-3 mr-1" />
-                Copy Batch Onboarding Link
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Top Banner if User explicitly toggled Preview Mode on an empty cohort */}
-      {isCohortEmpty && isPreviewMode && (
-        <div className="border-b border-slate-200 bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 px-4 py-2.5 text-xs text-slate-300 sm:px-6">
-          <div className="mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Eye className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
-              <span className="font-semibold text-white">Sample Batch Preview Active:</span>
-              <span>
-                Viewing simulated startup data to test filters and inspection features. 
-                Your live cohort (<strong className="text-white">{data.cohort.name}</strong>) currently has 0 registered startups.
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setIsPreviewMode(false)}
-                className="h-7 text-[11px] border-slate-200 bg-emerald-50/700/20 text-slate-300 hover:bg-emerald-50/700/30"
-              >
-                <EyeOff className="h-3 w-3 mr-1" />
-                Exit Preview Mode
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Main Container */}
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 space-y-6">
-        {/* Navigation & Header Breadcrumb */}
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-700/20 border border-emerald-600/40 text-emerald-600 shadow-xs">
-              <GraduationCap className="h-6 w-6" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-600">
-                  {data.cohort.organizationName}
-                </span>
-                <span className="text-slate-600">•</span>
-                <Badge
-                  variant="outline"
-                  className="border-emerald-600/40 bg-emerald-500/10 text-slate-300 text-[10px] font-mono"
-                >
-                  {data.cohort.intakeType === 'ROLLING' ? '⚡ Rolling Intake' : '📅 Fixed Batch'}
-                </Badge>
-              </div>
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
-                {data.cohort.name}
-              </h1>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                navigator.clipboard.writeText(magicOnboardingUrl);
-                triggerNotify('success', `Copied Magic Link: ${magicOnboardingUrl}`);
-              }}
-              className="h-8 text-xs border-slate-700 bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white"
-            >
-              <ExternalLink className="h-3.5 w-3.5 mr-1 text-emerald-600" />
-              Onboarding Link
-            </Button>
-
-            <Link href="/admin">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 text-xs text-slate-400 hover:text-white hover:bg-slate-800"
-              >
-                Admin Studio ↗
-              </Button>
-            </Link>
-          </div>
-        </div>
-
-        {/* Interactive Command Center SaaS Card */}
-        <div className="rounded-2xl border border-slate-700 bg-slate-950/90 shadow-2xl overflow-hidden backdrop-blur-xl">
-          {/* Window Chrome Header */}
-          <div className="flex flex-wrap items-center justify-between border-b border-slate-800 bg-slate-900/90 px-4 py-3 sm:px-6">
-            <div className="flex items-center gap-3">
-              <div className="flex items-center gap-1.5">
-                <div className="h-3 w-3 rounded-full bg-red-500/80" />
-                <div className="h-3 w-3 rounded-full bg-amber-500/80" />
-                <div className="h-3 w-3 rounded-full bg-emerald-500/80" />
-              </div>
-              <div className="hidden h-4 w-px bg-slate-700 sm:block" />
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-200">
-                <Target className="h-4 w-4 text-emerald-600" />
-                <span>Director Command Center</span>
-                <Badge className="bg-emerald-700/30 text-slate-300 border-emerald-600/40 text-[10px] font-mono">
-                  {effectiveAggregates.totalStartups} Startups Enrolled
-                  {isCohortEmpty && isPreviewMode ? ' (Preview)' : ''}
-                </Badge>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 text-[11px] text-slate-400">
-              <span className="hidden sm:inline">Last Synced: Real-Time</span>
-              <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-            </div>
-          </div>
-
-          {/* Top 4 Batch Metric Cards */}
-          <div className="grid grid-cols-2 gap-px border-b border-slate-800 bg-slate-800/60 lg:grid-cols-4">
-            {/* Metric 1 */}
-            <div className="bg-slate-950 p-4 sm:p-5">
-              <div className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
-                Average Batch Progress
-              </div>
-              <div className="mt-1.5 flex items-baseline gap-2">
-                <span className="text-2xl sm:text-3xl font-extrabold text-white">
-                  {effectiveAggregates.averageBatchProgress}%
-                </span>
-                <span className="text-[11px] font-semibold text-emerald-400">
-                  {effectiveAggregates.totalStartups} active
-                </span>
-              </div>
-              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
-                <div
-                  className="h-full bg-emerald-500 rounded-full transition-all duration-700"
-                  style={{ width: `${effectiveAggregates.averageBatchProgress}%` }}
-                />
-              </div>
-            </div>
-
-            {/* Metric 2 */}
-            <div className="bg-slate-950 p-4 sm:p-5">
-              <div className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
-                Grant Pre-Flight Ready
-              </div>
-              <div className="mt-1.5 flex items-baseline gap-2">
-                <span className="text-2xl sm:text-3xl font-extrabold text-white">
-                  {effectiveAggregates.grantReadyCount} / {effectiveAggregates.totalStartups}
-                </span>
-                <span className="text-[11px] text-slate-400">LEO &amp; Innovate UK</span>
-              </div>
-              <div className="mt-2 text-[11px] text-emerald-400 flex items-center gap-1">
-                <CheckCircle2 className="h-3 w-3" />
-                <span>Zero 3-quote non-compliances</span>
-              </div>
-            </div>
-
-            {/* Metric 3 */}
-            <div className="bg-slate-950 p-4 sm:p-5">
-              <div className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
-                Customer Signals Collected
-              </div>
-              <div className="mt-1.5 flex items-baseline gap-2">
-                <span className="text-2xl sm:text-3xl font-extrabold text-white">
-                  {effectiveAggregates.customerSignalsTotal.toLocaleString()}
-                </span>
-                <span className="text-[11px] text-slate-400">responses</span>
-              </div>
-              <div className="mt-2 text-[11px] text-slate-300">
-                Across verified <code className="text-slate-300">/v/[slug]</code> Mom-Test surveys
-              </div>
-            </div>
-
-            {/* Metric 4 */}
-            <div className="bg-slate-950 p-4 sm:p-5">
-              <div className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">
-                Milestone Rewards &amp; Alerts
-              </div>
-              <div className="mt-1.5 flex items-baseline gap-2">
-                <span className="text-2xl sm:text-3xl font-extrabold text-amber-400">
-                  {effectiveAggregates.milestoneClaimsPendingCount + effectiveAggregates.attentionNeededCount} Active
-                </span>
-                <span className="text-[11px] text-slate-400">review queue</span>
-              </div>
-              <div className="mt-2 text-[11px] text-amber-300/90 flex items-center gap-1">
-                <Gift className="h-3 w-3 text-amber-400" />
-                <span>{effectiveAggregates.milestoneClaimsPendingCount} claims ready for director approval</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Cohort Content: Empty State vs Live Batch Command Center */}
-          {isCohortEmpty && !isPreviewMode ? (
-            <div className="p-8 sm:p-14 border-t border-slate-800 bg-slate-950/70 flex flex-col items-center justify-center max-w-3xl mx-auto space-y-6 text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/10 border border-emerald-600/30 text-emerald-600 shadow-inner">
-                <GraduationCap className="h-8 w-8" />
-              </div>
-
-              <div className="space-y-2">
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
-                  <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                  Cohort Provisioned &amp; Ready for Founders
-                </div>
-                <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-                  No Startups Enrolled in {data.cohort.name} Yet
-                </h2>
-                <p className="text-xs sm:text-sm text-slate-400 max-w-lg mx-auto leading-relaxed">
-                  Your cohort is live. Share your magic onboarding registration link with founders. Once they register, their real-time 12-module progress, customer survey signals, and milestone claim dossiers will stream here automatically.
-                </p>
-              </div>
-
-              {/* Magic Link Box */}
-              <div className="w-full rounded-xl border border-slate-700 bg-slate-900/90 p-4 sm:p-5 text-left space-y-3 shadow-lg">
-                <div className="flex items-center justify-between text-xs text-slate-400">
-                  <span className="font-semibold text-slate-200 flex items-center gap-1.5">
-                    <Target className="h-3.5 w-3.5 text-emerald-600" />
-                    Magic Founder Onboarding Link
-                  </span>
-                  <span className="font-mono text-slate-300 text-[11px] bg-slate-950/80 px-2 py-0.5 rounded border border-slate-200">
-                    Code: {data.cohort.inviteCode}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    readOnly
-                    value={magicOnboardingUrl}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-mono text-slate-200 select-all focus:outline-none"
-                  />
-                  <Button
-                    size="sm"
-                    onClick={() => {
-                      navigator.clipboard.writeText(magicOnboardingUrl);
-                      triggerNotify('success', `Copied registration link: ${magicOnboardingUrl}`);
-                    }}
-                    className="h-9 px-4 bg-emerald-700 hover:bg-emerald-700 text-white text-xs font-semibold shrink-0"
-                  >
-                    <Copy className="h-3.5 w-3.5 mr-1.5" />
-                    Copy Link
-                  </Button>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 pt-2 border-t border-slate-800">
-                  <span>Capacity: <strong className="text-slate-200">{data.cohort.maxSeats} Seats</strong></span>
-                  <span>Intake: <strong className="text-slate-200">{data.cohort.intakeType === 'ROLLING' ? 'Rolling Intake' : 'Fixed Batch'}</strong></span>
-                  <span>Access: <strong className="text-slate-200">{data.cohort.accessDurationMonths} Months</strong></span>
-                  {data.cohort.milestoneConfig && (
-                    <span>
-                      Milestone Gate: <strong className="text-slate-300">{data.cohort.milestoneConfig.requiredProgressPercent}% Progress</strong>
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {/* 3 Steps Guide */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full text-left pt-2">
-                <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-3.5 space-y-1.5">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-700/30 text-emerald-600 text-[10px] font-bold">1</span>
-                    <span className="text-xs font-semibold text-white">Share Magic Link</span>
-                  </div>
-                  <p className="text-[11px] text-slate-400 leading-snug">
-                    Founders register with code <code className="text-slate-300">{data.cohort.inviteCode}</code> pre-filled and locked to your cohort.
-                  </p>
-                </div>
-
-                <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-3.5 space-y-1.5">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-700/30 text-emerald-600 text-[10px] font-bold">2</span>
-                    <span className="text-xs font-semibold text-white">Track Telemetry</span>
-                  </div>
-                  <p className="text-[11px] text-slate-400 leading-snug">
-                    Watch customer survey signals, unit economics, and team alignment stream in.
-                  </p>
-                </div>
-
-                <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-3.5 space-y-1.5">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-700/30 text-emerald-600 text-[10px] font-bold">3</span>
-                    <span className="text-xs font-semibold text-white">Activate Rewards</span>
-                  </div>
-                  <p className="text-[11px] text-slate-400 leading-snug">
-                    Review verified company domains and approve Google Cloud credits or grants with 1 click.
-                  </p>
-                </div>
-              </div>
-
-              {/* Optional Demo Preview Toggle */}
-              {data.sampleStartups && data.sampleStartups.length > 0 && (
-                <div className="pt-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setIsPreviewMode(true)}
-                    className="text-xs border-slate-700 bg-slate-900 text-slate-300 hover:text-white hover:bg-slate-800"
-                  >
-                    <Eye className="h-3.5 w-3.5 mr-1.5 text-emerald-600" />
-                    Preview Command Center with 5 Sample Startups
-                  </Button>
-                </div>
-              )}
-            </div>
-          ) : (
-            <>
-              {/* Filter and Search Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-900/60 p-4 sm:px-6">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setFilter('ALL')}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                      filter === 'ALL'
-                        ? 'bg-emerald-700 text-white shadow-xs'
-                        : 'bg-slate-800/80 text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    All Startups ({currentStartups.length})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setFilter('GRANT_READY')}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                      filter === 'GRANT_READY'
-                        ? 'bg-emerald-600 text-white shadow-xs'
-                        : 'bg-slate-800/80 text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    Grant-Ready ({effectiveAggregates.grantReadyCount})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setFilter('ON_TRACK')}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                      filter === 'ON_TRACK'
-                        ? 'bg-emerald-700 text-white shadow-xs'
-                        : 'bg-slate-800/80 text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    In Progress ({currentStartups.filter((s) => s.status === 'ON_TRACK').length})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setFilter('NEEDS_ATTENTION')}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                      filter === 'NEEDS_ATTENTION'
-                        ? 'bg-amber-600 text-white shadow-xs'
-                        : 'bg-slate-800/80 text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    Needs Attention ({effectiveAggregates.attentionNeededCount})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setFilter('MILESTONE_CLAIMED')}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                      filter === 'MILESTONE_CLAIMED'
-                        ? 'bg-emerald-700 text-white shadow-xs'
-                        : 'bg-slate-800/80 text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    Milestone Claims ({effectiveAggregates.milestoneClaimsPendingCount + effectiveAggregates.milestoneClaimsApprovedCount})
-                  </button>
-                </div>
-
-                <div className="w-full sm:w-64 relative">
-                  <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-500" />
-                  <input
-                    type="text"
-                    placeholder="Filter startup or founder..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full rounded-lg border border-slate-700 bg-slate-900 pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:border-emerald-600 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-          {/* Main Interactive Grid: Startup Horizontal Bars (Left) + Selected Startup Dossier (Right) */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-800">
-            {/* Startups List with Horizontal Progress Graphs (7 cols) */}
-            <div className="lg:col-span-7 divide-y divide-slate-800/70 overflow-hidden">
-              <div className="bg-slate-900/40 px-4 py-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider hidden sm:grid sm:grid-cols-12 gap-2">
-                <div className="col-span-5">Startup &amp; Founders</div>
-                <div className="col-span-4">12-Module Milestone Progress</div>
-                <div className="col-span-3 text-right">Underwriting Status</div>
-              </div>
-
-              {filteredStartups.length === 0 ? (
-                <div className="p-8 text-center text-xs text-slate-400">
-                  No startups match the selected filter.
-                </div>
-              ) : (
-                filteredStartups.map((startup) => {
-                  const isSelected = activeStartup && startup.id === activeStartup.id;
-                  const founderKey = (startup.founderEmail || startup.founders || '').toLowerCase().trim();
-                  const ventureCount = founderPlanCounts.get(founderKey) || 1;
-                  return (
-                    <div
-                      key={startup.id}
-                      onClick={() => setSelectedStartupId(startup.id)}
-                      className={`cursor-pointer p-4 transition ${
-                        isSelected
-                          ? 'bg-slate-950/40 border-l-4 border-emerald-600'
-                          : 'hover:bg-slate-900/60'
-                      }`}
-                    >
-                      <div className="flex flex-col gap-2.5 sm:grid sm:grid-cols-12 sm:items-center sm:gap-2">
-                        {/* Startup Name & Founders */}
-                        <div className="sm:col-span-5">
-                          <div className="flex items-center gap-2.5">
-                            <div
-                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-white ${startup.avatarBg}`}
-                            >
-                              {startup.name.slice(0, 2).toUpperCase()}
-                            </div>
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-2">
-                                <span className="truncate text-xs font-bold text-white">
-                                  {startup.name}
-                                </span>
-                                {ventureCount > 1 && (
-                                  <span
-                                    className="inline-flex items-center gap-1 rounded bg-slate-900/60 px-1.5 py-0.5 text-[9px] font-semibold text-slate-300 border border-slate-200 shrink-0"
-                                    title={`${startup.founders} has ${ventureCount} ventures enrolled in this batch`}
-                                  >
-                                    <Layers className="h-2.5 w-2.5" />
-                                    {ventureCount} Ventures
-                                  </span>
-                                )}
-                              </div>
-                              <div className="flex items-center gap-1.5 truncate text-[11px] text-slate-400">
-                                <span className="truncate">{startup.founders}</span>
-                                {startup.lastActiveAt && (
-                                  <>
-                                    <span className="text-slate-600 shrink-0">•</span>
-                                    <span
-                                      className="shrink-0 text-[10px] text-slate-400 font-mono"
-                                      title={`Last active: ${formatFullDateTime(startup.lastActiveAt)}`}
-                                    >
-                                      Active {formatRelativeTime(startup.lastActiveAt)}
-                                    </span>
-                                  </>
-                                )}
-                              </div>
-                              <p className="truncate text-[10px] text-slate-300/80">
-                                {startup.grantFocus}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Horizontal Progress Graph */}
-                        <div className="sm:col-span-4">
-                          <div className="flex items-center justify-between text-[11px]">
-                            <span className="font-semibold text-slate-200">
-                              {startup.overallProgress}% Complete
-                            </span>
-                            <span className="text-[10px] text-slate-400 truncate max-w-[110px]">
-                              {startup.currentModuleName.split(':')[0]}
-                            </span>
-                          </div>
-                          {/* Segmented / Smooth Horizontal Progress Bar */}
-                          <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-800">
-                            <div
-                              className={`h-full rounded-full transition-all duration-500 ${
-                                startup.overallProgress === 100
-                                  ? 'bg-emerald-500'
-                                  : startup.status === 'NEEDS_ATTENTION'
-                                    ? 'bg-amber-500'
-                                    : startup.overallProgress > 70
-                                      ? 'bg-emerald-500'
-                                      : 'bg-blue-500'
-                              }`}
-                              style={{ width: `${startup.overallProgress}%` }}
-                            />
-                          </div>
-                          <div className="mt-1 flex items-center justify-between text-[10px] text-slate-400">
-                            <span>Mod 1: Canvas</span>
-                            <span>Mod 12: Grant</span>
-                          </div>
-                        </div>
-
-                        {/* Status Badge */}
-                        <div className="sm:col-span-3 sm:text-right">
-                          <span
-                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
-                              startup.status === 'GRANT_READY'
-                                ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-700/60'
-                                : startup.status === 'NEEDS_ATTENTION'
-                                  ? 'bg-amber-950/80 text-amber-300 border border-amber-700/60'
-                                  : startup.milestoneStatus === 'CLAIMED_PARTNER_NOTIFIED'
-                                    ? 'bg-amber-950/80 text-amber-300 border border-amber-700/60'
-                                    : startup.milestoneStatus === 'REWARD_ACTIVATED'
-                                      ? 'bg-emerald-950/80 text-emerald-300 border border-emerald-700/60'
-                                      : 'bg-slate-950/80 text-slate-300 border border-slate-200'
-                            }`}
-                          >
-                            <span
-                              className={`h-1.5 w-1.5 rounded-full ${
-                                startup.status === 'GRANT_READY' || startup.milestoneStatus === 'REWARD_ACTIVATED'
-                                  ? 'bg-emerald-400'
-                                  : startup.status === 'NEEDS_ATTENTION' || startup.milestoneStatus === 'CLAIMED_PARTNER_NOTIFIED'
-                                    ? 'bg-amber-400'
-                                    : 'bg-emerald-600'
-                              }`}
-                            />
-                            {startup.milestoneStatus === 'CLAIMED_PARTNER_NOTIFIED'
-                              ? 'Claim Pending'
-                              : startup.milestoneStatus === 'REWARD_ACTIVATED'
-                                ? 'Reward Active'
-                                : startup.status === 'GRANT_READY'
-                                  ? 'Grant-Ready'
-                                  : startup.status === 'NEEDS_ATTENTION'
-                                    ? 'Alert: Equity'
-                                    : 'In Progress'}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-
-            {/* Selected Startup Dossier Inspector (5 cols) */}
-            {activeStartup ? (
-              <div className="lg:col-span-5 bg-slate-950 p-5 sm:p-6 flex flex-col justify-between space-y-6">
-                <div>
-                  {/* Header */}
-                  <div className="flex items-start justify-between gap-3 border-b border-slate-800 pb-4">
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-bold text-white ${activeStartup.avatarBg}`}
-                      >
-                        {activeStartup.name.slice(0, 2).toUpperCase()}
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h3 className="text-sm font-bold text-white">
-                            {activeStartup.name}
-                          </h3>
-                          <Badge variant="outline" className="border-slate-700 text-slate-300 text-[10px]">
-                            {activeStartup.category}
-                          </Badge>
-                        </div>
-                        <div className="flex items-center gap-2 mt-0.5">
-                          <p className="text-xs text-slate-400">{activeStartup.founders}</p>
-                          {activeStartup.lastActiveAt && (
-                            <span
-                              className="inline-flex items-center gap-1 text-[10px] text-emerald-400 bg-emerald-950/60 border border-emerald-800/60 px-1.5 py-0.5 rounded font-mono"
-                              title={`Exact timestamp: ${formatFullDateTime(activeStartup.lastActiveAt)}`}
-                            >
-                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                              Active {formatRelativeTime(activeStartup.lastActiveAt)}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="text-right">
-                      <div className="text-[10px] text-slate-500 uppercase font-semibold">Target Grant</div>
-                      <div className="text-xs font-bold text-emerald-400">
-                        {activeStartup.targetGrantAmount}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Onboarding Incomplete Alert Banner */}
-                  {activeStartup.isPendingPlan && (
-                    <div className="mt-4 rounded-xl border border-amber-500/30 bg-amber-950/40 p-3 text-xs text-amber-200 space-y-1">
-                      <div className="flex items-center gap-2 font-bold text-amber-300">
-                        <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
-                        <span>Awaiting Onboarding &amp; Plan Creation</span>
-                      </div>
-                      <p className="text-[11px] text-amber-300/80 leading-relaxed">
-                        This founder registered using cohort invite code <code className="rounded bg-amber-900/60 px-1 py-0.5 font-mono text-[10px] text-amber-200">{data.cohort.inviteCode}</code>, but has not completed initial onboarding or created a startup workspace yet. You can remind them via email below.
-                      </p>
-                    </div>
-                  )}
-
-                  {/* Executive Concept */}
-                  <div className="mt-4 rounded-xl border border-slate-800/80 bg-slate-900/60 p-3 text-xs leading-relaxed text-slate-300">
-                    <span className="font-semibold text-slate-200">Executive Concept:</span>{' '}
-                    {activeStartup.oneLiner}
-                  </div>
-
-                  {/* Milestone Reward Gate Banner & Action */}
-                  {data.cohort.milestoneConfig && (
-                    <div className="mt-4 rounded-xl border border-amber-500/40 bg-amber-950/30 p-3 text-xs space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-amber-300 flex items-center gap-1.5 text-[11px]">
-                          <Gift className="h-3.5 w-3.5 text-amber-400" />
-                          <span>{data.cohort.milestoneConfig.rewardLabel}</span>
-                        </span>
-                        <Badge
-                          variant="outline"
-                          className={`text-[10px] ${
-                            activeStartup.milestoneStatus === 'REWARD_ACTIVATED'
-                              ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-300'
-                              : activeStartup.milestoneStatus === 'CLAIMED_PARTNER_NOTIFIED'
-                                ? 'border-amber-500/50 bg-amber-500/10 text-amber-300'
-                                : 'border-slate-700 text-slate-400'
-                          }`}
-                        >
-                          {activeStartup.milestoneStatus === 'REWARD_ACTIVATED'
-                            ? 'Approved & Activated'
-                            : activeStartup.milestoneStatus === 'CLAIMED_PARTNER_NOTIFIED'
-                              ? 'Submitted for Review'
-                              : 'In Progress'}
-                        </Badge>
-                      </div>
-
-                      {/* Verified Work Email & Domain Details */}
-                      {(activeStartup.verifiedDomain || activeStartup.verifiedWorkEmail) && (
-                        <div className="grid grid-cols-2 gap-2 pt-1 text-[11px] text-slate-300">
-                          {activeStartup.verifiedDomain && (
-                            <div className="flex items-center gap-1 text-slate-300">
-                              <Globe className="h-3 w-3 text-emerald-600" />
-                              <span className="font-mono text-[10px] truncate">{activeStartup.verifiedDomain}</span>
-                            </div>
-                          )}
-                          {activeStartup.verifiedWorkEmail && (
-                            <div className="flex items-center gap-1 text-slate-300">
-                              <Mail className="h-3 w-3 text-emerald-400" />
-                              <span className="font-mono text-[10px] truncate">{activeStartup.verifiedWorkEmail}</span>
-                            </div>
-                          )}
-                        </div>
-                      )}
-
-                      {/* Director Approval Button if Claimed and Pending */}
-                      {activeStartup.milestoneStatus === 'CLAIMED_PARTNER_NOTIFIED' && (
-                        <div className="pt-2 border-t border-amber-500/20 flex items-center justify-between gap-2">
-                          <span className="text-[11px] text-amber-200">
-                            Founder claimed milestone reward.
-                          </span>
-                          <Button
-                            type="button"
-                            size="sm"
-                            disabled={isApproving}
-                            onClick={() => handleApproveMilestone(activeStartup.id)}
-                            className="h-7 text-[11px] bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
-                          >
-                            <Check className="h-3 w-3 mr-1" />
-                            {isApproving ? 'Activating...' : 'Approve & Activate Perk'}
-                          </Button>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* 6-Module Milestone Progress Bars */}
-                  <div className="mt-5 space-y-2.5">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                      Module Milestones
-                    </div>
-
-                    <div className="space-y-1.5 text-xs">
-                      <div>
-                        <div className="flex justify-between text-[11px] text-slate-300">
-                          <span>1. Concept Canvas &amp; Market (A–B)</span>
-                          <span className="font-mono text-emerald-400">
-                            {activeStartup.modulesBreakdown.ideation}%
-                          </span>
-                        </div>
-                        <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-emerald-500 rounded-full"
-                            style={{ width: `${activeStartup.modulesBreakdown.ideation}%` }}
-                          />
-                        </div>
-                      </div>
-
-                      <div>
-                        <div className="flex justify-between text-[11px] text-slate-300">
-                          <span>2. Customer Survey &amp; Mom-Test (C)</span>
-                          <span className="font-mono text-emerald-600">
-                            {activeStartup.modulesBreakdown.surveys}%
-                          </span>
-                        </div>
-                        <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-emerald-500 rounded-full"
-                            style={{ width: `${activeStartup.modulesBreakdown.surveys}%` }}
-                          />
-                        </div>
-                      </div>
-
-                      <div>
-                        <div className="flex justify-between text-[11px] text-slate-300">
-                          <span>3. Product Build &amp; 3-Quote Concierge (D–E)</span>
-                          <span className="font-mono text-blue-400">
-                            {activeStartup.modulesBreakdown.product}%
-                          </span>
-                        </div>
-                        <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-blue-500 rounded-full"
-                            style={{ width: `${activeStartup.modulesBreakdown.product}%` }}
-                          />
-                        </div>
-                      </div>
-
-                      <div>
-                        <div className="flex justify-between text-[11px] text-slate-300">
-                          <span>4. Co-Founder Alignment &amp; Survival Budget (F)</span>
-                          <span
-                            className={`font-mono ${
-                              activeStartup.modulesBreakdown.team < 60
-                                ? 'text-amber-400'
-                                : 'text-emerald-400'
-                            }`}
-                          >
-                            {activeStartup.modulesBreakdown.team}%
-                          </span>
-                        </div>
-                        <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
-                          <div
-                            className={`h-full rounded-full ${
-                              activeStartup.modulesBreakdown.team < 60
-                                ? 'bg-amber-500'
-                                : 'bg-emerald-500'
-                            }`}
-                            style={{ width: `${activeStartup.modulesBreakdown.team}%` }}
-                          />
-                        </div>
-                      </div>
-
-                      <div>
-                        <div className="flex justify-between text-[11px] text-slate-300">
-                          <span>5. Pocket Profit 3-Yr Financials &amp; Cashflow (H–J)</span>
-                          <span className="font-mono text-emerald-500">
-                            {activeStartup.modulesBreakdown.financials}%
-                          </span>
-                        </div>
-                        <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-slate-500 rounded-full"
-                            style={{ width: `${activeStartup.modulesBreakdown.financials}%` }}
-                          />
-                        </div>
-                      </div>
-
-                      <div>
-                        <div className="flex justify-between text-[11px] text-slate-300">
-                          <span>6. Official Grant Mode &amp; Audit (K–L)</span>
-                          <span className="font-mono text-emerald-400">
-                            {activeStartup.modulesBreakdown.grantPack}%
-                          </span>
-                        </div>
-                        <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-emerald-50/700 rounded-full"
-                            style={{ width: `${activeStartup.modulesBreakdown.grantPack}%` }}
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Customer Validation Proof Box */}
-                  <div className="mt-5 space-y-2.5">
-                    <div className="rounded-lg border border-slate-800 bg-slate-900/50 p-2.5 text-xs">
-                      <div className="text-[10px] font-bold text-slate-400 uppercase">
-                        Customer Validation Proof
-                      </div>
-                      <div className="mt-0.5 text-slate-200">
-                        <strong>{activeStartup.surveyResponsesCount} verified responses</strong> ·{' '}
-                        {activeStartup.willingnessToPay}
-                      </div>
-                    </div>
-
-                    {/* Mentor Intelligence Note / Edit Box */}
-                    <div
-                      className={`rounded-lg border p-2.5 text-xs ${
-                        activeStartup.status === 'NEEDS_ATTENTION'
-                          ? 'border-amber-700/60 bg-amber-950/40 text-amber-200'
-                          : 'border-slate-800 bg-slate-900/50 text-slate-300'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                        <span>Director &amp; Mentor Intelligence Note</span>
-                        {!editingNote && (
-                          <button
-                            type="button"
-                            onClick={() => setEditingNote(true)}
-                            className="text-emerald-600 hover:text-slate-300 lowercase text-[10px] font-sans"
-                          >
-                            [edit note]
-                          </button>
-                        )}
-                      </div>
-
-                      {editingNote ? (
-                        <div className="mt-2 space-y-2">
-                          <Textarea
-                            value={noteText}
-                            onChange={(e) => setNoteText(e.target.value)}
-                            placeholder="Add your mentor observation or next step for this startup..."
-                            rows={3}
-                            className="text-xs bg-slate-950 border-slate-700 text-white placeholder-slate-500"
-                          />
-                          <div className="flex items-center justify-end gap-2">
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => setEditingNote(false)}
-                              className="h-6 text-[10px] text-slate-400 hover:text-white"
-                            >
-                              Cancel
-                            </Button>
-                            <Button
-                              type="button"
-                              size="sm"
-                              disabled={isSavingNote}
-                              onClick={handleSaveMentorNote}
-                              className="h-6 text-[10px] bg-emerald-700 hover:bg-emerald-700 text-white"
-                            >
-                              {isSavingNote ? 'Saving...' : 'Save Note'}
-                            </Button>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="mt-1 leading-relaxed">
-                          {activeStartup.mentorNotes ||
-                            activeStartup.mentorFlag ||
-                            'No notes logged yet. Click [edit note] to record mentor observations or actions.'}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Footer Action */}
-                <div className="pt-4 border-t border-slate-800 flex items-center justify-between text-xs">
-                  <div className="text-slate-400 text-[11px]">
-                    <div>Founder: <span className="text-slate-200">{activeStartup.founderEmail || activeStartup.founders}</span></div>
-                    {activeStartup.lastActiveAt && (
-                      <div className="text-[10px] text-slate-400 mt-0.5">
-                        Last active: <span className="text-slate-300 font-mono">{formatFullDateTime(activeStartup.lastActiveAt)}</span> ({formatRelativeTime(activeStartup.lastActiveAt)})
-                      </div>
-                    )}
-                  </div>
-                  {activeStartup.isPendingPlan ? (
-                    <a
-                      href={`mailto:${activeStartup.founderEmail}?subject=${encodeURIComponent(`Welcome to ${data.cohort.name} — Set Up Your Startup Plan`)}&body=${encodeURIComponent(`Hi ${activeStartup.founders.split(' ')[0]},\n\nWelcome to the ${data.cohort.name} program! We noticed you signed up using our cohort pass on Startup Preflight, but haven't set up your startup plan yet.\n\nPlease log in at https://startuppreflight.com/workspace to complete your onboarding and start building your plan.\n\nBest regards,\n${data.cohort.name} Program Team`)}`}
-                    >
-                      <Button
-                        size="sm"
-                        className="h-8 text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white shadow-sm"
-                      >
-                        <Mail className="mr-1.5 h-3.5 w-3.5" />
-                        <span>Remind Founder via Email</span>
-                      </Button>
-                    </a>
-                  ) : (
-                    <Link
-                      href={`/cohort-portal/${data.cohort.id}/startups/${activeStartup.id}`}
-                    >
-                      <Button
-                        size="sm"
-                        className="h-8 text-xs font-semibold bg-emerald-700 hover:bg-emerald-700 text-white shadow-sm"
-                      >
-                        <FileText className="mr-1.5 h-3.5 w-3.5" />
-                        <span>View Master Document</span>
-                        <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
-                      </Button>
-                    </Link>
-                  )}
-                </div>
-              </div>
+    <div className="min-h-screen bg-surface font-sans text-slate-900">
+      {/* TOP HEADER */}
+      <header className="sticky top-0 z-30 border-b border-line bg-white px-4 sm:px-8">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            {data.cohort.partnerLogoUrl ? (
+              <img
+                src={data.cohort.partnerLogoUrl}
+                alt={data.cohort.organizationName}
+                className="h-9 w-9 shrink-0 rounded-xl border border-line object-contain bg-white p-1"
+              />
             ) : (
-              <div className="lg:col-span-5 p-8 text-center text-xs text-slate-400">
-                Select a startup to inspect its dossier.
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-xs font-bold text-white">
+                {initials}
               </div>
             )}
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h1 className="truncate text-sm font-semibold text-slate-900 sm:text-[15px]">
+                  {data.cohort.name}
+                </h1>
+                <span className="hidden rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-800 sm:inline-flex">
+                  Director Portal
+                </span>
+              </div>
+              <div className="truncate text-[11px] text-slate-400">
+                {data.cohort.organizationName}
+              </div>
+            </div>
           </div>
-        </>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleCopyInviteCode}
+              className="hidden items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-200/60 md:inline-flex"
+              title={`Copy founder invite code (${magicOnboardingUrl})`}
+            >
+              <span className="text-slate-400">Invite:</span>
+              <span className="font-mono font-semibold text-slate-900">
+                {data.cohort.inviteCode}
+              </span>
+              <span className="font-semibold text-emerald-700">
+                {copiedInvite ? '✓' : 'Copy'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowTeamModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-surface"
+            >
+              <Users className="h-3.5 w-3.5 text-slate-500" />
+              <span className="hidden sm:inline">Team &amp; Mentors</span>
+              <span className="font-mono tabular-nums text-slate-500">
+                ({teamMembers.length})
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Export CSV</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* MAIN CONTENT */}
+      <main className="mx-auto max-w-7xl space-y-6 px-4 py-7 sm:px-8">
+        {/* Sample / Empty Cohort Notice */}
+        {(data.isSampleData || isCohortEmpty) && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-3.5 text-xs">
+            <div className="flex items-center gap-2.5 text-slate-700">
+              <GraduationCap className="h-4 w-4 shrink-0 text-emerald-700" />
+              {data.isSampleData ? (
+                <span>
+                  <strong>Interactive Demo Cohort:</strong> Explore how program
+                  directors track progress, approve milestone rewards, and
+                  inspect 12-chapter Master Documents.
+                </span>
+              ) : (
+                <span>
+                  <strong>No startups enrolled yet.</strong> Share invite code{' '}
+                  <code className="rounded bg-surface px-1.5 py-0.5 font-mono font-semibold text-slate-900">
+                    {data.cohort.inviteCode}
+                  </code>{' '}
+                  with your batch founders.
+                </span>
+              )}
+            </div>
+            {isCohortEmpty && data.sampleStartups ? (
+              <button
+                type="button"
+                onClick={() => setIsPreviewMode((v) => !v)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-1.5 font-semibold text-slate-700 hover:bg-slate-200/70"
+              >
+                {isPreviewMode ? (
+                  <>
+                    <EyeOff className="h-3.5 w-3.5" />
+                    Exit Sample Preview
+                  </>
+                ) : (
+                  <>
+                    <Eye className="h-3.5 w-3.5" />
+                    Preview with Sample Startups
+                  </>
+                )}
+              </button>
+            ) : null}
+          </div>
+        )}
+
+        {/* TRIAGE-FIRST: NEEDS YOUR DECISION TODAY */}
+        {pendingClaimsList.length > 0 && (
+          <section className="rounded-2xl border border-amber-200 bg-white p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-semibold text-amber-950">
+                <Gift className="h-4 w-4 text-amber-700" />
+                <span>
+                  Needs your decision today ({pendingClaimsList.length}{' '}
+                  milestone reward{' '}
+                  {pendingClaimsList.length === 1 ? 'claim' : 'claims'} waiting)
+                </span>
+              </div>
+              <span className="text-[11px] text-slate-400">
+                One-click approval notifies the founder &amp; activates partner
+                credits
+              </span>
+            </div>
+            <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {pendingClaimsList.map((s) => (
+                <div
+                  key={s.id}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-amber-100 bg-amber-50/50 px-3.5 py-2.5 text-xs"
+                >
+                  <button
+                    type="button"
+                    onClick={() => openStartupDrawer(s)}
+                    className="min-w-0 text-left hover:underline"
+                  >
+                    <strong className="text-slate-900">{s.name}</strong>
+                    <span className="text-slate-500">
+                      {' '}
+                      · {s.founders} ({s.overallProgress}%)
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={approvingId === s.id}
+                    onClick={() => handleApproveMilestone(s.id)}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-60"
+                  >
+                    {approvingId === s.id ? (
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                    ) : null}
+                    Approve
+                  </button>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* CLEAN 4-CARD KPI ROW */}
+        <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="rounded-2xl border border-line bg-white p-4">
+            <div className="text-xs text-slate-500">Active ventures</div>
+            <div className="mt-1 flex items-baseline gap-1.5">
+              <span className="font-mono text-2xl font-bold tabular-nums text-slate-900">
+                {effectiveAggregates.totalStartups}
+              </span>
+              <span className="text-[11px] text-slate-400">
+                / {data.cohort.maxSeats} seats
+              </span>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-line bg-white p-4">
+            <div className="text-xs text-slate-500">Batch avg progress</div>
+            <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-slate-900">
+              {effectiveAggregates.averageBatchProgress}%
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-line bg-white p-4">
+            <div className="text-xs text-slate-500">Grant-ready (≥80%)</div>
+            <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-emerald-800">
+              {effectiveAggregates.grantReadyCount}
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-line bg-white p-4">
+            <div className="text-xs text-slate-500">Customer survey proofs</div>
+            <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-slate-900">
+              {effectiveAggregates.customerSignalsTotal}
+            </div>
+          </div>
+        </section>
+
+        {/* FILTER PILLS + SEARCH */}
+        <section className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap gap-1.5">
+            {(
+              [
+                ['ALL', `All (${currentStartups.length})`],
+                [
+                  'NEEDS_ATTENTION',
+                  `Needs attention (${effectiveAggregates.attentionNeededCount})`,
+                ],
+                [
+                  'MILESTONE_CLAIMED',
+                  `Milestone claims (${effectiveAggregates.milestoneClaimsPendingCount + effectiveAggregates.milestoneClaimsApprovedCount})`,
+                ],
+                [
+                  'GRANT_READY',
+                  `Grant-ready (${effectiveAggregates.grantReadyCount})`,
+                ],
+                ['ON_TRACK', 'On track'],
+              ] as Array<[RosterFilter, string]>
+            ).map(([k, lbl]) => (
+              <button
+                key={k}
+                type="button"
+                onClick={() => setFilter(k)}
+                className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
+                  filter === k
+                    ? 'border-slate-900 bg-slate-900 text-white'
+                    : 'border-line bg-white text-slate-600 hover:bg-surface'
+                }`}
+              >
+                {lbl}
+              </button>
+            ))}
+          </div>
+
+          <div className="relative w-full sm:w-64">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search startup, founder, sector..."
+              className="w-full rounded-xl border border-line bg-white py-2 pl-8 pr-3 text-base text-slate-900 outline-none focus:border-emerald-700 sm:text-xs"
+            />
+          </div>
+        </section>
+
+        {/* FULL-WIDTH EDITORIAL MATRIX TABLE */}
+        <section className="overflow-hidden rounded-2xl border border-line bg-white">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[780px] text-left text-xs">
+              <thead className="border-b border-line bg-surface/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <tr>
+                  <th className="px-5 py-3.5">Startup &amp; Founder</th>
+                  <th className="px-4 py-3.5">Status</th>
+                  <th className="px-4 py-3.5">Progress</th>
+                  <th className="px-4 py-3.5">Customer Proof</th>
+                  <th className="px-4 py-3.5">Grant Focus</th>
+                  <th className="px-4 py-3.5">Milestone</th>
+                  <th className="px-5 py-3.5 text-right">Inspect</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {filteredStartups.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={7}
+                      className="px-5 py-12 text-center text-sm text-slate-400"
+                    >
+                      No startups match your current filter.
+                    </td>
+                  </tr>
+                ) : (
+                  filteredStartups.map((s) => {
+                    const founderKey = (s.founderEmail || s.founders || '')
+                      .toLowerCase()
+                      .trim();
+                    const multiCount = founderPlanCounts.get(founderKey) || 1;
+                    return (
+                      <tr
+                        key={s.id}
+                        onClick={() => openStartupDrawer(s)}
+                        className="cursor-pointer transition hover:bg-emerald-50/40"
+                      >
+                        <td className="px-5 py-3.5">
+                          <div className="flex items-center gap-2">
+                            <span className="font-semibold text-slate-900">
+                              {s.name}
+                            </span>
+                            {multiCount > 1 ? (
+                              <span className="rounded-full bg-surface px-1.5 py-0.5 text-[10px] font-medium text-slate-500">
+                                {multiCount} plans
+                              </span>
+                            ) : null}
+                          </div>
+                          <div className="mt-0.5 text-[11px] text-slate-500">
+                            {s.founders} · {s.category}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3.5">{renderStatusPill(s)}</td>
+                        <td className="px-4 py-3.5">
+                          <div className="flex items-center gap-2">
+                            <span className="w-9 font-mono font-semibold tabular-nums text-slate-900">
+                              {s.overallProgress}%
+                            </span>
+                            <div className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-200">
+                              <div
+                                className={`h-full rounded-full ${
+                                  s.overallProgress >= 80
+                                    ? 'bg-emerald-700'
+                                    : s.overallProgress < 40
+                                      ? 'bg-amber-500'
+                                      : 'bg-slate-700'
+                                }`}
+                                style={{ width: `${s.overallProgress}%` }}
+                              />
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <div className="font-mono font-medium tabular-nums text-slate-800">
+                            {s.surveyResponsesCount} surveys
+                          </div>
+                          {s.willingnessToPay ? (
+                            <div className="text-[10.5px] text-slate-400">
+                              {s.willingnessToPay}
+                            </div>
+                          ) : null}
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <div className="font-medium text-slate-800">
+                            {s.grantFocus || 'Standard Track'}
+                          </div>
+                          {s.targetGrantAmount ? (
+                            <div className="font-mono text-[10.5px] tabular-nums text-emerald-800">
+                              {s.targetGrantAmount}
+                            </div>
+                          ) : null}
+                        </td>
+                        <td className="px-4 py-3.5">
+                          {renderMilestoneCell(s)}
+                        </td>
+                        <td className="px-5 py-3.5 text-right font-semibold text-emerald-800">
+                          Open ›
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      {/* SLIDE-OVER INSPECTOR DRAWER */}
+      {drawerOpen && activeStartup && (
+        <div
+          className="fixed inset-0 z-40 flex justify-end bg-slate-950/35"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setDrawerOpen(false);
+              setEditingNote(false);
+            }
+          }}
+        >
+          <aside className="flex h-full w-full max-w-lg flex-col overflow-y-auto border-l border-line bg-surface p-6 shadow-2xl scroll-thin">
+            <div className="space-y-5">
+              {/* Header */}
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-xl font-semibold tracking-tight text-slate-900">
+                      {activeStartup.name}
+                    </h2>
+                    {renderStatusPill(activeStartup)}
+                  </div>
+                  <div className="mt-1 text-xs text-slate-500">
+                    {activeStartup.founders} · {activeStartup.category}
+                    {activeStartup.lastActiveAt
+                      ? ` · Active ${formatRelativeTime(activeStartup.lastActiveAt)}`
+                      : ''}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    setEditingNote(false);
+                  }}
+                  className="rounded-lg border border-line bg-white p-1.5 text-slate-500 hover:bg-surface hover:text-slate-900"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              {activeStartup.oneLiner ? (
+                <p className="text-xs leading-relaxed text-slate-600">
+                  {activeStartup.oneLiner}
+                </p>
+              ) : null}
+
+              {/* Milestone Approval Callout */}
+              {activeStartup.milestoneStatus === 'CLAIMED_PARTNER_NOTIFIED' && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs">
+                  <div>
+                    <div className="font-semibold text-amber-950">
+                      Milestone Reward Claimed ({activeStartup.overallProgress}%
+                      complete)
+                    </div>
+                    <div className="mt-0.5 text-amber-900">
+                      Founder passed the batch gate and requested reward
+                      activation.
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={approvingId === activeStartup.id}
+                    onClick={() => handleApproveMilestone(activeStartup.id)}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
+                  >
+                    {approvingId === activeStartup.id ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : null}
+                    Approve &amp; Activate
+                  </button>
+                </div>
+              )}
+
+              {/* 3 Metrics */}
+              <div className="grid grid-cols-3 gap-2.5">
+                <div className="rounded-xl border border-line bg-white p-3.5">
+                  <div className="text-[11px] text-slate-400">
+                    Plan progress
+                  </div>
+                  <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-slate-900">
+                    {activeStartup.overallProgress}%
+                  </div>
+                </div>
+                <div className="rounded-xl border border-line bg-white p-3.5">
+                  <div className="text-[11px] text-slate-400">
+                    Survey proof
+                  </div>
+                  <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-emerald-800">
+                    {activeStartup.surveyResponsesCount}
+                  </div>
+                </div>
+                <div className="rounded-xl border border-line bg-white p-3.5">
+                  <div className="text-[11px] text-slate-400">
+                    Team alignment
+                  </div>
+                  <div className="mt-1 font-mono text-2xl font-bold tabular-nums text-slate-900">
+                    {activeStartup.coFounderScore}%
+                  </div>
+                </div>
+              </div>
+
+              {/* 6-Track Module Progress */}
+              <div className="rounded-2xl border border-line bg-white p-4 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-slate-900">
+                    Module Progress Breakdown
+                  </span>
+                  <span className="text-[11px] text-slate-400">
+                    {activeStartup.currentModuleName}
+                  </span>
+                </div>
+                <div className="mt-3 grid grid-cols-2 gap-3">
+                  {(
+                    [
+                      ['Ideation & Market', activeStartup.modulesBreakdown.ideation],
+                      ['Customer Surveys', activeStartup.modulesBreakdown.surveys],
+                      ['Product & Ops', activeStartup.modulesBreakdown.product],
+                      ['Team & Equity', activeStartup.modulesBreakdown.team],
+                      ['Pricing & Finance', activeStartup.modulesBreakdown.financials],
+                      ['Grants & Plan', activeStartup.modulesBreakdown.grantPack],
+                    ] as Array<[string, number]>
+                  ).map(([lbl, pct]) => (
+                    <div key={lbl}>
+                      <div className="flex justify-between text-[11px]">
+                        <span className="text-slate-600">{lbl}</span>
+                        <strong className="font-mono tabular-nums text-slate-900">
+                          {pct}%
+                        </strong>
+                      </div>
+                      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-surface">
+                        <div
+                          className={`h-full rounded-full ${
+                            pct >= 75
+                              ? 'bg-emerald-700'
+                              : pct >= 40
+                                ? 'bg-slate-700'
+                                : 'bg-amber-500'
+                          }`}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Mentor Flag Warning */}
+              {activeStartup.mentorFlag ? (
+                <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-xs text-amber-950">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+                  <span>
+                    <strong>Watchpoint:</strong> {activeStartup.mentorFlag}
+                  </span>
+                </div>
+              ) : null}
+
+              {/* Private Director & Mentor Note */}
+              <div className="rounded-2xl border border-line bg-white p-4 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-slate-900">
+                    Director &amp; Mentor Note (Staff Only)
+                  </span>
+                  {!editingNote ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNoteText(activeStartup.mentorNotes || '');
+                        setEditingNote(true);
+                      }}
+                      className="font-semibold text-emerald-800 hover:underline"
+                    >
+                      Edit note
+                    </button>
+                  ) : null}
+                </div>
+                {editingNote ? (
+                  <div className="mt-2.5 space-y-2">
+                    <textarea
+                      rows={3}
+                      value={noteText}
+                      onChange={(e) => setNoteText(e.target.value)}
+                      placeholder="Add private mentor notes, blockers, or grant follow-ups..."
+                      className="w-full rounded-xl border border-line bg-white p-2.5 text-base text-slate-900 outline-none focus:border-emerald-700 sm:text-xs"
+                    />
+                    <div className="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setEditingNote(false)}
+                        className="rounded-lg border border-line px-3 py-1.5 text-xs text-slate-600 hover:bg-surface"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isSavingNote}
+                        onClick={handleSaveMentorNote}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
+                      >
+                        {isSavingNote ? (
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                        ) : null}
+                        Save note
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="mt-2 leading-relaxed text-slate-600">
+                    {activeStartup.mentorNotes ||
+                      'No mentor notes recorded yet. Click “Edit note” to log check-in feedback.'}
+                  </p>
+                )}
+              </div>
+
+              {/* Deep Action Links */}
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <Link
+                  href={`/cohort-portal/${encodeURIComponent(data.cohort.id)}/startups/${encodeURIComponent(activeStartup.id)}`}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-xs font-semibold text-white transition hover:bg-emerald-800"
+                >
+                  <FileText className="h-3.5 w-3.5" />
+                  <span>Open Master Document</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (data.isSampleData || isPreviewMode) {
+                      triggerNotify(
+                        'error',
+                        'Live Team Canvas boards open for registered cohort startups.'
+                      );
+                      return;
+                    }
+                    const res = await openCohortStartupTeamCanvasAction({
+                      cohortId: data.cohort.id,
+                      planId: activeStartup.id,
+                    });
+                    if (!res.ok || !res.canvasUrl) {
+                      triggerNotify(
+                        'error',
+                        res.error || 'Could not open Team Canvas.'
+                      );
+                      return;
+                    }
+                    window.open(res.canvasUrl, '_blank', 'noopener');
+                  }}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 py-3 text-xs font-semibold text-slate-700 transition hover:bg-surface"
+                >
+                  <Layers className="h-3.5 w-3.5" />
+                  <span>Inspect Team Canvas</span>
+                  <ExternalLink className="h-3 w-3 text-slate-400" />
+                </button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      )}
+
+      {/* TEAM & MENTORS MODAL */}
+      {showTeamModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setShowTeamModal(false);
+              setLastGeneratedInviteUrl(null);
+            }
+          }}
+        >
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-line bg-white p-6 text-xs shadow-2xl scroll-thin">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h3 className="text-base font-semibold text-slate-900">
+                  Program Leadership &amp; Mentors
+                </h3>
+                <p className="mt-0.5 text-slate-500">
+                  Invite co-directors or mentors to review startups and log
+                  private notes.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowTeamModal(false);
+                  setLastGeneratedInviteUrl(null);
+                }}
+                className="rounded-lg p-1 text-slate-400 hover:bg-surface hover:text-slate-900"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {lastGeneratedInviteUrl && (
+              <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-emerald-950">
+                <div className="font-semibold">
+                  Magic invite link copied to clipboard:
+                </div>
+                <div className="mt-1 truncate font-mono text-[11px] text-emerald-800">
+                  {lastGeneratedInviteUrl}
+                </div>
+              </div>
+            )}
+
+            {/* Existing Staff */}
+            <div className="mt-4 divide-y divide-slate-100 rounded-xl border border-line">
+              {teamMembers.length === 0 ? (
+                <div className="p-4 text-center text-slate-400">
+                  No staff assigned yet.
+                </div>
+              ) : (
+                teamMembers.map((m) => (
+                  <div
+                    key={m.id}
+                    className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5"
+                  >
+                    <div className="min-w-0">
+                      <div className="font-semibold text-slate-900">
+                        {m.name || m.email}
+                      </div>
+                      <div className="truncate text-[11px] text-slate-400">
+                        {m.email}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="rounded-full bg-surface px-2.5 py-0.5 text-[10.5px] font-semibold text-slate-700">
+                        {m.role}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyStaffLink(m.id)}
+                        title="Copy magic login link"
+                        className="rounded-lg border border-line p-1.5 text-slate-500 hover:bg-surface hover:text-slate-900"
+                      >
+                        <Link2 className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleResendStaffEmail(m.id, m.email)}
+                        title="Resend invite email"
+                        className="rounded-lg border border-line p-1.5 text-slate-500 hover:bg-surface hover:text-slate-900"
+                      >
+                        <Mail className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isRemovingStaffId === m.id}
+                        onClick={() => handleRemoveStaff(m.id)}
+                        title="Remove staff member"
+                        className="rounded-lg border border-line p-1.5 text-slate-400 hover:border-red-200 hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
+                      >
+                        {isRemovingStaffId === m.id ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Trash2 className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Invite Form */}
+            <form
+              onSubmit={handleInviteTeamMember}
+              className="mt-5 space-y-3 rounded-xl border border-line bg-surface/60 p-4"
+            >
+              <div className="font-semibold text-slate-900">
+                Invite Co-Director or Mentor
+              </div>
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <input
+                  type="text"
+                  value={inviteName}
+                  onChange={(e) => setInviteName(e.target.value)}
+                  placeholder="Full name"
+                  className="rounded-xl border border-line bg-white px-3 py-2 text-base text-slate-900 outline-none focus:border-emerald-700 sm:text-xs"
+                />
+                <input
+                  type="email"
+                  required
+                  value={inviteEmail}
+                  onChange={(e) => setInviteEmail(e.target.value)}
+                  placeholder="Work email"
+                  className="rounded-xl border border-line bg-white px-3 py-2 text-base text-slate-900 outline-none focus:border-emerald-700 sm:text-xs"
+                />
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="inline-flex rounded-full border border-line bg-white p-0.5">
+                  {(['MENTOR', 'DIRECTOR'] as const).map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      onClick={() => setInviteRole(r)}
+                      className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                        inviteRole === r
+                          ? 'bg-slate-900 text-white'
+                          : 'text-slate-600'
+                      }`}
+                    >
+                      {r === 'DIRECTOR' ? 'Co-Director' : 'Mentor'}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="submit"
+                  disabled={isInviting}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-60"
+                >
+                  {isInviting ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <UserPlus className="h-3.5 w-3.5" />
+                  )}
+                  Send Invite
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* TOAST NOTIFICATION */}
+      {notification && (
+        <div
+          className={`fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold text-white shadow-lg ${
+            notification.type === 'error' ? 'bg-red-700' : 'bg-slate-900'
+          }`}
+        >
+          {notification.type === 'error' ? (
+            <AlertTriangle className="h-3.5 w-3.5" />
+          ) : (
+            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+          )}
+          <span>{notification.message}</span>
+        </div>
       )}
     </div>
-  </div>
-</div>
   );
 }

@@ -747,9 +747,19 @@ export function extractMasterDocumentVerifiedFacts(
         modK.step5FundingBrief?.executiveSummary?.trim())
   );
 
-  // Module L Check (Official Grant & Business Plan Compiler)
+  // Module L Check (Official Grant & Business Plan Compiler — supports both legacy step3Compiler and Studio versions)
   const modL = plan.moduleLData;
-  const lSections = modL?.step3Compiler?.sections || [];
+  const activeStudioVersion =
+    (modL?.versions || []).find((v) => v.id === modL?.activeVersionId) ||
+    (modL?.versions || []).find((v) => v.isPrimary) ||
+    (modL?.versions || [])[0];
+  const versionSections = (activeStudioVersion?.sections || []).filter(
+    (s) => Boolean(s.compiledResponseText?.trim())
+  );
+  const lSections =
+    versionSections.length > 0
+      ? versionSections
+      : modL?.step3Compiler?.sections || [];
   const hasModuleL = Boolean(
     modL &&
       (Boolean(modL.step1Mode?.compilerMode) ||
@@ -893,9 +903,17 @@ export function extractMasterDocumentVerifiedFacts(
       : PRODUCT_TRACK_READER_LABELS[veh.productTrack] || veh.productTrack
     : '';
   const formFactorLabel = veh
-    ? veh.formFactor === 'OTHER' && veh.otherFormFactorText?.trim()
-      ? veh.otherFormFactorText.trim()
-      : FORM_FACTOR_READER_LABELS[veh.formFactor] || veh.formFactor
+    ? Array.isArray(veh.formFactors) && veh.formFactors.length > 0
+      ? veh.formFactors
+          .map((ff) =>
+            ff === 'OTHER' && veh.otherFormFactorText?.trim()
+              ? veh.otherFormFactorText.trim()
+              : FORM_FACTOR_READER_LABELS[ff] || ff
+          )
+          .join(' + ')
+      : veh.formFactor === 'OTHER' && veh.otherFormFactorText?.trim()
+        ? veh.otherFormFactorText.trim()
+        : FORM_FACTOR_READER_LABELS[veh.formFactor] || veh.formFactor
     : '';
   const prototypeApproachLabel = veh
     ? veh.v1PrototypeApproach === 'OTHER' &&
@@ -964,15 +982,44 @@ export function extractMasterDocumentVerifiedFacts(
     : '';
 
   const stages = opsBp?.orderLifecycleStages || [];
-  const totalActiveMinutesPerOrder = stages.reduce(
+  const isPerChannelBlueprint =
+    stages.length > 1 &&
+    stages.some(
+      (st) =>
+        Boolean(st.id?.startsWith('ch-')) ||
+        Boolean(st.id?.startsWith('st-')) ||
+        /^\d+\.\s/.test(st.stageTitle || '') ||
+        /online|marketplace|wholesale|market|stockist|b2b|invoice/i.test(
+          st.stageTitle || ''
+        )
+    );
+  const rawMinutesSum = stages.reduce(
     (sum, s) => sum + (Number(s.activeMinutesPerOrder) || 0),
     0
   );
-  const totalDirectVariableCostPerOrder = stages.reduce(
+  const totalActiveMinutesPerOrder =
+    stages.length > 0
+      ? Math.round(
+          isPerChannelBlueprint ? rawMinutesSum / stages.length : rawMinutesSum
+        )
+      : 0;
+  const rawCostSum = stages.reduce(
     (sum, s) => sum + (Number(s.directVariableCostPerOrder) || 0),
     0
   );
-  const weeklyHours = Number(opsBp?.weeklyOpsHoursAllocated) || 20;
+  const totalDirectVariableCostPerOrder =
+    stages.length > 0
+      ? Math.round(
+          (isPerChannelBlueprint ? rawCostSum / stages.length : rawCostSum) * 100
+        ) / 100
+      : 0;
+  const fHats = plan.moduleFData?.step2RoleMatrixData?.hatAssignments || [];
+  const fHatHours = fHats.reduce(
+    (s, h) => s + Math.max(0, Number(h.weeklyHours) || 0),
+    0
+  );
+  const weeklyHours =
+    fHatHours > 0 ? fHatHours : Number(opsBp?.weeklyOpsHoursAllocated) || 20;
   const maxWeeklyOrdersCapacity =
     totalActiveMinutesPerOrder > 0
       ? Math.max(1, Math.floor((weeklyHours * 60) / totalActiveMinutesPerOrder))
@@ -1159,11 +1206,46 @@ export function extractMasterDocumentVerifiedFacts(
     ['PILOT_AGREED', 'CONVERTED_PAID'].includes(p.status)
   ).length;
 
-  // Module J Metrics & Summaries
-  const monthlyFixedOverheadsTotal = jOverheads.reduce(
+  // Module J Metrics & Summaries (unify monthly overheads + founder/team burn and Y1-Y3 revenue)
+  const jNonPayrollOverheads = jOverheads.reduce(
     (sum, item) => sum + (Number(item.monthlyCostYear1) || 0),
     0
   );
+  const jFounderDrawingsY1 =
+    Number(modJ?.step1OverheadsTax?.monthlyFounderDrawingsYear1) || 0;
+  const jTeamSalariesY1 =
+    Number(modJ?.step1OverheadsTax?.monthlyTeamSalariesYear1) || 0;
+  const savedTotalBurnY1 = Number(
+    (modJ?.step4Statements as unknown as Record<string, unknown> | undefined)
+      ?.totalMonthlyBurnY1
+  );
+  const monthlyFixedOverheadsTotal =
+    savedTotalBurnY1 > 0
+      ? Math.round(savedTotalBurnY1)
+      : jNonPayrollOverheads + jFounderDrawingsY1 + jTeamSalariesY1;
+
+  const parsedJRevenues = (() => {
+    const st = modJ?.step4Statements as unknown as
+      | Record<string, unknown>
+      | undefined;
+    const r1 = Number(st?.year1Revenue) || 0;
+    const r2 = Number(st?.year2Revenue) || 0;
+    const r3 = Number(st?.year3Revenue) || 0;
+    if (r1 > 0 || r2 > 0 || r3 > 0) return { y1: r1, y2: r2, y3: r3 };
+    const block = modJ?.step4Statements?.writtenFinancialAssumptionsBlock || '';
+    const m = block.match(
+      /scales from [^\d]*([\d,]+)\s*\(Y1\)\s*to\s*[^\d]*([\d,]+)\s*\(Y2\)\s*and\s*[^\d]*([\d,]+)\s*\(Y3/i
+    );
+    if (m) {
+      return {
+        y1: Number(m[1].replace(/,/g, '')) || 0,
+        y2: Number(m[2].replace(/,/g, '')) || 0,
+        y3: Number(m[3].replace(/,/g, '')) || 0,
+      };
+    }
+    return null;
+  })();
+
   const totalExternalFundingMapped = jFundingSources.reduce(
     (sum, fs) => sum + (Number(fs.amount) || 0),
     0
@@ -1360,12 +1442,15 @@ export function extractMasterDocumentVerifiedFacts(
       Number(modH?.step3BreakevenCalculator?.activeCustomerSlider) ||
       0,
     year1ProjectedNetTurnover:
+      parsedJRevenues?.y1 ||
       (Number(y1Target?.monthlyRevenueAtBreakeven) || 0) * 12,
     year1PocketProfitNet:
       (Number(y1Target?.monthlyPocketProfitAtTarget) || 0) * 12,
     year2ProjectedNetTurnover:
+      parsedJRevenues?.y2 ||
       (Number(y2Target?.monthlyRevenueAtBreakeven) || 0) * 12,
     year3ProjectedNetTurnover:
+      parsedJRevenues?.y3 ||
       (Number(y3Target?.monthlyRevenueAtBreakeven) || 0) * 12,
     salesCycleDays: Number(modH?.step4SalesAssumptions?.salesCycleDays) || 0,
     primarySalesMotionLabel: (
@@ -1487,31 +1572,52 @@ export function extractMasterDocumentVerifiedFacts(
         ''
     ),
 
-    // Module L Returned Facts
-    compilerModeLabel: formatCompilerModeLabel(
-      modL?.step1Mode?.compilerMode || 'STANDARD_COMMERCIAL_PLAN',
-      modL?.step1Mode?.otherCompilerModeText
-    ),
+    // Module L Returned Facts (supports Studio versions & legacy step1-5)
+    compilerModeLabel:
+      activeStudioVersion?.title ||
+      formatCompilerModeLabel(
+        modL?.step1Mode?.compilerMode || 'STANDARD_COMMERCIAL_PLAN',
+        modL?.step1Mode?.otherCompilerModeText
+      ),
     submissionObjectiveLabel: formatSubmissionObjectiveLabel(
       modL?.step1Mode?.submissionObjective || 'INVESTOR_AND_COMMERCIAL_FINANCING',
       modL?.step1Mode?.otherSubmissionObjectiveText
     ),
-    targetAgencyOrCommitteeName: modL?.step1Mode?.targetAgencyOrCommitteeName?.trim() || 'Assessor Committee',
-    targetFundingAskAmount: Number(modL?.step1Mode?.targetFundingAskAmount) || 0,
-    contradictionAuditScore: Number(modL?.step2Audit?.overallAuditScore) || (hasModuleL ? 85 : 0),
-    auditPassedCount: (modL?.step2Audit?.auditItems || []).filter((i) => i.status === 'PASSED').length,
-    auditWarningCount: (modL?.step2Audit?.auditItems || []).filter((i) => i.status === 'WARNING').length,
-    auditCriticalCount: (modL?.step2Audit?.auditItems || []).filter((i) => i.status === 'CRITICAL').length,
+    targetAgencyOrCommitteeName:
+      modL?.step1Mode?.targetAgencyOrCommitteeName?.trim() ||
+      activeStudioVersion?.targetAudience?.replace(/_/g, ' ') ||
+      'Assessor Committee',
+    targetFundingAskAmount:
+      Number(activeStudioVersion?.targetFundingAsk) ||
+      Number(modL?.step1Mode?.targetFundingAskAmount) ||
+      0,
+    contradictionAuditScore:
+      Number(modL?.step2Audit?.overallAuditScore) || (hasModuleL ? 85 : 0),
+    auditPassedCount: (modL?.step2Audit?.auditItems || []).filter(
+      (i) => i.status === 'PASSED'
+    ).length,
+    auditWarningCount: (modL?.step2Audit?.auditItems || []).filter(
+      (i) => i.status === 'WARNING'
+    ).length,
+    auditCriticalCount: (modL?.step2Audit?.auditItems || []).filter(
+      (i) => i.status === 'CRITICAL'
+    ).length,
     preFlightDefenseSummary: sanitizeSurveyTerminologyForReader(
       modL?.step2Audit?.preFlightDefenseSummary?.trim() || ''
     ),
     compiledSectionsCount: lSections.length,
     totalCompiledWordCount: lSections.reduce(
-      (sum, s) => sum + (s.compiledResponseText?.trim().split(/\s+/).filter(Boolean).length || 0),
+      (sum, s) =>
+        sum +
+        (s.compiledResponseText?.trim().split(/\s+/).filter(Boolean).length ||
+          0),
       0
     ),
     executiveHookStatement: sanitizeSurveyTerminologyForReader(
-      modL?.step3Compiler?.executiveHookStatement?.trim() || ''
+      activeStudioVersion?.executiveHookStatement?.trim() ||
+        modL?.step3Compiler?.executiveHookStatement?.trim() ||
+        lSections[0]?.compiledResponseText?.trim() ||
+        ''
     ),
     appendicesReadyCount: (modL?.step4Appendices?.appendices || []).filter(
       (a: { included?: boolean; readinessStatus?: string }) =>

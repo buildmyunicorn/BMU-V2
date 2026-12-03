@@ -73,14 +73,14 @@ export function buildDynamicModuleCBlindSpots(
   const realResponses = allResponses.filter((r) => !r.isSimulated);
   const simulatedResponses = allResponses.filter((r) => r.isSimulated);
   const waitlistResponses = allResponses.filter(
-    (r) => r.joinedWaitlist && Boolean(r.respondentEmail?.trim())
+    (r) => r.joinedWaitlist || Boolean(r.respondentEmail?.includes('@'))
   );
   const realWaitlistLeads = waitlistResponses.filter((r) => !r.isSimulated);
 
   const beachheadLabel =
     input.moduleBData?.beachhead?.beachheadSegment?.trim() ||
     input.conceptCanvas?.targetCustomer?.trim() ||
-    'your target customer segment';
+    `buyers for ${input.planTitle || 'your product'}`;
 
   // -------------------------------------------------------------------------
   // CARD 1: Sample Size & Real vs. Simulated Evidence Check
@@ -102,8 +102,8 @@ export function buildDynamicModuleCBlindSpots(
               ? `You have ${simulatedResponses.length} simulated test response(s) in your survey, which is great for previewing charts, but you have 0 real customer responses and 0 logged 1-on-1 interviews for ${input.planTitle}. Building Module D's product scope on unvalidated assumptions is the #1 cause of wasted V1 spend.`
               : `You have drafted your validation questions for ${input.planTitle}, but haven't collected any real survey responses or logged any 1-on-1 customer interviews yet.`,
           suggestedAction: primarySurvey
-            ? `Publish & lock your "${primarySurvey.title || 'customer validation'}" survey link, send it to 15–20 people matching "${beachheadLabel}" using the Outreach Kit, or log at least 3–5 real 1-on-1 discovery calls before locking your V1 feature list in Module D.`
-            : `Log at least 5 real 1-on-1 customer discovery calls with "${beachheadLabel}" or publish a public validation survey link to gather baseline evidence.`,
+            ? `Publish & lock your "${primarySurvey.title || 'customer validation'}" survey link, send it to 15–20 people matching "${beachheadLabel}" using the Share kit, or log at least 3–5 real 1-on-1 discovery chats before locking your Version 1 scope in Product.`
+            : `Log at least 5 real 1-on-1 customer discovery chats with "${beachheadLabel}" or publish a public validation survey link to gather baseline evidence.`,
         }
       : totalRealTouchpoints < 10
         ? {
@@ -111,8 +111,8 @@ export function buildDynamicModuleCBlindSpots(
             category: 'Sample Size & Statistical Signal',
             severity: 'WARNING',
             title: `Early Sample Size (${realResponses.length} Real Survey Response${realResponses.length === 1 ? '' : 's'} + ${interviewLogs.length} 1-on-1 Call${interviewLogs.length === 1 ? '' : 's'})`,
-            explanation: `You have ${totalRealTouchpoints} real customer data point(s) across ${validSurveys.length} survey(s) and ${interviewLogs.length} 1-on-1 interview(s). Below 10–15 total touchpoints, a single vocal outlier can skew your feature and pricing decisions.`,
-            suggestedAction: `Aim for at least 15 real survey responses and 5 logged 1-on-1 calls with "${beachheadLabel}" so recurring pain patterns become undeniable before Module D.`,
+            explanation: `You have ${totalRealTouchpoints} real customer data point(s) across ${validSurveys.length} survey(s) and ${interviewLogs.length} 1-on-1 interview(s). Below 10–15 total touchpoints, a single vocal outlier can skew your product and pricing decisions.`,
+            suggestedAction: `Aim for at least 15 real survey responses and 5 logged 1-on-1 chats with "${beachheadLabel}" so recurring pain patterns become undeniable before Product.`,
           }
         : {
             id: 'mod-c-bs-sample-size',
@@ -120,7 +120,7 @@ export function buildDynamicModuleCBlindSpots(
             severity: 'INFO',
             title: `Strong Primary Evidence Base (${realResponses.length} Real Survey Responses + ${interviewLogs.length} 1-on-1 Calls)`,
             explanation: `You have collected ${realResponses.length} real survey response(s) and ${interviewLogs.length} 1-on-1 customer interview(s) (${totalRealTouchpoints} real customer touchpoints total). This puts ${input.planTitle} ahead of 90% of early-stage founders who build in the dark.`,
-            suggestedAction: `Segment your top respondents by pain severity so you only design your V1 product (Module D) around the highest-urgency buyers, not casual browsers.`,
+            suggestedAction: `Segment your top respondents by pain severity so you only design Version 1 (Product) around the highest-urgency buyers, not casual browsers.`,
           };
 
   // -------------------------------------------------------------------------
@@ -154,7 +154,7 @@ export function buildDynamicModuleCBlindSpots(
             severity: 'INFO',
             title: `Balanced Hybrid Validation (${validSurveys.length} Survey${validSurveys.length === 1 ? '' : 's'} + ${interviewLogs.length} 1-on-1 Interview${interviewLogs.length === 1 ? '' : 's'})`,
             explanation: `Combining async survey data (${allResponses.length} total responses) with ${interviewLogs.length} 1-on-1 interview(s) gives you both statistical breadth and verbatim qualitative depth.`,
-            suggestedAction: `Cross-check whether the #1 frustration selected in your survey matches the exact stories shared in your 1-on-1 calls. Any mismatch is a high-value positioning insight for Module G.`,
+            suggestedAction: `Cross-check whether the #1 frustration selected in your survey matches the exact stories shared in your 1-on-1 calls. Any mismatch is a high-value positioning insight for Marketing.`,
           };
 
   // -------------------------------------------------------------------------
@@ -285,16 +285,16 @@ export function buildDynamicModuleCBlindSpots(
           severity: 'WARNING',
           title:
             'Missing Evidence on What Customers Currently Spend (Money or Hours)',
-          explanation: `Neither your survey questions nor your 1-on-1 interview logs currently capture what "${beachheadLabel}" already spends (in money or wasted staff hours) on duct-tape workarounds. Without a baseline cost of the status quo, pricing ${input.planTitle} in Module H will be guesswork.`,
-          suggestedAction: `Ask in your survey or next 1-on-1 call: "What are you currently using to handle this today, and roughly how much money or time does that workaround cost you each month?"`,
+          explanation: `Neither your survey questions nor your 1-on-1 interview logs currently capture what "${beachheadLabel}" already spends (in money or wasted hours) on existing alternatives. Without a baseline cost of the status quo, pricing ${input.planTitle} in Pricing will be guesswork.`,
+          suggestedAction: `Ask in your survey or next 1-on-1 chat: "What did you buy or use last time, and roughly how much did it cost?"`,
         }
       : {
           id: 'mod-c-bs-workaround-spend',
           category: 'Willingness-to-Pay & Workaround Spend',
           severity: 'INFO',
           title: `Status-Quo Workaround & Budget Anchors Captured (${interviewsWithWorkaroundSpend.length} Interview Log${interviewsWithWorkaroundSpend.length === 1 ? '' : 's'}${hasSpendSurveyQuestion ? ' + Survey Spend Question' : ''})`,
-          explanation: `You are actively tracking what customers already spend in time and money on existing workarounds. This gives you a factual anchor for both V1 scope (Module D) and Pocket Profit pricing (Module H).`,
-          suggestedAction: `When you move to Module H (Pricing Architect), anchor your price against the monthly cost or time wasted on the customer's current workaround rather than pricing based on your build costs.`,
+          explanation: `You are actively tracking what customers already spend on existing alternatives. This gives you a factual anchor for both Version 1 scope (Product) and pricing (Pricing).`,
+          suggestedAction: `When you move to Pricing, anchor your price against what buyers already spend on inferior alternatives rather than pricing purely off material costs.`,
         };
 
   // -------------------------------------------------------------------------
@@ -335,15 +335,15 @@ export function buildDynamicModuleCBlindSpots(
     title:
       totalWarmLeads === 0
         ? `0 Early-Bird Waitlist Emails or Pilot Commitments Captured Yet`
-        : `${totalWarmLeads} Warm Early-Bird / Pilot Lead${totalWarmLeads === 1 ? '' : 's'} Ready for Module D & I${customEdgeNote}`,
+        : `${totalWarmLeads} Warm Early-Bird / Pilot Lead${totalWarmLeads === 1 ? '' : 's'} Ready for Product & Marketing${customEdgeNote}`,
     explanation:
       totalWarmLeads === 0
-        ? `Validation shouldn't just produce charts — it should build your first pipeline of beta buyers. In ${countryPack.countryName}, programs like ${topGrant ? topGrant.grantName : 'local feasibility grants'} and angel investors look for documented primary market research and named early-adopter interest.`
-        : `You have captured ${realWaitlistLeads.length} real survey waitlist lead(s) (${waitlistResponses.length} including samples) and ${pilotCallLeads.length} high-intent 1-on-1 interview lead(s)${customEdgeNote}. In ${countryPack.countryName}, this primary validation log directly strengthens ${topGrant ? topGrant.grantName : 'grant & investor'} applications in Module K & Module L.`,
+        ? `Validation shouldn't just produce charts — it should build your first pipeline of early buyers. In ${countryPack.countryName}, programs like ${topGrant ? topGrant.grantName : 'local feasibility grants'} and lenders look for documented primary market research and named early-buyer interest.`
+        : `You have captured ${realWaitlistLeads.length} real survey waitlist lead(s) (${waitlistResponses.length} including samples) and ${pilotCallLeads.length} high-intent 1-on-1 interview lead(s)${customEdgeNote}. In ${countryPack.countryName}, this primary validation log directly strengthens ${topGrant ? topGrant.grantName : 'grant & lender'} applications in Grants & Plan.`,
     suggestedAction:
       totalWarmLeads === 0
-        ? `Enable "Collect Early-Bird Waitlist Emails" on your survey with a clear beta incentive, and ask every 1-on-1 interviewee if they want early access when your V1 launches.`
-        : `Export your Module C Customer Validation Brief below as proof of primary market demand, then carry these ${totalWarmLeads} warm lead(s) into Module D (V1 Scope) and Module I (First 10 Customers Playbook).`,
+        ? `Enable "Collect Early-Bird Waitlist Emails" on your survey with a clear launch incentive, and ask every 1-on-1 interviewee if they want early access when Version 1 launches.`
+        : `Export your Customer Validation Brief below as proof of primary market demand, then carry these ${totalWarmLeads} warm lead(s) into Product and Marketing (First 10 Customers).`,
   };
 
   return [card1, card2, card3, card4, card5, card6];

@@ -1,0 +1,993 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Startup Plan Wizard (/onboarding) — 5 Focus Canvas Options</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: '#F6F7F6',
+            line: '#E8EAE8',
+            emerald: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              200: '#A7F3D0',
+              500: '#10B981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065F46',
+              900: '#064E3B',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background: #F6F7F6; color: #0F172A; }
+    .num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .doc { font-family: 'Newsreader', Georgia, serif; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Sticky Switcher Header -->
+  <header class="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div>
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">
+          Focus Canvas · Tier 1 Startup Plan Wizard (/onboarding)
+        </div>
+        <h1 class="text-sm font-semibold text-slate-900">
+          5 Onboarding Wizard Mockups — Click tabs &amp; test interactive steps
+        </h1>
+      </div>
+      <div id="option-tabs" class="flex flex-wrap gap-1.5">
+        <button data-opt="1" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-slate-900 text-white">
+          1 · 2-Tab Focus Sheet
+        </button>
+        <button data-opt="2" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          2 · 4-Step Calm Wizard
+        </button>
+        <button data-opt="3" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          3 · Split + Live Blueprint
+        </button>
+        <button data-opt="4" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          4 · Compact 1-Page Ledger
+        </button>
+        <button data-opt="5" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          5 · Editorial Sentence Builder
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Option Description Strip -->
+  <div class="mx-auto max-w-7xl px-4 pt-4 sm:px-6">
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white px-5 py-3 text-xs">
+      <div>
+        <span id="opt-title" class="font-semibold text-slate-900"></span>
+        <span id="opt-desc" class="ml-2 text-slate-500"></span>
+      </div>
+      <span class="rounded-full bg-emerald-50 px-2.5 py-1 font-medium text-emerald-800">
+        All 8 fields + &ldquo;Other&rdquo; custom inputs preserved
+      </span>
+    </div>
+  </div>
+
+  <!-- Main Demo Viewport -->
+  <main class="mx-auto max-w-7xl px-4 py-4 sm:px-6 pb-12">
+    <div id="canvas-root" class="overflow-hidden rounded-3xl border border-line bg-surface shadow-sm min-h-[760px] flex flex-col"></div>
+  </main>
+
+  <script>
+    const STAGES = [
+      { id: 'IDEA_EXPLORER', label: 'Exploring a new idea', desc: 'Structuring the concept & testing if it has legs' },
+      { id: 'BUILDING_MVP', label: 'Building V1 / side-project', desc: 'Validating with early customers before scaling' },
+      { id: 'LAUNCHED_SEEKING_FUNDING', label: 'Preparing for grants or investors', desc: 'Building a bank-, grant-, or angel-ready plan' },
+      { id: 'ACCELERATOR_COHORT', label: 'Accelerator / LEO / university cohort', desc: 'Completing structured validation in a program' },
+      { id: 'OTHER', label: 'Other / custom stage', desc: 'Spin-out, existing business pivot, or custom path' },
+    ];
+
+    const TEAMS = [
+      { id: 'SOLO', label: 'Solo founder' },
+      { id: 'CO_FOUNDERS', label: 'With co-founders' },
+      { id: 'LOOKING_FOR_COFOUNDER', label: 'Seeking co-founder' },
+      { id: 'OTHER', label: 'Other' },
+    ];
+
+    const HATS = [
+      { id: 'PRODUCT_TECH', label: 'Product & build' },
+      { id: 'SALES', label: 'Sales & commercial' },
+      { id: 'MARKETING', label: 'Marketing & growth' },
+      { id: 'OPERATIONS_ADMIN', label: 'Operations & domain' },
+      { id: 'VISION_INVESTOR', label: 'Vision & strategy' },
+      { id: 'FINANCE_BOOKS', label: 'Finance & numbers' },
+      { id: 'OTHER', label: 'Other' },
+    ];
+
+    const COUNTRIES = [
+      { code: 'IE', flag: '🇮🇪', name: 'Ireland', curr: 'EUR (€)', tax: 'VAT & PRSI', grants: 9, topGrant: 'LEO Feasibility & Priming', city: 'Dublin' },
+      { code: 'GB', flag: '🇬🇧', name: 'United Kingdom', curr: 'GBP (£)', tax: 'VAT & NIC', grants: 6, topGrant: 'Start Up Loans & SEIS/EIS', city: 'London' },
+      { code: 'US', flag: '🇺🇸', name: 'United States', curr: 'USD ($)', tax: 'Sales & Payroll', grants: 0, topGrant: 'Commercial Track', city: 'Austin, TX' },
+      { code: 'EU', flag: '🇪🇺', name: 'European Union', curr: 'EUR (€)', tax: 'EU VAT', grants: 0, topGrant: 'Commercial Track', city: 'Amsterdam' },
+      { code: 'AU', flag: '🇦🇺', name: 'Australia', curr: 'AUD ($)', tax: 'GST & Super', grants: 0, topGrant: 'Commercial Track', city: 'Sydney' },
+      { code: 'CA', flag: '🇨🇦', name: 'Canada', curr: 'CAD ($)', tax: 'GST/HST', grants: 0, topGrant: 'Commercial Track', city: 'Toronto' },
+      { code: 'ROW', flag: '🌍', name: 'Global / Other', curr: 'USD ($)', tax: 'Standard', grants: 0, topGrant: 'Commercial Track', city: 'Global' },
+    ];
+
+    const INDUSTRIES = [
+      'B2B SaaS / AI App',
+      'Consumer App / Marketplace',
+      'E-Commerce / Physical Product / Food & Drink',
+      'Service / Agency / Consulting',
+      'Hardware / MedTech / DeepTech',
+      'Brick & Mortar / Hospitality / Local Business',
+      'OTHER',
+    ];
+
+    const EXPORTS = [
+      { id: 'DOMESTIC_ONLY', label: 'Local / domestic only', desc: 'Serving customers inside your home country' },
+      { id: 'EXPORTING_INTERNATIONALLY', label: 'International potential', desc: 'Selling cross-border (unlocks export grants)' },
+      { id: 'OTHER', label: 'Other / phased rollout', desc: 'Local in Year 1, international in Year 2+' },
+    ];
+
+    const state = {
+      activeOpt: 1,
+      opt1Tab: 1, // 1 or 2
+      opt2Step: 1, // 1..4
+      founderName: 'Thomas',
+      stage: 'IDEA_EXPLORER',
+      otherStage: '',
+      team: 'SOLO',
+      otherTeam: '',
+      hat: 'PRODUCT_TECH',
+      otherHat: '',
+      country: 'IE',
+      city: 'Dublin',
+      track: 'GRANT_AND_INVESTOR',
+      industry: 'B2B SaaS / AI App',
+      otherIndustry: '',
+      exportScope: 'EXPORTING_INTERNATIONALLY',
+      otherExport: '',
+      planTitle: 'RotaFlow Care',
+      oneLiner: 'Simple shift-swap & compliance scheduling for independent care homes.',
+    };
+
+    const meta = {
+      1: {
+        title: 'Option 1 · 2-Tab Segmented Focus Sheet (Matches Login #4 & Redeem #1)',
+        desc: 'Splits the long scroll into two calm tabs inside the exact same centered Focus Sheet frame: [1 · About you] and [2 · First startup plan].',
+      },
+      2: {
+        title: 'Option 2 · 4-Step Calm Progressive Wizard',
+        desc: 'Ultra-focused 2-questions-per-screen flow (01 You → 02 Location & Track → 03 Industry & Market → 04 Plan Name) — zero overwhelm.',
+      },
+      3: {
+        title: 'Option 3 · Split Studio + Live Plan Blueprint Card',
+        desc: 'Clean setup controls on the left paired with a sticky right-hand Blueprint Card that updates your currency, tax pack & grant count live.',
+      },
+      4: {
+        title: 'Option 4 · Compact 1-Page Architectural Ledger',
+        desc: 'Everything visible on one tight, scannable page using crisp pill selectors instead of tall cards — cuts scrolling by 55%.',
+      },
+      5: {
+        title: 'Option 5 · Editorial Sentence Builder + Plan Details',
+        desc: 'Natural-English interactive paragraph at the top paired with clean country, track, and working-title inputs underneath.',
+      },
+    };
+
+    function getCountryObj() {
+      return COUNTRIES.find((c) => c.code === state.country) || COUNTRIES[0];
+    }
+
+    function isGrantSupported() {
+      return state.country === 'IE' || state.country === 'GB';
+    }
+
+    function brandBarHtml(rightText = '60-second setup') {
+      return `
+        <div class="flex items-center justify-between px-6 py-5 sm:px-10">
+          <div class="inline-flex items-center gap-2.5">
+            <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-900">
+              <svg width="20" height="20" viewBox="0 0 48 48" fill="none">
+                <path d="M10 22L38 10L26 38L22 26L10 22Z" fill="#10B981" />
+                <circle cx="38" cy="10" r="3" fill="#ECFDF5" />
+              </svg>
+            </div>
+            <div>
+              <div class="text-sm font-semibold tracking-tight text-slate-900 leading-none">Startup Preflight</div>
+              <div class="mt-0.5 text-[10px] font-medium text-slate-500 leading-none">Workspace Setup</div>
+            </div>
+          </div>
+          <span class="rounded-full border border-line bg-white px-3 py-1 text-[11px] font-medium text-slate-600">
+            ${rightText}
+          </span>
+        </div>
+      `;
+    }
+
+    function countryRuleStripHtml() {
+      const c = getCountryObj();
+      const grantActive = isGrantSupported() && state.track === 'GRANT_AND_INVESTOR';
+      return `
+        <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 px-3.5 py-3 text-xs text-emerald-950">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-semibold text-emerald-900">✓ ${c.name} defaults ready</span>
+            <span class="num text-[11px] font-medium text-emerald-800">${c.curr} · ${c.tax}</span>
+          </div>
+          <div class="mt-1 text-[11px] text-emerald-900/80">
+            ${grantActive
+              ? `Grant Radar enabled: <strong>${c.grants} ${c.name} programs</strong> (${c.topGrant}) + localized tax benchmarks.`
+              : `Commercial &amp; Self-Funded mode: focused purely on customers, pricing, and cashflow (${c.curr}).`}
+          </div>
+        </div>
+      `;
+    }
+
+    function founderQuestionsHtml({ compact = false } = {}) {
+      return `
+        <div class="space-y-5">
+          <!-- 1. Stage -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-800 mb-2">1. Where are you right now?</label>
+            <div class="grid grid-cols-1 ${compact ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-2">
+              ${STAGES.map((s) => {
+                const active = state.stage === s.id;
+                return `
+                  <button type="button" data-set-stage="${s.id}"
+                    class="rounded-xl border p-3 text-left transition ${active ? 'border-emerald-700 bg-emerald-50/60 ring-1 ring-emerald-700' : 'border-line bg-white hover:bg-surface'}">
+                    <div class="text-xs font-semibold text-slate-900">${s.label}</div>
+                    ${!compact ? `<div class="mt-0.5 text-[11px] text-slate-500">${s.desc}</div>` : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${state.stage === 'OTHER' ? `
+              <input type="text" data-input="otherStage" value="${state.otherStage}" placeholder="Briefly describe your current stage..."
+                class="mt-2 w-full rounded-xl border border-line bg-white px-3.5 py-2 text-xs text-slate-900 focus:border-emerald-700 focus:outline-none" />
+            ` : ''}
+          </div>
+
+          <!-- 2. Team -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-800 mb-2">2. Solo or with co-founders?</label>
+            <div class="flex flex-wrap gap-2">
+              ${TEAMS.map((t) => {
+                const active = state.team === t.id;
+                return `
+                  <button type="button" data-set-team="${t.id}"
+                    class="rounded-xl border px-3.5 py-2 text-xs font-medium transition ${active ? 'border-slate-900 bg-slate-900 text-white' : 'border-line bg-white text-slate-700 hover:bg-surface'}">
+                    ${t.label}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${state.team === 'OTHER' ? `
+              <input type="text" data-input="otherTeam" value="${state.otherTeam}" placeholder="e.g. Studio spin-out, fractional CTO..."
+                class="mt-2 w-full rounded-xl border border-line bg-white px-3.5 py-2 text-xs text-slate-900 focus:border-emerald-700 focus:outline-none" />
+            ` : ''}
+          </div>
+
+          <!-- 3. Primary Hat -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-800 mb-2">3. Your #1 strength <span class="font-normal text-slate-400">(pre-fills Team Hats)</span></label>
+            <div class="flex flex-wrap gap-1.5">
+              ${HATS.map((h) => {
+                const active = state.hat === h.id;
+                return `
+                  <button type="button" data-set-hat="${h.id}"
+                    class="rounded-xl border px-3 py-1.5 text-xs font-medium transition ${active ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-line bg-white text-slate-700 hover:bg-surface'}">
+                    ${h.label}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${state.hat === 'OTHER' ? `
+              <input type="text" data-input="otherHat" value="${state.otherHat}" placeholder="e.g. Clinical research, craft production..."
+                class="mt-2 w-full rounded-xl border border-line bg-white px-3.5 py-2 text-xs text-slate-900 focus:border-emerald-700 focus:outline-none" />
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function planQuestionsHtml({ compact = false } = {}) {
+      return `
+        <div class="space-y-5">
+          <!-- Title & City -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1.5">Working title or codename</label>
+              <input type="text" data-input="planTitle" value="${state.planTitle}" placeholder="e.g. West Cork Oat Co."
+                class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-700 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1.5">City / county / region</label>
+              <input type="text" data-input="city" value="${state.city}" placeholder="e.g. Dublin, Galway, London"
+                class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-700 focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Country -->
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-2">Home country &amp; base currency</label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-1.5">
+              ${COUNTRIES.map((c) => {
+                const active = state.country === c.code;
+                return `
+                  <button type="button" data-set-country="${c.code}"
+                    class="rounded-xl border py-2 px-2 text-center transition ${active ? 'border-emerald-700 bg-emerald-50 font-semibold text-slate-900 ring-1 ring-emerald-700' : 'border-line bg-white text-slate-600 hover:bg-surface'}">
+                    <div class="text-base leading-none">${c.flag}</div>
+                    <div class="mt-1 text-[11px] truncate">${c.code === 'ROW' ? 'Global' : c.code} · ${c.curr.split(' ')[0]}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Track Mode (IE / GB) -->
+          ${isGrantSupported() ? `
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-2">Planning track</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button type="button" data-set-track="GRANT_AND_INVESTOR"
+                  class="rounded-xl border p-3 text-left text-xs transition ${state.track === 'GRANT_AND_INVESTOR' ? 'border-emerald-700 bg-emerald-50/60 ring-1 ring-emerald-700' : 'border-line bg-white hover:bg-surface'}">
+                  <div class="font-semibold text-slate-900">Grants, Loans &amp; Investors</div>
+                  <div class="mt-0.5 text-[11px] text-slate-500">Includes grant eligibility, 3-quote rules &amp; official forms</div>
+                </button>
+                <button type="button" data-set-track="COMMERCIAL_ONLY"
+                  class="rounded-xl border p-3 text-left text-xs transition ${state.track === 'COMMERCIAL_ONLY' ? 'border-emerald-700 bg-emerald-50/60 ring-1 ring-emerald-700' : 'border-line bg-white hover:bg-surface'}">
+                  <div class="font-semibold text-slate-900">Commercial / Self-Funded Only</div>
+                  <div class="mt-0.5 text-[11px] text-slate-500">Skips grant forms; focuses purely on customers &amp; cashflow</div>
+                </button>
+              </div>
+            </div>
+          ` : ''}
+
+          ${!compact ? countryRuleStripHtml() : ''}
+
+          <!-- Industry -->
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-2">Industry / business model</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              ${INDUSTRIES.map((ind) => {
+                const active = state.industry === ind;
+                const label = ind === 'OTHER' ? 'Other / hybrid sector' : ind;
+                return `
+                  <button type="button" data-set-industry="${ind}"
+                    class="rounded-xl border px-3 py-2 text-left text-xs font-medium transition ${active ? 'border-slate-900 bg-slate-900 text-white' : 'border-line bg-white text-slate-700 hover:bg-surface'}">
+                    ${label}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${state.industry === 'OTHER' ? `
+              <input type="text" data-input="otherIndustry" value="${state.otherIndustry}" placeholder="Describe your industry or hybrid model..."
+                class="mt-2 w-full rounded-xl border border-line bg-white px-3.5 py-2 text-xs text-slate-900 focus:border-emerald-700 focus:outline-none" />
+            ` : ''}
+          </div>
+
+          <!-- Target Geography -->
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-2">Where will your customers live?</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              ${EXPORTS.map((ex) => {
+                const active = state.exportScope === ex.id;
+                return `
+                  <button type="button" data-set-export="${ex.id}"
+                    class="rounded-xl border p-2.5 text-left text-xs transition ${active ? 'border-emerald-700 bg-emerald-50/60 ring-1 ring-emerald-700' : 'border-line bg-white hover:bg-surface'}">
+                    <div class="font-semibold text-slate-900">${ex.label}</div>
+                    <div class="mt-0.5 text-[11px] text-slate-500">${ex.desc}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${state.exportScope === 'OTHER' ? `
+              <input type="text" data-input="otherExport" value="${state.otherExport}" placeholder="e.g. Ireland in Year 1, UK &amp; EU in Year 2..."
+                class="mt-2 w-full rounded-xl border border-line bg-white px-3.5 py-2 text-xs text-slate-900 focus:border-emerald-700 focus:outline-none" />
+            ` : ''}
+          </div>
+
+          <!-- Optional 1-liner -->
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1.5">
+              One-sentence idea <span class="font-normal text-slate-400">(optional — you can brainstorm in Module A)</span>
+            </label>
+            <input type="text" data-input="oneLiner" value="${state.oneLiner}" placeholder="In one rough sentence, what does the business do?"
+              class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-700 focus:outline-none" />
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // OPTION 1: 2-Tab Segmented Focus Sheet (Matches Login #4 & Redeem #1)
+    // =========================================================================
+    function renderOption1() {
+      const isStep2 = state.opt1Tab === 2;
+      return `
+        <div class="flex flex-1 flex-col justify-between bg-surface">
+          ${brandBarHtml(`Step ${state.opt1Tab} of 2`)}
+
+          <div class="mx-auto w-full max-w-[620px] px-4 py-4">
+            <div class="rounded-2xl border border-line bg-white p-6 sm:p-7 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+              <!-- Segmented Tab Switcher (Matches Login Option 4) -->
+              <div class="mb-6 grid grid-cols-2 rounded-xl border border-line bg-surface p-1">
+                <button type="button" data-action="opt1-tab-1"
+                  class="rounded-lg py-2 text-xs font-semibold transition ${!isStep2 ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'}">
+                  1 · About you
+                </button>
+                <button type="button" data-action="opt1-tab-2"
+                  class="rounded-lg py-2 text-xs font-semibold transition ${isStep2 ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'}">
+                  2 · First startup plan
+                </button>
+              </div>
+
+              <div class="mb-5">
+                <h2 class="text-lg font-semibold tracking-tight text-slate-900">
+                  ${!isStep2 ? `Welcome, ${state.founderName} — tell us briefly about you` : 'Configure your first startup plan'}
+                </h2>
+                <p class="mt-1 text-xs text-slate-500">
+                  ${!isStep2
+                    ? 'Tailors your coaching examples and pre-fills your Day-1 founder roles in Module F.'
+                    : 'Sets your home currency, tax benchmarks, and grant rules. You can edit these anytime.'}
+                </p>
+              </div>
+
+              ${!isStep2 ? founderQuestionsHtml() : planQuestionsHtml()}
+
+              <div class="mt-6 flex items-center justify-between border-t border-line pt-4">
+                ${!isStep2 ? `
+                  <span class="text-[11px] text-slate-400">Takes ~30 seconds</span>
+                  <button type="button" data-action="opt1-tab-2"
+                    class="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800 transition">
+                    <span>Continue to plan setup</span>
+                    <span>→</span>
+                  </button>
+                ` : `
+                  <button type="button" data-action="opt1-tab-1"
+                    class="rounded-xl border border-line bg-white px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-surface">
+                    ← Back
+                  </button>
+                  <button type="button"
+                    class="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800 transition">
+                    <span>Launch workspace (Module A)</span>
+                    <span>→</span>
+                  </button>
+                `}
+              </div>
+            </div>
+          </div>
+
+          <div class="px-6 py-4 text-center text-[11px] text-slate-400">
+            All settings can be changed later inside Plan Settings
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // OPTION 2: 4-Step Calm Progressive Wizard
+    // =========================================================================
+    function renderOption2() {
+      const steps = ['01 You', '02 Location', '03 Sector', '04 Launch'];
+      const c = getCountryObj();
+      let stepBody = '';
+
+      if (state.opt2Step === 1) {
+        stepBody = `
+          <div class="mb-5">
+            <div class="num text-[11px] font-semibold text-emerald-700">STEP 01 OF 04</div>
+            <h2 class="doc mt-1 text-2xl font-medium text-slate-900">Tell us about you as a founder.</h2>
+          </div>
+          ${founderQuestionsHtml()}
+        `;
+      } else if (state.opt2Step === 2) {
+        stepBody = `
+          <div class="mb-5">
+            <div class="num text-[11px] font-semibold text-emerald-700">STEP 02 OF 04</div>
+            <h2 class="doc mt-1 text-2xl font-medium text-slate-900">Where is this business based?</h2>
+          </div>
+          <div class="space-y-5">
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-2">Home country &amp; currency</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                ${COUNTRIES.map((co) => `
+                  <button type="button" data-set-country="${co.code}"
+                    class="rounded-xl border p-3 text-left transition ${state.country === co.code ? 'border-emerald-700 bg-emerald-50 ring-1 ring-emerald-700' : 'border-line bg-white hover:bg-surface'}">
+                    <div class="text-lg">${co.flag}</div>
+                    <div class="mt-1 text-xs font-semibold text-slate-900">${co.name}</div>
+                    <div class="num text-[11px] text-slate-500">${co.curr}</div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1.5">City / county / region</label>
+              <input type="text" data-input="city" value="${state.city}" class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-slate-900" />
+            </div>
+            ${isGrantSupported() ? `
+              <div>
+                <label class="block text-xs font-medium text-slate-700 mb-2">Planning track</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button type="button" data-set-track="GRANT_AND_INVESTOR"
+                    class="rounded-xl border p-3 text-left text-xs ${state.track === 'GRANT_AND_INVESTOR' ? 'border-emerald-700 bg-emerald-50/70 ring-1 ring-emerald-700 font-semibold' : 'border-line bg-white'}">
+                    Grants, Loans &amp; Investors
+                    <div class="mt-0.5 text-[11px] font-normal text-slate-500">Enables ${c.topGrant}</div>
+                  </button>
+                  <button type="button" data-set-track="COMMERCIAL_ONLY"
+                    class="rounded-xl border p-3 text-left text-xs ${state.track === 'COMMERCIAL_ONLY' ? 'border-emerald-700 bg-emerald-50/70 ring-1 ring-emerald-700 font-semibold' : 'border-line bg-white'}">
+                    Commercial / Self-Funded Only
+                    <div class="mt-0.5 text-[11px] font-normal text-slate-500">Customers &amp; cashflow only</div>
+                  </button>
+                </div>
+              </div>
+            ` : ''}
+            ${countryRuleStripHtml()}
+          </div>
+        `;
+      } else if (state.opt2Step === 3) {
+        stepBody = `
+          <div class="mb-5">
+            <div class="num text-[11px] font-semibold text-emerald-700">STEP 03 OF 04</div>
+            <h2 class="doc mt-1 text-2xl font-medium text-slate-900">What sector and market scope?</h2>
+          </div>
+          <div class="space-y-5">
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-2">Industry / business model</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${INDUSTRIES.map((ind) => `
+                  <button type="button" data-set-industry="${ind}"
+                    class="rounded-xl border px-3.5 py-2.5 text-left text-xs font-medium ${state.industry === ind ? 'border-slate-900 bg-slate-900 text-white' : 'border-line bg-white text-slate-700 hover:bg-surface'}">
+                    ${ind === 'OTHER' ? 'Other / hybrid sector' : ind}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-2">Where will your customers live?</label>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                ${EXPORTS.map((ex) => `
+                  <button type="button" data-set-export="${ex.id}"
+                    class="rounded-xl border p-3 text-left text-xs ${state.exportScope === ex.id ? 'border-emerald-700 bg-emerald-50/60 ring-1 ring-emerald-700' : 'border-line bg-white'}">
+                    <div class="font-semibold text-slate-900">${ex.label}</div>
+                    <div class="mt-0.5 text-[11px] text-slate-500">${ex.desc}</div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        stepBody = `
+          <div class="mb-5">
+            <div class="num text-[11px] font-semibold text-emerald-700">STEP 04 OF 04</div>
+            <h2 class="doc mt-1 text-2xl font-medium text-slate-900">Give your plan a working title.</h2>
+          </div>
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1.5">Working title or codename</label>
+              <input type="text" data-input="planTitle" value="${state.planTitle}" placeholder="e.g. RotaFlow Care"
+                class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-slate-900" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1.5">Optional 1-sentence summary</label>
+              <textarea rows="2" data-input="oneLiner" class="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-slate-900">${state.oneLiner}</textarea>
+            </div>
+            ${countryRuleStripHtml()}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="flex flex-1 flex-col justify-between bg-surface">
+          ${brandBarHtml(`${c.flag} ${c.name} · ${c.curr}`)}
+
+          <div class="mx-auto w-full max-w-[560px] px-4 py-4">
+            <!-- 4-Step Progress Strip -->
+            <div class="mb-4 grid grid-cols-4 gap-2">
+              ${steps.map((label, idx) => {
+                const n = idx + 1;
+                const done = state.opt2Step > n;
+                const cur = state.opt2Step === n;
+                return `
+                  <button type="button" data-opt2-step="${n}" class="text-left">
+                    <div class="h-1.5 rounded-full ${done || cur ? 'bg-emerald-700' : 'bg-slate-200'}"></div>
+                    <div class="mt-1.5 text-[11px] font-medium ${cur ? 'text-slate-900 font-semibold' : done ? 'text-emerald-700' : 'text-slate-400'}">${label}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="rounded-2xl border border-line bg-white p-6 sm:p-7 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+              ${stepBody}
+
+              <div class="mt-6 flex items-center justify-between border-t border-line pt-4">
+                ${state.opt2Step > 1 ? `
+                  <button type="button" data-opt2-step="${state.opt2Step - 1}"
+                    class="rounded-xl border border-line bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-surface">
+                    ← Previous
+                  </button>
+                ` : `<span></span>`}
+
+                ${state.opt2Step < 4 ? `
+                  <button type="button" data-opt2-step="${state.opt2Step + 1}"
+                    class="rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800">
+                    Continue →
+                  </button>
+                ` : `
+                  <button type="button"
+                    class="rounded-xl bg-emerald-700 px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800">
+                    Launch workspace (Module A) →
+                  </button>
+                `}
+              </div>
+            </div>
+          </div>
+
+          <div class="px-6 py-4 text-center text-[11px] text-slate-400">
+            Click any step bar above to jump back and edit
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // OPTION 3: Split Studio + Sticky Live Plan Blueprint
+    // =========================================================================
+    function renderOption3() {
+      const c = getCountryObj();
+      const stageObj = STAGES.find((s) => s.id === state.stage);
+      const teamObj = TEAMS.find((t) => t.id === state.team);
+      const hatObj = HATS.find((h) => h.id === state.hat);
+      return `
+        <div class="flex flex-1 flex-col bg-surface">
+          ${brandBarHtml('Live Workspace Blueprint')}
+
+          <div class="mx-auto w-full max-w-6xl px-4 pb-8 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Left Setup Column -->
+            <div class="lg:col-span-7 space-y-5">
+              <div class="rounded-2xl border border-line bg-white p-6">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 mb-1">Part 1 of 2</div>
+                <h2 class="text-base font-semibold text-slate-900 mb-4">About you as a founder</h2>
+                ${founderQuestionsHtml({ compact: true })}
+              </div>
+
+              <div class="rounded-2xl border border-line bg-white p-6">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 mb-1">Part 2 of 2</div>
+                <h2 class="text-base font-semibold text-slate-900 mb-4">Your first startup plan</h2>
+                ${planQuestionsHtml({ compact: true })}
+              </div>
+            </div>
+
+            <!-- Right Sticky Live Blueprint -->
+            <div class="lg:col-span-5 lg:sticky lg:top-20 space-y-3">
+              <div class="rounded-2xl border border-line bg-white p-6 shadow-xs">
+                <div class="flex items-center justify-between border-b border-line pb-4">
+                  <div>
+                    <div class="text-[10px] font-semibold uppercase tracking-widest text-emerald-700">Live Plan Blueprint</div>
+                    <div class="doc mt-1 text-xl font-medium text-slate-900">${state.planTitle || 'Untitled Startup Plan'}</div>
+                  </div>
+                  <span class="text-2xl">${c.flag}</span>
+                </div>
+
+                ${state.oneLiner ? `
+                  <p class="doc mt-4 text-sm italic leading-relaxed text-slate-600">
+                    “${state.oneLiner}”
+                  </p>
+                ` : ''}
+
+                <dl class="mt-4 divide-y divide-line text-xs">
+                  <div class="flex justify-between py-2.5">
+                    <dt class="text-slate-500">Jurisdiction &amp; currency</dt>
+                    <dd class="num font-semibold text-slate-900">${c.city ? state.city + ', ' : ''}${c.code} · ${c.curr}</dd>
+                  </div>
+                  <div class="flex justify-between py-2.5">
+                    <dt class="text-slate-500">Planning track</dt>
+                    <dd class="font-semibold text-emerald-800">${isGrantSupported() && state.track === 'GRANT_AND_INVESTOR' ? 'Grants, Loans & Investors' : 'Commercial Only'}</dd>
+                  </div>
+                  <div class="flex justify-between py-2.5">
+                    <dt class="text-slate-500">Sector</dt>
+                    <dd class="font-medium text-slate-900 truncate max-w-[200px]">${state.industry === 'OTHER' ? (state.otherIndustry || 'Custom sector') : state.industry}</dd>
+                  </div>
+                  <div class="flex justify-between py-2.5">
+                    <dt class="text-slate-500">Founder profile</dt>
+                    <dd class="font-medium text-slate-900">${teamObj?.label} · ${hatObj?.label}</dd>
+                  </div>
+                  <div class="flex justify-between py-2.5">
+                    <dt class="text-slate-500">Stage</dt>
+                    <dd class="font-medium text-slate-700">${stageObj?.label}</dd>
+                  </div>
+                </dl>
+
+                <div class="mt-4">
+                  ${countryRuleStripHtml()}
+                </div>
+
+                <button type="button" class="mt-5 w-full rounded-xl bg-slate-900 py-3 text-xs font-semibold text-white hover:bg-emerald-800 transition">
+                  Create plan &amp; open Module A →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // OPTION 4: Compact 1-Page Architectural Ledger
+    // =========================================================================
+    function renderOption4() {
+      const c = getCountryObj();
+      return `
+        <div class="flex flex-1 flex-col justify-between bg-surface">
+          ${brandBarHtml('Single-sheet quick setup')}
+
+          <div class="mx-auto w-full max-w-3xl px-4 pb-8">
+            <div class="rounded-2xl border border-line bg-white overflow-hidden shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+              <div class="border-b border-line bg-[#FAF9F6] px-6 py-5 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="doc text-2xl font-medium text-slate-900">Set up ${state.founderName}’s workspace</h2>
+                  <p class="text-xs text-slate-500 mt-0.5">Configure your profile and first startup plan on one concise sheet.</p>
+                </div>
+                <span class="num rounded-lg border border-line bg-white px-2.5 py-1 text-xs font-medium text-slate-700">${c.flag} ${c.curr}</span>
+              </div>
+
+              <div class="divide-y divide-line p-6 space-y-6">
+                <!-- Row 1: Compact Founder Pills -->
+                <div class="space-y-4">
+                  <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">01 · Founder Profile</div>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label class="block text-xs font-medium text-slate-700 mb-1">Current stage</label>
+                      <select data-select="stage" class="w-full rounded-xl border border-line bg-white px-3 py-2 text-xs text-slate-900">
+                        ${STAGES.map((s) => `<option value="${s.id}" ${state.stage === s.id ? 'selected' : ''}>${s.label}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-medium text-slate-700 mb-1">Team structure</label>
+                      <select data-select="team" class="w-full rounded-xl border border-line bg-white px-3 py-2 text-xs text-slate-900">
+                        ${TEAMS.map((t) => `<option value="${t.id}" ${state.team === t.id ? 'selected' : ''}>${t.label}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-medium text-slate-700 mb-1">#1 strength</label>
+                      <select data-select="hat" class="w-full rounded-xl border border-line bg-white px-3 py-2 text-xs text-slate-900">
+                        ${HATS.map((h) => `<option value="${h.id}" ${state.hat === h.id ? 'selected' : ''}>${h.label}</option>`).join('')}
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Row 2: Plan Core -->
+                <div class="pt-5 space-y-4">
+                  <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">02 · Plan &amp; Jurisdiction</div>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                      <label class="block text-xs font-medium text-slate-700 mb-1">Working title or codename</label>
+                      <input type="text" data-input="planTitle" value="${state.planTitle}" class="w-full rounded-xl border border-line bg-white px-3 py-2 text-xs text-slate-900" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-medium text-slate-700 mb-1">City / region</label>
+                      <input type="text" data-input="city" value="${state.city}" class="w-full rounded-xl border border-line bg-white px-3 py-2 text-xs text-slate-900" />
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap gap-1.5">
+                    ${COUNTRIES.map((co) => `
+                      <button type="button" data-set-country="${co.code}"
+                        class="rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${state.country === co.code ? 'border-emerald-700 bg-emerald-50 text-emerald-950 font-semibold' : 'border-line bg-white text-slate-600 hover:bg-surface'}">
+                        ${co.flag} ${co.name} (${co.curr.split(' ')[0]})
+                      </button>
+                    `).join('')}
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label class="block text-xs font-medium text-slate-700 mb-1">Industry</label>
+                      <select data-select="industry" class="w-full rounded-xl border border-line bg-white px-3 py-2 text-xs text-slate-900">
+                        ${INDUSTRIES.map((ind) => `<option value="${ind}" ${state.industry === ind ? 'selected' : ''}>${ind === 'OTHER' ? 'Other / hybrid' : ind}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-medium text-slate-700 mb-1">Customer scope</label>
+                      <select data-select="exportScope" class="w-full rounded-xl border border-line bg-white px-3 py-2 text-xs text-slate-900">
+                        ${EXPORTS.map((ex) => `<option value="${ex.id}" ${state.exportScope === ex.id ? 'selected' : ''}>${ex.label}</option>`).join('')}
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-xs font-medium text-slate-700 mb-1">Planning track</label>
+                      <select data-select="track" ${!isGrantSupported() ? 'disabled' : ''} class="w-full rounded-xl border border-line bg-white px-3 py-2 text-xs text-slate-900 disabled:opacity-60">
+                        <option value="GRANT_AND_INVESTOR" ${state.track === 'GRANT_AND_INVESTOR' ? 'selected' : ''}>Grants &amp; Investors</option>
+                        <option value="COMMERCIAL_ONLY" ${state.track === 'COMMERCIAL_ONLY' ? 'selected' : ''}>Commercial Only</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Optional 1-sentence idea</label>
+                    <input type="text" data-input="oneLiner" value="${state.oneLiner}" class="w-full rounded-xl border border-line bg-white px-3 py-2 text-xs text-slate-900" />
+                  </div>
+
+                  ${countryRuleStripHtml()}
+                </div>
+
+                <div class="pt-4 flex items-center justify-end">
+                  <button type="button" class="rounded-xl bg-slate-900 px-6 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800">
+                    Launch workspace (Module A) →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div></div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // OPTION 5: Editorial Sentence Builder ("Mad-Libs" Brief)
+    // =========================================================================
+    function renderOption5() {
+      return `
+        <div class="flex flex-1 flex-col justify-between bg-surface">
+          ${brandBarHtml('Editorial Brief Builder')}
+
+          <div class="mx-auto w-full max-w-2xl px-4 py-6">
+            <div class="rounded-2xl border border-line bg-white p-7 sm:p-9 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700 mb-3">
+                Founder Brief · Step 2 of 2
+              </div>
+
+              <!-- Natural Sentence Builder -->
+              <div class="doc text-xl sm:text-2xl leading-[1.85] text-slate-800 border-b border-line pb-6">
+                I’m <span class="font-medium text-slate-950">${state.founderName}</span>, building
+                <select data-select="team" class="mx-1 rounded-lg border border-emerald-300 bg-emerald-50/70 px-2.5 py-0.5 font-sans text-sm font-semibold text-emerald-900 focus:outline-none">
+                  ${TEAMS.map((t) => `<option value="${t.id}" ${state.team === t.id ? 'selected' : ''}>${t.label.toLowerCase()}</option>`).join('')}
+                </select>
+                while
+                <select data-select="stage" class="mx-1 rounded-lg border border-emerald-300 bg-emerald-50/70 px-2.5 py-0.5 font-sans text-sm font-semibold text-emerald-900 focus:outline-none">
+                  ${STAGES.map((s) => `<option value="${s.id}" ${state.stage === s.id ? 'selected' : ''}>${s.label.toLowerCase()}</option>`).join('')}
+                </select>.
+                My strongest Day-1 hat is
+                <select data-select="hat" class="mx-1 rounded-lg border border-emerald-300 bg-emerald-50/70 px-2.5 py-0.5 font-sans text-sm font-semibold text-emerald-900 focus:outline-none">
+                  ${HATS.map((h) => `<option value="${h.id}" ${state.hat === h.id ? 'selected' : ''}>${h.label.toLowerCase()}</option>`).join('')}
+                </select>.
+                We are based in
+                <select data-select="country" class="mx-1 rounded-lg border border-emerald-300 bg-emerald-50/70 px-2.5 py-0.5 font-sans text-sm font-semibold text-emerald-900 focus:outline-none">
+                  ${COUNTRIES.map((co) => `<option value="${co.code}" ${state.country === co.code ? 'selected' : ''}>${co.flag} ${co.name} (${co.curr.split(' ')[0]})</option>`).join('')}
+                </select>
+                building a
+                <select data-select="industry" class="mx-1 rounded-lg border border-emerald-300 bg-emerald-50/70 px-2.5 py-0.5 font-sans text-sm font-semibold text-emerald-900 focus:outline-none">
+                  ${INDUSTRIES.map((ind) => `<option value="${ind}" ${state.industry === ind ? 'selected' : ''}>${ind === 'OTHER' ? 'custom / hybrid' : ind}</option>`).join('')}
+                </select>
+                business serving
+                <select data-select="exportScope" class="mx-1 rounded-lg border border-emerald-300 bg-emerald-50/70 px-2.5 py-0.5 font-sans text-sm font-semibold text-emerald-900 focus:outline-none">
+                  ${EXPORTS.map((ex) => `<option value="${ex.id}" ${state.exportScope === ex.id ? 'selected' : ''}>${ex.label.toLowerCase()}</option>`).join('')}
+                </select>
+                customers.
+              </div>
+
+              <!-- Crisp Supporting Inputs Underneath -->
+              <div class="mt-6 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">Working title or codename</label>
+                    <input type="text" data-input="planTitle" value="${state.planTitle}" class="w-full rounded-xl border border-line bg-white px-3.5 py-2 text-sm text-slate-900" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">City / county / region</label>
+                    <input type="text" data-input="city" value="${state.city}" class="w-full rounded-xl border border-line bg-white px-3.5 py-2 text-sm text-slate-900" />
+                  </div>
+                </div>
+
+                ${isGrantSupported() ? `
+                  <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-surface p-3 text-xs">
+                    <span class="font-medium text-slate-700">Include government grant &amp; investor checks?</span>
+                    <div class="inline-flex rounded-lg border border-line bg-white p-0.5">
+                      <button type="button" data-set-track="GRANT_AND_INVESTOR"
+                        class="rounded-md px-2.5 py-1 text-[11px] font-semibold ${state.track === 'GRANT_AND_INVESTOR' ? 'bg-slate-900 text-white' : 'text-slate-600'}">Yes · Grants &amp; Investors</button>
+                      <button type="button" data-set-track="COMMERCIAL_ONLY"
+                        class="rounded-md px-2.5 py-1 text-[11px] font-semibold ${state.track === 'COMMERCIAL_ONLY' ? 'bg-slate-900 text-white' : 'text-slate-600'}">Commercial Only</button>
+                    </div>
+                  </div>
+                ` : ''}
+
+                <div>
+                  <label class="block text-xs font-medium text-slate-700 mb-1">One-sentence rough idea (optional)</label>
+                  <input type="text" data-input="oneLiner" value="${state.oneLiner}" class="w-full rounded-xl border border-line bg-white px-3.5 py-2 text-sm text-slate-900" />
+                </div>
+
+                ${countryRuleStripHtml()}
+
+                <div class="pt-2 flex justify-end">
+                  <button type="button" class="rounded-xl bg-slate-900 px-6 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800">
+                    Save brief &amp; open Module A →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="px-6 py-4 text-center text-[11px] text-slate-400">
+            Startup Preflight · Editorial Founder Setup
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const root = document.getElementById('canvas-root');
+      document.getElementById('opt-title').textContent = meta[state.activeOpt].title;
+      document.getElementById('opt-desc').textContent = '— ' + meta[state.activeOpt].desc;
+
+      document.querySelectorAll('.opt-tab').forEach((btn) => {
+        const isAct = Number(btn.dataset.opt) === state.activeOpt;
+        btn.className = 'opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition ' +
+          (isAct ? 'bg-slate-900 text-white' : 'bg-surface text-slate-600 hover:text-slate-900');
+      });
+
+      if (state.activeOpt === 1) root.innerHTML = renderOption1();
+      else if (state.activeOpt === 2) root.innerHTML = renderOption2();
+      else if (state.activeOpt === 3) root.innerHTML = renderOption3();
+      else if (state.activeOpt === 4) root.innerHTML = renderOption4();
+      else root.innerHTML = renderOption5();
+    }
+
+    document.getElementById('option-tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.opt-tab');
+      if (!btn) return;
+      state.activeOpt = Number(btn.dataset.opt);
+      render();
+    });
+
+    document.getElementById('canvas-root').addEventListener('click', (e) => {
+      const t = e.target.closest('button');
+      if (!t) return;
+      if (t.dataset.action === 'opt1-tab-1') { state.opt1Tab = 1; render(); }
+      else if (t.dataset.action === 'opt1-tab-2') { state.opt1Tab = 2; render(); }
+      else if (t.dataset.opt2Step) { state.opt2Step = Number(t.dataset.opt2Step); render(); }
+      else if (t.dataset.setStage) { state.stage = t.dataset.setStage; render(); }
+      else if (t.dataset.setTeam) { state.team = t.dataset.setTeam; render(); }
+      else if (t.dataset.setHat) { state.hat = t.dataset.setHat; render(); }
+      else if (t.dataset.setCountry) {
+        state.country = t.dataset.setCountry;
+        const co = getCountryObj();
+        state.city = co.city;
+        render();
+      }
+      else if (t.dataset.setTrack) { state.track = t.dataset.setTrack; render(); }
+      else if (t.dataset.setIndustry) { state.industry = t.dataset.setIndustry; render(); }
+      else if (t.dataset.setExport) { state.exportScope = t.dataset.setExport; render(); }
+    });
+
+    document.getElementById('canvas-root').addEventListener('change', (e) => {
+      const sel = e.target.dataset.select;
+      if (!sel) return;
+      state[sel] = e.target.value;
+      if (sel === 'country') {
+        state.city = getCountryObj().city;
+      }
+      render();
+    });
+
+    document.getElementById('canvas-root').addEventListener('input', (e) => {
+      const key = e.target.dataset.input;
+      if (!key) return;
+      state[key] = e.target.value;
+      if (state.activeOpt === 3) {
+        // Update blueprint live only on blur/change or keep cursor smooth:
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Supplier 3-Quote Portal (/quotes/submit/[token]) — 3 Focus Canvas Options</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: '#F6F7F6',
+            line: '#E8EAE8',
+            emerald: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              200: '#A7F3D0',
+              500: '#10B981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065F46',
+              900: '#064E3B',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background: #F6F7F6; color: #0F172A; }
+    .num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .doc { font-family: 'Newsreader', Georgia, serif; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Sticky Top Option Switcher -->
+  <header class="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div>
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">
+          Focus Canvas · Tier 1 Supplier 3-Quote Portal (/quotes/submit/[token])
+        </div>
+        <h1 class="text-sm font-semibold text-slate-900">
+          3 Supplier Portal Redesign Options — Compare layouts &amp; confirmation state
+        </h1>
+      </div>
+      <div id="option-tabs" class="flex flex-wrap gap-1.5">
+        <button data-opt="1" class="opt-tab rounded-xl px-3.5 py-1.5 text-xs font-semibold transition bg-slate-900 text-white">
+          1 · Split RFP + Sticky Quote Form
+        </button>
+        <button data-opt="2" class="opt-tab rounded-xl px-3.5 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          2 · Editorial Procurement Dossier
+        </button>
+        <button data-opt="3" class="opt-tab rounded-xl px-3.5 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          3 · 2-Tab Segmented Sheet
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Option Description & State Bar -->
+  <div class="mx-auto max-w-7xl px-4 pt-4 sm:px-6">
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white px-5 py-3 text-xs">
+      <div class="min-w-0">
+        <span id="opt-title" class="font-semibold text-slate-900"></span>
+        <span id="opt-desc" class="ml-2 text-slate-500"></span>
+      </div>
+      <button id="toggle-success-btn" type="button" class="rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-200/60">
+        Preview Submitted Confirmation
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Demo Viewport -->
+  <main class="mx-auto max-w-7xl px-4 py-4 sm:px-6 pb-12">
+    <div id="canvas-root" class="overflow-hidden rounded-3xl border border-line bg-surface shadow-sm min-h-[760px] flex flex-col"></div>
+  </main>
+
+  <script>
+    const RFP = {
+      partnerName: 'Harbour Digital Studio Ltd',
+      countryLabel: '🇮🇪 Ireland Grant Track',
+      currency: 'EUR',
+      symbol: '€',
+      title: 'RotaFlow Care — V1 Scheduling & Compliance Web App',
+      category: 'Software & Product Build',
+      founderName: 'Thomas Walsh',
+      founderCompany: 'RotaFlow Care Systems Ltd',
+      budget: '€10,000 – €20,000',
+      timeline: '8 – 10 Weeks',
+      summary: 'Design and build V1 multi-site staff scheduling web application with shift-swap approval workflows, statutory care-ratio alerts, and CSV payroll export.',
+      wps: [
+        { code: '01', name: 'Core Staff Roster & Role Auth', desc: 'Secure manager/staff login, home locations, and weekly shift calendar.', days: 12 },
+        { code: '02', name: 'Shift-Swap & Ratio Compliance Engine', desc: 'Mobile-friendly swap requests with automated minimum staffing guardrails.', days: 15 },
+        { code: '03', name: 'Payroll Export & Handover', desc: 'Timesheet CSV export, QA testing, and production deployment.', days: 8 },
+      ],
+    };
+
+    const state = {
+      activeOpt: 1,
+      opt3Tab: 1, // 1 = Review Brief, 2 = Submit Quote
+      submitted: false,
+      amount: '14500.00',
+      weeks: '9',
+      notes: 'Includes full V1 web build across WP1–WP3, staging environment, and 30-day post-launch support.',
+      fileName: 'Harbour_Digital_Official_Quote_RotaFlow.pdf',
+    };
+
+    const meta = {
+      1: {
+        title: 'Option 1 · Two-Column Split — Editorial RFP Brief + Sticky Quote Form',
+        desc: 'Suppliers read the full Statement of Work & Work Packages on the left while entering their net price, timeline & PDF in a sticky card on the right.',
+      },
+      2: {
+        title: 'Option 2 · Single-Sheet Editorial Procurement Dossier',
+        desc: 'Reads top-to-bottom like a formal tender document on calm #F6F7F6 stone — RFP header, numbered Work Packages, compliance note, and quote submission.',
+      },
+      3: {
+        title: 'Option 3 · 2-Tab Segmented Focus Sheet (Matches Login #4)',
+        desc: 'Centered Focus Sheet with a [1 · Review RFP Brief] and [2 · Submit Official Quote] toggle so each view stays compact and focused.',
+      },
+    };
+
+    function topSupplierBarHtml() {
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-white px-6 py-4 sm:px-8">
+          <div class="flex items-center gap-3">
+            <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-900">
+              <svg width="20" height="20" viewBox="0 0 48 48" fill="none">
+                <path d="M10 22L38 10L26 38L22 26L10 22Z" fill="#10B981" />
+                <circle cx="38" cy="10" r="3" fill="#ECFDF5" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-slate-900">Supplier Quotation Portal</span>
+                <span class="rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">Verified Invite</span>
+              </div>
+              <div class="text-[11px] text-slate-500">Invited supplier: <strong class="font-medium text-slate-800">${RFP.partnerName}</strong></div>
+            </div>
+          </div>
+          <span class="rounded-full border border-line bg-surface px-3 py-1 text-[11px] font-medium text-slate-700">
+            ${RFP.countryLabel}
+          </span>
+        </div>
+      `;
+    }
+
+    function complianceNoteHtml() {
+      return `
+        <div class="rounded-xl border border-amber-200/90 bg-amber-50/60 p-4 text-xs text-slate-800">
+          <div class="font-semibold text-amber-950">Grant quotation checklist (required on your PDF)</div>
+          <p class="mt-1 text-[11px] leading-relaxed text-amber-950/80">
+            To satisfy government 3-quote grant rules, please upload a formal PDF on company letterhead showing your <strong>legal trading name</strong>, <strong>company registration &amp; VAT number</strong>, <strong>milestone breakdown</strong>, and <strong>net price ex-VAT</strong>.
+          </p>
+        </div>
+      `;
+    }
+
+    function workPackagesListHtml() {
+      return `
+        <div class="divide-y divide-line rounded-xl border border-line bg-white overflow-hidden">
+          ${RFP.wps.map((wp) => `
+            <div class="p-3.5 flex items-start justify-between gap-3 text-xs">
+              <div class="flex items-start gap-2.5">
+                <span class="num mt-0.5 rounded-md border border-line bg-surface px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">WP${wp.code}</span>
+                <div>
+                  <div class="font-semibold text-slate-900">${wp.name}</div>
+                  <div class="mt-0.5 text-[11px] text-slate-500 leading-relaxed">${wp.desc}</div>
+                </div>
+              </div>
+              <span class="num shrink-0 rounded-md bg-surface px-2 py-0.5 text-[11px] font-medium text-slate-600">~${wp.days}d</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function quoteFormFieldsHtml() {
+      return `
+        <form data-form="quote" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1.5">Net quoted price (${RFP.currency} ex-VAT) *</label>
+              <div class="relative">
+                <span class="num absolute inset-y-0 left-0 flex items-center pl-3.5 text-xs font-semibold text-slate-400">${RFP.symbol}</span>
+                <input type="number" step="0.01" data-field="amount" value="${state.amount}" placeholder="12500.00"
+                  class="num w-full rounded-xl border border-line bg-white pl-8 pr-3.5 py-2.5 text-base sm:text-sm font-semibold text-slate-900 focus:border-emerald-700 focus:outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1.5">Est. delivery (weeks)</label>
+              <input type="number" data-field="weeks" value="${state.weeks}" placeholder="e.g. 8"
+                class="num w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base sm:text-sm text-slate-900 focus:border-emerald-700 focus:outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1.5">Scope inclusions &amp; assumptions</label>
+            <textarea rows="3" data-field="notes" placeholder="Key deliverables, warranty, or payment milestones..."
+              class="w-full rounded-xl border border-line bg-white p-3 text-base sm:text-xs text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none">${state.notes}</textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1.5">Official quotation PDF letter *</label>
+            <div class="rounded-xl border border-dashed border-slate-300 bg-surface p-4 text-center">
+              ${state.fileName ? `
+                <div class="flex items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-white px-3 py-2 text-xs">
+                  <span class="truncate font-medium text-slate-800">✓ ${state.fileName}</span>
+                  <button type="button" data-action="clear-file" class="shrink-0 text-[11px] font-medium text-slate-400 hover:text-slate-700">Replace</button>
+                </div>
+              ` : `
+                <button type="button" data-action="mock-file" class="text-xs font-semibold text-emerald-700 hover:underline">
+                  Click to attach official PDF quotation
+                </button>
+                <div class="mt-0.5 text-[10px] text-slate-400">PDF on company letterhead · Max 15 MB</div>
+              `}
+            </div>
+          </div>
+
+          <button type="submit" class="w-full rounded-xl bg-slate-900 px-5 py-3 text-xs sm:text-sm font-semibold text-white hover:bg-emerald-800 transition flex items-center justify-center gap-2">
+            <span>Submit official quotation</span>
+            <span>→</span>
+          </button>
+        </form>
+      `;
+    }
+
+    function submittedViewHtml() {
+      return `
+        <div class="flex flex-1 flex-col justify-between bg-surface">
+          ${topSupplierBarHtml()}
+          <div class="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-10">
+            <div class="rounded-2xl border border-line bg-white p-8 text-center shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+              <div class="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50 font-bold text-emerald-700">✓</div>
+              <div class="mt-4 font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Quotation Delivered</div>
+              <h2 class="doc mt-1 text-2xl font-medium text-slate-900">Thank you — your quote is on file.</h2>
+              <p class="mt-2 text-xs leading-relaxed text-slate-500">
+                Your net quotation of <strong class="num font-semibold text-slate-900">${RFP.currency} ${Number(state.amount || 0).toLocaleString()}</strong> (excl. VAT) and PDF have been delivered to <strong>${RFP.founderName}</strong> (${RFP.founderCompany}) and attached to their grant dossier.
+              </p>
+              <div class="mt-5 rounded-xl border border-line bg-surface px-3.5 py-2.5 text-[11px] text-slate-600 font-mono truncate">
+                ${state.fileName || 'Official_Supplier_Quotation.pdf'}
+              </div>
+            </div>
+          </div>
+          <div class="px-6 py-4 text-center text-[11px] text-slate-400">Powered by Startup Preflight Procurement</div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // OPTION 1: Two-Column Split — Left Editorial Brief + Right Sticky Form
+    // =========================================================================
+    function renderOption1() {
+      return `
+        <div class="flex flex-1 flex-col bg-surface">
+          ${topSupplierBarHtml()}
+
+          <div class="mx-auto w-full max-w-6xl px-4 py-7 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Left Editorial RFP Brief -->
+            <div class="lg:col-span-7 space-y-4">
+              <div class="rounded-2xl border border-line bg-white overflow-hidden shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+                <div class="border-b border-line bg-[#FAF9F6] p-6">
+                  <div class="text-[10px] font-semibold uppercase tracking-widest text-emerald-800">${RFP.category} · Request for Quotation</div>
+                  <h2 class="doc mt-1.5 text-2xl font-medium text-slate-900 leading-snug">${RFP.title}</h2>
+                  <p class="mt-1 text-xs text-slate-500">Client: <strong class="font-medium text-slate-800">${RFP.founderCompany}</strong> (${RFP.founderName})</p>
+
+                  <div class="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-4 border-t border-line">
+                    <div class="rounded-xl bg-white border border-line p-2.5">
+                      <div class="text-[10px] text-slate-400">Indicative budget</div>
+                      <div class="num mt-0.5 text-xs font-semibold text-slate-900">${RFP.budget}</div>
+                    </div>
+                    <div class="rounded-xl bg-white border border-line p-2.5">
+                      <div class="text-[10px] text-slate-400">Target timeline</div>
+                      <div class="num mt-0.5 text-xs font-semibold text-slate-900">${RFP.timeline}</div>
+                    </div>
+                    <div class="rounded-xl bg-white border border-line p-2.5 col-span-2 sm:col-span-1">
+                      <div class="text-[10px] text-slate-400">Work packages</div>
+                      <div class="num mt-0.5 text-xs font-semibold text-emerald-700">${RFP.wps.length} defined</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="p-6 space-y-5">
+                  <div>
+                    <div class="text-xs font-semibold text-slate-800 mb-1.5">Project scope summary</div>
+                    <p class="text-xs leading-relaxed text-slate-600">${RFP.summary}</p>
+                  </div>
+
+                  <div>
+                    <div class="text-xs font-semibold text-slate-800 mb-2">Defined work packages (${RFP.wps.length})</div>
+                    ${workPackagesListHtml()}
+                  </div>
+
+                  ${complianceNoteHtml()}
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Sticky Quote Form -->
+            <div class="lg:col-span-5 lg:sticky lg:top-20">
+              <div class="rounded-2xl border border-line bg-white p-6 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+                <div class="border-b border-line pb-4 mb-5">
+                  <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Supplier Response</div>
+                  <h3 class="mt-0.5 text-base font-semibold text-slate-900">Submit your official quotation</h3>
+                  <p class="mt-0.5 text-xs text-slate-500">Sent directly to ${RFP.founderName}’s grant &amp; procurement folder.</p>
+                </div>
+                ${quoteFormFieldsHtml()}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // OPTION 2: Single-Sheet Editorial Procurement Dossier
+    // =========================================================================
+    function renderOption2() {
+      return `
+        <div class="flex flex-1 flex-col bg-surface pb-10">
+          ${topSupplierBarHtml()}
+
+          <div class="mx-auto w-full max-w-[680px] px-4 pt-7">
+            <div class="rounded-2xl border border-line bg-white overflow-hidden shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+              <!-- Editorial Dossier Header -->
+              <div class="border-b border-line bg-[#FAF9F6] p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <span class="font-semibold uppercase tracking-wider text-emerald-800">Request for Quotation</span>
+                  <span class="num text-slate-500">Budget: ${RFP.budget} · ${RFP.timeline}</span>
+                </div>
+                <h2 class="doc mt-2 text-2xl sm:text-[26px] font-medium text-slate-900 leading-snug">${RFP.title}</h2>
+                <p class="mt-1 text-xs text-slate-500">Prepared by <strong class="text-slate-800">${RFP.founderName}</strong> · ${RFP.founderCompany}</p>
+              </div>
+
+              <!-- Section 1: Scope & Work Packages -->
+              <div class="border-b border-line p-6 sm:p-8 space-y-5">
+                <div>
+                  <div class="num text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">01 · Scope Requirements</div>
+                  <p class="text-xs sm:text-sm leading-relaxed text-slate-700">${RFP.summary}</p>
+                </div>
+                <div>
+                  <div class="num text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">02 · Work Packages</div>
+                  ${workPackagesListHtml()}
+                </div>
+                ${complianceNoteHtml()}
+              </div>
+
+              <!-- Section 2: Quote Submission -->
+              <div class="p-6 sm:p-8">
+                <div class="num text-[11px] font-semibold uppercase tracking-wider text-emerald-700 mb-1">03 · Official Supplier Quote</div>
+                <h3 class="text-base font-semibold text-slate-900 mb-4">Enter your net price &amp; attach letterhead PDF</h3>
+                ${quoteFormFieldsHtml()}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // OPTION 3: 2-Tab Segmented Focus Sheet (Review Brief -> Submit Quote)
+    // =========================================================================
+    function renderOption3() {
+      const isStep2 = state.opt3Tab === 2;
+      return `
+        <div class="flex flex-1 flex-col justify-between bg-surface">
+          ${topSupplierBarHtml()}
+
+          <div class="mx-auto w-full max-w-[620px] px-4 py-7">
+            <div class="rounded-2xl border border-line bg-white p-6 sm:p-7 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+              <!-- Segmented Tab Bar -->
+              <div class="mb-6 grid grid-cols-2 rounded-xl border border-line bg-surface p-1">
+                <button type="button" data-action="opt3-tab-1"
+                  class="rounded-lg py-2 text-xs font-semibold transition ${!isStep2 ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'}">
+                  1 · Review RFP brief
+                </button>
+                <button type="button" data-action="opt3-tab-2"
+                  class="rounded-lg py-2 text-xs font-semibold transition ${isStep2 ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'}">
+                  2 · Submit official quote
+                </button>
+              </div>
+
+              ${!isStep2 ? `
+                <div class="space-y-5">
+                  <div>
+                    <div class="text-[11px] font-medium text-slate-400">${RFP.founderCompany} · ${RFP.budget} · ${RFP.timeline}</div>
+                    <h2 class="doc mt-1 text-2xl font-medium text-slate-900">${RFP.title}</h2>
+                    <p class="mt-2 text-xs leading-relaxed text-slate-600">${RFP.summary}</p>
+                  </div>
+
+                  <div>
+                    <div class="text-xs font-semibold text-slate-800 mb-2">Work packages (${RFP.wps.length})</div>
+                    ${workPackagesListHtml()}
+                  </div>
+
+                  ${complianceNoteHtml()}
+
+                  <div class="flex justify-end border-t border-line pt-4">
+                    <button type="button" data-action="opt3-tab-2"
+                      class="rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800">
+                      Proceed to submit quote →
+                    </button>
+                  </div>
+                </div>
+              ` : `
+                <div>
+                  <div class="mb-4 flex items-center justify-between rounded-xl border border-line bg-surface px-3.5 py-2.5 text-xs">
+                    <span class="truncate font-medium text-slate-800">${RFP.title}</span>
+                    <span class="num shrink-0 text-slate-500">${RFP.budget}</span>
+                  </div>
+                  ${quoteFormFieldsHtml()}
+                </div>
+              `}
+            </div>
+          </div>
+
+          <div class="px-6 py-4 text-center text-[11px] text-slate-400">
+            Startup Preflight · Standardized 3-Quote Grant Procurement
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const root = document.getElementById('canvas-root');
+      document.getElementById('opt-title').textContent = meta[state.activeOpt].title;
+      document.getElementById('opt-desc').textContent = '— ' + meta[state.activeOpt].desc;
+
+      document.querySelectorAll('.opt-tab').forEach((btn) => {
+        const isAct = Number(btn.dataset.opt) === state.activeOpt;
+        btn.className = 'opt-tab rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ' +
+          (isAct ? 'bg-slate-900 text-white' : 'bg-surface text-slate-600 hover:text-slate-900');
+      });
+
+      const subBtn = document.getElementById('toggle-success-btn');
+      subBtn.textContent = state.submitted ? 'Back to Quote Portal' : 'Preview Submitted Confirmation';
+      subBtn.className = state.submitted
+        ? 'rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800'
+        : 'rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-200/60';
+
+      if (state.submitted) {
+        root.innerHTML = submittedViewHtml();
+        return;
+      }
+
+      if (state.activeOpt === 1) root.innerHTML = renderOption1();
+      else if (state.activeOpt === 2) root.innerHTML = renderOption2();
+      else root.innerHTML = renderOption3();
+    }
+
+    document.getElementById('option-tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.opt-tab');
+      if (!btn) return;
+      state.activeOpt = Number(btn.dataset.opt);
+      state.submitted = false;
+      render();
+    });
+
+    document.getElementById('toggle-success-btn').addEventListener('click', () => {
+      state.submitted = !state.submitted;
+      render();
+    });
+
+    document.getElementById('canvas-root').addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.dataset.action === 'opt3-tab-1') { state.opt3Tab = 1; render(); }
+      else if (btn.dataset.action === 'opt3-tab-2') { state.opt3Tab = 2; render(); }
+      else if (btn.dataset.action === 'clear-file') { state.fileName = ''; render(); }
+      else if (btn.dataset.action === 'mock-file') { state.fileName = 'Harbour_Digital_Official_Quote_RotaFlow.pdf'; render(); }
+    });
+
+    document.getElementById('canvas-root').addEventListener('input', (e) => {
+      if (e.target.dataset.field) {
+        state[e.target.dataset.field] = e.target.value;
+      }
+    });
+
+    document.getElementById('canvas-root').addEventListener('submit', (e) => {
+      if (e.target.dataset.form === 'quote') {
+        e.preventDefault();
+        state.submitted = true;
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

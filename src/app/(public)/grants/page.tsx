@@ -1,10 +1,21 @@
 import React from 'react';
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import { db } from '@/db';
 import { grantsDirectory } from '@/db/schema';
 import { eq, desc } from 'drizzle-orm';
 import { GrantsDirectoryClient } from '@/components/marketing/grants-directory-client';
-import { MarketingHeader, MarketingFooter } from '@/components/marketing/marketing-layout-nav';
+import {
+  MarketingHeader,
+  MarketingFooter,
+} from '@/components/marketing/marketing-layout-nav';
+import {
+  FC_CONTAINER,
+  EditorialPageHeader,
+  EditorialSectionHeading,
+  EditorialFaqAccordion,
+} from '@/components/marketing/editorial-kit';
 import type { GrantDirectoryRecord } from '@/app/actions/admin-grants';
 import {
   ensureDefaultGrantsSeededInDb,
@@ -14,9 +25,9 @@ import {
 export const revalidate = 3600; // Revalidate every hour (ISR)
 
 export const metadata: Metadata = {
-  title: 'Startup Grants & Funding Directory (Ireland & UK) | Startup Preflight',
+  title: 'Startup grants, loans & tax relief — Ireland & UK',
   description:
-    'Explore 20+ non-dilutive government grants, feasibility vouchers, R&D tax credits, and soft loans across Ireland and the UK. With real underwriting caps, eligible expense breakdowns, and 3-quote rules.',
+    'Plain-English limits, amounts, eligible expenditure schedules, and assessor checklists for LEO, Enterprise Ireland, Innovate UK, Start Up Loans, and SEIS.',
   keywords: [
     'startup grants',
     'Irish startup grants',
@@ -32,9 +43,9 @@ export const metadata: Metadata = {
     canonical: 'https://startuppreflight.com/grants',
   },
   openGraph: {
-    title: 'Startup Grants & Funding Directory (Ireland & UK)',
+    title: 'Startup Grants, Loans & Tax Relief — Ireland & UK',
     description:
-      'Curated directory of Irish and UK government grants, vouchers, and startup funding programs with real eligibility criteria and underwriting guidance.',
+      'Plain-English limits, amounts, and assessor checklists for Ireland and the UK.',
     url: 'https://startuppreflight.com/grants',
     siteName: 'Startup Preflight',
     type: 'website',
@@ -50,12 +61,30 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Startup Grants & Funding Directory (Ireland & UK)',
+    title: 'Startup Grants, Loans & Tax Relief — Ireland & UK',
     description:
-      'Curated directory of Irish and UK government grants, vouchers, and startup funding programs with real eligibility criteria and underwriting guidance.',
+      'Plain-English limits, amounts, and assessor checklists for Ireland and the UK.',
     images: ['/images/og-image.png'],
   },
 };
+
+const DIRECTORY_FAQS = [
+  {
+    question: 'How often is it updated?',
+    answer:
+      'Each scheme is checked against the official source at least quarterly. The verified date is shown on every page.',
+  },
+  {
+    question: 'Do you submit applications for me?',
+    answer:
+      'No. We help you prepare the plan, documents, and checklist. You submit through the official portal.',
+  },
+  {
+    question: 'Is a grant guaranteed if I qualify?',
+    answer:
+      'No. Assessors score every application independently. Meeting the limits only means you are eligible to apply.',
+  },
+];
 
 export default async function GrantsDirectoryPage() {
   let grants: GrantDirectoryRecord[] = [];
@@ -72,51 +101,118 @@ export default async function GrantsDirectoryPage() {
     console.error('[GrantsDirectoryPage] Database read error:', error);
   }
 
-  // Resilient fallback: ensure the grants catalog is NEVER empty on live production
   if (!grants || grants.length === 0) {
     grants = getFallbackGrantRecords();
   }
 
+  const supportedCount = grants.filter(
+    (g) => g.countryCode === 'IE' || g.countryCode === 'GB'
+  ).length;
+
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
-      {/* Platform Header matching landing page */}
+    <div className="flex min-h-screen flex-col bg-white text-slate-900">
       <MarketingHeader active="grants" />
 
       <main className="flex-1">
-        {/* HERO SECTION MATCHING LANDING PAGE VISUAL SYSTEM */}
-        <section className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-white via-slate-50/50 to-slate-100/40 px-4 pt-12 pb-14 sm:px-6 lg:pt-16 lg:pb-18">
-          <div className="mx-auto max-w-4xl text-center">
-            {/* Pill Badge */}
-            <div className="inline-flex items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1 text-xs font-semibold text-slate-950 shadow-2xs">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-600" />
-              </span>
-              <span>🇪🇺 🇮🇪 🇬🇧 Live Startup Grants &amp; Tax Relief Catalog</span>
+        <EditorialPageHeader
+          breadcrumbs={[
+            { label: 'Home', href: '/' },
+            { label: 'Grants' },
+          ]}
+          title="Grants, loans and tax relief for founders."
+          subtitle="Plain-English limits, amounts and assessor checklists for Ireland and the UK."
+          aside={
+            <div className="text-sm text-slate-500">
+              <span className="fc-num text-slate-900">{supportedCount}</span>{' '}
+              schemes · verified{' '}
+              <span className="fc-num text-slate-900">Jan 2026</span>
+            </div>
+          }
+        />
+
+        <section className={`${FC_CONTAINER} pb-20 sm:pb-24`}>
+          <GrantsDirectoryClient initialGrants={grants} />
+        </section>
+
+        {/* Eligibility Hook */}
+        <section className="border-y border-[#E8EAE8] bg-[#F6F7F6]">
+          <div
+            className={`${FC_CONTAINER} grid gap-10 py-20 lg:grid-cols-2 lg:items-center lg:gap-16`}
+          >
+            <div>
+              <EditorialSectionHeading
+                title="Not sure which ones fit?"
+                subtitle="Module A checks your idea against every scheme here, free."
+              />
+              <div className="mt-8">
+                <Link
+                  href="/register"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-slate-800 sm:w-auto"
+                >
+                  Start Module A Free
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
             </div>
 
-            {/* Headline */}
-            <h1 className="mx-auto mt-5 max-w-3xl text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:leading-[1.12]">
-              Non-dilutive funding, grants &amp; vouchers{' '}
-              <span className="text-slate-950 font-extrabold">
-                demystified for founders.
-              </span>
-            </h1>
-
-            {/* Subtitle */}
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
-              Explore government feasibility grants, prototype vouchers, R&amp;D tax credits, and soft loans across Ireland and the UK with plain-English eligibility caps and assessor checklists.
-            </p>
+            <div className="rounded-2xl border border-[#E8EAE8] bg-white p-6 sm:p-7">
+              <div className="flex items-baseline justify-between text-sm">
+                <span className="font-medium text-slate-900">
+                  Kiln &amp; Co. · Galway
+                </span>
+                <span className="text-slate-500">
+                  <span className="fc-num font-semibold text-slate-900">4</span>{' '}
+                  matches
+                </span>
+              </div>
+              <div className="mt-5 divide-y divide-[#E8EAE8]">
+                {(
+                  [
+                    ['LEO Feasibility', 'Likely', 92],
+                    ['Digital & AI Voucher', 'Likely', 88],
+                    ['SURE & EII', 'Possible', 64],
+                    ['New Frontiers', 'Unlikely', 22],
+                  ] as [string, string, number][]
+                ).map(([name, label, pct]) => (
+                  <div key={name} className="flex items-center gap-4 py-3">
+                    <span className="flex-1 text-sm text-slate-900">{name}</span>
+                    <span
+                      className={`w-20 text-xs ${
+                        pct > 80
+                          ? 'text-emerald-700'
+                          : pct > 50
+                            ? 'text-slate-600'
+                            : 'text-slate-400'
+                      }`}
+                    >
+                      {label}
+                    </span>
+                    <span className="h-1.5 w-24 rounded-full bg-[#F6F7F6]">
+                      <span
+                        className={`block h-1.5 rounded-full ${
+                          pct > 50 ? 'bg-emerald-700' : 'bg-slate-300'
+                        }`}
+                        style={{ width: `${pct}%` }}
+                      />
+                    </span>
+                    <span className="fc-num w-10 text-right text-xs text-slate-500">
+                      {pct}%
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* DIRECTORY BROWSER AREA */}
-        <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
-          <GrantsDirectoryClient initialGrants={grants} />
+        <section
+          className={`${FC_CONTAINER} grid gap-10 py-20 sm:py-24 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16`}
+        >
+          <EditorialSectionHeading title="About this directory." />
+          <EditorialFaqAccordion items={DIRECTORY_FAQS} />
         </section>
       </main>
 
-      {/* Platform Footer matching landing page */}
       <MarketingFooter />
     </div>
   );

@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Startup Preflight — Module B · Market (Focus Canvas)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="shared.js?v=3"></script>
+<script src="focus-engine.js?v=3"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="shared.css" />
+</head>
+<body class="h-screen overflow-hidden bg-white text-slate-900">
+<div class="flex h-full">
+  <nav id="rail"></nav>
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header id="topbar"></header>
+    <div id="view" class="min-h-0 flex-1"></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   MODULE B — MARKET & COMPETITORS
+   Maps 1:1 to today's steps:
+   1 First Customer Group & Markets · 2 Competitors & Habits · 3 Plain-English Market Sizing
+   4 Competitive Edge & Moat · 5 Blind-Spot Review · 6 Validation Brief
+   ========================================================= */
+const state = {
+  buyer: 'B2C',
+  customer: 'Galway adults, 25–45, who have tried a craft class',
+  payer: 'SELF',
+  trigger: ['BREAK', 'GIFT'],
+  markets: ['Galway', 'Tourists'],
+  habits: ['COURSE', 'HOBBY'],
+  competitors: [
+    { n: 'Arts Centre courses', type: 'Direct', s: 'Trusted, cheap', f: 'Booked out for weeks', x: 1.0, y: 4.4 },
+    { n: 'Clay Café Salthill', type: 'Direct', s: 'Walk in, fun', f: 'Painting only, no wheel', x: 4.0, y: 1.4 },
+    { n: 'Paint & sip nights', type: 'Indirect', s: 'Social night out', f: 'One-off, no real skill', x: 2.4, y: 1.0 },
+    { n: 'YouTube at home', type: 'Habit', s: 'Free', f: 'No wheel or kiln', x: 4.6, y: 2.1 },
+  ],
+  switchWhy: ['DROPIN', 'REAL'],
+  switchLine: 'Drop in after work and throw on a real wheel — no 6-week course.',
+  people: 62000, reach: 35, share: 4, spend: 180,
+  firstStep: ['TASTER'], moat: ['FOUNDER', 'LOCAL'], scale: '3x',
+  bs: { i: 0, res: {} },
+  scouted: false,
+};
+
+/* ---------- right panels ---------- */
+function personaCard() {
+  const trig = { BREAK: 'Needs a break from screens', GIFT: 'Buying a gift or experience', NEWYEAR: 'New year, new hobby', MOVED: 'New to the city', INSTA: 'Saw it on Instagram', Other: state.trigger_other || 'Other' };
+  return `
+    <div class="text-sm text-slate-500">Your first customer</div>
+    <div class="mt-6 rounded-2xl bg-white p-6">
+      <div class="flex items-center gap-4">
+        <div class="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-lg font-semibold text-emerald-800">BG</div>
+        <div><div class="text-lg font-semibold">Busy Galway professional</div><div class="text-sm text-slate-500">${state.buyer === 'B2C' ? 'Individual buyer' : state.buyer}</div></div>
+      </div>
+      <div class="mt-6 divide-y divide-line text-sm">
+        <div class="flex gap-4 py-3"><span class="w-20 shrink-0 text-slate-500">Who</span><span class="flex-1">${state.customer || '—'}</span></div>
+        <div class="flex gap-4 py-3"><span class="w-20 shrink-0 text-slate-500">Pays</span><span class="flex-1">${{ SELF: 'They pay themselves', OTHER_PAYS: 'Someone else pays', EMPLOYER: 'Their employer', Other: 'Other' }[state.payer]}</span></div>
+        <div class="flex gap-4 py-3"><span class="w-20 shrink-0 text-slate-500">Moment</span><span class="flex-1">${state.trigger.map(t => trig[t]).join(' · ') || '—'}</span></div>
+        <div class="flex gap-4 py-3"><span class="w-20 shrink-0 text-slate-500">Where</span><span class="flex-1">${state.markets.join(' · ') || '—'}</span></div>
+      </div>
+    </div>
+    <a href="survey.html#results" class="mt-4 flex items-center justify-between rounded-2xl bg-white p-5 text-sm hover:ring-1 hover:ring-emerald-300">
+      <span class="flex items-center gap-3">${icon('message-square', 'h-4 w-4 text-slate-400')}<span><span class="num font-medium">29</span> of <span class="num">37</span> survey answers match this group</span></span>${icon('chevron-right', 'h-4 w-4 text-slate-300')}
+    </a>`;
+}
+
+function positionMap() {
+  const W = 440, Hh = 340, P = 36;
+  const px = x => P + (x / 5) * (W - 2 * P), py = y => Hh - P - (y / 5) * (Hh - 2 * P);
+  const dot = (c, you) => `
+    <g><circle cx="${px(c.x)}" cy="${py(c.y)}" r="${you ? 9 : 6}" fill="${you ? '#047857' : '#fff'}" stroke="${you ? '#047857' : '#94A3B8'}" stroke-width="2"/>
+    <text x="${px(c.x) + (c.x > 3.6 ? -12 : 12)}" y="${py(c.y) + 4}" font-size="12" font-family="Inter" text-anchor="${c.x > 3.6 ? 'end' : 'start'}" fill="${you ? '#065F46' : '#475569'}" font-weight="${you ? 600 : 400}">${c.n}</text></g>`;
+  return `
+    <div class="text-sm text-slate-500">Where you fit</div>
+    <div class="mt-1 text-2xl font-semibold"><span class="num">${state.competitors.length}</span> alternatives</div>
+    <div class="mt-6 rounded-2xl bg-white p-5">
+      <svg viewBox="0 0 ${W} ${Hh}" class="w-full">
+        <rect x="${px(2.5)}" y="${py(5)}" width="${px(5) - px(2.5)}" height="${py(2.5) - py(5)}" fill="#ECFDF5"/>
+        <line x1="${P}" x2="${W - P}" y1="${py(2.5)}" y2="${py(2.5)}" stroke="#E8EAE8"/><line x1="${px(2.5)}" x2="${px(2.5)}" y1="${P}" y2="${Hh - P}" stroke="#E8EAE8"/>
+        <text x="${W - P}" y="${Hh - 12}" font-size="11" fill="#94A3B8" text-anchor="end" font-family="Inter">Drop in any time →</text>
+        <text x="${P}" y="${Hh - 12}" font-size="11" fill="#94A3B8" font-family="Inter">Fixed course</text>
+        <text x="${P}" y="${P - 14}" font-size="11" fill="#94A3B8" font-family="Inter">↑ Real skill</text>
+        ${state.competitors.map(c => dot(c)).join('')}
+        ${dot({ n: 'Kiln & Co.', x: 4.4, y: 4.4 }, true)}
+      </svg>
+    </div>
+    <p class="mt-4 text-sm text-slate-600">You’re alone in the top-right. That’s your gap.</p>`;
+}
+
+function sizing() {
+  const tam = state.people * state.spend, sam = tam * state.reach / 100, som = sam * state.share / 100;
+  return { tam, sam, som };
+}
+const short = n => n >= 1e6 ? '€' + (n / 1e6).toFixed(1) + 'm' : '€' + Math.round(n / 1000) + 'k';
+function sizingPanel() {
+  const { tam, sam, som } = sizing();
+  const need = 116000, pct = Math.round(need / som * 100);
+  return `
+    <div class="text-sm text-slate-500">Your market, in plain English</div>
+    <div class="mt-6 flex items-center justify-center rounded-2xl bg-white p-8">
+      <div class="relative flex h-72 w-72 items-end justify-center rounded-full bg-slate-100">
+        <div class="absolute left-1/2 top-6 -translate-x-1/2 text-center"><div class="num text-lg font-semibold">${short(tam)}</div><div class="text-xs text-slate-500">Everyone who could buy</div></div>
+        <div class="relative mb-4 flex h-44 w-44 items-end justify-center rounded-full bg-emerald-100">
+          <div class="absolute left-1/2 top-5 -translate-x-1/2 text-center"><div class="num text-base font-semibold text-emerald-900">${short(sam)}</div><div class="text-xs text-emerald-800">Who you can reach</div></div>
+          <div class="mb-4 flex h-20 w-20 flex-col items-center justify-center rounded-full bg-emerald-700 text-white"><div class="num text-sm font-semibold">${short(som)}</div><div class="text-[11px] text-emerald-100">You win</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="mt-4 rounded-2xl ${pct <= 80 ? 'bg-white' : 'border border-amber-200 bg-amber-50'} p-5 text-sm">
+      <div class="flex items-center gap-2 font-medium">${icon(pct <= 80 ? 'check-circle-2' : 'alert-circle', 'h-4 w-4 ' + (pct <= 80 ? 'text-emerald-700' : 'text-amber-700'))} Breakeven needs <span class="num">${pct}%</span> of what you win</div>
+      <div class="mt-1 text-slate-500">From Pricing: <span class="num">€116k</span> a year to break even.</div>
+    </div>`;
+}
+
+function edgeMatrix() {
+  const cols = ['Kiln & Co.', 'Arts Centre', 'Clay Café', 'Paint & sip'];
+  const rows = [['Drop in any time', [1, 0, 1, 0]], ['Real wheel and kiln', [1, 1, 0, 0]], ['Evening slots', [1, 1, 0, 1]], ['Under €40 a visit', [1, 1, 1, 1]], ['Book online', [1, 0, 1, 1]]];
+  return `
+    <div class="text-sm text-slate-500">You vs the alternatives</div>
+    <div class="mt-6 overflow-hidden rounded-2xl bg-white">
+      <table class="w-full text-sm">
+        <thead><tr class="border-b border-line">${['', ...cols].map((c, i) => `<th class="px-4 py-3 text-left text-xs font-medium ${i === 1 ? 'text-emerald-800' : 'text-slate-500'}">${c}</th>`).join('')}</tr></thead>
+        <tbody>${rows.map(([l, v]) => `<tr class="border-b border-line last:border-0"><td class="px-4 py-3 text-slate-700">${l}</td>${v.map((x, i) => `<td class="px-4 py-3 ${i === 0 ? 'bg-emerald-50/60' : ''}">${x ? icon('check', 'h-4 w-4 ' + (i === 0 ? 'text-emerald-700' : 'text-slate-400')) : '<span class="text-slate-200">—</span>'}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table>
+    </div>
+    <div class="mt-4 rounded-2xl bg-white p-5">
+      <div class="text-xs text-slate-500">Why they’ll switch</div>
+      <div class="doc mt-1 text-lg leading-snug">“${state.switchLine}”</div>
+    </div>`;
+}
+
+/* ---------- competitor editor ---------- */
+function compRows() {
+  return `<div class="mt-10 space-y-2">
+    ${state.competitors.map((c, i) => `
+      <div class="group rounded-2xl border border-line p-4">
+        <div class="flex items-center gap-3">
+          <input value="${c.n}" oninput="state.competitors[${i}].n=this.value; FE.refreshRight()" class="flex-1 bg-transparent text-[15px] font-medium outline-none" />
+          <select onchange="state.competitors[${i}].type=this.value" class="rounded-lg bg-surface px-2 py-1 text-xs text-slate-600 outline-none">
+            ${['Direct', 'Indirect', 'Service', 'Habit', 'Other'].map(t => `<option ${t === c.type ? 'selected' : ''}>${t}</option>`).join('')}
+          </select>
+          <button onclick="state.competitors.splice(${i},1); FE.draw()" class="text-slate-300 opacity-0 hover:text-slate-600 group-hover:opacity-100">${icon('x')}</button>
+        </div>
+        <div class="mt-2 grid grid-cols-2 gap-3 text-sm">
+          <div class="flex items-center gap-2 text-slate-600">${icon('thumbs-up', 'h-3.5 w-3.5 text-slate-400')}<input value="${c.s}" oninput="state.competitors[${i}].s=this.value" class="flex-1 bg-transparent outline-none" /></div>
+          <div class="flex items-center gap-2 text-slate-600">${icon('thumbs-down', 'h-3.5 w-3.5 text-slate-400')}<input value="${c.f}" oninput="state.competitors[${i}].f=this.value" class="flex-1 bg-transparent outline-none" /></div>
+        </div>
+      </div>`).join('')}
+    <div class="flex gap-2 pt-1">
+      <button onclick="state.competitors.push({n:'New alternative',type:'Direct',s:'Strength',f:'Frustration',x:2.5,y:2.5}); FE.draw()" class="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-surface">${icon('plus')} Add</button>
+      <button onclick="scout()" ${state.scouted ? 'disabled' : ''} class="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium ${state.scouted ? 'text-slate-400' : 'text-emerald-800 hover:bg-surface'}">${icon('search')} ${state.scouted ? 'Scout done' : 'Find more for me'}</button>
+    </div>
+  </div>`;
+}
+function scout() { state.scouted = true; state.competitors.push({ n: 'Oranmore Ceramics', type: 'Direct', s: 'Real wheels', f: '20 min drive, weekends only', x: 1.8, y: 3.8 }); FE.draw(); toast('Found 1 new competitor nearby'); }
+
+/* ---------- sliders ---------- */
+function slider(key, min, max, step, fmt, hint) {
+  return `<div class="mt-10">
+    <div class="num text-5xl font-semibold tracking-tight" id="v-${key}">${fmt(state[key])}</div>
+    <input type="range" min="${min}" max="${max}" step="${step}" value="${state[key]}" oninput="state.${key}=+this.value; document.getElementById('v-${key}').textContent=(${fmt.toString()})(+this.value); FE.refreshRight()" class="mt-6" />
+    <div class="num mt-2 flex justify-between text-xs text-slate-400"><span>${fmt(min)}</span><span>${fmt(max)}</span></div>
+    ${hint ? `<div class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs text-emerald-800">${icon('database', 'h-3 w-3')} ${hint}</div>` : ''}
+  </div>`;
+}
+
+/* ---------- blind spots & brief ---------- */
+const BLIND = [
+  { tag: 'Customers', icon: 'plane', t: 'Tourists are a different business', d: 'They come once, mostly in summer. Don’t let them inflate your monthly numbers.' },
+  { tag: 'Competitors', icon: 'copy', t: 'Clay Café could add wheels', d: 'It wouldn’t cost them much. What would stop them copying you?' },
+  { tag: 'Market', icon: 'map-pin', t: 'Your market is one city', d: '62,000 people. Growth later means a second studio or selling online.' },
+  { tag: 'Sizing', icon: 'percent', t: '4% share is ambitious in year 1', d: 'Most local studios reach 1–2% at first. Try the lower number.', fix: "FE.goId('size',2)" },
+  { tag: 'Customers', icon: 'briefcase', t: 'Team days are a separate buyer', d: 'HR managers asked about corporate sessions. They buy differently — plan for them separately.' },
+];
+function vBrief() {
+  const { tam, sam, som } = sizing();
+  return `
+  <div class="grid h-full grid-cols-2">
+    <div class="overflow-y-auto bg-surface px-10 pb-24 pt-10 scroll-thin">
+      <article class="mx-auto max-w-[560px] rounded-2xl border border-line bg-white px-12 py-12">
+        <div class="text-xs text-slate-400">Market validation brief</div>
+        <h1 class="doc mt-2 text-[30px] font-semibold leading-tight">Kiln &amp; Co. — the market</h1>
+        <div class="mt-8 space-y-4">
+          ${[['First customer', state.customer], ['Where', state.markets.join(', ')], ['Alternatives', state.competitors.map(c => c.n).join(', ')], ['Why they switch', state.switchLine]].map(([l, v]) => `
+            <div class="grid grid-cols-[110px_1fr] gap-4 border-t border-slate-100 pt-4 text-sm"><span class="text-slate-500">${l}</span><span class="doc text-[15px] text-slate-800">${v}</span></div>`).join('')}
+        </div>
+        <div class="mt-8 grid grid-cols-3 gap-3">
+          ${[['Could buy', tam], ['Can reach', sam], ['You win', som]].map(([l, v], i) => `<div class="rounded-xl ${i === 2 ? 'bg-emerald-50' : 'bg-surface'} p-4"><div class="num text-xl font-semibold">${short(v)}</div><div class="text-xs text-slate-500">${l} / yr</div></div>`).join('')}
+        </div>
+      </article>
+    </div>
+    <div class="overflow-y-auto px-14 pb-24 pt-12 scroll-thin">
+      ${H('Your market is mapped', 'Next, check it with real people.')}
+      <div class="mt-10 divide-y divide-line rounded-2xl border border-line">
+        ${['Customer', 'Competitors', 'Market size', 'Edge', 'Blind spots'].map((l, i) => `
+          <button onclick="FE.goStep(${i})" class="flex w-full items-center justify-between px-5 py-3.5 text-left text-[15px] hover:bg-surface">
+            <span class="flex items-center gap-3">${((i===4 && Object.keys(state.bs.res).length < BLIND.length)) ? icon('circle', 'h-4 w-4 text-slate-300') : icon('check-circle-2', 'h-4 w-4 text-emerald-700')}${l}</span>${icon('chevron-right', 'h-4 w-4 text-slate-300')}</button>`).join('')}
+      </div>
+      <div class="mt-8 grid grid-cols-2 gap-3">
+        <button onclick="toast('Brief downloaded')" class="flex items-center justify-center gap-2 rounded-xl border border-line py-3.5 text-sm font-medium hover:bg-surface">${icon('download')} Download</button>
+        <button onclick="toast('Copied to clipboard')" class="flex items-center justify-center gap-2 rounded-xl border border-line py-3.5 text-sm font-medium hover:bg-surface">${icon('copy')} Copy</button>
+      </div>
+      <a href="survey.html#plan" class="mt-3 flex items-center justify-center gap-2 rounded-xl bg-emerald-700 py-4 text-[15px] font-semibold text-white hover:bg-emerald-800">Build your survey ${icon('arrow-right')}</a>
+    </div>
+  </div>`;
+}
+
+/* ---------- STEPS ---------- */
+FE.init({
+  title: 'Market',
+  state,
+  start: 1,
+  isDone: (s, i) => i < 4 || (i === 4 && Object.keys(state.bs.res).length === BLIND.length),
+  right: (st) => ({ customer: personaCard, competitors: positionMap, size: sizingPanel, edge: edgeMatrix })[st.id](),
+  steps: [
+    { id: 'customer', label: 'Customer', qs: [
+      () => H('Who buys from you?') + cards('buyer', [
+        ['B2C', 'Individuals', 'user', 'People pay for themselves'], ['B2B', 'Businesses', 'building-2', 'Companies pay'],
+        ['MARKET', 'Marketplace', 'arrow-left-right', 'Buyers and sellers'], ['PUBLIC', 'Public sector', 'landmark', 'Schools, health, councils'],
+        ['Other', 'Other', 'more-horizontal', '']]) + helpChips('Each type is sold, priced and funded very differently.'),
+      () => H('Describe your first<br/>customers') + `<p class="mt-3 text-[15px] text-slate-500">The people who’ll buy in month one.</p>` + textQ('customer', 'e.g. Café owners in Cork city', 2) + helpChips('Start narrow. You can widen later.', '“Independent grocers with 1–5 stores” beats “retailers”.'),
+      () => H('Who actually pays?') + pills('payer', [['SELF', 'They pay themselves'], ['OTHER_PAYS', 'Someone else (gift)'], ['EMPLOYER', 'Their employer'], 'Other']),
+      () => H('What happens right before<br/>they look for you?', 'Pick any.') + pills('trigger', [['BREAK', 'Need a break'], ['GIFT', 'Buying a gift'], ['NEWYEAR', 'New year, new hobby'], ['MOVED', 'New to the city'], ['INSTA', 'Saw it online'], 'Other'], true) + helpChips('This moment is where your marketing should show up.'),
+      () => H('Where will you sell?', 'Pick any.') + pills('markets', ['Galway', 'Rest of Ireland', 'Tourists', 'UK', 'Online (EU)', 'Other'], true) + helpChips('LEO and Enterprise Ireland score export potential higher.'),
+    ] },
+    { id: 'competitors', label: 'Competitors', qs: [
+      () => H('What do they do today<br/>instead?', 'Pick any.') + pills('habits', [['COURSE', 'Book a 6-week course'], ['HOBBY', 'Another hobby'], ['VIDEO', 'Watch videos at home'], ['SIP', 'Paint-and-sip nights'], ['NOTHING', 'Nothing'], 'Other'], true) + helpChips('Your biggest competitor is often “doing nothing”.'),
+      () => H('Who else could they<br/>choose?') + compRows() + helpChips('Assessors distrust plans that say “no competitors”.'),
+      () => H('Why will they switch<br/>to you?') + pills('switchWhy', [['DROPIN', 'Drop in any time'], ['REAL', 'Real wheel and kiln'], ['CHEAPER', 'Cheaper'], ['SOCIAL', 'More social'], ['LOCAL', 'Closer to home'], 'Other'], true) +
+            `<div class="mt-8 text-sm font-medium text-slate-700">In one sentence</div>
+             <input value="${state.switchLine}" oninput="state.switchLine=this.value" class="mt-3 w-full rounded-xl border border-line px-4 py-3 text-[15px] outline-none focus:border-emerald-600" />`,
+    ] },
+    { id: 'size', label: 'Market size', qs: [
+      () => H('How many people could<br/>buy from you?') + slider('people', 5000, 200000, 1000, v => Number(v).toLocaleString('en-IE'), 'CSO 2022: Galway adults 25–45') + helpChips('This is everyone in your area who fits your customer.'),
+      () => H('How much does each spend<br/>on this a year?') + slider('spend', 20, 600, 10, v => '€' + v, 'From your survey: €35 × ~5 visits') + helpChips('Use what they spend today on similar things.'),
+      () => H('What share could you win<br/>in 3 years?') + slider('share', 0.5, 15, 0.5, v => v + '%') +
+            `<div class="mt-6"><div class="text-sm font-medium text-slate-700">How many are interested in crafts?</div>${slider('reach', 5, 100, 5, v => v + '%')}</div>` + helpChips('Most local studios win 1–3% of their area.'),
+    ] },
+    { id: 'edge', label: 'Edge', qs: [
+      () => H('What’s the easy first step<br/>for a new customer?') + pills('firstStep', [['TASTER', 'Free taster session'], ['FAST', 'Book in 1 minute'], ['NOCOMMIT', 'No membership needed'], ['GIFT', 'Gift voucher'], ['GROUP', 'Bring a friend free'], 'Other'], true) + helpChips('Lower the risk of trying you once.'),
+      () => H('What’s hard for others<br/>to copy?') + pills('moat', [['FOUNDER', 'My experience'], ['RECIPES', 'Our own glazes'], ['LOCAL', 'Local community'], ['PARTNERS', 'Partnerships'], ['COMMUNITY', 'Members who return'], 'Other'], true) + helpChips('Assessors ask: “Why can’t a bigger player just do this?”'),
+      () => H('How big could this get?') + pills('scale', [['3x', '3× · More of Galway'], ['5x', '5× · Other Irish cities'], ['10x', '10× · Franchise'], ['20x', '20× · International'], 'Other']),
+    ] },
+    { id: 'blindspots', label: 'Blind spots', view: () => blindSpotView(BLIND, 'bs', 'brief') },
+    { id: 'brief', label: 'Brief', view: vBrief },
+  ],
+});
+renderRail('B');
+renderDemoNav('market.html');
+document.addEventListener('DOMContentLoaded', () => { FE.draw(); refreshIcons(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cohort Startup Master Document — 3 Design Options (Focus Canvas)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { surface: '#f6f7f6', line: '#e8eae8' },
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; background: #f6f7f6; color: #0f172a; -webkit-font-smoothing: antialiased; }
+    .num { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .scroll-thin::-webkit-scrollbar { width: 7px; height: 7px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: #dce0dc; border-radius: 8px; }
+  </style>
+</head>
+<body class="h-screen overflow-hidden flex flex-col bg-surface text-slate-900">
+
+  <!-- OPTION SWITCHER BAR -->
+  <div class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-950 px-5 py-2.5 text-xs text-white">
+    <div class="flex items-center gap-2.5">
+      <span class="rounded-md bg-emerald-700 px-2 py-0.5 text-[11px] font-semibold">Tier 2 · Page 2</span>
+      <span class="font-semibold">Cohort Startup Master Document Inspector</span>
+      <span class="hidden md:inline text-slate-400">· Compare 3 director reading &amp; review layouts</span>
+    </div>
+    <div id="option-tabs" class="inline-flex rounded-full bg-slate-900 p-1 border border-slate-800"></div>
+  </div>
+
+  <!-- LIVE PREVIEW -->
+  <div id="app-root" class="min-h-0 flex-1 overflow-hidden flex flex-col"></div>
+
+  <script>
+    const STARTUP = {
+      cohortName: 'New Frontiers Phase 2 — Dublin 2026',
+      title: 'Startup Sidekick',
+      founder: 'Thomas Walsh',
+      email: 'thomas@startupsidekick.ie',
+      domain: 'startupsidekick.ie',
+      sector: 'B2B SaaS · Founder & Grant Planning',
+      progress: 92,
+      grantScore: 88,
+      surveys: 34,
+      interviews: 8,
+      coFounderScore: 95,
+      targetGrant: 'LEO Feasibility (€15k) + New Frontiers (€22.5k)',
+      oneLiner: 'Guided 12-module startup planning & grant-readiness platform helping Irish and UK founders turn raw ideas into assessor-ready business plans.',
+      blindSpots: [
+        { severity: 'WARNING', tag: 'Operations', title: '1 equipment/contractor line ≥ €1,000 needs 3 written quotes', detail: 'Upload 3 supplier quotes in Operations before formal LEO Feasibility submission.' },
+        { severity: 'INFO', tag: 'Grants', title: 'Revenue SURE requires Ordinary Shares (not Director’s Loan)', detail: 'Confirm share subscription structure with accountant before wiring founder cash.' },
+      ],
+      chapters: [
+        { id: 'ch-1', num: '01', title: 'Concept & Founder Fit', done: true, summary: 'Solves the blank-page problem for first-time IE/UK founders applying for LEO, Enterprise Ireland, and Start Up Loans. Founder brings 10+ years of product & commercial execution.' },
+        { id: 'ch-2', num: '02', title: 'Market, Beachhead & Export', done: true, summary: 'Beachhead: pre-seed service & SaaS founders in Ireland and the UK. Projected 65% Year 3 export revenue share across UK & EU cohorts (non-displacement compliant).' },
+        { id: 'ch-3', num: '03', title: 'Customer Validation Proof', done: true, summary: '34 completed bias-free survey responses + 8 structured 1-on-1 interviews. 74% confirmed willingness to pay €79–€129 for a 6-month guided pass; 19 early waitlist signups.' },
+        { id: 'ch-4', num: '04', title: 'Product & Technical Build', done: true, summary: 'Web SaaS platform (Next.js + PostgreSQL + Gemini 2.5 router). 4 structured Work Packages (WP1–WP4) with strict V1 scope lock and build-vs-buy cost audit.' },
+        { id: 'ch-5', num: '05', title: 'Team, Equity & 3-Year Hiring', done: true, summary: 'Full-time founder (40h+/wk), Personal Survival Budget completed (€2,650/mo), 3 planned PAYE hires across Years 1–3 (Full-Stack Dev, Growth Lead, Customer Success).' },
+        { id: 'ch-6', num: '06', title: 'Operations & Risk Register', done: true, summary: 'Cloud self-serve fulfillment, zero physical inventory risk, GDPR & 4-category risk register logged. 1 dev agency item flagged for 3 quotes.' },
+        { id: 'ch-7', num: '07', title: 'Pricing & Unit Economics', done: true, summary: '€79 Solo Pass / €129 Co-Founder Pass + €7/mo Living Vault + €2,500–€5,000 Institutional Cohort licenses. 91% gross margin after Stripe fees.' },
+        { id: 'ch-8', num: '08', title: 'Go-to-Market & First 10', done: true, summary: 'Warm cohort partnerships (LEOs & New Frontiers) + SEO grant guides + waitlist conversion playbook. Target CAC €38 with <1 month payback.' },
+        { id: 'ch-9', num: '09', title: '3-Year Financials & 36m Cashflow', done: true, summary: 'Day-1 bank cash €11,000; lowest 36-month cash point €2,450 (Month 4) before grant drawdown. Profitable by Month 9; Year 3 projected revenue €312,000.' },
+        { id: 'ch-10', num: '10', title: 'Grants, Loans & Tax Relief', done: true, summary: 'Stage 1 Free Grants Now: New Frontiers (€22.5k) + LEO Feasibility (€15k). Stage 2 Unlocks Next: LEO Priming (€40k) + Grow Digital (€7.7k). Repayable loans kept OFF (€0/mo).' },
+        { id: 'ch-11', num: '11', title: 'Getting Set Up (Launchpad)', done: true, summary: 'Irish LTD registered, startupsidekick.ie + branded email active, Revolut Business IBAN live, Xero bookkeeping configured.' },
+        { id: 'ch-12', num: '12', title: 'Business Plan & Grant Pack', done: false, summary: 'IE LEO Official Form & Appendices A–F compiled and ready for final director review.' },
+      ],
+    };
+
+    const state = {
+      option: 1, // 1 | 2 | 3
+      activeChapter: 'ch-1',
+      rightTab: 'SCORE', // For Option 2: SCORE | NOTES | BLINDSPOTS | EVIDENCE
+      drawerOpen: false, // For Option 3
+      milestoneStatus: 'CLAIMED_PARTNER_NOTIFIED',
+      mentorNote: 'Strong LEO Feasibility + New Frontiers case. Just upload 3 quotes for dev contractor in Operations before formal submission.',
+      noteSaved: false,
+      toast: '',
+    };
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      state.toast = msg;
+      render();
+      setTimeout(() => { state.toast = ''; render(); }, 2200);
+    }
+
+    function approveMilestone() {
+      state.milestoneStatus = 'REWARD_ACTIVATED';
+      showToast('Milestone reward approved & founder notified');
+    }
+
+    function saveNote() {
+      state.noteSaved = true;
+      showToast('Mentor intelligence note saved');
+      setTimeout(() => { state.noteSaved = false; render(); }, 1800);
+    }
+
+    function renderTopbar(extraRight = '') {
+      return `
+        <header class="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-line bg-white px-4 sm:px-7">
+          <div class="flex items-center gap-3 min-w-0">
+            <button type="button" onclick="showToast('Returns to Cohort Manager Command Center')"
+              class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-200/70">
+              ← Cohort
+            </button>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="truncate text-sm font-semibold text-slate-900">${esc(STARTUP.title)}</span>
+                <span class="hidden sm:inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-800">Master Document</span>
+              </div>
+              <div class="truncate text-[11px] text-slate-400">${esc(STARTUP.founder)} · ${esc(STARTUP.cohortName)}</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            ${extraRight}
+            <button type="button" onclick="showToast('Copied Markdown to clipboard')" class="hidden sm:inline-flex rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-surface">Copy MD</button>
+            <button type="button" onclick="showToast('Downloaded standalone HTML dossier')" class="hidden sm:inline-flex rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-surface">HTML</button>
+            <button type="button" onclick="window.print()" class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">Print PDF</button>
+          </div>
+        </header>
+      `;
+    }
+
+    function renderDocumentArticle() {
+      return `
+        <article class="mx-auto max-w-[700px] rounded-2xl border border-line bg-white px-7 py-9 sm:px-11 sm:py-12">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+            <span>Whole-Picture Startup Master Document</span>
+            <span class="num font-semibold text-emerald-800">${STARTUP.progress}% complete</span>
+          </div>
+          <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px]">${esc(STARTUP.title)}</h1>
+          <p class="mt-2.5 text-sm leading-relaxed text-slate-600">${esc(STARTUP.oneLiner)}</p>
+
+          <!-- Executive Snapshot Tiles -->
+          <div class="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4 tabular-nums">
+            <div class="rounded-xl bg-emerald-50 p-3.5"><div class="text-lg font-semibold text-slate-900">${STARTUP.grantScore}%</div><div class="text-[11px] text-slate-500">Grant readiness</div></div>
+            <div class="rounded-xl bg-surface p-3.5"><div class="text-lg font-semibold text-slate-900">${STARTUP.surveys}</div><div class="text-[11px] text-slate-500">Survey proofs</div></div>
+            <div class="rounded-xl bg-surface p-3.5"><div class="text-lg font-semibold text-slate-900">${STARTUP.interviews}</div><div class="text-[11px] text-slate-500">Interviews</div></div>
+            <div class="rounded-xl bg-surface p-3.5"><div class="text-lg font-semibold text-slate-900">${STARTUP.coFounderScore}%</div><div class="text-[11px] text-slate-500">Team readiness</div></div>
+          </div>
+
+          <!-- 12 Chapters -->
+          <div class="mt-8 divide-y divide-slate-100">
+            ${STARTUP.chapters.map(ch => `
+              <section id="${ch.id}" class="py-6">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5">
+                    <span class="num text-xs font-semibold text-emerald-700">${ch.num}</span>
+                    <h2 class="text-base font-semibold text-slate-900">${esc(ch.title)}</h2>
+                  </div>
+                  <span class="rounded-full px-2 py-0.5 text-[10.5px] font-semibold ${ch.done ? 'bg-emerald-50 text-emerald-800' : 'bg-surface text-slate-500'}">
+                    ${ch.done ? '✓ Verified' : 'In draft'}
+                  </span>
+                </div>
+                <p class="mt-2 text-sm leading-relaxed text-slate-600">${esc(ch.summary)}</p>
+              </section>
+            `).join('')}
+          </div>
+        </article>
+      `;
+    }
+
+    function renderMentorControlsCard() {
+      return `
+        <div class="space-y-4 text-xs">
+          ${state.milestoneStatus === 'CLAIMED_PARTNER_NOTIFIED' ? `
+            <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 space-y-2.5">
+              <div class="font-semibold text-amber-950">● Milestone Claim Waiting</div>
+              <p class="text-amber-900 leading-relaxed">Founder passed the batch gate (${STARTUP.progress}%) and requested perk activation.</p>
+              <button type="button" onclick="approveMilestone()" class="w-full rounded-xl bg-emerald-700 py-2 font-semibold text-white hover:bg-emerald-800">
+                Approve &amp; Activate Perk
+              </button>
+            </div>
+          ` : `
+            <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-emerald-900 font-semibold">
+              ✓ Milestone Reward Activated
+            </div>
+          `}
+
+          <div class="rounded-2xl border border-line bg-white p-4 space-y-2.5">
+            <div class="font-semibold text-slate-900">Director &amp; Mentor Note (Staff Only)</div>
+            <textarea rows="4" oninput="state.mentorNote=this.value"
+              class="w-full rounded-xl border border-line bg-surface/60 p-2.5 text-xs leading-relaxed text-slate-800 outline-none focus:border-emerald-700 focus:bg-white">${esc(state.mentorNote)}</textarea>
+            <button type="button" onclick="saveNote()"
+              class="w-full rounded-xl bg-slate-900 py-2 font-semibold text-white hover:bg-slate-800">
+              ${state.noteSaved ? '✓ Saved to Cohort Log' : 'Save Mentor Note'}
+            </button>
+          </div>
+
+          <div class="rounded-2xl border border-line bg-white p-4 space-y-2.5">
+            <div class="font-semibold text-slate-900">Watchpoints &amp; Blind Spots (${STARTUP.blindSpots.length})</div>
+            ${STARTUP.blindSpots.map(b => `
+              <div class="rounded-xl border ${b.severity==='WARNING' ? 'border-amber-200 bg-amber-50/70' : 'border-line bg-surface/60'} p-3">
+                <div class="font-semibold text-slate-900">${esc(b.title)}</div>
+                <div class="mt-0.5 text-[11px] text-slate-600">${esc(b.detail)}</div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="rounded-2xl border border-line bg-white p-4 space-y-1.5 text-[11.5px] text-slate-600">
+            <div class="font-semibold text-slate-900 text-xs">Verified Identity</div>
+            <div>Domain: <strong class="text-slate-800">${STARTUP.domain}</strong></div>
+            <div>Email: <strong class="text-slate-800">${STARTUP.email}</strong></div>
+            <div>Grant Target: <strong class="text-emerald-800">${STARTUP.targetGrant}</strong></div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* OPTION 1: EDITORIAL BOOK + STICKY TOC + RIGHT MENTOR RAIL */
+    function renderOption1() {
+      return `
+        ${renderTopbar()}
+        <div class="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-12">
+          <!-- Left Sticky 12-Chapter TOC -->
+          <aside class="hidden xl:block xl:col-span-2 overflow-y-auto border-r border-line bg-white p-4 scroll-thin">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-2 mb-2">12 Chapters</div>
+            <div class="space-y-0.5 text-xs">
+              ${STARTUP.chapters.map(ch => `
+                <button type="button" onclick="state.activeChapter='${ch.id}'; document.getElementById('${ch.id}')?.scrollIntoView({behavior:'smooth'}); render();"
+                  class="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left transition ${state.activeChapter===ch.id ? 'bg-emerald-50 font-semibold text-emerald-900' : 'text-slate-600 hover:bg-surface'}">
+                  <span class="truncate"><span class="num text-[10.5px] text-slate-400 mr-1">${ch.num}</span>${esc(ch.title)}</span>
+                  <span class="${ch.done ? 'text-emerald-700' : 'text-slate-300'}">${ch.done ? '✓' : '○'}</span>
+                </button>
+              `).join('')}
+            </div>
+          </aside>
+
+          <!-- Center Editorial Book -->
+          <main class="min-h-0 overflow-y-auto bg-surface p-5 sm:p-8 lg:col-span-8 xl:col-span-7 scroll-thin">
+            ${renderDocumentArticle()}
+          </main>
+
+          <!-- Right Sticky Mentor Rail -->
+          <aside class="min-h-0 overflow-y-auto border-l border-line bg-white p-5 lg:col-span-4 xl:col-span-3 scroll-thin">
+            ${renderMentorControlsCard()}
+          </aside>
+        </div>
+      `;
+    }
+
+    /* OPTION 2: COMMITTEE UNDERWRITING SPLIT (55/45 READER + TABBED REVIEW DESK) */
+    function renderOption2() {
+      return `
+        ${renderTopbar()}
+        <div class="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-12">
+          <!-- Left Reader -->
+          <div class="flex min-h-0 flex-col lg:col-span-7 bg-surface">
+            <div class="flex items-center gap-1.5 overflow-x-auto border-b border-line bg-white px-5 py-2.5 text-[11px] scroll-thin">
+              ${STARTUP.chapters.map(ch => `
+                <button type="button" onclick="state.activeChapter='${ch.id}'; document.getElementById('${ch.id}')?.scrollIntoView({behavior:'smooth'}); render();"
+                  class="shrink-0 rounded-full border px-2.5 py-1 font-medium ${state.activeChapter===ch.id ? 'border-slate-900 bg-slate-900 text-white' : 'border-line text-slate-600 hover:bg-surface'}">
+                  ${ch.num} ${esc(ch.title.split(' ')[0])}
+                </button>
+              `).join('')}
+            </div>
+            <div class="min-h-0 flex-1 overflow-y-auto p-5 sm:p-7 scroll-thin">
+              ${renderDocumentArticle()}
+            </div>
+          </div>
+
+          <!-- Right Committee Review Desk -->
+          <aside class="flex min-h-0 flex-col border-l border-line bg-white lg:col-span-5">
+            <div class="border-b border-line p-4">
+              <div class="text-xs font-semibold text-slate-900">Committee &amp; Mentor Review Desk</div>
+              <div class="mt-2.5 inline-flex rounded-full border border-line bg-surface p-0.5 text-[11px]">
+                ${[['SCORE','Scorecard'],['NOTES','Mentor Note'],['BLINDSPOTS',`Flags (${STARTUP.blindSpots.length})`]].map(([k,l]) => `
+                  <button type="button" onclick="state.rightTab='${k}'; render();"
+                    class="rounded-full px-3 py-1 font-semibold ${state.rightTab===k ? 'bg-slate-900 text-white' : 'text-slate-600'}">${l}</button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="min-h-0 flex-1 overflow-y-auto p-5 scroll-thin">
+              ${state.rightTab === 'SCORE' ? `
+                <div class="space-y-4 text-xs">
+                  ${state.milestoneStatus === 'CLAIMED_PARTNER_NOTIFIED' ? `
+                    <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 flex items-center justify-between gap-3">
+                      <div><div class="font-semibold text-amber-950">Milestone Claim Pending</div><div class="text-amber-900">${STARTUP.progress}% verified</div></div>
+                      <button type="button" onclick="approveMilestone()" class="rounded-xl bg-emerald-700 px-3.5 py-2 font-semibold text-white">Approve</button>
+                    </div>
+                  ` : `<div class="rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 font-semibold text-emerald-900">✓ Milestone Reward Activated</div>`}
+
+                  <div class="rounded-2xl border border-line p-4 space-y-3">
+                    <div class="font-semibold text-slate-900">Underwriter Readiness Signals</div>
+                    ${[
+                      ['Problem & Export Non-Displacement', '65% Y3 Export · Verified', true],
+                      ['Customer Proof (Mom Test Surveys)', '34 surveys + 8 interviews', true],
+                      ['36-Month Cashflow & Runway', 'Stays cash positive (M4 trough €2,450)', true],
+                      ['Procurement & 3-Quote Compliance', '1 contractor line pending 3 quotes', false],
+                    ].map(([lbl, sub, ok]) => `
+                      <div class="flex items-start justify-between gap-2 border-t border-slate-100 pt-2.5">
+                        <div><div class="font-medium text-slate-900">${lbl}</div><div class="text-[11px] text-slate-500">${sub}</div></div>
+                        <span class="${ok ? 'text-emerald-700' : 'text-amber-600'} font-bold">${ok ? '✓' : '⚠'}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : state.rightTab === 'NOTES' ? `
+                <div class="space-y-3 text-xs">
+                  <div class="font-semibold text-slate-900">Private Mentor &amp; Director Intelligence Log</div>
+                  <p class="text-slate-500">Only visible to authorized cohort directors and mentors.</p>
+                  <textarea rows="8" oninput="state.mentorNote=this.value" class="w-full rounded-xl border border-line bg-surface/60 p-3 text-xs leading-relaxed outline-none focus:border-emerald-700 focus:bg-white">${esc(state.mentorNote)}</textarea>
+                  <button type="button" onclick="saveNote()" class="w-full rounded-xl bg-emerald-700 py-2.5 font-semibold text-white hover:bg-emerald-800">${state.noteSaved ? '✓ Saved' : 'Save Mentor Note'}</button>
+                </div>
+              ` : `
+                <div class="space-y-3 text-xs">
+                  ${STARTUP.blindSpots.map(b => `
+                    <div class="rounded-2xl border ${b.severity==='WARNING' ? 'border-amber-200 bg-amber-50/70' : 'border-line bg-surface/60'} p-4">
+                      <span class="rounded-full bg-white border border-line px-2 py-0.5 text-[10px] font-semibold text-slate-700">${b.tag}</span>
+                      <div class="mt-2 font-semibold text-slate-900">${esc(b.title)}</div>
+                      <div class="mt-1 text-slate-600 leading-relaxed">${esc(b.detail)}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+          </aside>
+        </div>
+      `;
+    }
+
+    /* OPTION 3: EXECUTIVE DOSSIER BRIEF (ZERO SIDEBARS + SLIDE-OUT MENTOR DRAWER) */
+    function renderOption3() {
+      const mentorBtn = `
+        <button type="button" onclick="state.drawerOpen=true; render();"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-100">
+          Mentor Notes &amp; Approval ${state.milestoneStatus==='CLAIMED_PARTNER_NOTIFIED' ? '●' : ''}
+        </button>
+      `;
+      return `
+        ${renderTopbar(mentorBtn)}
+        <div class="flex shrink-0 items-center justify-center gap-1.5 overflow-x-auto border-b border-line bg-white px-5 py-2 text-[11px] scroll-thin">
+          ${STARTUP.chapters.map(ch => `
+            <button type="button" onclick="state.activeChapter='${ch.id}'; document.getElementById('${ch.id}')?.scrollIntoView({behavior:'smooth'}); render();"
+              class="shrink-0 rounded-full px-2.5 py-1 font-medium ${state.activeChapter===ch.id ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-surface'}">
+              ${ch.num} ${esc(ch.title.split(' ')[0])}
+            </button>
+          `).join('')}
+        </div>
+        <main class="min-h-0 flex-1 overflow-y-auto bg-surface px-5 py-8 sm:px-8 scroll-thin">
+          ${renderDocumentArticle()}
+        </main>
+
+        ${state.drawerOpen ? `
+          <div class="fixed inset-0 z-40 flex justify-end bg-slate-950/35" onclick="if(event.target===this){state.drawerOpen=false; render();}">
+            <div class="h-full w-full max-w-md overflow-y-auto border-l border-line bg-surface p-6 shadow-2xl scroll-thin">
+              <div class="mb-4 flex items-center justify-between">
+                <span class="text-sm font-semibold text-slate-900">Director Review &amp; Notes</span>
+                <button type="button" onclick="state.drawerOpen=false; render();" class="rounded-lg border border-line bg-white px-2.5 py-1 text-xs text-slate-500">✕</button>
+              </div>
+              ${renderMentorControlsCard()}
+            </div>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function render() {
+      const opts = [
+        [1, 'Option 1 · Editorial Book + Mentor Rail (Recommended)'],
+        [2, 'Option 2 · Committee Review Split'],
+        [3, 'Option 3 · Clean Dossier + Slide-Out Drawer'],
+      ];
+      document.getElementById('option-tabs').innerHTML = opts.map(([n, lbl]) => `
+        <button type="button" onclick="state.option=${n}; state.drawerOpen=false; render();"
+          class="rounded-full px-3 py-1 text-xs font-medium transition ${state.option===n ? 'bg-emerald-700 text-white' : 'text-slate-300 hover:text-white'}">${lbl}</button>
+      `).join('');
+
+      const root = document.getElementById('app-root');
+      let html = '';
+      if (state.option === 1) html = renderOption1();
+      else if (state.option === 2) html = renderOption2();
+      else html = renderOption3();
+
+      if (state.toast) {
+        html += `<div class="fixed bottom-5 right-5 z-50 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white shadow-lg">✓ ${esc(state.toast)}</div>`;
+      }
+      root.innerHTML = html;
+    }
+
+    render();
+  </script>
+</body>
+</html>

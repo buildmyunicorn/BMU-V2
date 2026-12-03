@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Startup Preflight — Simple Marketing Budget & Funnel Concepts (3 Options)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { surface: '#f6f7f6', line: '#e8eae8' },
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; background: #f6f7f6; color: #0f172a; -webkit-font-smoothing: antialiased; }
+    .num { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    input[type="range"].fc-range {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+      border-radius: 999px; background: #e8eae8; outline: none;
+    }
+    input[type="range"].fc-range::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
+      background: #047857; border: 4px solid #ffffff; box-shadow: 0 0 0 1px #047857; cursor: pointer;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-surface text-slate-900">
+
+  <!-- TOP OPTION SWITCHER -->
+  <header class="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-8">
+      <div>
+        <div class="text-sm font-semibold text-slate-900">Marketing Budget &amp; Funnel — 3 Simple Concepts</div>
+        <div class="text-xs text-slate-500">Zero marketing jargon · Built for founders who have never run ads before</div>
+      </div>
+      <div id="option-tabs" class="inline-flex rounded-full border border-line bg-surface p-1 text-xs"></div>
+    </div>
+  </header>
+
+  <!-- INDUSTRY PRESET BAR (Shared across all 3 options) -->
+  <div class="border-b border-line bg-white">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 text-xs sm:px-8">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-slate-400">Try a typical business:</span>
+        <button type="button" onclick="applyPreset('SAAS')" class="rounded-full border border-line bg-surface px-3 py-1 font-medium text-slate-700 hover:border-emerald-300 hover:bg-emerald-50">Software / App</button>
+        <button type="button" onclick="applyPreset('SHOP')" class="rounded-full border border-line bg-surface px-3 py-1 font-medium text-slate-700 hover:border-emerald-300 hover:bg-emerald-50">Online Shop</button>
+        <button type="button" onclick="applyPreset('SERVICE')" class="rounded-full border border-line bg-surface px-3 py-1 font-medium text-slate-700 hover:border-emerald-300 hover:bg-emerald-50">Service / Agency</button>
+        <button type="button" onclick="applyPreset('LOCAL')" class="rounded-full border border-line bg-surface px-3 py-1 font-medium text-slate-700 hover:border-emerald-300 hover:bg-emerald-50">Local / Food</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+        <span class="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-medium text-emerald-800">↳ From Pricing &amp; Ops: €84 profit/sale · 6 months avg</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main id="root" class="mx-auto max-w-6xl px-4 py-8 sm:px-8"></main>
+
+  <script>
+    const state = {
+      activeOption: 1, // 1 = Visual Funnel Machine, 2 = Plain-English Story + Receipt, 3 = Budget-First Cap
+      // Shared plain-English inputs
+      targetCustomers: 18,       // From Pricing Y1 breakeven
+      enquiriesPerSale: 10,      // "1 in 10 interested people buy" (10%)
+      visitorsPerEnquiry: 20,    // "1 in 20 visitors get interested" (5%)
+      paidSharePct: 30,          // % of visitors from paid ads
+      costPerClick: 1.50,        // € per ad click
+      toolsAndEvents: 165,       // € / mo for email tools, website, events
+      profitPerSale: 84,         // From Pricing & Ops (€95 net - €11 fees/delivery)
+      monthsStay: 6,             // From Pricing
+      // Option 3 specific: comfort budget cap
+      monthlyAdCap: 300,
+    };
+
+    function applyPreset(kind) {
+      if (kind === 'SAAS') {
+        state.targetCustomers = 18;
+        state.enquiriesPerSale = 12;   // ~8%
+        state.visitorsPerEnquiry = 25; // 4%
+        state.paidSharePct = 30;
+        state.costPerClick = 1.50;
+        state.profitPerSale = 84;
+        state.monthsStay = 6;
+        state.monthlyAdCap = 300;
+      } else if (kind === 'SHOP') {
+        state.targetCustomers = 60;
+        state.enquiriesPerSale = 3;    // ~33% of carts buy
+        state.visitorsPerEnquiry = 20; // 5% add to cart
+        state.paidSharePct = 50;
+        state.costPerClick = 0.85;
+        state.profitPerSale = 28;
+        state.monthsStay = 2;
+        state.monthlyAdCap = 450;
+      } else if (kind === 'SERVICE') {
+        state.targetCustomers = 4;
+        state.enquiriesPerSale = 4;    // 25% of calls close
+        state.visitorsPerEnquiry = 10; // 10% reply/enquire
+        state.paidSharePct = 0;
+        state.costPerClick = 2.50;
+        state.profitPerSale = 950;
+        state.monthsStay = 6;
+        state.monthlyAdCap = 0;
+      } else {
+        state.targetCustomers = 45;
+        state.enquiriesPerSale = 3;
+        state.visitorsPerEnquiry = 15;
+        state.paidSharePct = 25;
+        state.costPerClick = 0.65;
+        state.profitPerSale = 22;
+        state.monthsStay = 4;
+        state.monthlyAdCap = 200;
+      }
+      render();
+    }
+
+    function money(n) {
+      return '€' + Math.round(Number(n || 0)).toLocaleString('en-IE');
+    }
+
+    function calc() {
+      const cust = Math.max(1, state.targetCustomers);
+      const enquiries = cust * state.enquiriesPerSale;
+      const visitors = enquiries * state.visitorsPerEnquiry;
+      const paidClicks = Math.round(visitors * (state.paidSharePct / 100));
+      const freeVisitors = Math.max(0, visitors - paidClicks);
+      const adSpend = Math.round(paidClicks * state.costPerClick);
+      const totalBudget = adSpend + state.toolsAndEvents;
+      const costPerCustomer = Math.round(totalBudget / cust);
+      const adCostPerPaidCustomer = paidClicks > 0
+        ? Math.round((adSpend / Math.max(0.1, cust * (state.paidSharePct / 100))))
+        : 0;
+      const customerLifetimeProfit = state.profitPerSale * state.monthsStay;
+      const returnPerEuro = costPerCustomer > 0 ? (customerLifetimeProfit / costPerCustomer) : 99;
+      const netLeftPerCustomer = customerLifetimeProfit - costPerCustomer;
+
+      // Option 3: Budget-first math
+      const clicksPerCustomer = state.enquiriesPerSale * state.visitorsPerEnquiry;
+      const capClicks = state.costPerClick > 0 ? Math.floor(state.monthlyAdCap / state.costPerClick) : 0;
+      const capEnquiries = Math.floor(capClicks / state.visitorsPerEnquiry);
+      const capCustomersFromAds = Math.floor(capEnquiries / state.enquiriesPerSale);
+      const capExactCustomers = clicksPerCustomer > 0 ? (capClicks / clicksPerCustomer) : 0;
+      const remainingForFree = Math.max(0, cust - capCustomersFromAds);
+      const capTotalBudget = state.monthlyAdCap + state.toolsAndEvents;
+      const capBlendedCostPerCust = Math.round(capTotalBudget / cust);
+
+      return {
+        cust, enquiries, visitors, paidClicks, freeVisitors,
+        adSpend, totalBudget, costPerCustomer, adCostPerPaidCustomer,
+        customerLifetimeProfit, returnPerEuro, netLeftPerCustomer,
+        clicksPerCustomer, capClicks, capEnquiries, capCustomersFromAds, capExactCustomers,
+        remainingForFree, capTotalBudget, capBlendedCostPerCust,
+      };
+    }
+
+    /* ======================================================================
+       OPTION 1: THE VISUAL FUNNEL MACHINE (Interactive Step-Down Funnel)
+       ====================================================================== */
+    function renderOption1(m) {
+      const healthy = m.returnPerEuro >= 2.5 || state.paidSharePct === 0;
+      const tight = !healthy && m.returnPerEuro >= 1.2;
+
+      return `
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">Option 1 · Recommended</span>
+            <h1 class="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900">The Visual Funnel Machine</h1>
+            <p class="text-sm text-slate-500">Shows the exact chain: <strong>Clicks → Enquiries → Customers</strong> in plain English — no marketing acronyms.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <!-- LEFT: 3 Simple Dials -->
+          <div class="space-y-4 lg:col-span-5">
+            <div class="rounded-2xl border border-line bg-white p-5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-slate-700">1. How many new customers do you need each month?</span>
+                <span class="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-800">↳ From Pricing</span>
+              </div>
+              <div class="mt-2 flex items-baseline justify-between">
+                <span class="text-xs text-slate-400">Your monthly goal</span>
+                <span class="num text-2xl font-semibold text-slate-900">${state.targetCustomers}</span>
+              </div>
+              <input type="range" min="1" max="100" value="${state.targetCustomers}" oninput="state.targetCustomers=Number(this.value); render();" class="fc-range mt-3" />
+            </div>
+
+            <div class="rounded-2xl border border-line bg-white p-5 space-y-4">
+              <div class="text-xs font-semibold text-slate-700">2. How many people does it take to get 1 sale?</div>
+
+              <div>
+                <div class="flex justify-between text-xs">
+                  <span class="text-slate-600">Interested people needed for 1 sale</span>
+                  <strong class="num text-slate-900">1 in ${state.enquiriesPerSale}</strong>
+                </div>
+                <input type="range" min="2" max="25" value="${state.enquiriesPerSale}" oninput="state.enquiriesPerSale=Number(this.value); render();" class="fc-range mt-2" />
+                <div class="mt-1 text-[11px] text-slate-400">That’s a ${Math.round(100 / state.enquiriesPerSale)}% close rate</div>
+              </div>
+
+              <div class="border-t border-slate-100 pt-4">
+                <div class="flex justify-between text-xs">
+                  <span class="text-slate-600">Website visitors needed for 1 enquiry</span>
+                  <strong class="num text-slate-900">1 in ${state.visitorsPerEnquiry}</strong>
+                </div>
+                <input type="range" min="5" max="50" value="${state.visitorsPerEnquiry}" oninput="state.visitorsPerEnquiry=Number(this.value); render();" class="fc-range mt-2" />
+                <div class="mt-1 text-[11px] text-slate-400">So 1 customer takes roughly <strong class="num text-slate-700">${m.clicksPerCustomer}</strong> visitors</div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-line bg-white p-5 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-slate-700">3. Free word-of-mouth vs. Paid clicks</span>
+                <button type="button" onclick="state.paidSharePct = state.paidSharePct === 0 ? 30 : 0; render();"
+                  class="rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${state.paidSharePct === 0 ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-line bg-surface text-slate-700 hover:bg-slate-200/70'}">
+                  ${state.paidSharePct === 0 ? '✓ €0 Ads (100% Free)' : 'Spend €0 on Ads'}
+                </button>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs">
+                  <span class="text-slate-600">Share coming from paid ads</span>
+                  <strong class="num text-slate-900">${state.paidSharePct}% paid · ${100 - state.paidSharePct}% free</strong>
+                </div>
+                <input type="range" min="0" max="100" step="5" value="${state.paidSharePct}" oninput="state.paidSharePct=Number(this.value); render();" class="fc-range mt-2" />
+              </div>
+
+              ${state.paidSharePct > 0 ? `
+                <div class="flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
+                  <span class="text-slate-600">Typical cost of 1 ad click</span>
+                  <span class="num flex items-center gap-1 rounded-lg border border-line px-2.5 py-1 font-semibold">
+                    €<input type="number" step="0.1" min="0.1" value="${state.costPerClick}" oninput="state.costPerClick=Math.max(0,Number(this.value)||0); render();" class="w-14 text-right outline-none" />
+                  </span>
+                </div>
+              ` : ''}
+
+              <div class="flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
+                <span class="text-slate-600">Other monthly marketing (tools / events)</span>
+                <span class="num flex items-center gap-1 rounded-lg border border-line px-2.5 py-1 font-semibold">
+                  €<input type="number" step="25" min="0" value="${state.toolsAndEvents}" oninput="state.toolsAndEvents=Math.max(0,Number(this.value)||0); render();" class="w-16 text-right outline-none" />
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: Big Visual Step-Down Funnel + Plain-English Verdict -->
+          <div class="space-y-4 lg:col-span-7">
+            <div class="rounded-2xl border border-line bg-white p-6">
+              <div class="text-xs font-medium text-slate-400">Your live monthly funnel</div>
+
+              <!-- Visual Funnel Trapezoids -->
+              <div class="mt-5 flex flex-col items-center space-y-2.5">
+                <!-- Stage 1: Visitors -->
+                <div class="w-full rounded-2xl border border-slate-200 bg-slate-900 px-5 py-4 text-white">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <div class="text-[11px] uppercase tracking-wider text-slate-400">Step 1 · People who see you</div>
+                      <div class="num mt-0.5 text-2xl font-bold">${m.visitors.toLocaleString('en-IE')} visitors / mo</div>
+                    </div>
+                    <div class="text-right text-xs">
+                      <div class="text-emerald-300 font-medium">${m.freeVisitors.toLocaleString('en-IE')} free (posts, Google, referrals)</div>
+                      <div class="text-amber-300 font-medium">${m.paidClicks.toLocaleString('en-IE')} paid clicks × €${state.costPerClick.toFixed(2)} = ${money(m.adSpend)}</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="text-xs text-slate-400">↓ 1 in ${state.visitorsPerEnquiry} get interested</div>
+
+                <!-- Stage 2: Enquiries -->
+                <div class="w-[82%] rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4">
+                  <div class="flex items-center justify-between gap-2">
+                    <div>
+                      <div class="text-[11px] uppercase tracking-wider text-emerald-700">Step 2 · Interested enquiries / signups</div>
+                      <div class="num mt-0.5 text-xl font-bold text-slate-900">${m.enquiries.toLocaleString('en-IE')} people / mo</div>
+                    </div>
+                    <div class="text-right text-xs text-emerald-900">
+                      ~${Math.max(1, Math.round(m.enquiries / 30))}/day
+                    </div>
+                  </div>
+                </div>
+
+                <div class="text-xs text-slate-400">↓ 1 in ${state.enquiriesPerSale} become paying customers</div>
+
+                <!-- Stage 3: Customers -->
+                <div class="w-[62%] rounded-2xl border border-emerald-700 bg-emerald-700 px-5 py-4 text-white">
+                  <div class="flex items-center justify-between gap-2">
+                    <div>
+                      <div class="text-[11px] uppercase tracking-wider text-emerald-200">Step 3 · Paying customers</div>
+                      <div class="num mt-0.5 text-xl font-bold">${m.cust} customers / mo</div>
+                    </div>
+                    <div class="text-right text-xs text-emerald-100">
+                      Goal met ✓
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Plain-English Verdict Card -->
+            <div class="rounded-2xl border p-6 ${healthy ? 'border-emerald-200 bg-emerald-50/70' : tight ? 'border-amber-200 bg-amber-50' : 'border-rose-200 bg-rose-50'}">
+              <div class="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <div class="text-xs font-semibold uppercase tracking-wider ${healthy ? 'text-emerald-800' : tight ? 'text-amber-800' : 'text-rose-800'}">
+                    ${healthy ? '✓ The maths works' : tight ? '⚠ Tight margin — watch your ad clicks' : '✕ Too expensive — ads cost more than you earn'}
+                  </div>
+                  <div class="mt-2 text-lg font-semibold text-slate-900">
+                    Monthly marketing price tag: <span class="num">${money(m.totalBudget)}/mo</span>
+                  </div>
+                  <p class="mt-1.5 text-xs leading-relaxed text-slate-700">
+                    It costs you <strong class="num">${money(m.costPerCustomer)}</strong> to win 1 customer, and that customer brings you <strong class="num">${money(m.customerLifetimeProfit)}</strong> in profit over ${state.monthsStay} months
+                    ${m.costPerCustomer > 0 ? ` — you make <strong>€${m.returnPerEuro.toFixed(1)}0 back for every €1 spent</strong>.` : ' — 100% organic!'}
+                  </p>
+                </div>
+                <div class="rounded-xl bg-white px-4 py-3 text-right border border-line shrink-0">
+                  <div class="text-[11px] text-slate-400">Left in your pocket / customer</div>
+                  <div class="num mt-0.5 text-xl font-bold ${m.netLeftPerCustomer >= 0 ? 'text-emerald-800' : 'text-rose-700'}">
+                    ${m.netLeftPerCustomer >= 0 ? '+' : ''}${money(m.netLeftPerCustomer)}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ======================================================================
+       OPTION 2: PLAIN-ENGLISH STORY SENTENCE + 1-CUSTOMER RECEIPT
+       ====================================================================== */
+    function renderOption2(m) {
+      return `
+        <div class="mb-6">
+          <span class="rounded-full bg-slate-200 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">Option 2</span>
+          <h1 class="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900">The Plain-English Story + 1-Customer Receipt</h1>
+          <p class="text-sm text-slate-500">Reads like one simple paragraph with editable numbers, paired with a café-style receipt for a single customer.</p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <!-- LEFT: Interactive Story Sentence -->
+          <div class="rounded-2xl border border-line bg-white p-7 lg:col-span-7">
+            <div class="text-xs font-medium text-slate-400">Adjust any green number to see the cost update</div>
+
+            <div class="mt-5 space-y-5 text-lg leading-relaxed text-slate-700 sm:text-xl">
+              <p>
+                To reach our goal of
+                <span class="inline-flex items-center rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-900">
+                  <input type="number" min="1" max="500" value="${state.targetCustomers}" oninput="state.targetCustomers=Math.max(1,Number(this.value)||1); render();" class="num w-12 bg-transparent text-center outline-none" />
+                  <span class="text-sm font-medium ml-0.5">customers/mo</span>
+                </span>
+                (from Pricing), we expect
+                <span class="inline-flex items-center rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-900">
+                  <span class="text-sm font-medium mr-1">1 in</span>
+                  <input type="number" min="1" max="50" value="${state.enquiriesPerSale}" oninput="state.enquiriesPerSale=Math.max(1,Number(this.value)||1); render();" class="num w-10 bg-transparent text-center outline-none" />
+                </span>
+                enquiries to buy, and
+                <span class="inline-flex items-center rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-900">
+                  <span class="text-sm font-medium mr-1">1 in</span>
+                  <input type="number" min="1" max="100" value="${state.visitorsPerEnquiry}" oninput="state.visitorsPerEnquiry=Math.max(1,Number(this.value)||1); render();" class="num w-10 bg-transparent text-center outline-none" />
+                </span>
+                visitors to enquire.
+              </p>
+
+              <p class="rounded-xl bg-surface px-4 py-3 text-base text-slate-800">
+                That means we need <strong class="num text-slate-900">${m.enquiries.toLocaleString('en-IE')} enquiries</strong> and <strong class="num text-slate-900">${m.visitors.toLocaleString('en-IE')} visitors</strong> each month.
+              </p>
+
+              <p>
+                We’ll get <strong class="num text-slate-900">${100 - state.paidSharePct}%</strong> free through posts &amp; referrals, and buy
+                <span class="inline-flex items-center rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-900">
+                  <input type="number" min="0" max="100" step="5" value="${state.paidSharePct}" oninput="state.paidSharePct=Math.min(100,Math.max(0,Number(this.value)||0)); render();" class="num w-10 bg-transparent text-center outline-none" />%
+                </span>
+                with ads at
+                <span class="inline-flex items-center rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-900">
+                  €<input type="number" min="0" step="0.1" value="${state.costPerClick}" oninput="state.costPerClick=Math.max(0,Number(this.value)||0); render();" class="num w-12 bg-transparent text-center outline-none" />
+                  <span class="text-sm font-medium ml-0.5">/click</span>
+                </span>
+                = <strong class="num text-slate-900">${money(m.adSpend)}/mo</strong> in ads.
+              </p>
+
+              <p class="text-base text-slate-600">
+                Add
+                <span class="inline-flex items-center rounded-lg border border-line bg-surface px-2 py-0.5 font-semibold text-slate-900">
+                  €<input type="number" min="0" step="25" value="${state.toolsAndEvents}" oninput="state.toolsAndEvents=Math.max(0,Number(this.value)||0); render();" class="num w-14 bg-transparent text-center outline-none" />
+                </span>
+                for tools &amp; events → Total budget: <strong class="num text-emerald-800">${money(m.totalBudget)}/mo</strong>.
+              </p>
+            </div>
+          </div>
+
+          <!-- RIGHT: The 1-Customer Café Receipt -->
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl border border-line bg-white p-6 shadow-xs">
+              <div class="border-b border-dashed border-slate-300 pb-4 text-center">
+                <div class="text-xs font-semibold uppercase tracking-widest text-slate-400">1-Customer Receipt</div>
+                <div class="mt-1 text-sm text-slate-500">Is winning a customer actually profitable?</div>
+              </div>
+
+              <div class="mt-5 space-y-3 text-sm">
+                <div class="flex justify-between">
+                  <span class="text-slate-600">Profit per sale (Pricing &amp; Ops)</span>
+                  <span class="num font-medium text-slate-900">${money(state.profitPerSale)}</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-600">Avg months they stay</span>
+                  <span class="num font-medium text-slate-900">× ${state.monthsStay}</span>
+                </div>
+                <div class="flex justify-between border-t border-slate-100 pt-2.5 font-semibold">
+                  <span class="text-slate-800">Total earned from 1 customer</span>
+                  <span class="num text-emerald-800">+${money(m.customerLifetimeProfit)}</span>
+                </div>
+                <div class="flex justify-between text-rose-700">
+                  <span>Marketing cost to win 1 customer</span>
+                  <span class="num font-semibold">−${money(m.costPerCustomer)}</span>
+                </div>
+              </div>
+
+              <div class="mt-5 border-t-2 border-dashed border-slate-300 pt-4">
+                <div class="flex items-baseline justify-between">
+                  <span class="text-sm font-bold text-slate-900">LEFT IN YOUR POCKET</span>
+                  <span class="num text-2xl font-bold ${m.netLeftPerCustomer >= 0 ? 'text-emerald-800' : 'text-rose-700'}">
+                    ${m.netLeftPerCustomer >= 0 ? '+' : ''}${money(m.netLeftPerCustomer)}
+                  </span>
+                </div>
+                <div class="mt-2 text-xs text-slate-500">
+                  Monthly budget synced to Finance: <strong class="num text-slate-900">${money(m.totalBudget)}/mo</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ======================================================================
+       OPTION 3: BUDGET-FIRST CAP ("I can spend €X/mo — what does it buy?")
+       ====================================================================== */
+    function renderOption3(m) {
+      const adPctOfGoal = Math.min(100, Math.round((m.capCustomersFromAds / m.cust) * 100));
+      return `
+        <div class="mb-6">
+          <span class="rounded-full bg-slate-200 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">Option 3</span>
+          <h1 class="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900">Budget-First ("What does my budget actually buy?")</h1>
+          <p class="text-sm text-slate-500">Start with what you can comfortably afford each month — we show how many customers ads will bring, and how many must come free.</p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <!-- LEFT: Pick Comfort Ad Budget -->
+          <div class="space-y-4 lg:col-span-5">
+            <div class="rounded-2xl border border-line bg-white p-5">
+              <div class="text-xs font-semibold text-slate-700">1. How much can you afford to spend on ads each month?</div>
+              <div class="mt-3 flex flex-wrap gap-2 text-xs">
+                ${[0, 150, 300, 500, 1000, 2000].map(amt => `
+                  <button type="button" onclick="state.monthlyAdCap=${amt}; render();"
+                    class="num rounded-full border px-3 py-1.5 font-medium transition ${state.monthlyAdCap === amt ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-line bg-surface text-slate-700 hover:bg-white'}">
+                    ${amt === 0 ? '€0 (Free only)' : money(amt)}
+                  </button>
+                `).join('')}
+              </div>
+              <div class="mt-4 flex items-baseline justify-between">
+                <span class="text-xs text-slate-400">Monthly ad cap</span>
+                <span class="num text-2xl font-semibold text-slate-900">${money(state.monthlyAdCap)}/mo</span>
+              </div>
+              <input type="range" min="0" max="3000" step="50" value="${state.monthlyAdCap}" oninput="state.monthlyAdCap=Number(this.value); render();" class="fc-range mt-3" />
+            </div>
+
+            <div class="rounded-2xl border border-line bg-white p-5 space-y-3 text-xs">
+              <div class="font-semibold text-slate-700">2. Quick assumptions (or use a preset above)</div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-600">Cost of 1 ad click</span>
+                <span class="num rounded-lg border border-line px-2 py-1 font-semibold">
+                  €<input type="number" step="0.1" min="0.1" value="${state.costPerClick}" oninput="state.costPerClick=Math.max(0.1,Number(this.value)||0.1); render();" class="w-12 text-right outline-none" />
+                </span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-600">Clicks needed to win 1 customer</span>
+                <strong class="num text-slate-900">${m.clicksPerCustomer} clicks</strong>
+              </div>
+              <div class="flex items-center justify-between border-t border-slate-100 pt-3">
+                <span class="text-slate-600">Monthly tools &amp; events budget</span>
+                <span class="num rounded-lg border border-line px-2 py-1 font-semibold">
+                  €<input type="number" step="25" min="0" value="${state.toolsAndEvents}" oninput="state.toolsAndEvents=Math.max(0,Number(this.value)||0); render();" class="w-14 text-right outline-none" />
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: What Your Budget Buys + Gap Meter -->
+          <div class="space-y-4 lg:col-span-7">
+            <div class="rounded-2xl border border-line bg-white p-6">
+              <div class="text-xs font-medium text-slate-400">What ${money(state.monthlyAdCap)}/mo in ads actually buys you</div>
+
+              <div class="mt-4 grid grid-cols-3 gap-3 text-center">
+                <div class="rounded-xl bg-surface p-4">
+                  <div class="num text-2xl font-bold text-slate-900">${m.capClicks.toLocaleString('en-IE')}</div>
+                  <div class="mt-0.5 text-xs text-slate-500">Ad clicks</div>
+                </div>
+                <div class="rounded-xl bg-surface p-4">
+                  <div class="num text-2xl font-bold text-slate-900">${m.capEnquiries}</div>
+                  <div class="mt-0.5 text-xs text-slate-500">Enquiries</div>
+                </div>
+                <div class="rounded-xl bg-emerald-50 p-4 border border-emerald-200">
+                  <div class="num text-2xl font-bold text-emerald-800">${m.capCustomersFromAds}</div>
+                  <div class="mt-0.5 text-xs text-emerald-900">Customers from ads</div>
+                </div>
+              </div>
+
+              <!-- Split of Goal Meter -->
+              <div class="mt-6 rounded-2xl border border-line bg-surface/60 p-5">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold text-slate-900">How you reach your ${m.cust} customer/mo goal (from Pricing)</span>
+                  <span class="num font-semibold text-slate-700">${m.capCustomersFromAds} paid + ${m.remainingForFree} free</span>
+                </div>
+                <div class="mt-3 flex h-4 overflow-hidden rounded-full bg-slate-200">
+                  <div class="bg-slate-900 transition-all" style="width:${adPctOfGoal}%" title="From Paid Ads"></div>
+                  <div class="bg-emerald-600 transition-all" style="width:${100 - adPctOfGoal}%" title="From Free Channels"></div>
+                </div>
+                <div class="mt-2.5 flex flex-wrap justify-between gap-2 text-xs">
+                  <span class="text-slate-700"><strong class="inline-block h-2.5 w-2.5 rounded-full bg-slate-900 mr-1"></strong>Paid ads bring <strong>${m.capCustomersFromAds}</strong></span>
+                  <span class="text-emerald-800"><strong class="inline-block h-2.5 w-2.5 rounded-full bg-emerald-600 mr-1"></strong>Free posts, referrals &amp; outreach must bring <strong>${m.remainingForFree}</strong></span>
+                </div>
+              </div>
+
+              <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white border border-line px-4 py-3 text-xs">
+                <span class="text-slate-600">Total monthly budget synced to Finance: <strong class="num text-slate-900">${money(m.capTotalBudget)}/mo</strong></span>
+                <span class="text-slate-600">Blended cost / customer: <strong class="num text-emerald-800">${money(m.capBlendedCostPerCust)}</strong></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const tabs = [
+        [1, 'Option 1 · Visual Funnel'],
+        [2, 'Option 2 · Story + Receipt'],
+        [3, 'Option 3 · Budget-First Cap'],
+      ];
+      document.getElementById('option-tabs').innerHTML = tabs.map(([id, lbl]) => `
+        <button type="button" onclick="state.activeOption=${id}; render();"
+          class="rounded-full px-3.5 py-1.5 font-medium transition ${state.activeOption === id ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-white'}">
+          ${lbl}
+        </button>
+      `).join('');
+
+      const m = calc();
+      const root = document.getElementById('root');
+      if (state.activeOption === 1) root.innerHTML = renderOption1(m);
+      else if (state.activeOption === 2) root.innerHTML = renderOption2(m);
+      else root.innerHTML = renderOption3(m);
+    }
+
+    render();
+  </script>
+</body>
+</html>

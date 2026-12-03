@@ -25,6 +25,9 @@ import {
   Settings,
   Trash2,
   GraduationCap,
+  Link2,
+  Mail,
+  Send,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -52,6 +55,7 @@ import {
   type VoucherSourceType,
   type VoucherRewardType,
 } from '@/app/actions/admin-vouchers';
+import { generateStaffMagicLinkAction } from '@/app/actions/cohort-staff-auth';
 import {
   updateCohortInquiryStatusAdminAction,
   type AdminCohortInquiryRecord,
@@ -480,7 +484,12 @@ export function VouchersCohortsStudioTab({
         return;
       }
 
-      onNotify('success', action === 'ADD' ? 'Staff member added!' : 'Staff member removed.');
+      if (action === 'ADD' && res.inviteUrl) {
+        navigator.clipboard.writeText(res.inviteUrl);
+        onNotify('success', 'Staff member added & magic login link copied to clipboard!');
+      } else {
+        onNotify('success', action === 'ADD' ? 'Staff member added!' : 'Staff member removed.');
+      }
       setNewStaffEmail('');
       setNewStaffName('');
       await onRefresh();
@@ -491,6 +500,45 @@ export function VouchersCohortsStudioTab({
       onNotify('error', 'Error managing staff member.');
     } finally {
       setIsManagingStaff(false);
+    }
+  }
+
+  // Handle Copy Staff Magic Link
+  async function handleCopyStaffMagicLink(staffId: string) {
+    if (!managingStaffCohort) return;
+    try {
+      const res = await generateStaffMagicLinkAction({
+        cohortId: managingStaffCohort.id,
+        staffId,
+        sendEmail: false,
+      });
+      if (res.ok && res.inviteUrl) {
+        navigator.clipboard.writeText(res.inviteUrl);
+        onNotify('success', 'Copied director magic link to clipboard!');
+      } else {
+        onNotify('error', res.error || 'Failed to generate link.');
+      }
+    } catch {
+      onNotify('error', 'Failed to generate magic link.');
+    }
+  }
+
+  // Handle Send Staff Invite Email
+  async function handleSendStaffInviteEmail(staffId: string, email: string) {
+    if (!managingStaffCohort) return;
+    try {
+      const res = await generateStaffMagicLinkAction({
+        cohortId: managingStaffCohort.id,
+        staffId,
+        sendEmail: true,
+      });
+      if (res.ok) {
+        onNotify('success', `Invite email dispatched to ${email}!`);
+      } else {
+        onNotify('error', res.error || 'Failed to dispatch email.');
+      }
+    } catch {
+      onNotify('error', 'Failed to dispatch email.');
     }
   }
 
@@ -2032,15 +2080,38 @@ export function VouchersCohortsStudioTab({
                             {s.role}
                           </Badge>
                         </div>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          disabled={isManagingStaff}
-                          onClick={() => handleStaffAction('REMOVE', s.id)}
-                          className="h-6 w-6 p-0 text-slate-400 hover:text-red-600"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
+                        <div className="flex items-center gap-1 shrink-0 ml-2">
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            title="Copy Magic Link"
+                            onClick={() => handleCopyStaffMagicLink(s.id)}
+                            className="h-7 px-2 text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 text-[11px]"
+                          >
+                            <Link2 className="h-3 w-3 mr-1" />
+                            Link
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            title="Send Activation Email"
+                            onClick={() => handleSendStaffInviteEmail(s.id, s.email)}
+                            className="h-7 px-2 text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 text-[11px]"
+                          >
+                            <Mail className="h-3 w-3 mr-1" />
+                            Email
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            disabled={isManagingStaff}
+                            title="Remove"
+                            onClick={() => handleStaffAction('REMOVE', s.id)}
+                            className="h-7 w-7 p-0 text-slate-400 hover:text-red-600 hover:bg-red-50"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
                       </div>
                     ))}
                   </div>

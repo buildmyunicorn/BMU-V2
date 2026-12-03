@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Startup Preflight — 5 Left Menu Options (Focus Canvas)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="shared.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="shared.css" />
+<style>
+  .hover-rail { width: 64px; transition: width 180ms cubic-bezier(.2,.8,.2,1), box-shadow 180ms ease; }
+  .hover-rail:hover, .hover-rail.pinned { width: 232px; }
+  .hover-rail:hover:not(.pinned) { box-shadow: 12px 0 32px -12px rgba(15,23,42,.12); }
+  .hover-rail .hr-label { opacity: 0; pointer-events: none; transition: opacity 120ms ease; white-space: nowrap; }
+  .hover-rail:hover .hr-label, .hover-rail.pinned .hr-label { opacity: 1; pointer-events: auto; }
+  .hover-rail .hr-stage-line { display: block; }
+  .hover-rail:hover .hr-stage-line, .hover-rail.pinned .hr-stage-line { display: none; }
+  .hover-rail .hr-stage-title { display: none; }
+  .hover-rail:hover .hr-stage-title, .hover-rail.pinned .hr-stage-title { display: flex; }
+</style>
+</head>
+<body class="h-screen overflow-hidden bg-surface text-slate-900 flex flex-col">
+
+<!-- Selector Header -->
+<div class="shrink-0 border-b border-line bg-slate-950 px-5 py-2.5 text-white">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5">
+      <a href="index.html" class="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/20" title="Back to Home">
+        <i data-lucide="arrow-left" class="h-4 w-4"></i>
+      </a>
+      <div class="text-sm font-semibold leading-tight">Left Menu — 5 Options</div>
+    </div>
+
+    <!-- 5 Option Tabs -->
+    <div id="optTabs" class="flex items-center gap-1 rounded-xl bg-white/10 p-1"></div>
+
+    <!-- Completion State Switcher -->
+    <div class="flex items-center gap-2">
+      <span class="text-xs text-slate-400">Progress:</span>
+      <div id="progTabs" class="flex items-center gap-1 rounded-xl bg-white/10 p-1 text-xs"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Description Strip -->
+<div id="descStrip" class="shrink-0 flex items-center justify-between gap-6 border-b border-line bg-white px-6 py-2.5 text-sm"></div>
+
+<!-- Live Workbench Preview Stage -->
+<div class="relative flex min-h-0 flex-1 overflow-hidden bg-white">
+  <div id="menuHost" class="relative z-20 flex h-full shrink-0"></div>
+
+  <!-- Realistic Focus Canvas Workspace Canvas (so user judges menu in context) -->
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header class="flex h-16 shrink-0 items-center justify-between border-b border-line bg-white px-8">
+      <div class="flex items-center gap-6">
+        <span id="ctxModTitle" class="text-[15px] font-semibold">Pricing</span>
+        <div class="flex items-center gap-1 rounded-xl bg-surface p-1 text-sm">
+          <span class="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-slate-500"><i data-lucide="check" class="h-3.5 w-3.5 text-emerald-700"></i> Prices</span>
+          <span class="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-slate-500"><i data-lucide="check" class="h-3.5 w-3.5 text-emerald-700"></i> Sales</span>
+          <span class="flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 font-medium text-slate-900 shadow-sm"><span class="num text-xs text-slate-400">3</span> Breakeven</span>
+          <span class="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-slate-500"><span class="num text-xs text-slate-300">4</span> What-if</span>
+          <span class="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-slate-500"><span class="num text-xs text-slate-300">5</span> Review</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-4 text-sm text-slate-500">
+        <span class="flex items-center gap-1.5"><i data-lucide="check" class="h-4 w-4 text-emerald-700"></i> Saved</span>
+        <button class="flex items-center gap-2 rounded-xl border border-line px-3 py-2 text-slate-700 hover:bg-surface"><i data-lucide="message-circle" class="h-4 w-4"></i> Ask</button>
+      </div>
+    </header>
+
+    <div class="grid min-h-0 flex-1 grid-cols-2">
+      <!-- Left question pane -->
+      <div class="flex flex-col overflow-y-auto px-12 pb-20 pt-10 scroll-thin">
+        <div class="mb-6 flex items-center gap-3 text-sm text-slate-500">
+          <span>Breakeven</span><span class="h-1 w-1 rounded-full bg-slate-300"></span><span><span class="num">1</span> of <span class="num">5</span></span>
+        </div>
+        <h2 class="text-[28px] font-semibold leading-tight tracking-tight">What does a customer spend<br/>on an average visit?</h2>
+        <p class="mt-3 text-[15px] text-slate-500">Pulled from your prices. Adjust if needed.</p>
+        <div class="mt-10">
+          <div class="num text-5xl font-semibold tracking-tight"><span class="text-slate-300">€</span>38.50</div>
+          <div class="mt-6 h-1.5 w-full rounded-full bg-line relative">
+            <div class="h-1.5 w-[36%] rounded-full bg-emerald-700"></div>
+            <div class="absolute top-1/2 left-[36%] -translate-x-1/2 -translate-y-1/2 h-5 w-5 rounded-full bg-emerald-700 border-4 border-white shadow-[0_0_0_1px_#047857]"></div>
+          </div>
+          <div class="num mt-2 flex justify-between text-xs text-slate-400"><span>€15</span><span>€80</span></div>
+        </div>
+        <div class="mt-8 flex flex-wrap gap-2 text-sm">
+          <span class="flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-slate-600"><i data-lucide="help-circle" class="h-4 w-4"></i> Why?</span>
+          <span class="flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-slate-600"><i data-lucide="lightbulb" class="h-4 w-4"></i> Example</span>
+          <span class="flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-slate-600"><i data-lucide="bookmark" class="h-4 w-4"></i> Not sure yet</span>
+        </div>
+        <div class="mt-auto pt-10 flex items-center justify-end">
+          <span class="flex items-center gap-2 rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white">Next <i data-lucide="arrow-right" class="h-4 w-4"></i></span>
+        </div>
+      </div>
+
+      <!-- Right live output pane -->
+      <aside class="flex flex-col overflow-y-auto border-l border-line bg-surface px-10 pb-20 pt-10 scroll-thin">
+        <div class="text-sm text-slate-500">You break even in</div>
+        <div class="num mt-1 text-5xl font-semibold tracking-tight">Month 15</div>
+        <div class="mt-1 text-sm text-slate-500">March 2028</div>
+        <div class="mt-8 rounded-2xl border border-line bg-white p-5">
+          <svg viewBox="0 0 520 200" class="w-full">
+            <line x1="8" x2="512" y1="50" y2="50" stroke="#F1F3F1"/>
+            <line x1="8" x2="512" y1="100" y2="100" stroke="#F1F3F1"/>
+            <line x1="8" x2="512" y1="150" y2="150" stroke="#F1F3F1"/>
+            <polygon points="8,168 315,96 8,118" fill="#FEF3C7" opacity=".7"/>
+            <polygon points="315,96 512,32 512,76" fill="#D1FAE5" opacity=".8"/>
+            <polyline points="8,118 512,76" fill="none" stroke="#94A3B8" stroke-width="2"/>
+            <polyline points="8,168 512,32" fill="none" stroke="#047857" stroke-width="2.5"/>
+            <line x1="315" x2="315" y1="12" y2="176" stroke="#0F172A" stroke-dasharray="3 3"/>
+            <circle cx="315" cy="96" r="5" fill="#fff" stroke="#0F172A" stroke-width="2"/>
+            <text x="8" y="194" font-size="11" fill="#94A3B8" font-family="JetBrains Mono">M1</text>
+            <text x="160" y="194" font-size="11" fill="#94A3B8" text-anchor="middle" font-family="JetBrains Mono">M8</text>
+            <text x="315" y="194" font-size="11" fill="#0F172A" text-anchor="middle" font-family="JetBrains Mono">M15</text>
+            <text x="512" y="194" font-size="11" fill="#94A3B8" text-anchor="end" font-family="JetBrains Mono">M24</text>
+          </svg>
+        </div>
+        <div class="mt-5 grid grid-cols-3 gap-3">
+          <div class="rounded-2xl bg-white p-4"><div class="text-xs text-slate-500">Customers needed</div><div class="num mt-1 text-xl font-semibold">251</div></div>
+          <div class="rounded-2xl bg-white p-4"><div class="text-xs text-slate-500">Kept per sale</div><div class="num mt-1 text-xl font-semibold">€27.30</div></div>
+          <div class="rounded-2xl bg-white p-4"><div class="text-xs text-slate-500">Monthly costs</div><div class="num mt-1 text-xl font-semibold">€6,840</div></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<script>
+const OPTIONS = [
+  {
+    id: 1, name: '1 · Icon + Ring', width: '64px',
+    summary: 'Slim 64px rail where icons stay intact. A progress ring wraps each icon; done modules get a small corner check.',
+    pros: 'Max canvas width · Icons stay recognizable',
+  },
+  {
+    id: 2, name: '2 · Icon + Word', width: '82px',
+    summary: '82px rail with a 1-word label under every icon. No hovering needed; a tiny corner badge marks completion.',
+    pros: 'Instant scanning · Still very slim',
+  },
+  {
+    id: 3, name: '3 · Calm Sidebar', width: '228px / 64px',
+    summary: 'Quiet 4-stage sidebar with a collapse toggle. Icons stay on the left; progress rings and checks sit on the right.',
+    pros: 'Clear for new founders · Collapsible',
+  },
+  {
+    id: 4, name: '4 · Hover Rail', width: '64px → 232px',
+    summary: 'Rests at 64px, glides open on hover to show stages, names and %. Includes a Pin button to keep it open.',
+    pros: 'Zero permanent clutter · Hover rail to try',
+  },
+  {
+    id: 5, name: '5 · Stage Journey', width: '216px',
+    summary: 'Only the active stage expands to show its 3 modules; other stages collapse to compact rows with 3 status dots.',
+    pros: 'Lowest text density · Strong stage flow',
+  },
+];
+
+const PROFILES = {
+  early:  { label: '2 done',  p: { A:100, B:100, C:68,  D:40,  E:0,   F:0,   H:58,  I:0,   J:0,   K:35,  G:0,   L:0   } },
+  mid:    { label: '6 done',  p: { A:100, B:100, C:100, D:100, E:100, F:100, H:58,  I:25,  J:0,   K:35,  G:33,  L:0   } },
+  almost: { label: '10 done', p: { A:100, B:100, C:100, D:100, E:100, F:100, H:100, I:100, J:100, K:100, G:66,  L:40  } },
+};
+
+let opt = /^[1-5]$/.test(location.hash.slice(1)) ? +location.hash.slice(1) : 1;
+let prof = 'mid'; // Start at 6 done so the "wall of ticks" fix is immediately obvious
+let activeL = 'H';
+let opt3Collapsed = false;
+let opt4Pinned = false;
+let opt5Stage = 'Money';
+
+function mods() {
+  return MODULES.map(m => ({ ...m, p: PROFILES[prof].p[m.l] }));
+}
+
+function miniRing(p, size = 16, stroke = 2.4) {
+  const r = 6.5, c = 2 * Math.PI * r;
+  if (p >= 100) return `<span class="flex items-center justify-center rounded-full bg-emerald-700 text-white" style="width:${size}px;height:${size}px">${icon('check', 'h-2.5 w-2.5')}</span>`;
+  if (p <= 0) return `<span class="rounded-full border border-slate-200" style="width:${size}px;height:${size}px"></span>`;
+  return `<svg viewBox="0 0 16 16" width="${size}" height="${size}" class="-rotate-90 shrink-0">
+    <circle cx="8" cy="8" r="${r}" fill="none" stroke="#E8EAE8" stroke-width="${stroke}"/>
+    <circle cx="8" cy="8" r="${r}" fill="none" stroke="#047857" stroke-width="${stroke}" stroke-linecap="round"
+      stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p / 100)}"/></svg>`;
+}
+
+function tileRing(p, size = 38) {
+  const r = 17, c = 2 * Math.PI * r;
+  return `<svg viewBox="0 0 38 38" width="${size}" height="${size}" class="-rotate-90 absolute inset-0 pointer-events-none">
+    <circle cx="19" cy="19" r="${r}" fill="none" stroke="${p >= 100 ? '#A7F3D0' : '#E8EAE8'}" stroke-width="2"/>
+    ${p > 0 ? `<circle cx="19" cy="19" r="${r}" fill="none" stroke="#047857" stroke-width="2" stroke-linecap="round"
+      stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - p / 100)}"/>` : ''}</svg>`;
+}
+
+function cornerDoneBadge() {
+  return `<span class="absolute -right-0.5 -top-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-emerald-700 text-white ring-2 ring-white">
+    <svg viewBox="0 0 12 12" class="h-2 w-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="2.5 6.5 5 9 9.5 3.5"/></svg>
+  </span>`;
+}
+
+function selectMod(l) {
+  activeL = l;
+  const m = mods().find(x => x.l === l);
+  if (m) {
+    $('ctxModTitle').textContent = m.n;
+    opt5Stage = m.s;
+  }
+  render();
+}
+
+/* ---------- OPTION 1: Slim 64px Icon + Progress Ring ---------- */
+function renderOpt1() {
+  const list = mods();
+  return `
+  <nav class="flex h-full w-16 flex-col items-center gap-1 border-r border-line bg-white py-3.5">
+    <a href="index.html" class="tip mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white" data-tip="Home">${icon('send')}</a>
+    <div class="flex w-full flex-1 flex-col items-center gap-1 overflow-y-auto overflow-x-hidden py-1 scroll-thin">
+      ${list.map((m, i) => {
+        const active = m.l === activeL;
+        const done = m.p >= 100;
+        const sep = i > 0 && list[i - 1].s !== m.s ? '<div class="my-1 h-px w-6 bg-line"></div>' : '';
+        const iconCls = active ? 'text-emerald-800' : done ? 'text-emerald-700' : m.p > 0 ? 'text-slate-700' : 'text-slate-300';
+        return `${sep}<button onclick="selectMod('${m.l}')" class="tip relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition ${active ? 'bg-emerald-50' : 'hover:bg-surface'}" data-tip="${m.n} · ${m.p}%">
+          ${m.p > 0 || active ? tileRing(m.p, 38) : ''}
+          ${icon(m.icon, 'h-4 w-4 ' + iconCls)}
+          ${done ? cornerDoneBadge() : ''}
+        </button>`;
+      }).join('')}
+    </div>
+    <button class="tip relative mt-2 flex h-10 w-10 items-center justify-center rounded-xl hover:bg-surface" data-tip="4 parked questions">
+      ${icon('bookmark', 'h-4 w-4 text-amber-700')}
+      <span class="num absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-semibold text-white">4</span>
+    </button>
+  </nav>`;
+}
+
+/* ---------- OPTION 2: 80px Icon + 1-Word Label Rail ---------- */
+function renderOpt2() {
+  const shortName = { 'Business plan': 'Plan', 'Operations': 'Ops' };
+  const list = mods();
+  return `
+  <nav class="flex h-full w-[82px] flex-col items-center border-r border-line bg-white py-3">
+    <a href="index.html" class="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white" title="Home">${icon('send')}</a>
+    <div class="flex w-full flex-1 flex-col items-center gap-0.5 overflow-y-auto px-1.5 py-1 scroll-thin">
+      ${list.map((m, i) => {
+        const active = m.l === activeL;
+        const done = m.p >= 100;
+        const sep = i > 0 && list[i - 1].s !== m.s ? '<div class="my-1.5 h-px w-8 bg-line"></div>' : '';
+        const lbl = shortName[m.n] || m.n;
+        return `${sep}<button onclick="selectMod('${m.l}')" class="relative flex w-full flex-col items-center gap-0.5 rounded-xl py-1.5 transition ${active ? 'bg-emerald-50 text-emerald-900' : 'hover:bg-surface'}">
+          <span class="relative flex h-7 w-7 items-center justify-center rounded-lg ${active ? 'bg-white text-emerald-700 shadow-2xs' : done ? 'text-emerald-700' : m.p > 0 ? 'text-slate-700' : 'text-slate-300'}">
+            ${icon(m.icon, 'h-4 w-4')}
+            ${done ? cornerDoneBadge() : m.p > 0 ? '<span class="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white"></span>' : ''}
+          </span>
+          <span class="text-[11px] leading-tight ${active ? 'font-semibold text-emerald-900' : done ? 'font-medium text-slate-700' : m.p > 0 ? 'text-slate-600' : 'text-slate-400'}">${lbl}</span>
+          ${active ? '<span class="absolute -left-1.5 top-2.5 bottom-2.5 w-1 rounded-r bg-emerald-700"></span>' : ''}
+        </button>`;
+      }).join('')}
+    </div>
+    <button class="relative mt-1 flex w-full flex-col items-center gap-0.5 rounded-xl py-1.5 hover:bg-surface">
+      <span class="relative">${icon('bookmark', 'h-4 w-4 text-amber-700')}</span>
+      <span class="num text-[10px] font-medium text-amber-800">4 parked</span>
+    </button>
+  </nav>`;
+}
+
+/* ---------- OPTION 3: Calm Collapsible Sidebar (224px <-> 64px) ---------- */
+function renderOpt3() {
+  if (opt3Collapsed) {
+    const list = mods();
+    return `
+    <nav class="flex h-full w-16 flex-col items-center gap-1 border-r border-line bg-white py-3.5">
+      <button onclick="opt3Collapsed=false; render()" class="tip mb-2 flex h-10 w-10 items-center justify-center rounded-xl border border-line text-slate-600 hover:bg-surface" data-tip="Expand menu">${icon('panel-left-open')}</button>
+      <div class="flex flex-1 flex-col items-center gap-1 overflow-y-auto py-1">
+        ${list.map((m, i) => {
+          const active = m.l === activeL;
+          const done = m.p >= 100;
+          const sep = i > 0 && list[i - 1].s !== m.s ? '<div class="my-1 h-px w-6 bg-line"></div>' : '';
+          return `${sep}<button onclick="selectMod('${m.l}')" class="tip relative flex h-10 w-10 items-center justify-center rounded-xl ${active ? 'bg-emerald-50 text-emerald-700' : done ? 'text-emerald-700 hover:bg-surface' : m.p > 0 ? 'text-slate-700 hover:bg-surface' : 'text-slate-300 hover:bg-surface'}" data-tip="${m.n} · ${m.p}%">
+            ${icon(m.icon, 'h-4 w-4')}
+            ${done ? cornerDoneBadge() : ''}
+          </button>`;
+        }).join('')}
+      </div>
+    </nav>`;
+  }
+
+  const list = mods();
+  return `
+  <nav class="flex h-full w-[228px] flex-col border-r border-line bg-white">
+    <div class="flex h-16 shrink-0 items-center justify-between border-b border-line px-4">
+      <a href="index.html" class="flex items-center gap-2.5">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white">${icon('send', 'h-3.5 w-3.5')}</span>
+        <span class="text-sm font-semibold truncate">Kiln &amp; Co.</span>
+      </a>
+      <button onclick="opt3Collapsed=true; render()" class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-surface hover:text-slate-700" title="Collapse menu">${icon('panel-left-close')}</button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto px-3 py-4 space-y-5 scroll-thin">
+      ${STAGES.map(st => {
+        const sm = list.filter(m => m.s === st);
+        const doneCount = sm.filter(m => m.p >= 100).length;
+        return `<div>
+          <div class="mb-1.5 flex items-center justify-between px-2.5 text-xs">
+            <span class="font-medium text-slate-400">${st}</span>
+            <span class="num text-[11px] ${doneCount === sm.length ? 'text-emerald-700 font-medium' : 'text-slate-400'}">${doneCount}/${sm.length}</span>
+          </div>
+          <div class="space-y-0.5">
+            ${sm.map(m => {
+              const active = m.l === activeL;
+              return `<button onclick="selectMod('${m.l}')" class="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm transition ${active ? 'bg-emerald-50 font-semibold text-slate-900' : 'text-slate-700 hover:bg-surface'}">
+                ${icon(m.icon, 'h-4 w-4 shrink-0 ' + (active ? 'text-emerald-700' : m.p > 0 ? 'text-slate-500' : 'text-slate-300'))}
+                <span class="flex-1 truncate ${m.p === 0 && !active ? 'text-slate-400' : ''}">${m.n}</span>
+                ${miniRing(m.p, 16)}
+              </button>`;
+            }).join('')}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <div class="shrink-0 border-t border-line p-3">
+      <button class="flex w-full items-center justify-between rounded-xl bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900 hover:bg-amber-100/70">
+        <span class="flex items-center gap-2">${icon('bookmark', 'h-3.5 w-3.5 text-amber-700')} Parked questions</span>
+        <span class="num rounded-full bg-amber-200/80 px-1.5 py-0.5 text-[11px]">4</span>
+      </button>
+    </div>
+  </nav>`;
+}
+
+/* ---------- OPTION 4: Hover-to-Expand Rail (64px -> 232px) ---------- */
+function renderOpt4() {
+  const list = mods();
+  // Use absolute positioning when unpinned so hovering glides OVER canvas without shifting layout
+  const wrapCls = opt4Pinned ? 'relative h-full' : 'relative h-full w-16';
+  const navPos = opt4Pinned ? 'relative' : 'absolute left-0 top-0 bottom-0';
+  return `
+  <div class="${wrapCls}">
+    <nav class="hover-rail ${opt4Pinned ? 'pinned' : ''} ${navPos} z-30 flex h-full flex-col overflow-hidden border-r border-line bg-white">
+      <div class="flex h-16 shrink-0 items-center justify-between border-b border-line px-3">
+        <a href="index.html" class="flex items-center gap-3">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white">${icon('send')}</span>
+          <span class="hr-label text-sm font-semibold">Kiln &amp; Co.</span>
+        </a>
+        <button onclick="opt4Pinned=!opt4Pinned; render()" class="hr-label flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${opt4Pinned ? 'bg-emerald-50 text-emerald-700' : 'text-slate-400 hover:bg-surface hover:text-slate-700'}" title="${opt4Pinned ? 'Unpin' : 'Pin open'}">
+          ${icon(opt4Pinned ? 'pin-off' : 'pin', 'h-4 w-4')}
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto overflow-x-hidden px-3 py-3 space-y-1 scroll-thin">
+        ${STAGES.map((st, si) => {
+          const sm = list.filter(m => m.s === st);
+          return `
+            ${si > 0 ? '<div class="hr-stage-line mx-auto my-2 h-px w-6 bg-line"></div>' : ''}
+            <div class="hr-stage-title items-center justify-between px-2 pt-3 pb-1 text-[11px] font-medium text-slate-400 ${si === 0 ? '!pt-0' : ''}">
+              <span>${st}</span>
+              <span class="num">${sm.filter(x => x.p >= 100).length}/${sm.length}</span>
+            </div>
+            ${sm.map(m => {
+              const active = m.l === activeL;
+              const done = m.p >= 100;
+              return `<button onclick="selectMod('${m.l}')" class="relative flex w-full items-center gap-3 rounded-xl p-2 text-left transition ${active ? 'bg-emerald-50 text-slate-900' : 'hover:bg-surface text-slate-700'}">
+                <span class="relative flex h-6 w-6 shrink-0 items-center justify-center">
+                  ${icon(m.icon, 'h-4 w-4 ' + (active ? 'text-emerald-700' : done ? 'text-emerald-700' : m.p > 0 ? 'text-slate-600' : 'text-slate-300'))}
+                  ${done ? '<span class="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-emerald-600 ring-2 ring-white"></span>' : ''}
+                </span>
+                <span class="hr-label flex-1 text-sm ${active ? 'font-semibold' : m.p === 0 ? 'text-slate-400' : ''}">${m.n}</span>
+                <span class="hr-label num text-xs ${done ? 'text-emerald-700 font-medium' : 'text-slate-400'}">${done ? 'Done' : m.p > 0 ? m.p + '%' : ''}</span>
+              </button>`;
+            }).join('')}`;
+        }).join('')}
+      </div>
+
+      <div class="shrink-0 border-t border-line p-3">
+        <button class="flex w-full items-center gap-3 rounded-xl p-2 text-left text-amber-900 hover:bg-amber-50">
+          <span class="relative flex h-6 w-6 shrink-0 items-center justify-center">
+            ${icon('bookmark', 'h-4 w-4 text-amber-700')}
+            <span class="num absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-semibold text-white">4</span>
+          </span>
+          <span class="hr-label text-sm font-medium">Parked questions</span>
+        </button>
+      </div>
+    </nav>
+  </div>`;
+}
+
+/* ---------- OPTION 5: Stage-Focused Journey Rail (212px) ---------- */
+function renderOpt5() {
+  const list = mods();
+  return `
+  <nav class="flex h-full w-[216px] flex-col border-r border-line bg-white">
+    <div class="flex h-16 shrink-0 items-center gap-2.5 border-b border-line px-4">
+      <a href="index.html" class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white">${icon('send', 'h-3.5 w-3.5')}</a>
+      <div class="min-w-0">
+        <div class="truncate text-sm font-semibold leading-tight">Kiln &amp; Co.</div>
+        <div class="num text-[11px] text-slate-400">${Math.round(list.reduce((a,m)=>a+m.p,0)/12)}% ready</div>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto px-3 py-4 space-y-2 scroll-thin">
+      ${STAGES.map((st, si) => {
+        const sm = list.filter(m => m.s === st);
+        const isOpen = opt5Stage === st;
+        const allDone = sm.every(m => m.p >= 100);
+        return `
+        <div class="rounded-2xl border ${isOpen ? 'border-line bg-surface/70 p-2' : 'border-transparent'} transition">
+          <button onclick="opt5Stage='${st}'; render()" class="flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left ${isOpen ? '' : 'hover:bg-surface'}">
+            <span class="num flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${allDone ? 'bg-emerald-700 text-white' : isOpen ? 'bg-slate-900 text-white' : 'bg-surface text-slate-500'}">
+              ${allDone ? icon('check', 'h-3.5 w-3.5') : si + 1}
+            </span>
+            <span class="flex-1 text-sm ${isOpen ? 'font-semibold text-slate-900' : 'font-medium text-slate-600'}">${st}</span>
+            ${!isOpen ? `<span class="flex items-center gap-1">${sm.map(m => `<span class="h-2 w-2 rounded-full ${m.p >= 100 ? 'bg-emerald-600' : m.p > 0 ? 'bg-emerald-300' : 'bg-slate-200'}" title="${m.n}: ${m.p}%"></span>`).join('')}</span>` : ''}
+          </button>
+
+          ${isOpen ? `
+            <div class="mt-1 space-y-1">
+              ${sm.map(m => {
+                const active = m.l === activeL;
+                const done = m.p >= 100;
+                return `<button onclick="selectMod('${m.l}')" class="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm transition ${active ? 'bg-white font-semibold text-slate-900 shadow-2xs ring-1 ring-emerald-200' : 'text-slate-700 hover:bg-white/70'}">
+                  ${icon(m.icon, 'h-4 w-4 shrink-0 ' + (active ? 'text-emerald-700' : done ? 'text-emerald-700' : m.p > 0 ? 'text-slate-600' : 'text-slate-300'))}
+                  <span class="flex-1 truncate ${m.p === 0 && !active ? 'text-slate-400' : ''}">${m.n}</span>
+                  ${miniRing(m.p, 16)}
+                </button>`;
+              }).join('')}
+            </div>` : ''}
+        </div>`;
+      }).join('')}
+    </div>
+
+    <div class="shrink-0 border-t border-line p-3 space-y-1.5">
+      <button class="flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-medium text-slate-600 hover:bg-surface">
+        <span class="flex items-center gap-2">${icon('book-open', 'h-3.5 w-3.5 text-slate-400')} Master document</span>
+        <span class="num text-slate-400">5/11</span>
+      </button>
+      <button class="flex w-full items-center justify-between rounded-xl bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900 hover:bg-amber-100/70">
+        <span class="flex items-center gap-2">${icon('bookmark', 'h-3.5 w-3.5 text-amber-700')} Parked</span>
+        <span class="num rounded-full bg-amber-200/80 px-1.5 py-0.5 text-[11px]">4</span>
+      </button>
+    </div>
+  </nav>`;
+}
+
+function render() {
+  $('optTabs').innerHTML = OPTIONS.map(o => `
+    <button onclick="opt=${o.id}; render()" class="rounded-lg px-3 py-1.5 text-xs font-medium transition ${opt === o.id ? 'bg-emerald-500 text-slate-950 font-semibold' : 'text-slate-300 hover:bg-white/10 hover:text-white'}">${o.name}</button>`).join('');
+
+  $('progTabs').innerHTML = Object.entries(PROFILES).map(([k, v]) => `
+    <button onclick="prof='${k}'; render()" class="rounded-lg px-2.5 py-1 transition ${prof === k ? 'bg-white text-slate-950 font-semibold' : 'text-slate-300 hover:text-white'}">${v.label}</button>`).join('');
+
+  const cur = OPTIONS.find(o => o.id === opt);
+  $('descStrip').innerHTML = `
+    <div class="flex items-center gap-3 min-w-0">
+      <span class="num shrink-0 rounded-md bg-surface px-2 py-0.5 text-xs font-semibold text-slate-700">${cur.width}</span>
+      <span class="text-slate-700 truncate">${cur.summary}</span>
+    </div>
+    <span class="shrink-0 text-xs font-medium text-emerald-800">${cur.pros}</span>`;
+
+  $('menuHost').innerHTML = ({ 1: renderOpt1, 2: renderOpt2, 3: renderOpt3, 4: renderOpt4, 5: renderOpt5 })[opt]();
+  refreshIcons();
+}
+
+document.addEventListener('DOMContentLoaded', () => { render(); });
+</script>
+</body>
+</html>

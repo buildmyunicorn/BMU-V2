@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Redeem Code — 3 Focus Canvas Design Options</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: '#F6F7F6',
+            line: '#E8EAE8',
+            emerald: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              200: '#A7F3D0',
+              500: '#10B981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065F46',
+              900: '#064E3B',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background: #F6F7F6; color: #0F172A; }
+    .num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .doc { font-family: 'Newsreader', Georgia, serif; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Sticky Top Option Switcher -->
+  <header class="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div>
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">
+          Focus Canvas · Tier 1 Voucher &amp; Cohort Redemption (/redeem)
+        </div>
+        <h1 class="text-sm font-semibold text-slate-900">
+          3 Redeem Code Options — Click each tab &amp; test stacking states
+        </h1>
+      </div>
+      <div id="option-tabs" class="flex flex-wrap gap-1.5">
+        <button data-opt="1" class="opt-tab rounded-xl px-3.5 py-1.5 text-xs font-semibold transition bg-slate-900 text-white">
+          1 · Focused Sheet (Matches Login #4)
+        </button>
+        <button data-opt="2" class="opt-tab rounded-xl px-3.5 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          2 · Split Form + Live Tier Ladder
+        </button>
+        <button data-opt="3" class="opt-tab rounded-xl px-3.5 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          3 · Pass Bar + 3-Column Matrix
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Interactive State Simulator Controls -->
+  <div class="mx-auto max-w-7xl px-4 pt-4 sm:px-6">
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white px-5 py-3 text-xs">
+      <div class="min-w-0">
+        <span id="opt-title" class="font-semibold text-slate-900"></span>
+        <span id="opt-desc" class="ml-2 text-slate-500"></span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-[11px] text-slate-400">Preview state:</span>
+        <button id="toggle-auth-btn" type="button" class="rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-200/60">
+          Signed in
+        </button>
+        <div class="inline-flex rounded-lg border border-line bg-surface p-0.5" id="stack-btns">
+          <button data-stack="0" class="stack-btn rounded-md px-2 py-0.5 text-[11px] font-medium">0 codes</button>
+          <button data-stack="1" class="stack-btn rounded-md px-2 py-0.5 text-[11px] font-medium">1 code</button>
+          <button data-stack="2" class="stack-btn rounded-md px-2 py-0.5 text-[11px] font-medium">2 codes</button>
+          <button data-stack="3" class="stack-btn rounded-md px-2 py-0.5 text-[11px] font-medium">3 codes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Viewport Frame -->
+  <main class="mx-auto max-w-7xl px-4 py-4 sm:px-6 pb-12">
+    <div id="canvas-root" class="overflow-hidden rounded-3xl border border-line bg-surface shadow-sm min-h-[720px] flex flex-col"></div>
+  </main>
+
+  <script>
+    const SAMPLE_CODES = ['SUMO-SPF-1042-ALPHA', 'SUMO-SPF-8891-BRAVO', 'SUMO-SPF-3310-CHARLIE'];
+
+    const TIERS = [
+      {
+        codes: 1,
+        short: 'Tier 1 · Solo Founder',
+        plans: 1,
+        seats: 1,
+        credits: 150,
+        byok: false,
+        summary: 'Full Modules A–L, Master Document & unlimited PDF/Word exports.',
+      },
+      {
+        codes: 2,
+        short: 'Tier 2 · Co-Founder & Pivot',
+        plans: 3,
+        seats: 3,
+        credits: 450,
+        byok: false,
+        summary: 'Adds Clone & Pivot plans + Blind-Reveal Co-Founder Alignment.',
+      },
+      {
+        codes: 3,
+        short: 'Tier 3 · Serial Entrepreneur',
+        plans: 10,
+        seats: 5,
+        credits: 1500,
+        byok: true,
+        summary: 'Adds White-Label exports + Bring Your Own Gemini API Key (BYOK).',
+      },
+    ];
+
+    const state = {
+      activeOpt: 1,
+      isAuthenticated: true,
+      stackedCount: 1,
+      inputCode: '',
+      opt1ShowTiers: false,
+      feedback: null, // { type: 'success' | 'error', text: string }
+    };
+
+    const meta = {
+      1: {
+        title: 'Option 1 · Focused Redemption Sheet',
+        desc: 'Direct visual sibling to your chosen Login Option 4 — calm centered sheet with live entitlement strip and a collapsible stacking drawer below.',
+      },
+      2: {
+        title: 'Option 2 · Two-Column Split + Live Tier Ladder',
+        desc: 'Code entry & applied voucher history on the left; interactive vertical 1 → 2 → 3 code stacking ladder and live limits on the right.',
+      },
+      3: {
+        title: 'Option 3 · Pass Bar + 3-Column Comparison Matrix',
+        desc: 'Full-width voucher redemption header card paired directly above a structured 3-column Tier 1 / Tier 2 / Tier 3 comparison grid.',
+      },
+    };
+
+    function getEntitlement() {
+      if (state.stackedCount === 0) {
+        return {
+          name: 'Free Ideation Plan (Module A)',
+          plans: 1,
+          seats: 1,
+          credits: 25,
+          byokLabel: 'Locked',
+          codes: [],
+        };
+      }
+      const t = TIERS[Math.min(state.stackedCount, 3) - 1];
+      return {
+        name: t.short,
+        plans: t.plans,
+        seats: t.seats,
+        credits: t.credits,
+        byokLabel: t.byok ? 'Enabled' : '3 codes req.',
+        codes: SAMPLE_CODES.slice(0, state.stackedCount),
+      };
+    }
+
+    function brandLogoHtml() {
+      return `
+        <div class="inline-flex items-center gap-2.5">
+          <div class="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-900">
+            <svg width="20" height="20" viewBox="0 0 48 48" fill="none">
+              <path d="M10 22L38 10L26 38L22 26L10 22Z" fill="#10B981" />
+              <circle cx="38" cy="10" r="3" fill="#ECFDF5" />
+            </svg>
+          </div>
+          <div class="text-left">
+            <div class="text-sm font-semibold tracking-tight text-slate-900 leading-none">Startup Preflight</div>
+            <div class="mt-0.5 text-[10px] font-medium text-slate-500 leading-none">Voucher &amp; Cohort Pass</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function topUtilityBarHtml() {
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-3 px-6 py-5 sm:px-10">
+          ${brandLogoHtml()}
+          <div class="flex items-center gap-3 text-xs">
+            ${state.isAuthenticated
+              ? `<span class="hidden sm:inline text-slate-500">Signed in as <strong class="font-medium text-slate-800">thomas@rotacare.ie</strong></span>
+                 <a href="#workspace" onclick="event.preventDefault();" class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50">
+                   <span>←</span><span>Back to workspace</span>
+                 </a>`
+              : `<a href="#login" onclick="event.preventDefault();" class="rounded-lg bg-slate-900 px-3 py-1.5 font-semibold text-white hover:bg-emerald-800">
+                   Sign in / Create account →
+                 </a>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function signedOutNoticeHtml() {
+      if (state.isAuthenticated) return '';
+      return `
+        <div class="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs text-amber-950">
+          <div>
+            <div class="font-semibold">Sign in first to attach your code</div>
+            <div class="mt-0.5 text-[11px] text-amber-900/80">Your voucher or cohort pass links permanently to your founder account.</div>
+          </div>
+          <a href="#login" onclick="event.preventDefault();" class="shrink-0 rounded-lg bg-slate-900 px-3 py-1.5 font-semibold text-white hover:bg-emerald-800 text-center">
+            Sign in →
+          </a>
+        </div>
+      `;
+    }
+
+    function feedbackBannerHtml() {
+      if (!state.feedback) return '';
+      const isOk = state.feedback.type === 'success';
+      return `
+        <div class="mt-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border ${isOk ? 'border-emerald-200 bg-emerald-50/90 text-emerald-950' : 'border-rose-200 bg-rose-50/90 text-rose-900'} px-3.5 py-3 text-xs">
+          <div class="flex items-start gap-2">
+            <span class="mt-0.5 font-bold ${isOk ? 'text-emerald-700' : 'text-rose-600'}">${isOk ? '✓' : '●'}</span>
+            <span class="font-medium leading-relaxed">${state.feedback.text}</span>
+          </div>
+          ${isOk ? `
+            <a href="#workspace" onclick="event.preventDefault();" class="shrink-0 rounded-lg bg-emerald-700 px-3 py-1.5 font-semibold text-white hover:bg-emerald-800 text-center">
+              Open workspace →
+            </a>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function redeemFormHtml({ inlineButton = false } = {}) {
+      return `
+        <form data-form="redeem" class="${inlineButton ? 'flex flex-col sm:flex-row gap-2.5' : 'space-y-3'}">
+          <div class="flex-1">
+            <input
+              type="text"
+              id="voucher-input"
+              value="${state.inputCode}"
+              placeholder="e.g. SUMO-SPF-2026 or LEO-DUBLIN-COHORT"
+              class="num w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base sm:text-sm uppercase tracking-wide text-slate-900 placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/10"
+            />
+          </div>
+          <button
+            type="submit"
+            ${!state.isAuthenticated ? 'disabled' : ''}
+            class="${inlineButton ? 'sm:w-auto w-full px-5' : 'w-full px-4'} rounded-xl bg-slate-900 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-50 flex items-center justify-center gap-2 shrink-0"
+          >
+            <span>Apply code</span>
+            <span>→</span>
+          </button>
+        </form>
+        ${feedbackBannerHtml()}
+      `;
+    }
+
+    function renderOption1() {
+      const ent = getEntitlement();
+      return `
+        <div class="flex flex-1 flex-col justify-between bg-surface">
+          ${topUtilityBarHtml()}
+
+          <div class="mx-auto w-full max-w-[520px] px-4 py-6">
+            <!-- Primary Redemption Sheet -->
+            <div class="rounded-2xl border border-line bg-white p-6 sm:p-7 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+              <div class="mb-5 flex items-start justify-between gap-3">
+                <div>
+                  <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
+                    Redeem Pass
+                  </div>
+                  <h2 class="mt-0.5 text-lg font-semibold tracking-tight text-slate-900">
+                    Activate a voucher or cohort code
+                  </h2>
+                  <p class="mt-1 text-xs text-slate-500 leading-relaxed">
+                    Enter an AppSumo code, partner voucher, or university/LEO cohort code. Stack up to 3 codes to expand plans and seats.
+                  </p>
+                </div>
+                <span class="num shrink-0 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">
+                  ${state.stackedCount} stacked
+                </span>
+              </div>
+
+              ${signedOutNoticeHtml()}
+              ${redeemFormHtml({ inlineButton: true })}
+
+              <!-- Compact Current Entitlement Strip -->
+              <div class="mt-6 border-t border-line pt-5">
+                <div class="flex items-center justify-between text-xs mb-3">
+                  <span class="text-slate-500">Active entitlement</span>
+                  <span class="font-semibold text-slate-900">${ent.name}</span>
+                </div>
+
+                <div class="grid grid-cols-4 gap-2">
+                  <div class="rounded-xl border border-line bg-surface p-2.5">
+                    <div class="text-[10px] text-slate-500">Plans</div>
+                    <div class="num mt-0.5 text-sm font-semibold text-slate-900">${ent.plans}</div>
+                  </div>
+                  <div class="rounded-xl border border-line bg-surface p-2.5">
+                    <div class="text-[10px] text-slate-500">Seats</div>
+                    <div class="num mt-0.5 text-sm font-semibold text-slate-900">${ent.seats}</div>
+                  </div>
+                  <div class="rounded-xl border border-line bg-surface p-2.5">
+                    <div class="text-[10px] text-slate-500">AI / mo</div>
+                    <div class="num mt-0.5 text-sm font-semibold text-slate-900">${ent.credits}</div>
+                  </div>
+                  <div class="rounded-xl border border-line bg-surface p-2.5">
+                    <div class="text-[10px] text-slate-500">BYOK</div>
+                    <div class="mt-0.5 text-xs font-semibold ${ent.byokLabel === 'Enabled' ? 'text-emerald-700' : 'text-slate-500'}">${ent.byokLabel}</div>
+                  </div>
+                </div>
+
+                ${ent.codes.length > 0 ? `
+                  <div class="mt-3 flex flex-wrap items-center gap-1.5">
+                    <span class="text-[11px] text-slate-400 mr-1">Applied:</span>
+                    ${ent.codes.map((c) => `
+                      <span class="num inline-flex items-center gap-1 rounded-md border border-line bg-surface px-2 py-0.5 text-[11px] font-medium text-slate-700">
+                        <span class="text-emerald-600">✓</span>${c}
+                      </span>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- Collapsible Stacking Drawer Below Sheet (Sibling to Login Option 4) -->
+            <div class="mt-3 rounded-2xl border border-line bg-white overflow-hidden">
+              <button
+                type="button"
+                data-action="toggle-opt1-tiers"
+                class="flex w-full items-center justify-between px-5 py-3.5 text-left text-xs hover:bg-surface/60 transition"
+              >
+                <div>
+                  <div class="font-semibold text-slate-800">What does stacking 1, 2, or 3 codes unlock?</div>
+                  <div class="mt-0.5 text-[11px] text-slate-500">Compare plans, co-founder seats, AI credits &amp; white-label exports</div>
+                </div>
+                <span class="rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] font-semibold text-slate-700">
+                  ${state.opt1ShowTiers ? 'Hide tiers ▲' : 'View tiers ▼'}
+                </span>
+              </button>
+
+              ${state.opt1ShowTiers ? `
+                <div class="border-t border-line divide-y divide-line">
+                  ${TIERS.map((t) => {
+                    const unlocked = state.stackedCount >= t.codes;
+                    return `
+                      <div class="p-4 flex items-start justify-between gap-3 ${unlocked ? 'bg-emerald-50/40' : 'bg-white'}">
+                        <div>
+                          <div class="flex items-center gap-2">
+                            <span class="num text-[11px] font-semibold uppercase ${unlocked ? 'text-emerald-700' : 'text-slate-500'}">${t.codes} ${t.codes === 1 ? 'Code' : 'Codes'}</span>
+                            <span class="text-xs font-semibold text-slate-900">· ${t.short.split('· ')[1]}</span>
+                          </div>
+                          <div class="mt-1 text-[11px] text-slate-600">${t.summary}</div>
+                        </div>
+                        <div class="text-right shrink-0">
+                          <div class="num text-xs font-semibold text-slate-900">${t.plans} plans · ${t.seats} seats</div>
+                          <div class="num text-[11px] ${unlocked ? 'text-emerald-700 font-semibold' : 'text-slate-400'}">${unlocked ? '✓ Unlocked' : `${t.credits} AI/mo`}</div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <div class="px-6 py-5 text-center text-[11px] text-slate-400">
+            Codes take effect immediately across your Startup Preflight workspace
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOption2() {
+      const ent = getEntitlement();
+      return `
+        <div class="flex flex-1 flex-col justify-between bg-surface">
+          ${topUtilityBarHtml()}
+
+          <div class="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6">
+            <div class="grid grid-cols-1 gap-5 lg:grid-cols-12 items-start">
+              <!-- Left Column: Code Entry + Applied History -->
+              <div class="lg:col-span-5 rounded-2xl border border-line bg-white p-6 sm:p-7 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
+                  Voucher &amp; Cohort Activation
+                </div>
+                <h2 class="mt-1 text-xl font-semibold tracking-tight text-slate-900">
+                  Redeem your code
+                </h2>
+                <p class="mt-1 text-xs text-slate-500 leading-relaxed mb-5">
+                  Works for partner lifetime codes and institutional cohort invites (University, LEO, or Growth Hub).
+                </p>
+
+                ${signedOutNoticeHtml()}
+                ${redeemFormHtml({ inlineButton: false })}
+
+                <div class="mt-6 border-t border-line pt-5">
+                  <div class="text-xs font-semibold text-slate-800 mb-2.5">
+                    Applied codes on this account (${ent.codes.length})
+                  </div>
+                  ${ent.codes.length > 0 ? `
+                    <div class="space-y-1.5">
+                      ${ent.codes.map((c, idx) => `
+                        <div class="flex items-center justify-between rounded-xl border border-line bg-surface px-3 py-2 text-xs">
+                          <span class="num font-medium text-slate-800">${c}</span>
+                          <span class="text-[11px] font-medium text-emerald-700">Code #${idx + 1} · Active</span>
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : `
+                    <div class="rounded-xl border border-dashed border-line bg-surface/60 px-3.5 py-4 text-center text-xs text-slate-400">
+                      No voucher or cohort codes applied yet.
+                    </div>
+                  `}
+                </div>
+              </div>
+
+              <!-- Right Column: Live Entitlement Meter + Vertical Tier Ladder -->
+              <div class="lg:col-span-7 rounded-2xl border border-line bg-white p-6 sm:p-7 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4">
+                  <div>
+                    <div class="text-[11px] font-medium text-slate-500">Current Workspace Entitlement</div>
+                    <div class="mt-0.5 text-base font-semibold text-slate-900">${ent.name}</div>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    ${[1, 2, 3].map((n) => `
+                      <span class="h-2.5 w-8 rounded-full ${state.stackedCount >= n ? 'bg-emerald-600' : 'bg-slate-200'}"></span>
+                    `).join('')}
+                    <span class="num ml-1.5 text-xs font-semibold text-slate-700">${state.stackedCount}/3</span>
+                  </div>
+                </div>
+
+                <!-- 4 Key Limits -->
+                <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div class="rounded-xl border border-line bg-surface p-3">
+                    <div class="text-[11px] text-slate-500">Startup Plans</div>
+                    <div class="num mt-1 text-lg font-semibold text-slate-900">${ent.plans}</div>
+                  </div>
+                  <div class="rounded-xl border border-line bg-surface p-3">
+                    <div class="text-[11px] text-slate-500">Seats / Plan</div>
+                    <div class="num mt-1 text-lg font-semibold text-slate-900">${ent.seats}</div>
+                  </div>
+                  <div class="rounded-xl border border-line bg-surface p-3">
+                    <div class="text-[11px] text-slate-500">AI Credits / mo</div>
+                    <div class="num mt-1 text-lg font-semibold text-slate-900">${ent.credits}</div>
+                  </div>
+                  <div class="rounded-xl border border-line bg-surface p-3">
+                    <div class="text-[11px] text-slate-500">White-Label &amp; BYOK</div>
+                    <div class="mt-1.5 text-xs font-semibold ${ent.byokLabel === 'Enabled' ? 'text-emerald-700' : 'text-slate-500'}">${ent.byokLabel}</div>
+                  </div>
+                </div>
+
+                <!-- Vertical Stacking Ladder -->
+                <div class="mt-5 space-y-2.5">
+                  ${TIERS.map((t) => {
+                    const isCurrent = state.stackedCount === t.codes || (t.codes === 3 && state.stackedCount >= 3);
+                    const isUnlocked = state.stackedCount >= t.codes;
+                    return `
+                      <div class="rounded-xl border p-4 transition ${
+                        isCurrent
+                          ? 'border-emerald-600 bg-emerald-50/50 ring-1 ring-emerald-600'
+                          : isUnlocked
+                            ? 'border-emerald-200 bg-white'
+                            : 'border-line bg-surface/60'
+                      }">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <div class="flex items-center gap-2.5">
+                            <span class="num inline-flex h-6 w-6 items-center justify-center rounded-lg text-xs font-semibold ${
+                              isUnlocked ? 'bg-emerald-700 text-white' : 'bg-white border border-line text-slate-600'
+                            }">${isUnlocked ? '✓' : t.codes}</span>
+                            <div>
+                              <span class="text-xs font-semibold text-slate-900">${t.short}</span>
+                              ${isCurrent ? `<span class="ml-2 rounded-full bg-emerald-700 px-2 py-0.5 text-[10px] font-semibold text-white">Active tier</span>` : ''}
+                            </div>
+                          </div>
+                          <span class="num text-xs font-medium text-slate-700">
+                            ${t.plans} ${t.plans === 1 ? 'plan' : 'plans'} · ${t.seats} ${t.seats === 1 ? 'seat' : 'seats'} · ${t.credits} AI/mo
+                          </span>
+                        </div>
+                        <p class="mt-1.5 pl-8 text-[11px] text-slate-600">${t.summary}</p>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="px-6 py-5 text-center text-[11px] text-slate-400">
+            Startup Preflight · Instant Entitlement Sync
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOption3() {
+      const ent = getEntitlement();
+      return `
+        <div class="flex flex-1 flex-col justify-between bg-surface">
+          ${topUtilityBarHtml()}
+
+          <div class="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 space-y-5">
+            <!-- Top Pass Bar Card -->
+            <div class="rounded-2xl border border-line bg-white p-6 sm:p-7 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-5 mb-5">
+                <div>
+                  <h2 class="doc text-2xl font-medium text-slate-900">Redeem &amp; stack your pass</h2>
+                  <p class="mt-1 text-xs text-slate-500">
+                    Enter your voucher or cohort code below to unlock Modules B–L immediately.
+                  </p>
+                </div>
+                <div class="rounded-xl border border-line bg-surface px-3.5 py-2 text-right">
+                  <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Current status</div>
+                  <div class="text-xs font-semibold text-slate-900 mt-0.5">${ent.name}</div>
+                </div>
+              </div>
+
+              ${signedOutNoticeHtml()}
+              ${redeemFormHtml({ inlineButton: true })}
+
+              ${ent.codes.length > 0 ? `
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface px-3.5 py-2.5 border border-line text-xs">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-slate-500 font-medium mr-1">Redeemed:</span>
+                    ${ent.codes.map((c) => `
+                      <span class="num rounded-md bg-white border border-line px-2 py-0.5 text-[11px] font-medium text-slate-800">✓ ${c}</span>
+                    `).join('')}
+                  </div>
+                  <span class="num text-[11px] font-semibold text-emerald-700">${ent.plans} plans · ${ent.seats} seats · ${ent.credits} AI/mo</span>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- 3-Column Tier Matrix -->
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+              ${TIERS.map((t) => {
+                const isUnlocked = state.stackedCount >= t.codes;
+                const isCurrent = state.stackedCount === t.codes || (t.codes === 3 && state.stackedCount >= 3);
+                return `
+                  <div class="rounded-2xl border p-5 flex flex-col justify-between transition ${
+                    isCurrent
+                      ? 'border-emerald-600 bg-white ring-1 ring-emerald-600 shadow-xs'
+                      : isUnlocked
+                        ? 'border-emerald-200 bg-white'
+                        : 'border-line bg-white/80'
+                  }">
+                    <div>
+                      <div class="flex items-center justify-between">
+                        <span class="num rounded-md px-2 py-0.5 text-[11px] font-semibold ${
+                          isUnlocked ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-surface text-slate-600 border border-line'
+                        }">${t.codes} ${t.codes === 1 ? 'Code' : 'Codes'}</span>
+                        ${isCurrent
+                          ? `<span class="text-[11px] font-semibold text-emerald-700">● Active</span>`
+                          : isUnlocked
+                            ? `<span class="text-[11px] font-medium text-emerald-600">✓ Included</span>`
+                            : `<span class="text-[11px] text-slate-400">Stack to unlock</span>`
+                        }
+                      </div>
+
+                      <h3 class="mt-3 text-sm font-semibold text-slate-900">${t.short.split('· ')[1]}</h3>
+
+                      <div class="mt-3 space-y-1.5 border-t border-line pt-3 text-xs text-slate-700">
+                        <div class="flex justify-between">
+                          <span class="text-slate-500">Startup plans</span>
+                          <span class="num font-semibold text-slate-900">${t.plans}</span>
+                        </div>
+                        <div class="flex justify-between">
+                          <span class="text-slate-500">Seats per plan</span>
+                          <span class="num font-semibold text-slate-900">${t.seats}</span>
+                        </div>
+                        <div class="flex justify-between">
+                          <span class="text-slate-500">AI credits / mo</span>
+                          <span class="num font-semibold text-slate-900">${t.credits}</span>
+                        </div>
+                        <div class="flex justify-between">
+                          <span class="text-slate-500">White-label &amp; BYOK</span>
+                          <span class="font-semibold ${t.byok ? 'text-emerald-700' : 'text-slate-400'}">${t.byok ? 'Included' : '—'}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <p class="mt-4 border-t border-line pt-3 text-[11px] leading-relaxed text-slate-500">
+                      ${t.summary}
+                    </p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="px-6 py-5 text-center text-[11px] text-slate-400">
+            Institutional cohort codes also activate directly in the box above
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const root = document.getElementById('canvas-root');
+      document.getElementById('opt-title').textContent = meta[state.activeOpt].title;
+      document.getElementById('opt-desc').textContent = '— ' + meta[state.activeOpt].desc;
+
+      document.querySelectorAll('.opt-tab').forEach((btn) => {
+        const isAct = Number(btn.dataset.opt) === state.activeOpt;
+        btn.className = 'opt-tab rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ' +
+          (isAct ? 'bg-slate-900 text-white' : 'bg-surface text-slate-600 hover:text-slate-900');
+      });
+
+      const authBtn = document.getElementById('toggle-auth-btn');
+      authBtn.textContent = state.isAuthenticated ? 'State: Signed in' : 'State: Signed out';
+      authBtn.className = state.isAuthenticated
+        ? 'rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800'
+        : 'rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-900';
+
+      document.querySelectorAll('.stack-btn').forEach((btn) => {
+        const isAct = Number(btn.dataset.stack) === state.stackedCount;
+        btn.className = 'stack-btn rounded-md px-2 py-0.5 text-[11px] transition ' +
+          (isAct ? 'bg-slate-900 text-white font-semibold' : 'text-slate-600 hover:text-slate-900 font-medium');
+      });
+
+      if (state.activeOpt === 1) root.innerHTML = renderOption1();
+      else if (state.activeOpt === 2) root.innerHTML = renderOption2();
+      else root.innerHTML = renderOption3();
+    }
+
+    document.getElementById('option-tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.opt-tab');
+      if (!btn) return;
+      state.activeOpt = Number(btn.dataset.opt);
+      render();
+    });
+
+    document.getElementById('toggle-auth-btn').addEventListener('click', () => {
+      state.isAuthenticated = !state.isAuthenticated;
+      state.feedback = null;
+      render();
+    });
+
+    document.getElementById('stack-btns').addEventListener('click', (e) => {
+      const btn = e.target.closest('.stack-btn');
+      if (!btn) return;
+      state.stackedCount = Number(btn.dataset.stack);
+      state.feedback = null;
+      render();
+    });
+
+    document.getElementById('canvas-root').addEventListener('input', (e) => {
+      if (e.target.id === 'voucher-input') {
+        state.inputCode = e.target.value;
+      }
+    });
+
+    document.getElementById('canvas-root').addEventListener('click', (e) => {
+      const act = e.target.closest('[data-action]');
+      if (!act) return;
+      if (act.dataset.action === 'toggle-opt1-tiers') {
+        state.opt1ShowTiers = !state.opt1ShowTiers;
+        render();
+      }
+    });
+
+    document.getElementById('canvas-root').addEventListener('submit', (e) => {
+      if (e.target.dataset.form === 'redeem') {
+        e.preventDefault();
+        const code = state.inputCode.trim().toUpperCase();
+        if (!code) {
+          state.feedback = { type: 'error', text: 'Please enter a valid voucher or cohort code.' };
+        } else {
+          state.stackedCount = Math.min(3, state.stackedCount + 1);
+          state.inputCode = '';
+          state.feedback = {
+            type: 'success',
+            text: `Code ${code} applied! Your account is now on ${TIERS[state.stackedCount - 1].short}.`,
+          };
+        }
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

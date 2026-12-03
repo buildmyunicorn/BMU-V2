@@ -53,6 +53,13 @@ export function buildDynamicModuleBBlindSpots(
     ? input.beachhead.beachheadSegment.trim().replace(/\.$/, '')
     : `target customers in ${marketsText}`;
 
+  const isPhysicalOrCraft =
+    /e-commerce|physical|food|drink|craft|hardware|retail|manufactur/i.test(
+      input.industryCategory || ''
+    );
+  const currencyEmoji =
+    currency === 'GBP' ? '💷' : currency === 'USD' ? '💵' : '💶';
+
   // ============================================================================
   // CARD 1: MULTI-GROUP SEQUENCE vs. SPLITTING FOCUS (STEP 1)
   // ============================================================================
@@ -67,18 +74,21 @@ export function buildDynamicModuleBBlindSpots(
         severity: 'WARNING',
         title:
           '🎯 1. Sequencing Your Customer Groups (Don’t Sell to Both on Day 1)',
-        explanation: `You serve multiple customer groups (${customerDesc}). Selling to individual self-serve users requires fast onboarding, while selling to universities, accelerators, or businesses requires relationship building and longer sign-off cycles.`,
-        suggestedAction:
-          'Pick ONE group to win your first 10 customers in Month 1 (usually individual users or warm pilot partners) and use their traction as proof to close larger institutional/business accounts in Month 3.',
+        explanation: isPhysicalOrCraft
+          ? `You serve both retail buyers and trade/stockist accounts (${customerDesc}). Direct retail buyers want quick checkout or market-stall appeal, while wholesale shops want trade margins (usually 40%–50% off RRP), reliable restocks, and point-of-sale display.`
+          : `You serve multiple customer groups (${customerDesc}). Selling to individual buyers requires simple direct checkout, while selling to business accounts requires relationship building and longer sign-off cycles.`,
+        suggestedAction: isPhysicalOrCraft
+          ? 'Win your first 10–20 direct retail buyers at full retail margin first, then use that proof of sell-through to pitch 2–3 local stockists.'
+          : 'Pick ONE group to win your first 10 customers in Month 1 and use their traction as proof to close larger business accounts in Month 3.',
       }
     : {
         id: 'mod-b-bs-1-focus',
         category: 'MARKET_REALITY',
         severity: 'INFO',
         title: '🎯 1. Sharpening Your First 10 Customer List (Step 1)',
-        explanation: `You are focusing on "${customerDesc}". The fastest way to test if this group is specific enough is the Monday Morning Test: could you write down the names or LinkedIn profiles of 10 real buyers in ${marketsText} today?`,
+        explanation: `You are focusing on "${customerDesc}". The fastest way to test if this group is specific enough is the Monday Morning Test: could you write down 10 real buyers, shops, or local groups in ${marketsText} today?`,
         suggestedAction:
-          'Before building features, list 10 real people or organisations matching this exact profile whom you will invite to your Module C validation survey.',
+          'Before spending budget, list 10 real people, markets, or local stockists matching this exact profile whom you will invite to your Surveys link.',
       };
 
   // ============================================================================
@@ -122,16 +132,21 @@ export function buildDynamicModuleBBlindSpots(
     id: 'mod-b-bs-3-habits',
     category: 'MARKET_REALITY',
     severity: compCount === 0 ? 'WARNING' : 'INFO',
-    title:
-      '📊 3. Your #1 Competitor Is Usually "Stick With Spreadsheets / Do Nothing" (Step 2)',
+    title: isPhysicalOrCraft
+      ? '📊 3. Beating Cheap Mass-Retail & Everyday Buying Habits (Step 2)'
+      : '📊 3. Your #1 Competitor Is Usually Their Current Habit or "Doing Nothing" (Step 2)',
     explanation:
       compCount === 0
-        ? `You haven't listed named competitors yet. Remember: investors and grant boards never believe "we have zero competition" because customers are already dealing with the problem via spreadsheets, WhatsApp, or consultants.`
-        : `You mapped ${compCount} competitor(s) alongside everyday habits (${workarounds.length > 0 ? `${workarounds.length} workaround habits selected` : 'manual workarounds'}). Even when customers hate their current spreadsheet or agency, habit inertia is strong.`,
+        ? `You haven't listed named alternatives yet. Assessors and lenders never believe "we have zero competition" because customers are already buying high-street alternatives or making do with what they own.`
+        : isPhysicalOrCraft
+          ? `You mapped ${compCount} competitor(s) alongside current buyer habits. High-street chains win on impulse price, so your craftsmanship, longevity, gifting appeal, or local provenance must be unmistakable.`
+          : `You mapped ${compCount} competitor(s) alongside everyday habits (${workarounds.length > 0 ? `${workarounds.length} workaround habits selected` : 'current workarounds'}). Even when buyers dislike their current option, habit inertia is strong.`,
     suggestedAction:
       compCount === 0
-        ? 'Use the "Find Competitors with AI" button in Step 2 to map at least 2–3 direct or indirect alternatives.'
-        : 'Quantify the hidden cost of their current habit (e.g., "4 hours wasted every Friday" or "€2,500 consultant fee") so paying for your solution feels like an instant saving.',
+        ? 'Use the "Find more for me" button in Step 2 to map at least 2–3 direct or indirect alternatives.'
+        : isPhysicalOrCraft
+          ? 'Show the cost-per-year difference (e.g., replacing three €25 high-street items vs buying one heirloom piece built to last 15+ years).'
+          : 'Quantify the hidden cost of their current habit in wasted time or money so switching to you feels like an obvious win.',
   };
 
   // ============================================================================
@@ -173,10 +188,11 @@ export function buildDynamicModuleBBlindSpots(
             id: 'mod-b-bs-4-low-arpu',
             category: 'FINANCIAL_REALITY',
             severity: 'WARNING',
-            title: `💷 4. Low-Ticket Pricing (${formatPlanCurrency(Math.round(avgAnnualPerCustomer), currency)}/yr Average) Needs High Volume or B2B Bundles (Step 3)`,
-            explanation: `Your Year 1–2 goal is ${totalYear1Customers.toLocaleString()} customers generating ${formatPlanCurrency(totalYear1Revenue, currency)}/year. At an average of ${formatPlanCurrency(Math.round(avgAnnualPerCustomer), currency)}/year per customer, you cannot afford expensive 1-on-1 sales calls for individual buyers.`,
-            suggestedAction:
-              'Keep individual onboarding 100% self-serve, or add a higher-ticket B2B / University / Accelerator bundle (e.g., €1,500–€3,000/yr) to reach profitability faster.',
+            title: `${currencyEmoji} 4. Modest Annual Spend per Buyer (${formatPlanCurrency(Math.round(avgAnnualPerCustomer), currency)}/yr) Needs Low Acquisition Cost or Gift Bundles (Step 3)`,
+            explanation: `Your goal is ${totalYear1Customers.toLocaleString()} customers generating ${formatPlanCurrency(totalYear1Revenue, currency)}/year. At ${formatPlanCurrency(Math.round(avgAnnualPerCustomer), currency)}/year per customer, expensive paid ads or lengthy 1-on-1 sales will eat your margin.`,
+            suggestedAction: isPhysicalOrCraft
+              ? 'Boost average order value with gift bundles/care kits, or add repeat wholesale orders to local shops, cafés, or corporate gifting buyers.'
+              : 'Keep individual buying frictionless online, or add a higher-value trade/corporate package to reach breakeven faster.',
           }
         : {
             id: 'mod-b-bs-4-healthy-som',

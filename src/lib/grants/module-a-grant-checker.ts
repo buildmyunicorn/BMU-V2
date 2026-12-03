@@ -400,23 +400,26 @@ export function evaluateModuleAGrantEligibility(input: {
     }
 
     // 3. Revenue SURE (Startup Refunds for Entrepreneurs - Income Tax Refund)
-    if (hasPayeHistory && !isLocalDomesticOnly) {
+    // Note: Unlike LEO Feasibility/Priming, Revenue SURE is open to most qualifying
+    // Irish trading LTDs (including domestic retail, hospitality, studios & services),
+    // not just export businesses.
+    if (hasPayeHistory) {
       matches.push({
         slug: 'ie-revenue-sure-tax-refund',
         countryCode: 'IE',
         grantName: 'Revenue SURE (Startup Refunds for Entrepreneurs)',
         providerAgency: 'Revenue Commissioners (Ireland)',
         fundingType: 'TAX_RELIEF_REFUND',
-        fundingTypeBadge: 'Up to 41% PAYE Tax Refund',
+        fundingTypeBadge: 'Up to 41% PAYE Tax Refund (Last 6 Yrs)',
         matchTier: isLtdNow ? 'QUALIFIES_NOW' : 'UNLOCKABLE_NEXT',
         matchScorePercent: isLtdNow ? 94 : 88,
         potentialValueNumeric: 20500,
         potentialValueFormatted:
-          'Up to 41% Refund of Prior PAYE Tax (e.g., €20,500 cash back on €50k invested)',
+          'Up to 41% Refund of Prior 6 Years PAYE Tax (e.g., €20,500 cash back on €50k invested)',
         coFundingOrMatchRequirement:
           'Triggered when you invest your own savings into new ordinary shares in your qualifying Irish LTD company.',
         whyYouMatchOrMiss:
-          'Because you paid PAYE income tax in Ireland within the last 6 years and are building a qualifying trading business, you can reclaim up to 41% of the capital you put into your own startup.',
+          'Because you paid PAYE income tax in Ireland within the last 6 years and are starting a qualifying trading company (open to both domestic and export businesses), you can reclaim up to 41% of the capital you invest into your own startup.',
         unlockRequirement: !isLtdNow
           ? 'Incorporate a new Irish Private Limited Company (LTD) and subscribe for ordinary shares before claiming your Revenue SURE tax refund.'
           : undefined,
@@ -428,7 +431,7 @@ export function evaluateModuleAGrantEligibility(input: {
         ],
         officialUrl: 'https://www.revenue.ie/en/personal-tax-credits-reliefs-and-exemptions/investment/relief-corporate/start-up-relief-for-entrepreneurs.aspx',
       });
-    } else if (!hasPayeHistory) {
+    } else {
       matches.push({
         slug: 'ie-revenue-sure-tax-refund',
         countryCode: 'IE',

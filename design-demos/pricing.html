@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Startup Preflight — Pricing (Focus Canvas)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="shared.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="shared.css" />
+</head>
+<body class="h-screen overflow-hidden bg-white text-slate-900">
+<div class="flex h-full">
+  <nav id="rail"></nav>
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header id="topbar"></header>
+    <div class="grid min-h-0 flex-1 grid-cols-2">
+      <!-- LEFT: one question -->
+      <div class="flex flex-col overflow-y-auto px-14 pb-20 pt-12 scroll-thin">
+        <div class="mb-8 flex items-center gap-3 text-sm text-slate-500">
+          <span>Breakeven</span><span class="h-1 w-1 rounded-full bg-slate-300"></span>
+          <span><span id="qNum" class="num">1</span> of <span class="num">5</span></span>
+        </div>
+        <div id="qHost" class="flex-1"></div>
+        <div class="mt-10 flex items-center justify-between">
+          <button id="backBtn" onclick="move(-1)" class="flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium text-slate-600 hover:bg-surface"><i data-lucide="arrow-left" class="h-4 w-4"></i> Back</button>
+          <button id="nextBtn" onclick="move(1)" class="flex items-center gap-2 rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-800"></button>
+        </div>
+      </div>
+
+      <!-- RIGHT: live result -->
+      <aside class="flex flex-col overflow-y-auto border-l border-line bg-surface px-10 pb-20 pt-12 scroll-thin">
+        <div class="text-sm text-slate-500">You break even in</div>
+        <div id="beMonth" class="num mt-1 text-5xl font-semibold tracking-tight">Month 15</div>
+        <div id="beDate" class="mt-1 text-sm text-slate-500">March 2028</div>
+        <div class="mt-8 rounded-2xl border border-line bg-white p-5">
+          <svg id="chart" viewBox="0 0 520 240" class="w-full"></svg>
+          <div class="mt-3 flex gap-5 text-xs text-slate-500">
+            <span class="flex items-center gap-1.5"><span class="h-0.5 w-4 bg-emerald-700"></span>Money in</span>
+            <span class="flex items-center gap-1.5"><span class="h-0.5 w-4 bg-slate-400"></span>Money out</span>
+          </div>
+        </div>
+        <div class="mt-6 grid grid-cols-3 gap-3">
+          <div class="rounded-2xl bg-white p-4"><div class="text-xs text-slate-500">Customers needed</div><div id="kNeed" class="num mt-1 text-xl font-semibold"></div><div class="text-xs text-slate-400">per month</div></div>
+          <div class="rounded-2xl bg-white p-4"><div class="text-xs text-slate-500">Kept per sale</div><div id="kMargin" class="num mt-1 text-xl font-semibold"></div><div id="kPct" class="num text-xs text-slate-400"></div></div>
+          <div class="rounded-2xl bg-white p-4"><div class="text-xs text-slate-500">Monthly costs</div><div id="kFixed" class="num mt-1 text-xl font-semibold"></div><div class="text-xs text-slate-400">fixed</div></div>
+        </div>
+        <button onclick="$('flags').classList.toggle('hidden')" class="mt-6 flex items-center justify-between rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-left">
+          <span class="flex items-center gap-2 text-sm font-medium text-amber-900"><i data-lucide="alert-circle" class="h-4 w-4"></i> 2 things to check</span>
+          <i data-lucide="chevron-down" class="h-4 w-4 text-amber-700"></i>
+        </button>
+        <ul id="flags" class="mt-2 hidden space-y-2 text-sm text-slate-700">
+          <li class="rounded-xl bg-white p-4">Only 41% of survey answers would book within 3 months.</li>
+          <li class="rounded-xl bg-white p-4">Kiln electricity (~€280/mo) isn't in your costs yet.</li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<script>
+const S = { price: 38.5, cost: 11.2, sessions: 48, streams: ['Throw sessions', 'Workshops', 'Glaze shop'], other: '', rent: 1650, payroll: 3900, extra: 1290 };
+const FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function calc() {
+  const fixed = S.rent + S.payroll + S.extra, margin = Math.max(0.01, S.price - S.cost), need = fixed / margin;
+  const growth = S.sessions * 0.35 * (1 + 0.08 * (S.streams.length - 3));
+  return { fixed, margin, need, growth, be: Math.ceil(need / Math.max(0.1, growth)) };
+}
+function render() {
+  const r = calc();
+  $('beMonth').textContent = r.be > 36 ? 'Not in 3 years' : `Month ${r.be}`;
+  const d = new Date(2027, r.be - 1, 1);
+  $('beDate').textContent = r.be > 36 ? 'Try a higher price or more sessions' : `${FULL[d.getMonth()]} ${d.getFullYear()}`;
+  $('kNeed').textContent = Math.ceil(r.need);
+  $('kMargin').textContent = eur(r.margin, 2);
+  $('kPct').textContent = Math.round(r.margin / S.price * 100) + '%';
+  $('kFixed').textContent = eur(r.fixed);
+  drawChart(r);
+}
+function drawChart(r) {
+  const W = 520, H = 240, L = 8, R = 8, T = 12, B = 28, N = 24;
+  const cust = m => Math.min(r.growth * m, r.need * 1.6), rev = m => cust(m) * S.price, out = m => r.fixed + cust(m) * S.cost;
+  const maxY = Math.max(rev(N), out(N)) * 1.08, x = m => L + (m - 1) / (N - 1) * (W - L - R), y = v => T + (1 - v / maxY) * (H - T - B);
+  const pts = f => Array.from({ length: N }, (_, i) => `${x(i + 1).toFixed(1)},${y(f(i + 1)).toFixed(1)}`);
+  const revP = pts(rev), outP = pts(out), area = `M${revP.join(' L')} L${outP.slice().reverse().join(' L')} Z`;
+  const bxm = r.need / r.growth + 0; const cx = x(Math.min(bxm, N + 1));
+  let s = `<defs><clipPath id="pre"><rect x="0" y="0" width="${cx}" height="${H}"/></clipPath><clipPath id="post"><rect x="${cx}" y="0" width="${W}" height="${H}"/></clipPath></defs>`;
+  [0.25, 0.5, 0.75].forEach(f => s += `<line x1="${L}" x2="${W - R}" y1="${T + (H - T - B) * f}" y2="${T + (H - T - B) * f}" stroke="#F1F3F1"/>`);
+  s += `<path d="${area}" fill="#FEF3C7" opacity=".7" clip-path="url(#pre)"/><path d="${area}" fill="#D1FAE5" opacity=".8" clip-path="url(#post)"/>`;
+  s += `<polyline points="${outP.join(' ')}" fill="none" stroke="#94A3B8" stroke-width="2"/><polyline points="${revP.join(' ')}" fill="none" stroke="#047857" stroke-width="2.5"/>`;
+  if (r.be <= N) { const by = y(r.fixed + r.need * S.cost);
+    s += `<line x1="${cx}" x2="${cx}" y1="${T}" y2="${H - B}" stroke="#0F172A" stroke-dasharray="3 3"/><circle cx="${cx}" cy="${by}" r="5" fill="#fff" stroke="#0F172A" stroke-width="2"/>`; }
+  [1, 6, 12, 18, 24].forEach(m => s += `<text x="${x(m)}" y="${H - 8}" font-size="11" fill="#94A3B8" text-anchor="${m === 1 ? 'start' : m === 24 ? 'end' : 'middle'}" font-family="JetBrains Mono">M${m}</text>`);
+  $('chart').innerHTML = s;
+}
+
+const slider = (key, min, max, step, prefix = '', suffix = '') => `
+  <div class="mt-10">
+    <div class="num text-5xl font-semibold tracking-tight"><span class="text-slate-300">${prefix}</span><span id="v-${key}">${(+S[key]).toFixed(step < 1 ? 2 : 0)}</span><span class="ml-2 text-xl text-slate-400">${suffix}</span></div>
+    <input type="range" min="${min}" max="${max}" step="${step}" value="${S[key]}" oninput="S.${key}=+this.value; $('v-${key}').textContent=(+this.value).toFixed(${step < 1 ? 2 : 0}); render()" class="mt-6" />
+    <div class="num mt-2 flex justify-between text-xs text-slate-400"><span>${prefix}${min}</span><span>${prefix}${max}</span></div>
+  </div>`;
+const H2 = t => `<h2 class="text-[28px] font-semibold leading-tight tracking-tight">${t}</h2>`;
+const SUB = t => `<p class="mt-3 text-[15px] text-slate-500">${t}</p>`;
+const STREAMS = ['Throw sessions', 'Workshops', 'Glaze shop', 'Team days', 'Memberships', 'Other'];
+
+const Q = [
+  () => H2('What does a customer spend<br/>on an average visit?') + SUB('Pulled from your prices. Adjust if needed.') + slider('price', 15, 80, 0.5, '€') +
+        helpChips('Assessors check whether your price can carry your costs.', 'A Cork candle studio averaged €45 per visit.'),
+  () => H2('What does each visit<br/>cost you to run?') + SUB('Clay, glaze and firing.') + slider('cost', 2, 30, 0.1, '€') +
+        `<div class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs text-emerald-800">${icon('link', 'h-3 w-3')} From Product</div>` +
+        helpChips('Every euro here comes straight off what you keep.', 'Most pottery studios spend €8–€14 per visit.'),
+  () => H2('How many sessions<br/>will you run each week?') + SUB('Studios with 8 wheels run 40–60.') + slider('sessions', 10, 100, 1, '', 'a week') +
+        `<button onclick="S.sessions=50; showQ(); render()" class="mt-4 text-sm font-medium text-emerald-800 hover:underline">Use benchmark (50)</button>` +
+        helpChips('This sets how fast you grow toward breakeven.', 'A Galway yoga studio started at 30 and reached 55 by month 9.'),
+  () => H2('Where will your money<br/>come from?') + SUB('Pick all that apply.') +
+        `<div id="pills" class="mt-10 flex flex-wrap gap-2">${pillGroup(STREAMS, S.streams, 'tog')}</div>
+         <input id="otherIn" oninput="S.other=this.value" value="${S.other}" placeholder="Describe it" class="${S.streams.includes('Other') ? '' : 'hidden'} mt-4 w-full rounded-xl border border-line px-4 py-3 text-[15px] outline-none focus:border-emerald-600" />` +
+        helpChips('More streams spread your risk and speed up breakeven.', 'Studios often add gift vouchers in Q4.'),
+  () => H2('What are your monthly<br/>running costs?') + SUB('We filled in what we know.') +
+        `<div class="mt-10 divide-y divide-line rounded-2xl border border-line">
+          ${[['Rent', 'rent', ''], ['Payroll', 'payroll', 'From Team'], ['Everything else', 'extra', '']].map(([l, k, tag]) => `
+          <label class="flex items-center justify-between px-5 py-4">
+            <span class="flex items-center gap-2 text-[15px]">${l}${tag ? `<span class="rounded-full bg-emerald-50 px-2 py-0.5 text-xs text-emerald-800">${tag}</span>` : ''}</span>
+            <span class="num flex items-center gap-1 text-lg"><span class="text-slate-300">€</span><input value="${S[k]}" oninput="S.${k}=+this.value||0; render()" class="w-24 bg-transparent text-right outline-none" /></span>
+          </label>`).join('')}
+        </div>` + helpChips('LEO wants to see every recurring cost, even small ones.', 'Insurance, software and card fees usually add €400–€900.'),
+];
+function tog(s) { S.streams = S.streams.includes(s) ? S.streams.filter(x => x !== s) : [...S.streams, s]; showQ(); render(); }
+
+let qi = 0;
+function showQ() {
+  $('qHost').innerHTML = `<div class="q">${Q[qi]()}</div>`;
+  $('qNum').textContent = qi + 1;
+  $('backBtn').style.visibility = qi === 0 ? 'hidden' : 'visible';
+  $('nextBtn').innerHTML = qi === Q.length - 1 ? `Finish step ${icon('check')}` : `Next ${icon('arrow-right')}`;
+  refreshIcons();
+}
+function move(d) { qi = Math.max(0, Math.min(Q.length - 1, qi + d)); showQ(); }
+function goStep(i) { if (i !== 2) toast('This demo shows the Breakeven step'); }
+
+renderRail('H');
+renderTopbar({ title: 'Pricing', current: 2, steps: [{ label: 'Prices', done: true }, { label: 'Sales', done: true }, { label: 'Breakeven' }, { label: 'What-if' }, { label: 'Review' }] });
+renderDemoNav('pricing.html');
+document.addEventListener('DOMContentLoaded', () => { showQ(); render(); refreshIcons(); });
+</script>
+</body>
+</html>

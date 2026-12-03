@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cohort Manager Command Center — 3 Design Options (Focus Canvas)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { surface: '#f6f7f6', line: '#e8eae8' },
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; background: #f6f7f6; color: #0f172a; -webkit-font-smoothing: antialiased; }
+    .num { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .scroll-thin::-webkit-scrollbar { width: 7px; height: 7px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: #dce0dc; border-radius: 8px; }
+  </style>
+</head>
+<body class="h-screen overflow-hidden flex flex-col bg-surface text-slate-900">
+
+  <!-- OPTION PICKER BAR -->
+  <div class="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-950 px-5 py-2.5 text-xs text-white">
+    <div class="flex items-center gap-2.5">
+      <span class="rounded-md bg-emerald-700 px-2 py-0.5 text-[11px] font-semibold">Tier 2 Mockup</span>
+      <span class="font-semibold">Cohort Manager Command Center</span>
+      <span class="hidden md:inline text-slate-400">· Click any option, filter, approve a milestone, or edit a mentor note</span>
+    </div>
+    <div id="option-tabs" class="inline-flex rounded-full bg-slate-900 p-1 border border-slate-800"></div>
+  </div>
+
+  <!-- LIVE APP SHELL -->
+  <div id="app-root" class="min-h-0 flex-1 overflow-hidden flex flex-col"></div>
+
+  <!-- TEAM MODAL -->
+  <div id="team-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4"></div>
+
+  <script>
+    const COHORT = {
+      name: 'New Frontiers Phase 2 — Dublin 2026',
+      org: 'TU Dublin Hothouse & Enterprise Ireland',
+      inviteCode: 'NF-DUB-2026',
+      milestoneGatePct: 75,
+      staff: [
+        { id: 'st-1', name: 'Dr. Aoife Brennan', email: 'aoife@hothouse.ie', role: 'DIRECTOR' },
+        { id: 'st-2', name: 'Cormac Gallagher', email: 'cormac@mentor.ie', role: 'MENTOR' },
+        { id: 'st-3', name: 'Niamh O’Sullivan', email: 'niamh@leo.dublin.ie', role: 'MENTOR' },
+      ],
+    };
+
+    const STARTUPS = [
+      {
+        id: 'p1',
+        title: 'Startup Sidekick',
+        founder: 'Thomas Walsh',
+        email: 'thomas@startupsidekick.ie',
+        sector: 'B2B SaaS · AI Workflow',
+        progress: 92,
+        status: 'GRANT_READY',
+        grantScore: 88,
+        surveys: 34,
+        interviews: 8,
+        milestoneStatus: 'CLAIMED_PARTNER_NOTIFIED',
+        lastActive: '2h ago',
+        stages: { idea: 100, build: 95, money: 90, launch: 84 },
+        mentorNote: 'Strong LEO Feasibility + New Frontiers case. Just upload 3 quotes for dev contractor in Operations before formal submission.',
+        blinds: 1,
+      },
+      {
+        id: 'p2',
+        title: 'BioWave Packaging',
+        founder: 'Sinead Kelly & Mark Dunne',
+        email: 'sinead@biowave.ie',
+        sector: 'CleanTech · Sustainable Materials',
+        progress: 84,
+        status: 'GRANT_READY',
+        grantScore: 82,
+        surveys: 28,
+        interviews: 11,
+        milestoneStatus: 'REWARD_ACTIVATED',
+        lastActive: '5h ago',
+        stages: { idea: 100, build: 85, money: 80, launch: 72 },
+        mentorNote: '2 supermarket pilot LOIs signed. Ready for EI PSSF warm intro next month.',
+        blinds: 0,
+      },
+      {
+        id: 'p3',
+        title: 'MedRoute Diagnostics',
+        founder: 'Dr. Ronan Byrne',
+        email: 'ronan@medroute.ie',
+        sector: 'MedTech · Clinical Triage',
+        progress: 68,
+        status: 'ON_TRACK',
+        grantScore: 71,
+        surveys: 19,
+        interviews: 6,
+        milestoneStatus: 'CLAIMED_PARTNER_NOTIFIED',
+        lastActive: '1d ago',
+        stages: { idea: 100, build: 78, money: 55, launch: 40 },
+        mentorNote: 'Solid clinical validation. Needs 36-month cashflow stress test completed before mentor panel.',
+        blinds: 2,
+      },
+      {
+        id: 'p4',
+        title: 'CraftLoom Wholesale',
+        founder: 'Ciara Doyle',
+        email: 'ciara@craftloom.ie',
+        sector: 'B2B Marketplace · Retail',
+        progress: 54,
+        status: 'ON_TRACK',
+        grantScore: 60,
+        surveys: 14,
+        interviews: 4,
+        milestoneStatus: 'IN_PROGRESS',
+        lastActive: '2d ago',
+        stages: { idea: 95, build: 60, money: 40, launch: 20 },
+        mentorNote: 'Pricing & margin table looks much healthier after switching from 8% to 12% take-rate.',
+        blinds: 2,
+      },
+      {
+        id: 'p5',
+        title: 'VoltGrid Fleet',
+        founder: 'Eoin Murphy',
+        email: 'eoin@voltgrid.ie',
+        sector: 'Energy · EV Logistics',
+        progress: 31,
+        status: 'NEEDS_ATTENTION',
+        grantScore: 38,
+        surveys: 3,
+        interviews: 1,
+        milestoneStatus: 'IN_PROGRESS',
+        lastActive: '9d ago',
+        stages: { idea: 80, build: 30, money: 10, launch: 0 },
+        mentorNote: 'Stuck on customer validation — hasn’t logged interviews in 9 days. Book 15-min unblock call.',
+        blinds: 4,
+      },
+      {
+        id: 'p6',
+        title: 'Looma Care',
+        founder: 'Hannah Reid',
+        email: 'hannah@loomacare.ie',
+        sector: 'HealthTech · Home Care',
+        progress: 24,
+        status: 'NEEDS_ATTENTION',
+        grantScore: 32,
+        surveys: 0,
+        interviews: 2,
+        milestoneStatus: 'IN_PROGRESS',
+        lastActive: '12d ago',
+        stages: { idea: 70, build: 20, money: 5, launch: 0 },
+        mentorNote: 'Co-founder alignment survey pending. Needs help narrowing V1 scope in Product.',
+        blinds: 3,
+      },
+    ];
+
+    const state = {
+      option: 1, // 1 | 2 | 3
+      filter: 'ALL', // ALL | GRANT_READY | ON_TRACK | NEEDS_ATTENTION | MILESTONE_CLAIMED
+      search: '',
+      selectedId: 'p1',
+      drawerOpen: false, // For Option 2 & Option 3
+      editingNote: false,
+      noteDraft: '',
+      copiedCode: false,
+      toast: '',
+      teamModalOpen: false,
+    };
+
+    function showToast(msg) {
+      state.toast = msg;
+      render();
+      setTimeout(() => { state.toast = ''; render(); }, 2400);
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function getFiltered() {
+      return STARTUPS.filter(s => {
+        if (state.filter === 'GRANT_READY' && s.status !== 'GRANT_READY') return false;
+        if (state.filter === 'ON_TRACK' && s.status !== 'ON_TRACK') return false;
+        if (state.filter === 'NEEDS_ATTENTION' && s.status !== 'NEEDS_ATTENTION') return false;
+        if (state.filter === 'MILESTONE_CLAIMED' && s.milestoneStatus !== 'CLAIMED_PARTNER_NOTIFIED' && s.milestoneStatus !== 'REWARD_ACTIVATED') return false;
+        if (state.search.trim()) {
+          const q = state.search.toLowerCase();
+          if (!s.title.toLowerCase().includes(q) && !s.founder.toLowerCase().includes(q) && !s.sector.toLowerCase().includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function statusBadge(s) {
+      if (s.status === 'GRANT_READY') return `<span class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">Grant-ready</span>`;
+      if (s.status === 'NEEDS_ATTENTION') return `<span class="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900">Needs attention</span>`;
+      return `<span class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-surface px-2.5 py-0.5 text-[11px] font-medium text-slate-700">On track</span>`;
+    }
+
+    function milestoneBadge(s) {
+      if (s.milestoneStatus === 'CLAIMED_PARTNER_NOTIFIED') return `<span class="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10.5px] font-semibold text-amber-900">● Claim pending</span>`;
+      if (s.milestoneStatus === 'REWARD_ACTIVATED') return `<span class="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-800">✓ Reward active</span>`;
+      return `<span class="text-[11px] text-slate-400">In progress</span>`;
+    }
+
+    function approveMilestone(id) {
+      const s = STARTUPS.find(x => x.id === id);
+      if (!s) return;
+      s.milestoneStatus = 'REWARD_ACTIVATED';
+      showToast(`Approved milestone reward for ${s.title}`);
+    }
+
+    function startEditNote(id) {
+      const s = STARTUPS.find(x => x.id === id);
+      state.editingNote = true;
+      state.noteDraft = s ? s.mentorNote : '';
+      render();
+    }
+
+    function saveNote(id) {
+      const s = STARTUPS.find(x => x.id === id);
+      if (s) s.mentorNote = state.noteDraft.trim();
+      state.editingNote = false;
+      showToast('Mentor intelligence note saved');
+    }
+
+    function copyInvite() {
+      navigator.clipboard?.writeText(COHORT.inviteCode);
+      state.copiedCode = true;
+      render();
+      setTimeout(() => { state.copiedCode = false; render(); }, 1800);
+    }
+
+    function calcStats() {
+      const avg = Math.round(STARTUPS.reduce((a, b) => a + b.progress, 0) / STARTUPS.length);
+      const grantReady = STARTUPS.filter(s => s.status === 'GRANT_READY').length;
+      const pendingClaims = STARTUPS.filter(s => s.milestoneStatus === 'CLAIMED_PARTNER_NOTIFIED').length;
+      const needsHelp = STARTUPS.filter(s => s.status === 'NEEDS_ATTENTION').length;
+      const totalProof = STARTUPS.reduce((a, b) => a + b.surveys + b.interviews, 0);
+      return { avg, grantReady, pendingClaims, needsHelp, totalProof };
+    }
+
+    function renderTopHeader() {
+      return `
+        <header class="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-line bg-white px-5 sm:px-8">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-xs font-bold text-white">NF</div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="truncate text-sm font-semibold text-slate-900">${esc(COHORT.name)}</span>
+                <span class="hidden sm:inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-800">Director Portal</span>
+              </div>
+              <div class="truncate text-[11px] text-slate-400">${esc(COHORT.org)}</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="copyInvite()"
+              class="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-200/60">
+              <span class="text-slate-400">Invite:</span>
+              <span class="num font-semibold text-slate-900">${COHORT.inviteCode}</span>
+              <span class="text-emerald-700 font-semibold">${state.copiedCode ? '✓' : 'Copy'}</span>
+            </button>
+            <button type="button" onclick="state.teamModalOpen=true; render();"
+              class="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-surface">
+              Team &amp; Mentors (${COHORT.staff.length})
+            </button>
+            <button type="button" onclick="showToast('Exported batch CSV summary')"
+              class="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">
+              Export CSV
+            </button>
+          </div>
+        </header>
+      `;
+    }
+
+    function renderInspectorContent(s, showClose = false) {
+      if (!s) return `<div class="p-8 text-sm text-slate-400">Select a startup to inspect.</div>`;
+      return `
+        <div class="space-y-5">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-xl font-semibold tracking-tight text-slate-900">${esc(s.title)}</h2>
+                ${statusBadge(s)}
+              </div>
+              <div class="mt-1 text-xs text-slate-500">${esc(s.founder)} &bull; ${esc(s.sector)} &bull; Active ${s.lastActive}</div>
+            </div>
+            ${showClose ? `<button type="button" onclick="state.drawerOpen=false; state.editingNote=false; render();" class="rounded-lg border border-line px-2.5 py-1 text-xs text-slate-500 hover:bg-surface">✕</button>` : ''}
+          </div>
+
+          ${s.milestoneStatus === 'CLAIMED_PARTNER_NOTIFIED' ? `
+            <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs">
+              <div>
+                <div class="font-semibold text-amber-950">Milestone Reward Claimed (${s.progress}% complete)</div>
+                <div class="mt-0.5 text-amber-900">Founder met the ${COHORT.milestoneGatePct}% batch gate and requested partner credit activation.</div>
+              </div>
+              <button type="button" onclick="approveMilestone('${s.id}')"
+                class="rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800">
+                Approve &amp; Activate
+              </button>
+            </div>
+          ` : ''}
+
+          <!-- 3 Clean Metrics -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="rounded-xl border border-line bg-white p-3.5">
+              <div class="text-[11px] text-slate-400">Plan progress</div>
+              <div class="num mt-1 text-2xl font-bold text-slate-900">${s.progress}%</div>
+            </div>
+            <div class="rounded-xl border border-line bg-white p-3.5">
+              <div class="text-[11px] text-slate-400">Grant readiness</div>
+              <div class="num mt-1 text-2xl font-bold text-emerald-800">${s.grantScore}%</div>
+            </div>
+            <div class="rounded-xl border border-line bg-white p-3.5">
+              <div class="text-[11px] text-slate-400">Customer proof</div>
+              <div class="num mt-1 text-2xl font-bold text-slate-900">${s.surveys + s.interviews}</div>
+              <div class="text-[10.5px] text-slate-400">${s.surveys} surveys · ${s.interviews} interviews</div>
+            </div>
+          </div>
+
+          <!-- 4-Stage Module Progress -->
+          <div class="rounded-2xl border border-line bg-white p-4 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-slate-900">12-Module Progress by Stage</span>
+              <span class="text-[11px] text-slate-400">${s.blinds} open blind spots</span>
+            </div>
+            <div class="mt-3 grid grid-cols-2 gap-3">
+              ${[['Idea (A–C)', s.stages.idea], ['Build (D–F)', s.stages.build], ['Money (H–J)', s.stages.money], ['Launch (K, G, L)', s.stages.launch]].map(([lbl, pct]) => `
+                <div>
+                  <div class="flex justify-between text-[11px]">
+                    <span class="text-slate-600">${lbl}</span>
+                    <strong class="num text-slate-900">${pct}%</strong>
+                  </div>
+                  <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-surface">
+                    <div class="h-full rounded-full ${pct >= 75 ? 'bg-emerald-700' : pct >= 40 ? 'bg-slate-700' : 'bg-amber-500'}" style="width:${pct}%"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Private Mentor Intelligence Note -->
+          <div class="rounded-2xl border border-line bg-white p-4 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-slate-900">Director &amp; Mentor Note (Staff Only)</span>
+              ${!state.editingNote ? `<button type="button" onclick="startEditNote('${s.id}')" class="text-emerald-800 font-semibold hover:underline">Edit note</button>` : ''}
+            </div>
+            ${state.editingNote ? `
+              <textarea rows="3" oninput="state.noteDraft=this.value" class="mt-2.5 w-full rounded-xl border border-line p-2.5 text-xs outline-none focus:border-emerald-700">${esc(state.noteDraft)}</textarea>
+              <div class="mt-2 flex justify-end gap-2">
+                <button type="button" onclick="state.editingNote=false; render();" class="rounded-lg border border-line px-3 py-1.5 text-xs text-slate-600">Cancel</button>
+                <button type="button" onclick="saveNote('${s.id}')" class="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white">Save note</button>
+              </div>
+            ` : `
+              <p class="mt-2 leading-relaxed text-slate-600">${esc(s.mentorNote)}</p>
+            `}
+          </div>
+
+          <!-- Primary Deep Links -->
+          <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <button type="button" onclick="showToast('Opens full 12-Chapter Master Document for ${esc(s.title)}')"
+              class="flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-xs font-semibold text-white hover:bg-emerald-800">
+              Open Master Document →
+            </button>
+            <button type="button" onclick="showToast('Opens Team Canvas for ${esc(s.title)}')"
+              class="flex items-center justify-center gap-2 rounded-xl border border-line bg-white px-4 py-3 text-xs font-semibold text-slate-700 hover:bg-surface">
+              Inspect Team Canvas
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFilterBar(st) {
+      const pills = [
+        ['ALL', `All (${STARTUPS.length})`],
+        ['NEEDS_ATTENTION', `Needs attention (${st.needsHelp})`],
+        ['MILESTONE_CLAIMED', `Milestone claims (${st.pendingClaims})`],
+        ['GRANT_READY', `Grant-ready (${st.grantReady})`],
+        ['ON_TRACK', 'On track'],
+      ];
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex flex-wrap gap-1.5">
+            ${pills.map(([k, l]) => `
+              <button type="button" onclick="state.filter='${k}'; render();"
+                class="rounded-full border px-3 py-1 text-xs font-medium transition ${state.filter === k ? 'border-slate-900 bg-slate-900 text-white' : 'border-line bg-white text-slate-600 hover:bg-surface'}">${l}</button>
+            `).join('')}
+          </div>
+          <input type="text" value="${esc(state.search)}" oninput="state.search=this.value; render();"
+            placeholder="Search startup or founder..."
+            class="w-full sm:w-56 rounded-xl border border-line bg-white px-3 py-1.5 text-xs outline-none focus:border-emerald-700" />
+        </div>
+      `;
+    }
+
+    /* ======================================================================
+       OPTION 1: CALM SPLIT INBOX (Focus Canvas Native — Recommended)
+       ====================================================================== */
+    function renderOption1(st, list) {
+      const active = list.find(x => x.id === state.selectedId) || list[0] || STARTUPS[0];
+      return `
+        ${renderTopHeader()}
+        <!-- Compact KPI Strip -->
+        <div class="grid shrink-0 grid-cols-2 border-b border-line bg-white sm:grid-cols-4 divide-x divide-line text-xs">
+          <div class="px-5 py-3"><span class="text-slate-400">Batch progress</span><div class="num mt-0.5 text-lg font-bold text-slate-900">${st.avg}% <span class="text-[11px] font-normal text-slate-400">avg across ${STARTUPS.length}</span></div></div>
+          <div class="px-5 py-3"><span class="text-slate-400">Grant-ready</span><div class="num mt-0.5 text-lg font-bold text-emerald-800">${st.grantReady} <span class="text-[11px] font-normal text-slate-400">ventures ≥80%</span></div></div>
+          <div class="px-5 py-3"><span class="text-slate-400">Pending approvals</span><div class="num mt-0.5 text-lg font-bold ${st.pendingClaims > 0 ? 'text-amber-800' : 'text-slate-900'}">${st.pendingClaims} <span class="text-[11px] font-normal text-slate-400">milestone claims</span></div></div>
+          <div class="px-5 py-3"><span class="text-slate-400">Needs attention</span><div class="num mt-0.5 text-lg font-bold ${st.needsHelp > 0 ? 'text-amber-800' : 'text-slate-900'}">${st.needsHelp} <span class="text-[11px] font-normal text-slate-400">stalled ventures</span></div></div>
+        </div>
+
+        <!-- 2-Column Calm Split -->
+        <div class="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-12">
+          <!-- Left Roster -->
+          <div class="flex min-h-0 flex-col border-r border-line bg-white lg:col-span-5">
+            <div class="border-b border-line p-4 space-y-2.5">
+              <input type="text" value="${esc(state.search)}" oninput="state.search=this.value; render();"
+                placeholder="Search startup, founder, or sector..."
+                class="w-full rounded-xl border border-line bg-surface/60 px-3.5 py-2 text-xs outline-none focus:border-emerald-700 focus:bg-white" />
+              <div class="flex flex-wrap gap-1.5">
+                ${[['ALL','All'],['NEEDS_ATTENTION','Needs attention'],['MILESTONE_CLAIMED','Claims'],['GRANT_READY','Grant-ready']].map(([k,l]) => `
+                  <button type="button" onclick="state.filter='${k}'; render();"
+                    class="rounded-full border px-2.5 py-1 text-[11px] font-medium ${state.filter===k ? 'border-slate-900 bg-slate-900 text-white' : 'border-line text-slate-600 hover:bg-surface'}">${l}</button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="flex-1 overflow-y-auto divide-y divide-slate-100 scroll-thin">
+              ${list.map(s => {
+                const on = active && active.id === s.id;
+                return `
+                  <button type="button" onclick="state.selectedId='${s.id}'; state.editingNote=false; render();"
+                    class="flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition ${on ? 'bg-emerald-50/60 border-l-2 border-l-emerald-700' : 'hover:bg-surface/70'}">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2">
+                        <span class="truncate text-sm font-semibold text-slate-900">${esc(s.title)}</span>
+                        ${s.milestoneStatus === 'CLAIMED_PARTNER_NOTIFIED' ? `<span class="h-2 w-2 shrink-0 rounded-full bg-amber-500" title="Milestone claim pending"></span>` : ''}
+                      </div>
+                      <div class="mt-0.5 truncate text-xs text-slate-500">${esc(s.founder)} &bull; ${s.lastActive}</div>
+                      <div class="mt-2 flex items-center gap-2">${statusBadge(s)} <span class="text-[11px] text-slate-400">${s.surveys} surveys</span></div>
+                    </div>
+                    <div class="shrink-0 text-right">
+                      <div class="num text-base font-bold text-slate-900">${s.progress}%</div>
+                      <div class="mt-1 h-1.5 w-16 overflow-hidden rounded-full bg-slate-200">
+                        <div class="h-full rounded-full ${s.progress >= 80 ? 'bg-emerald-700' : s.progress < 40 ? 'bg-amber-500' : 'bg-slate-700'}" style="width:${s.progress}%"></div>
+                      </div>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- Right Sticky Inspector -->
+          <div class="min-h-0 overflow-y-auto bg-surface p-6 sm:p-8 lg:col-span-7 scroll-thin">
+            <div class="mx-auto max-w-[600px]">
+              ${renderInspectorContent(active, false)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ======================================================================
+       OPTION 2: TRIAGE-FIRST EDITORIAL TABLE + SLIDE-OVER DRAWER
+       ====================================================================== */
+    function renderOption2(st, list) {
+      const pendingList = STARTUPS.filter(s => s.milestoneStatus === 'CLAIMED_PARTNER_NOTIFIED');
+      const active = STARTUPS.find(x => x.id === state.selectedId) || STARTUPS[0];
+
+      return `
+        ${renderTopHeader()}
+        <div class="min-h-0 flex-1 overflow-y-auto bg-surface px-5 py-7 sm:px-8 scroll-thin">
+          <div class="mx-auto max-w-6xl space-y-6">
+            <!-- Needs Your Action Strip -->
+            ${pendingList.length > 0 ? `
+              <div class="rounded-2xl border border-amber-200 bg-white p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="text-xs font-semibold text-amber-950">Needs your decision today (${pendingList.length} milestone reward claims waiting)</div>
+                  <span class="text-[11px] text-slate-400">One-click approval notifies founders immediately</span>
+                </div>
+                <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  ${pendingList.map(s => `
+                    <div class="flex items-center justify-between gap-3 rounded-xl border border-amber-100 bg-amber-50/50 px-3.5 py-2.5 text-xs">
+                      <div>
+                        <strong class="text-slate-900">${esc(s.title)}</strong>
+                        <span class="text-slate-500"> · ${esc(s.founder)} (${s.progress}%)</span>
+                      </div>
+                      <button type="button" onclick="approveMilestone('${s.id}')"
+                        class="shrink-0 rounded-lg bg-emerald-700 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-800">Approve</button>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- Clean 4-Card KPI Row -->
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div class="rounded-2xl border border-line bg-white p-4"><div class="text-xs text-slate-500">Active ventures</div><div class="num mt-1 text-2xl font-bold">${STARTUPS.length}</div></div>
+              <div class="rounded-2xl border border-line bg-white p-4"><div class="text-xs text-slate-500">Batch avg progress</div><div class="num mt-1 text-2xl font-bold">${st.avg}%</div></div>
+              <div class="rounded-2xl border border-line bg-white p-4"><div class="text-xs text-slate-500">Grant-ready</div><div class="num mt-1 text-2xl font-bold text-emerald-800">${st.grantReady}</div></div>
+              <div class="rounded-2xl border border-line bg-white p-4"><div class="text-xs text-slate-500">Customer proofs</div><div class="num mt-1 text-2xl font-bold">${st.totalProof}</div></div>
+            </div>
+
+            ${renderFilterBar(st)}
+
+            <!-- Full-Width Editorial Matrix Table -->
+            <div class="overflow-x-auto rounded-2xl border border-line bg-white">
+              <table class="w-full min-w-[740px] text-left text-xs">
+                <thead class="border-b border-line bg-surface/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th class="px-5 py-3">Startup &amp; Founder</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3">Progress</th>
+                    <th class="px-4 py-3">Customer Proof</th>
+                    <th class="px-4 py-3">Grant Score</th>
+                    <th class="px-4 py-3">Milestone</th>
+                    <th class="px-5 py-3 text-right">Inspect</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${list.map(s => `
+                    <tr onclick="state.selectedId='${s.id}'; state.drawerOpen=true; state.editingNote=false; render();"
+                      class="cursor-pointer transition hover:bg-emerald-50/40">
+                      <td class="px-5 py-3.5">
+                        <div class="font-semibold text-slate-900">${esc(s.title)}</div>
+                        <div class="text-[11px] text-slate-500">${esc(s.founder)} · ${esc(s.sector)}</div>
+                      </td>
+                      <td class="px-4 py-3.5">${statusBadge(s)}</td>
+                      <td class="px-4 py-3.5">
+                        <div class="flex items-center gap-2">
+                          <span class="num font-semibold text-slate-900">${s.progress}%</span>
+                          <div class="h-1.5 w-16 overflow-hidden rounded-full bg-slate-200"><div class="h-full rounded-full ${s.progress>=80?'bg-emerald-700':s.progress<40?'bg-amber-500':'bg-slate-700'}" style="width:${s.progress}%"></div></div>
+                        </div>
+                      </td>
+                      <td class="px-4 py-3.5 num text-slate-700">${s.surveys} surveys · ${s.interviews} int.</td>
+                      <td class="px-4 py-3.5 num font-semibold text-emerald-800">${s.grantScore}%</td>
+                      <td class="px-4 py-3.5">${milestoneBadge(s)}</td>
+                      <td class="px-5 py-3.5 text-right font-semibold text-emerald-800">Open ›</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide-Over Inspector Drawer -->
+        ${state.drawerOpen ? `
+          <div class="fixed inset-0 z-40 flex justify-end bg-slate-950/30" onclick="if(event.target===this){state.drawerOpen=false; render();}">
+            <div class="h-full w-full max-w-lg overflow-y-auto border-l border-line bg-surface p-6 shadow-2xl scroll-thin">
+              ${renderInspectorContent(active, true)}
+            </div>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    /* ======================================================================
+       OPTION 3: STAGE-GROUPED COHORT BOARD (Visual Readiness Pipeline)
+       ====================================================================== */
+    function renderOption3(st, list) {
+      const lanes = [
+        { key: 'ATTN', title: 'Needs Attention', dot: 'bg-amber-500', items: list.filter(s => s.status === 'NEEDS_ATTENTION') },
+        { key: 'BUILD', title: 'Building & Validating', dot: 'bg-slate-600', items: list.filter(s => s.status === 'ON_TRACK' && s.progress < 65) },
+        { key: 'PRICE', title: 'Pricing & Finance', dot: 'bg-slate-900', items: list.filter(s => s.status === 'ON_TRACK' && s.progress >= 65) },
+        { key: 'READY', title: 'Grant-Ready (80%+)', dot: 'bg-emerald-700', items: list.filter(s => s.status === 'GRANT_READY') },
+      ];
+      const active = STARTUPS.find(x => x.id === state.selectedId) || STARTUPS[0];
+
+      return `
+        ${renderTopHeader()}
+        <div class="min-h-0 flex-1 overflow-y-auto bg-surface px-5 py-6 sm:px-8 scroll-thin">
+          <div class="mx-auto max-w-7xl space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="text-xs text-slate-500">
+                <strong class="text-slate-900">${STARTUPS.length} ventures</strong> &bull;
+                Avg progress <strong class="num text-slate-900">${st.avg}%</strong> &bull;
+                <strong class="num text-emerald-800">${st.grantReady} grant-ready</strong>
+              </div>
+              <input type="text" value="${esc(state.search)}" oninput="state.search=this.value; render();"
+                placeholder="Filter board..."
+                class="w-full sm:w-56 rounded-xl border border-line bg-white px-3 py-1.5 text-xs outline-none focus:border-emerald-700" />
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+              ${lanes.map(lane => `
+                <div class="flex flex-col rounded-2xl border border-line bg-white/70 p-3.5">
+                  <div class="flex items-center justify-between px-1 pb-3">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-slate-900">
+                      <span class="h-2 w-2 rounded-full ${lane.dot}"></span>
+                      ${lane.title}
+                    </div>
+                    <span class="num rounded-full bg-surface px-2 py-0.5 text-[11px] font-semibold text-slate-600">${lane.items.length}</span>
+                  </div>
+                  <div class="space-y-3">
+                    ${lane.items.length === 0 ? `<div class="rounded-xl border border-dashed border-line p-4 text-center text-[11px] text-slate-400">No ventures in this stage</div>` : lane.items.map(s => `
+                      <div onclick="state.selectedId='${s.id}'; state.drawerOpen=true; state.editingNote=false; render();"
+                        class="cursor-pointer rounded-xl border border-line bg-white p-4 transition hover:border-emerald-600">
+                        <div class="flex items-start justify-between gap-2">
+                          <div class="font-semibold text-sm text-slate-900">${esc(s.title)}</div>
+                          <span class="num text-xs font-bold text-slate-900">${s.progress}%</span>
+                        </div>
+                        <div class="mt-0.5 text-[11px] text-slate-500">${esc(s.founder)}</div>
+                        <div class="mt-2.5 h-1.5 overflow-hidden rounded-full bg-surface">
+                          <div class="h-full rounded-full ${s.progress>=80?'bg-emerald-700':s.progress<40?'bg-amber-500':'bg-slate-700'}" style="width:${s.progress}%"></div>
+                        </div>
+                        <div class="mt-3 flex items-center justify-between text-[11px] text-slate-500">
+                          <span>${s.surveys} surveys</span>
+                          <span>Grant ${s.grantScore}%</span>
+                        </div>
+                        ${s.milestoneStatus === 'CLAIMED_PARTNER_NOTIFIED' ? `
+                          <button type="button" onclick="event.stopPropagation(); approveMilestone('${s.id}')"
+                            class="mt-3 w-full rounded-lg bg-amber-100 py-1.5 text-[11px] font-semibold text-amber-950 hover:bg-amber-200">
+                            ● Approve Milestone Claim
+                          </button>
+                        ` : ''}
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        ${state.drawerOpen ? `
+          <div class="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/35 p-4" onclick="if(event.target===this){state.drawerOpen=false; render();}">
+            <div class="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-line bg-surface p-6 shadow-2xl scroll-thin">
+              ${renderInspectorContent(active, true)}
+            </div>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function renderTeamModal() {
+      const el = document.getElementById('team-modal');
+      if (!state.teamModalOpen) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+      el.classList.remove('hidden');
+      el.innerHTML = `
+        <div class="w-full max-w-md rounded-2xl border border-line bg-white p-6 shadow-2xl text-xs space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-semibold text-slate-900">Program Leadership &amp; Mentors</h3>
+            <button type="button" onclick="state.teamModalOpen=false; render();" class="text-slate-400 hover:text-slate-900">✕</button>
+          </div>
+          <div class="divide-y divide-slate-100 rounded-xl border border-line">
+            ${COHORT.staff.map(m => `
+              <div class="flex items-center justify-between px-3.5 py-2.5">
+                <div><div class="font-semibold text-slate-900">${esc(m.name)}</div><div class="text-slate-400">${esc(m.email)}</div></div>
+                <span class="rounded-full bg-surface px-2.5 py-0.5 text-[10.5px] font-semibold text-slate-700">${m.role}</span>
+              </div>
+            `).join('')}
+          </div>
+          <button type="button" onclick="state.teamModalOpen=false; showToast('Magic invite link copied for new mentor')"
+            class="w-full rounded-xl bg-emerald-700 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800">
+            + Invite Co-Director or Mentor
+          </button>
+        </div>
+      `;
+    }
+
+    function render() {
+      const opts = [
+        [1, 'Option 1 · Calm Split Inbox (Recommended)'],
+        [2, 'Option 2 · Triage Table + Drawer'],
+        [3, 'Option 3 · Stage Pipeline Board'],
+      ];
+      document.getElementById('option-tabs').innerHTML = opts.map(([n, lbl]) => `
+        <button type="button" onclick="state.option=${n}; state.drawerOpen=false; render();"
+          class="rounded-full px-3 py-1 text-xs font-medium transition ${state.option===n ? 'bg-emerald-700 text-white' : 'text-slate-300 hover:text-white'}">${lbl}</button>
+      `).join('');
+
+      const st = calcStats();
+      const list = getFiltered();
+      const root = document.getElementById('app-root');
+
+      let html = '';
+      if (state.option === 1) html = renderOption1(st, list);
+      else if (state.option === 2) html = renderOption2(st, list);
+      else html = renderOption3(st, list);
+
+      if (state.toast) {
+        html += `<div class="fixed bottom-5 right-5 z-50 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white shadow-lg">✓ ${esc(state.toast)}</div>`;
+      }
+
+      root.innerHTML = html;
+      renderTeamModal();
+    }
+
+    render();
+  </script>
+</body>
+</html>

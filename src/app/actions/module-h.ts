@@ -492,10 +492,18 @@ export async function generatePricingStrategyJustificationAction(input: {
   let unfairAdvantage = input.unfairAdvantage || '';
 
   if (UUID_REGEX.test(input.planId)) {
+    const authCheck = await verifyActiveSessionAndPlanOwnership(input.planId, {
+      requiredModule: 'MOD_H_REVENUE',
+    });
+    if (!authCheck.authorized) {
+      return {
+        allowed: false,
+        pricingStrategyNotes: '',
+        assessorTip: authCheck.reason || 'Unauthorized access to startup plan.',
+        engineMode: 'smart-synthesizer',
+      };
+    }
     try {
-      const authCheck = await verifyActiveSessionAndPlanOwnership(input.planId, {
-        requiredModule: 'MOD_H_REVENUE',
-      });
       if (authCheck.authorized) {
         const planRows = await db
           .select()
@@ -616,10 +624,18 @@ export async function generateBreakevenAssessorNarrativeAction(input: {
   let beachheadCustomer = input.beachheadCustomer || '';
 
   if (UUID_REGEX.test(input.planId)) {
+    const authCheck = await verifyActiveSessionAndPlanOwnership(input.planId, {
+      requiredModule: 'MOD_H_REVENUE',
+    });
+    if (!authCheck.authorized) {
+      return {
+        allowed: false,
+        narrative: '',
+        assessorTip: authCheck.reason || 'Unauthorized access to startup plan.',
+        engineMode: 'unauthorized',
+      };
+    }
     try {
-      const authCheck = await verifyActiveSessionAndPlanOwnership(input.planId, {
-        requiredModule: 'MOD_H_REVENUE',
-      });
       if (authCheck.authorized) {
         const planRows = await db
           .select()
@@ -811,10 +827,18 @@ export async function generateSalesAssumptionsNarrativeAction(input: {
   let primaryChannel = input.primaryChannel || 'Direct Web';
 
   if (UUID_REGEX.test(input.planId)) {
+    const authCheck = await verifyActiveSessionAndPlanOwnership(input.planId, {
+      requiredModule: 'MOD_H_REVENUE',
+    });
+    if (!authCheck.authorized) {
+      return {
+        allowed: false,
+        narrative: '',
+        assessorTip: authCheck.reason || 'Unauthorized access to startup plan.',
+        engineMode: 'unauthorized',
+      };
+    }
     try {
-      const authCheck = await verifyActiveSessionAndPlanOwnership(input.planId, {
-        requiredModule: 'MOD_H_REVENUE',
-      });
       if (authCheck.authorized) {
         const planRows = await db
           .select()

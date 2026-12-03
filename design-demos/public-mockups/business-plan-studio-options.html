@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Business Plan Studio — 5 Focus Canvas Design Options</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: '#F6F7F6',
+            line: '#E8EAE8',
+            emerald: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              200: '#A7F3D0',
+              500: '#10B981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065F46',
+              900: '#064E3B',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background: #F6F7F6; color: #0F172A; }
+    .num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .doc { font-family: 'Newsreader', Georgia, serif; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Sticky Top Option Switcher -->
+  <header class="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div>
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-800">
+          Focus Canvas · Workspace View: Business Plan Studio (/workspace?view=business-plan)
+        </div>
+        <h1 class="text-sm font-semibold text-slate-900">
+          5 Business Plan Studio Mockups — Switch versions, click chapters &amp; test Pre-Flight Audit
+        </h1>
+      </div>
+      <div id="option-tabs" class="flex flex-wrap gap-1.5">
+        <button data-opt="1" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-slate-900 text-white">
+          1 · Editorial Book (Matches Master Doc)
+        </button>
+        <button data-opt="2" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          2 · 3-Pane Studio + Assessor Rail
+        </button>
+        <button data-opt="3" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          3 · Chapter Workbench + Reader Toggle
+        </button>
+        <button data-opt="4" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          4 · Version Shelf + Clean Document
+        </button>
+        <button data-opt="5" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          5 · Split Editor + Live A4 Page
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Option Description & Modal/Audit Triggers -->
+  <div class="mx-auto max-w-[1400px] px-4 pt-4 sm:px-6">
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white px-5 py-3 text-xs">
+      <div class="min-w-0">
+        <span id="opt-title" class="font-semibold text-slate-900"></span>
+        <span id="opt-desc" class="ml-2 text-slate-500"></span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="toggle-audit-btn" type="button" class="rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-200/60">
+          Toggle Pre-Flight Audit
+        </button>
+        <button id="toggle-newver-btn" type="button" class="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100">
+          + Preview &ldquo;New Version&rdquo; Modal
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Demo Viewport -->
+  <main class="mx-auto max-w-[1400px] px-4 py-4 sm:px-6 pb-12">
+    <div id="canvas-root" class="relative overflow-hidden rounded-3xl border border-line bg-surface shadow-sm min-h-[800px] flex flex-col"></div>
+  </main>
+
+  <script>
+    const VERSIONS = [
+      {
+        id: 'ver-leo',
+        title: 'LEO Priming Grant Application',
+        audience: 'Grant Evaluation Committee (IE)',
+        ask: '€50,000',
+        targetRange: '1,800–2,400w',
+        readiness: 88,
+        sections: [
+          {
+            num: 1,
+            title: 'Promoter Background & Track Record',
+            weight: 15,
+            limit: 400,
+            words: 286,
+            sources: ['Idea', 'Team'],
+            prompt: 'Outline promoter professional background, domain expertise, Day-1 roles, and full-time commitment.',
+            prose: 'RotaFlow Care Systems Ltd is led by Thomas Walsh as full-time Founder and Chief Executive Promoter, bringing direct operational systems experience across regulated multi-site service environments. Day-1 execution covers product architecture, customer discovery, and institutional compliance in-house while maintaining a lean founder survival budget.',
+          },
+          {
+            num: 2,
+            title: 'Product Innovation & Technical Merit',
+            weight: 15,
+            limit: 450,
+            words: 312,
+            sources: ['Product'],
+            prompt: 'Explain the product innovation, build architecture, and defined work package breakdown (WP1–WP3).',
+            prose: 'Unlike generic shift calendars, RotaFlow embeds statutory care-home staffing ratios directly into mobile swap approvals. V1 is structured across three milestone work packages: WP1 Core Roster & Role Auth (Months 1–2), WP2 Ratio-Checked Swap Engine (Months 2–4), and WP3 Payroll Export & Pilot Rollout (Months 5–6).',
+          },
+          {
+            num: 3,
+            title: 'Market Sizing, Export & Non-Displacement',
+            weight: 20,
+            limit: 450,
+            words: 334,
+            sources: ['Market'],
+            hasMarketTable: true,
+            prompt: 'Substantiate TAM/SAM/SOM, international export targets, and prove zero domestic displacement.',
+            prose: 'Across Ireland and the UK, over 6,400 independent residential care homes still coordinate shift cover via spreadsheets and messaging threads. Targeting 450 reachable Irish care homes initially before expanding into UK regional care groups delivers high-value B2B SaaS export revenue without displacing domestic service providers.',
+          },
+          {
+            num: 4,
+            title: 'Customer Discovery & Validated Pricing',
+            weight: 15,
+            limit: 400,
+            words: 274,
+            sources: ['Surveys', 'Pricing'],
+            prompt: 'Detail primary customer discovery proof, survey statistics, and willingness-to-pay.',
+            prose: 'Primary discovery across 38 care-home manager survey responses and 9 structured interviews confirmed an average of 6.4 hours lost weekly to manual rota changes. Managers validated a net subscription price of €189/month per facility, with 14 homes opting into the pilot waitlist.',
+          },
+          {
+            num: 5,
+            title: '3-Year Financial Model & Vouched Grant Ask',
+            weight: 35,
+            limit: 400,
+            words: 0,
+            sources: ['Pricing', 'Finance', 'Grants'],
+            hasFinanceTable: true,
+            prompt: 'Reconcile unit economics, Pocket Profit breakeven month, 36-month cashflow trough, and vouched grant ask.',
+            prose: '',
+          },
+        ],
+      },
+      {
+        id: 'ver-investor',
+        title: 'Seed & Angel Investor Memo',
+        audience: 'Angel Syndicate & Seed Investors',
+        ask: '€250,000',
+        targetRange: '1,100–1,400w',
+        readiness: 82,
+        sections: [
+          {
+            num: 1,
+            title: 'Venture Vision, Problem & Why Now',
+            weight: 25,
+            limit: 400,
+            words: 295,
+            sources: ['Idea', 'Market'],
+            prompt: 'Define the regulatory shift creating urgency, acute customer pain, and clear value proposition.',
+            prose: 'Tightening HIQA and CQC staffing-ratio audits have turned spreadsheet shift management into a direct compliance liability for independent care operators. RotaFlow automates compliant shift swaps in under 60 seconds.',
+          },
+          {
+            num: 2,
+            title: 'Unfair Product Wedge & Defensibility',
+            weight: 25,
+            limit: 450,
+            words: 268,
+            sources: ['Market', 'Product'],
+            prompt: 'Detail the proprietary workflow wedge preventing horizontal HR tools from competing.',
+            prose: 'Horizontal rota tools lack statutory care-ratio engines and agency-spend caps. By owning the daily shift-swap workflow on staff phones, RotaFlow captures system-of-record lock-in across care groups.',
+          },
+          {
+            num: 3,
+            title: 'Unit Economics, Breakeven & Seed Terms',
+            weight: 50,
+            limit: 450,
+            words: 310,
+            sources: ['Pricing', 'Finance'],
+            hasFinanceTable: true,
+            prompt: 'Present contribution margin, breakeven velocity, 36-month ARR trajectory, and round use of funds.',
+            prose: 'At €189/month net ARPU and 88% gross margin after payment processing, RotaFlow reaches Pocket Profit breakeven at 34 care homes (Month 11) and scales to €680k ARR by Year 3.',
+          },
+        ],
+      },
+      {
+        id: 'ver-teaser',
+        title: '2-Page Executive Teaser',
+        audience: 'Board Advisors & Warm Intro Brief',
+        ask: '€50,000',
+        targetRange: '500–650w',
+        readiness: 94,
+        sections: [
+          {
+            num: 1,
+            title: 'Venture Snapshot & Core Problem',
+            weight: 50,
+            limit: 200,
+            words: 148,
+            sources: ['Idea', 'Market'],
+            prompt: '1-sentence value proposition, beachhead customer, and validated weekly pain.',
+            prose: 'RotaFlow eliminates the 6+ hours/week care-home managers lose reconciling shift swaps and statutory staffing ratios in spreadsheets.',
+          },
+          {
+            num: 2,
+            title: 'Commercial Model & Breakeven',
+            weight: 50,
+            limit: 200,
+            words: 152,
+            sources: ['Pricing'],
+            hasFinanceTable: true,
+            prompt: 'Net pricing, unit margin, and exact breakeven customer count.',
+            prose: 'Priced at €189/month per care home (88% contribution margin), reaching full operational breakeven at 34 customer facilities.',
+          },
+        ],
+      },
+    ];
+
+    const ARCHETYPES = [
+      { id: 'IE_LEO_OFFICIAL_GRANT', name: 'Irish LEO / Enterprise Ireland Grant Form', meta: '7 chapters · Scored assessor rubric' },
+      { id: 'COMMERCIAL_BANK_LOAN', name: 'Commercial Bank & Term Loan Application', meta: '5 chapters · DSCR & cashflow trough lens' },
+      { id: 'INVESTOR_ANGEL_MEMO', name: 'Angel & Seed Investor Memorandum', meta: '5 chapters · Wedge, ARR & tax relief lens' },
+      { id: 'LEAN_ONE_PAGER', name: '2-Page Executive Teaser Brief', meta: '4 chapters · Crisp 200w cap per section' },
+      { id: 'STANDARD_COMPREHENSIVE_PLAN', name: '10-Chapter Comprehensive Business Plan', meta: '10 chapters · Full stakeholder publication' },
+    ];
+
+    const state = {
+      activeOpt: 1,
+      activeVerId: 'ver-leo',
+      selectedSecNum: 1,
+      editingInlineNum: null,
+      opt3Mode: 'write', // 'write' | 'read'
+      showAudit: false,
+      showNewModal: false,
+      selectedNewArch: 'COMMERCIAL_BANK_LOAN',
+    };
+
+    const meta = {
+      1: {
+        title: 'Option 1 · Editorial Book Studio (Direct Sibling to Master Document)',
+        desc: 'Left sticky TOC with Version Switcher, word counts, AI Draft All & Export controls + Right serif publication sheet with woven financial tables.',
+      },
+      2: {
+        title: 'Option 2 · Three-Pane Authoring Studio (Chapters · Paper · Assessor Inspector)',
+        desc: 'Adds a dedicated right-hand Assessor & Polish Inspector showing the exact scoring weight, word cap, live module facts, and 1-click AI polish.',
+      },
+      3: {
+        title: 'Option 3 · Focused Chapter Workbench + Full Reader Toggle',
+        desc: 'Eliminates long scrolling while writing: switch cleanly between [Write Chapters] (one chapter card at a time) and [Read Full Plan].',
+      },
+      4: {
+        title: 'Option 4 · Multi-Version Document Shelf + Clean Reader',
+        desc: 'Tactile top Stakeholder Version Cards (LEO Grant · Investor Memo · 2-Page Teaser · + New) paired above a calm, centered publication page.',
+      },
+      5: {
+        title: 'Option 5 · Side-by-Side Structured Editor + Live A4 Page Preview',
+        desc: 'Edit chapters and run AI polish on the left while watching the formatted A4 stakeholder document update live on the right.',
+      },
+    };
+
+    function getActiveVer() {
+      return VERSIONS.find((v) => v.id === state.activeVerId) || VERSIONS[0];
+    }
+
+    function getSelectedSec(ver) {
+      return ver.sections.find((s) => s.num === state.selectedSecNum) || ver.sections[0];
+    }
+
+    function shellLeftRailHtml() {
+      const items = ['Home', 'Idea', 'Market', 'Surveys', 'Product', 'Pricing', 'Plan'];
+      return `
+        <aside class="hidden md:flex w-[82px] shrink-0 flex-col items-center justify-between border-r border-line bg-white py-4">
+          <div class="flex flex-col items-center gap-3 w-full px-2">
+            <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-emerald-400 font-bold text-xs">▲</div>
+            <div class="w-full border-t border-line pt-2 flex flex-col gap-1">
+              ${items.map((r) => `
+                <div class="rounded-xl py-2 text-center text-[10px] font-medium ${r === 'Plan' ? 'bg-emerald-50 text-emerald-800 font-semibold border border-emerald-200' : 'text-slate-500'}">${r}</div>
+              `).join('')}
+            </div>
+          </div>
+          <div class="text-[10px] text-slate-400">IE · €</div>
+        </aside>
+      `;
+    }
+
+    function wovenTableHtml(sec) {
+      if (sec.hasMarketTable) {
+        return `
+          <div class="my-5 rounded-xl border border-line bg-surface/50 overflow-hidden">
+            <div class="flex items-center justify-between border-b border-line bg-surface px-4 py-2 text-[11px]">
+              <span class="font-semibold text-slate-800">Table 3.1 · Target Market Sizing (Synced from Market)</span>
+              <span class="num text-emerald-700 font-medium">Verified</span>
+            </div>
+            <table class="w-full text-left text-xs">
+              <thead class="border-b border-line text-[10px] uppercase text-slate-400">
+                <tr>
+                  <th class="px-4 py-2">Tier</th>
+                  <th class="px-4 py-2">Segment</th>
+                  <th class="px-4 py-2 text-right">Units</th>
+                  <th class="px-4 py-2 text-right">Annual Value</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-line bg-white">
+                <tr>
+                  <td class="px-4 py-2 font-medium text-slate-800">TAM</td>
+                  <td class="px-4 py-2 text-slate-500">IE &amp; UK Independent Care Homes</td>
+                  <td class="num px-4 py-2 text-right text-slate-700">6,400</td>
+                  <td class="num px-4 py-2 text-right font-semibold text-slate-900">€14.5M</td>
+                </tr>
+                <tr class="bg-emerald-50/40">
+                  <td class="px-4 py-2 font-semibold text-emerald-950">SOM (Y1–2)</td>
+                  <td class="px-4 py-2 text-emerald-900">Beachhead Irish Care Groups</td>
+                  <td class="num px-4 py-2 text-right text-emerald-900">85</td>
+                  <td class="num px-4 py-2 text-right font-semibold text-emerald-800">€192,780</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+      if (sec.hasFinanceTable) {
+        return `
+          <div class="my-5 rounded-xl border border-line bg-surface/50 overflow-hidden">
+            <div class="flex items-center justify-between border-b border-line bg-surface px-4 py-2 text-[11px]">
+              <span class="font-semibold text-slate-800">Table 5.1 · Unit Economics &amp; Breakeven (Synced from Pricing &amp; Finance)</span>
+              <span class="num text-emerald-700 font-medium">Live Sync</span>
+            </div>
+            <div class="grid grid-cols-3 divide-x divide-line bg-white text-xs">
+              <div class="p-3">
+                <div class="text-[10px] text-slate-400">Net ARPU</div>
+                <div class="num mt-0.5 font-semibold text-slate-900">€189 / mo</div>
+              </div>
+              <div class="p-3">
+                <div class="text-[10px] text-slate-400">Pocket Margin</div>
+                <div class="num mt-0.5 font-semibold text-emerald-700">88%</div>
+              </div>
+              <div class="p-3">
+                <div class="text-[10px] text-slate-400">Breakeven</div>
+                <div class="num mt-0.5 font-semibold text-slate-900">34 homes (M11)</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      return '';
+    }
+
+    function auditBannerHtml(ver) {
+      if (!state.showAudit) return '';
+      return `
+        <div class="mb-5 rounded-2xl border border-emerald-200 bg-white p-5 shadow-xs">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3.5">
+            <div class="flex items-center gap-3">
+              <span class="num flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 border border-emerald-200 text-sm font-bold text-emerald-800">
+                ${ver.readiness}%
+              </span>
+              <div>
+                <div class="text-xs font-semibold text-slate-900">Pre-Flight Assessor &amp; Contradiction Audit</div>
+                <div class="text-[11px] text-slate-500">Checked cross-module numbers, word caps &amp; ${ver.audience} criteria</div>
+              </div>
+            </div>
+            <button type="button" data-action="close-audit" class="text-xs font-medium text-slate-400 hover:text-slate-700">Close ✕</button>
+          </div>
+          <div class="mt-3.5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="rounded-xl border border-amber-200 bg-amber-50/60 p-3">
+              <div class="font-semibold text-amber-950">1 Gap to resolve before export</div>
+              <p class="mt-1 text-[11px] text-amber-900/90 leading-relaxed">
+                Chapter 5.0 (3-Year Financial Model &amp; Grant Ask) has not been drafted yet. Click <strong>Draft with AI</strong> to weave your €189/mo pricing and 34-home breakeven.
+              </p>
+            </div>
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3">
+              <div class="font-semibold text-emerald-950">✓ Zero numeric contradictions detected</div>
+              <p class="mt-1 text-[11px] text-emerald-900/80 leading-relaxed">
+                Market sizing (450 SAM / 85 SOM), survey responses (n=38), and pricing (€189/mo) match Modules B, C, and H identically.
+              </p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function newVersionModalHtml() {
+      if (!state.showNewModal) return '';
+      return `
+        <div class="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-[1px]">
+          <div class="w-full max-w-lg rounded-2xl border border-line bg-white p-6 shadow-xl">
+            <div class="flex items-start justify-between border-b border-line pb-4">
+              <div>
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">New Tailored Version</div>
+                <h3 class="mt-0.5 text-base font-semibold text-slate-900">Spin up a stakeholder-specific plan</h3>
+                <p class="mt-0.5 text-xs text-slate-500">Pulls from the exact same live modules, formatted for your target reader.</p>
+              </div>
+              <button type="button" data-action="close-modal" class="text-slate-400 hover:text-slate-700 text-sm">✕</button>
+            </div>
+
+            <div class="mt-4 space-y-2">
+              ${ARCHETYPES.map((a) => {
+                const act = state.selectedNewArch === a.id;
+                return `
+                  <button type="button" data-arch="${a.id}"
+                    class="flex w-full items-center justify-between rounded-xl border p-3 text-left text-xs transition ${
+                      act ? 'border-emerald-700 bg-emerald-50/60 ring-1 ring-emerald-700' : 'border-line bg-white hover:bg-surface'
+                    }">
+                    <div>
+                      <div class="font-semibold text-slate-900">${a.name}</div>
+                      <div class="mt-0.5 text-[11px] text-slate-500">${a.meta}</div>
+                    </div>
+                    <span class="h-4 w-4 rounded-full border flex items-center justify-center ${act ? 'border-emerald-700 bg-emerald-700 text-white text-[10px]' : 'border-slate-300'}">${act ? '✓' : ''}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="mt-5 flex justify-end gap-2 border-t border-line pt-4">
+              <button type="button" data-action="close-modal" class="rounded-xl border border-line bg-white px-4 py-2 text-xs font-medium text-slate-600">Cancel</button>
+              <button type="button" data-action="close-modal" class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800">Create version →</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderChapterArticle(ver, { allowInlineEdit = true } = {}) {
+      const readyCount = ver.sections.filter((s) => s.prose).length;
+      return `
+        <article class="rounded-2xl border border-line bg-white p-7 sm:p-10 shadow-[0_1px_3px_rgba(15,23,42,0.03)]">
+          <!-- Clean Editorial Cover Header -->
+          <header class="border-b border-line pb-6 mb-8">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <span class="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 font-semibold text-emerald-800">
+                ${ver.audience}
+              </span>
+              <span class="num text-slate-400">${readyCount}/${ver.sections.length} chapters drafted · Target ${ver.targetRange}</span>
+            </div>
+            <h1 class="doc mt-3 text-3xl sm:text-[34px] font-medium tracking-tight text-slate-900 leading-tight">
+              RotaFlow Care Systems Ltd
+            </h1>
+            <p class="mt-1.5 text-xs sm:text-sm text-slate-500">
+              ${ver.title} · Target Ask: <strong class="num font-semibold text-slate-800">${ver.ask}</strong> · Ireland (EUR)
+            </p>
+          </header>
+
+          <!-- Chapters Stream -->
+          <div class="space-y-9">
+            ${ver.sections.map((sec) => {
+              const isEditing = allowInlineEdit && state.editingInlineNum === sec.num;
+              return `
+                <section class="border-b border-line/80 pb-8 last:border-b-0 last:pb-0">
+                  <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+                    <div class="flex items-baseline gap-2.5">
+                      <span class="num text-xs font-semibold text-emerald-700">${sec.num}.0</span>
+                      <h2 class="doc text-xl font-medium text-slate-900">${sec.title}</h2>
+                    </div>
+                    <div class="flex items-center gap-2 text-[11px]">
+                      <span class="num text-slate-400">${sec.words}/${sec.limit}w · ${sec.weight}% wt</span>
+                      <button type="button" data-draft="${sec.num}" class="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-800 hover:bg-emerald-100">
+                        ${sec.prose ? 'Re-draft AI' : 'Draft with AI'}
+                      </button>
+                      ${allowInlineEdit ? `
+                        <button type="button" data-edit="${sec.num}" class="rounded-lg border border-line bg-surface px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-200/60">
+                          ${isEditing ? 'Done' : 'Edit'}
+                        </button>
+                      ` : ''}
+                    </div>
+                  </div>
+
+                  <p class="text-[11px] text-slate-400 mb-3">Assessor lens: ${sec.prompt}</p>
+
+                  ${isEditing ? `
+                    <div class="space-y-2.5 rounded-xl border border-emerald-300 bg-surface p-3.5">
+                      <textarea rows="5" class="w-full rounded-lg border border-line bg-white p-3 text-xs sm:text-sm leading-relaxed text-slate-900 focus:outline-none">${sec.prose}</textarea>
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex gap-1.5">
+                          <button type="button" class="rounded-lg border border-line bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50">Tighten to word cap</button>
+                          <button type="button" class="rounded-lg border border-line bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50">Strengthen numbers</button>
+                        </div>
+                        <button type="button" data-edit="${sec.num}" class="rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white">Save chapter</button>
+                      </div>
+                    </div>
+                  ` : sec.prose ? `
+                    <p class="doc text-[15px] sm:text-[16px] leading-[1.78] text-slate-800">${sec.prose}</p>
+                  ` : `
+                    <div class="rounded-xl border border-dashed border-slate-300 bg-surface/70 p-5 text-center">
+                      <div class="text-xs font-medium text-slate-600">Chapter not yet drafted (${sec.limit}w target)</div>
+                      <button type="button" data-draft="${sec.num}" class="mt-2.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800">
+                        Draft Chapter ${sec.num}.0 with AI →
+                      </button>
+                    </div>
+                  `}
+
+                  ${wovenTableHtml(sec)}
+
+                  <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                    <span class="text-[10px] text-slate-400">Sources:</span>
+                    ${sec.sources.map((src) => `
+                      <span class="rounded-md border border-line bg-surface px-2 py-0.5 text-[10px] font-medium text-slate-600">Edit in ${src} ↗</span>
+                    `).join('')}
+                  </div>
+                </section>
+              `;
+            }).join('')}
+          </div>
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // OPTION 1: Editorial Book Studio (Direct Sibling to Master Document)
+    // =========================================================================
+    function renderOption1() {
+      const ver = getActiveVer();
+      const readyCount = ver.sections.filter((s) => s.prose).length;
+      return `
+        <div class="flex flex-1 min-h-[780px]">
+          ${shellLeftRailHtml()}
+          <div class="flex-1 p-5 sm:p-7 overflow-y-auto">
+            <div class="mx-auto max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <!-- Left Sticky TOC & Version Control (Exact Sibling to Master Document) -->
+              <aside class="lg:col-span-4 xl:col-span-3 lg:sticky lg:top-4 space-y-3">
+                <div class="rounded-2xl border border-line bg-white p-4 shadow-xs space-y-3.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-700">Business Plan Studio</span>
+                    <button type="button" data-action="open-modal" class="text-[11px] font-semibold text-emerald-700 hover:underline">+ New version</button>
+                  </div>
+
+                  <select data-ver-select class="w-full rounded-xl border border-line bg-surface px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none">
+                    ${VERSIONS.map((v) => `<option value="${v.id}" ${v.id === ver.id ? 'selected' : ''}>${v.title}</option>`).join('')}
+                  </select>
+
+                  <div class="border-t border-line pt-3">
+                    <div class="flex items-center justify-between text-[11px] text-slate-500 mb-2">
+                      <span class="font-medium text-slate-700">Chapters</span>
+                      <span class="num">${readyCount} of ${ver.sections.length} ready</span>
+                    </div>
+                    <div class="space-y-1">
+                      ${ver.sections.map((s) => `
+                        <button type="button" data-sec="${s.num}"
+                          class="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs transition ${
+                            state.selectedSecNum === s.num ? 'bg-surface font-semibold text-slate-900' : 'text-slate-600 hover:bg-surface/60'
+                          }">
+                          <span class="flex items-center gap-2 min-w-0">
+                            <span class="h-1.5 w-1.5 shrink-0 rounded-full ${s.prose ? 'bg-emerald-600' : 'bg-amber-400'}"></span>
+                            <span class="truncate">${s.num}.0 ${s.title}</span>
+                          </span>
+                          <span class="num ml-2 shrink-0 text-[10px] text-slate-400">${s.prose ? `${s.words}w` : 'Draft'}</span>
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+
+                  <div class="border-t border-line pt-3 space-y-2">
+                    <button type="button" class="w-full rounded-xl bg-slate-900 py-2 text-xs font-semibold text-white hover:bg-emerald-800 transition">
+                      Draft all chapters with AI
+                    </button>
+                    <button type="button" data-action="toggle-audit" class="w-full rounded-xl border border-emerald-200 bg-emerald-50/70 py-2 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 transition">
+                      Pre-Flight Audit (${ver.readiness}%)
+                    </button>
+                    <div class="grid grid-cols-3 gap-1.5 pt-1 text-[11px]">
+                      <button type="button" class="rounded-lg border border-line bg-white py-1.5 font-medium text-slate-700 hover:bg-surface">PDF</button>
+                      <button type="button" class="rounded-lg border border-line bg-white py-1.5 font-medium text-slate-700 hover:bg-surface">Word</button>
+                      <button type="button" class="rounded-lg border border-line bg-white py-1.5 font-medium text-slate-700 hover:bg-surface">Copy</button>
+                    </div>
+                  </div>
+                </div>
+              </aside>
+
+              <!-- Right Continuous Editorial Paper Sheet -->
+              <div class="lg:col-span-8 xl:col-span-9">
+                ${auditBannerHtml(ver)}
+                ${renderChapterArticle(ver)}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // OPTION 2: Three-Pane Authoring Studio (Chapters · Paper · Assessor Rail)
+    // =========================================================================
+    function renderOption2() {
+      const ver = getActiveVer();
+      const sec = getSelectedSec(ver);
+      return `
+        <div class="flex flex-1 min-h-[780px]">
+          ${shellLeftRailHtml()}
+          <div class="flex flex-1 flex-col min-w-0">
+            <!-- Slim Studio Topbar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-white px-5 py-3 text-xs">
+              <div class="flex items-center gap-2.5">
+                <select data-ver-select class="rounded-xl border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-slate-900">
+                  ${VERSIONS.map((v) => `<option value="${v.id}" ${v.id === ver.id ? 'selected' : ''}>${v.title}</option>`).join('')}
+                </select>
+                <button type="button" data-action="open-modal" class="rounded-lg border border-line bg-white px-2.5 py-1.5 font-medium text-slate-700 hover:bg-surface">+ New</button>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" data-action="toggle-audit" class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 font-semibold text-emerald-800">
+                  Audit · ${ver.readiness}%
+                </button>
+                <button type="button" class="rounded-lg bg-slate-900 px-3.5 py-1.5 font-semibold text-white hover:bg-emerald-800">Draft all with AI</button>
+                <button type="button" class="rounded-lg border border-line bg-white px-3 py-1.5 font-medium text-slate-700">Export PDF / .docx</button>
+              </div>
+            </div>
+
+            <div class="grid flex-1 grid-cols-1 lg:grid-cols-12 min-h-0">
+              <!-- Pane 1: Compact Chapter Rail -->
+              <div class="lg:col-span-3 border-r border-line bg-white p-4 space-y-1.5">
+                <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 px-2 mb-2">Outline (${ver.sections.length})</div>
+                ${ver.sections.map((s) => `
+                  <button type="button" data-sec="${s.num}"
+                    class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-xs transition ${
+                      sec.num === s.num ? 'bg-slate-900 text-white font-semibold' : 'text-slate-600 hover:bg-surface'
+                    }">
+                    <span class="truncate">${s.num}.0 ${s.title}</span>
+                    <span class="num ml-2 text-[10px] ${sec.num === s.num ? 'text-emerald-300' : 'text-slate-400'}">${s.weight}%</span>
+                  </button>
+                `).join('')}
+              </div>
+
+              <!-- Pane 2: Center Paper -->
+              <div class="lg:col-span-6 p-6 overflow-y-auto bg-surface">
+                ${auditBannerHtml(ver)}
+                ${renderChapterArticle(ver, { allowInlineEdit: true })}
+              </div>
+
+              <!-- Pane 3: Right Assessor & AI Polish Inspector -->
+              <aside class="lg:col-span-3 border-l border-line bg-white p-5 space-y-5">
+                <div>
+                  <div class="text-[10px] font-semibold uppercase tracking-wider text-emerald-700">Selected Chapter ${sec.num}.0</div>
+                  <h3 class="mt-1 text-sm font-semibold text-slate-900">${sec.title}</h3>
+                  <div class="mt-2 flex items-center gap-2 text-[11px]">
+                    <span class="num rounded-md bg-surface border border-line px-2 py-0.5 font-medium text-slate-700">${sec.words} / ${sec.limit} words</span>
+                    <span class="num rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 font-semibold text-emerald-800">${sec.weight}% score wt</span>
+                  </div>
+                </div>
+
+                <div class="rounded-xl border border-line bg-surface p-3.5 text-xs">
+                  <div class="font-semibold text-slate-800 mb-1">What assessors score here</div>
+                  <p class="text-[11px] leading-relaxed text-slate-600">${sec.prompt}</p>
+                </div>
+
+                <div class="space-y-2 border-t border-line pt-4 text-xs">
+                  <div class="font-semibold text-slate-800">AI Chapter Co-Writer</div>
+                  <button type="button" data-draft="${sec.num}" class="w-full rounded-xl bg-slate-900 py-2 font-semibold text-white hover:bg-emerald-800">
+                    ${sec.prose ? 'Re-draft from live modules' : 'Draft chapter with AI'}
+                  </button>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button type="button" class="rounded-lg border border-line bg-surface py-1.5 text-[11px] font-medium text-slate-700 hover:bg-slate-200/60">Trim to ${sec.limit}w</button>
+                    <button type="button" class="rounded-lg border border-line bg-surface py-1.5 text-[11px] font-medium text-slate-700 hover:bg-slate-200/60">Add proof stats</button>
+                  </div>
+                </div>
+
+                <div class="border-t border-line pt-4 text-xs space-y-2">
+                  <div class="font-semibold text-slate-800">Synced source modules</div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${sec.sources.map((src) => `
+                      <span class="rounded-lg border border-line bg-surface px-2.5 py-1 text-[11px] font-medium text-slate-700">Open ${src} ↗</span>
+                    `).join('')}
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // OPTION 3: Focused Chapter Workbench + Full Reader Toggle
+    // =========================================================================
+    function renderOption3() {
+      const ver = getActiveVer();
+      const sec = getSelectedSec(ver);
+      const isRead = state.opt3Mode === 'read';
+      return `
+        <div class="flex flex-1 min-h-[780px]">
+          ${shellLeftRailHtml()}
+          <div class="flex flex-1 flex-col min-w-0">
+            <!-- Top Bar with Segmented [Write Chapters] / [Read Full Plan] -->
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-white px-6 py-3 text-xs">
+              <div class="flex items-center gap-2">
+                <select data-ver-select class="rounded-xl border border-line bg-surface px-3 py-1.5 font-semibold text-slate-900">
+                  ${VERSIONS.map((v) => `<option value="${v.id}" ${v.id === ver.id ? 'selected' : ''}>${v.title}</option>`).join('')}
+                </select>
+                <button type="button" data-action="open-modal" class="rounded-lg border border-line px-2.5 py-1.5 font-medium text-slate-600 hover:bg-surface">+ New version</button>
+              </div>
+
+              <div class="inline-flex rounded-xl border border-line bg-surface p-1">
+                <button type="button" data-opt3="write" class="rounded-lg px-3.5 py-1 text-xs font-semibold ${!isRead ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'}">
+                  Write chapters
+                </button>
+                <button type="button" data-opt3="read" class="rounded-lg px-3.5 py-1 text-xs font-semibold ${isRead ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'}">
+                  Read &amp; export full plan
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button type="button" data-action="toggle-audit" class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 font-semibold text-emerald-800">Audit (${ver.readiness}%)</button>
+                <button type="button" class="rounded-lg border border-line bg-white px-3 py-1.5 font-medium text-slate-700">Export PDF</button>
+              </div>
+            </div>
+
+            <div class="mx-auto w-full max-w-4xl p-6 sm:p-8">
+              ${auditBannerHtml(ver)}
+
+              ${!isRead ? `
+                <!-- Horizontal Chapter Step Strip -->
+                <div class="mb-5 flex flex-wrap gap-1.5">
+                  ${ver.sections.map((s) => `
+                    <button type="button" data-sec="${s.num}"
+                      class="rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
+                        sec.num === s.num ? 'border-slate-900 bg-slate-900 text-white font-semibold' : 'border-line bg-white text-slate-600 hover:bg-surface'
+                      }">
+                      <span class="mr-1 ${s.prose ? 'text-emerald-500' : 'text-amber-400'}">●</span>${s.num}.0 ${s.title.split(' ')[0]}
+                    </button>
+                  `).join('')}
+                </div>
+
+                <!-- Single Focused Chapter Workbench Card -->
+                <div class="rounded-2xl border border-line bg-white p-6 sm:p-8 shadow-xs space-y-5">
+                  <div class="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-4">
+                    <div>
+                      <div class="num text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
+                        Chapter ${sec.num} of ${ver.sections.length} · Scoring weight ${sec.weight}%
+                      </div>
+                      <h2 class="doc mt-1 text-2xl font-medium text-slate-900">${sec.title}</h2>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="num rounded-lg border border-line bg-surface px-2.5 py-1 text-xs font-medium text-slate-700">${sec.words} / ${sec.limit} words</span>
+                      <button type="button" data-draft="${sec.num}" class="rounded-xl bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-800">
+                        ${sec.prose ? 'Re-draft with AI' : 'Draft with AI'}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="rounded-xl border border-line bg-surface px-4 py-3 text-xs text-slate-600">
+                    <strong class="font-semibold text-slate-800">Assessor prompt:</strong> ${sec.prompt}
+                  </div>
+
+                  <textarea rows="7" placeholder="Click Draft with AI above or write your chapter narrative directly..."
+                    class="doc w-full rounded-xl border border-line bg-white p-4 text-base leading-[1.75] text-slate-900 focus:border-emerald-700 focus:outline-none">${sec.prose}</textarea>
+
+                  ${wovenTableHtml(sec)}
+
+                  <div class="flex items-center justify-between border-t border-line pt-4 text-xs">
+                    <button type="button" data-sec="${Math.max(1, sec.num - 1)}" class="rounded-xl border border-line bg-white px-4 py-2 font-medium text-slate-700 hover:bg-surface">
+                      ← Previous chapter
+                    </button>
+                    <div class="flex gap-2">
+                      ${sec.num < ver.sections.length ? `
+                        <button type="button" data-sec="${sec.num + 1}" class="rounded-xl bg-slate-900 px-5 py-2 font-semibold text-white hover:bg-emerald-800">
+                          Save &amp; next chapter →
+                        </button>
+                      ` : `
+                        <button type="button" data-opt3="read" class="rounded-xl bg-emerald-700 px-5 py-2 font-semibold text-white hover:bg-emerald-800">
+                          Preview complete plan →
+                        </button>
+                      `}
+                    </div>
+                  </div>
+                </div>
+              ` : renderChapterArticle(ver, { allowInlineEdit: false })}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // OPTION 4: Multi-Version Stakeholder Shelf + Clean Reader
+    // =========================================================================
+    function renderOption4() {
+      const ver = getActiveVer();
+      return `
+        <div class="flex flex-1 min-h-[780px]">
+          ${shellLeftRailHtml()}
+          <div class="flex-1 p-5 sm:p-8 overflow-y-auto">
+            <div class="mx-auto max-w-5xl space-y-6">
+              <!-- Top Stakeholder Version Shelf -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                ${VERSIONS.map((v) => {
+                  const act = v.id === ver.id;
+                  const rdy = v.sections.filter((s) => s.prose).length;
+                  return `
+                    <button type="button" data-ver="${v.id}"
+                      class="rounded-2xl border p-4 text-left transition ${
+                        act ? 'border-emerald-700 bg-white ring-1 ring-emerald-700 shadow-xs' : 'border-line bg-white/80 hover:bg-white'
+                      }">
+                      <div class="flex items-center justify-between text-[10px]">
+                        <span class="font-semibold uppercase tracking-wider ${act ? 'text-emerald-700' : 'text-slate-400'}">${act ? '● Active' : 'Saved version'}</span>
+                        <span class="num font-medium text-slate-500">${rdy}/${v.sections.length} ch</span>
+                      </div>
+                      <div class="mt-1.5 text-xs font-semibold text-slate-900 truncate">${v.title}</div>
+                      <div class="mt-0.5 text-[11px] text-slate-500 truncate">${v.audience}</div>
+                    </button>
+                  `;
+                }).join('')}
+
+                <button type="button" data-action="open-modal"
+                  class="rounded-2xl border border-dashed border-slate-300 bg-surface/60 p-4 text-left hover:border-emerald-600 hover:bg-white transition flex flex-col justify-center">
+                  <div class="text-xs font-semibold text-emerald-800">+ Create new version</div>
+                  <div class="mt-0.5 text-[11px] text-slate-500">Bank loan, grant, investor or 2-pager</div>
+                </button>
+              </div>
+
+              <!-- Action Strip -->
+              <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white px-5 py-3 text-xs">
+                <div class="text-slate-600">
+                  Editing <strong class="text-slate-900">${ver.title}</strong> · <span class="num">${ver.targetRange}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" class="rounded-xl bg-slate-900 px-3.5 py-2 font-semibold text-white hover:bg-emerald-800">Draft all chapters with AI</button>
+                  <button type="button" data-action="toggle-audit" class="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 font-semibold text-emerald-800">Pre-Flight Audit (${ver.readiness}%)</button>
+                  <button type="button" class="rounded-xl border border-line bg-surface px-3 py-2 font-medium text-slate-700">Export PDF / .docx</button>
+                </div>
+              </div>
+
+              ${auditBannerHtml(ver)}
+              ${renderChapterArticle(ver)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // OPTION 5: Side-by-Side Structured Editor + Live A4 Page Preview
+    // =========================================================================
+    function renderOption5() {
+      const ver = getActiveVer();
+      const sec = getSelectedSec(ver);
+      return `
+        <div class="flex flex-1 min-h-[780px]">
+          ${shellLeftRailHtml()}
+          <div class="flex flex-1 flex-col min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-white px-6 py-3 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="font-semibold text-slate-900">Business Plan Studio</span>
+                <span class="text-slate-300">·</span>
+                <select data-ver-select class="rounded-lg border border-line bg-surface px-2.5 py-1 font-semibold text-slate-800">
+                  ${VERSIONS.map((v) => `<option value="${v.id}" ${v.id === ver.id ? 'selected' : ''}>${v.title}</option>`).join('')}
+                </select>
+                <button type="button" data-action="open-modal" class="text-emerald-700 font-semibold hover:underline ml-1">+ New</button>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" data-action="toggle-audit" class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 font-semibold text-emerald-800">Audit (${ver.readiness}%)</button>
+                <button type="button" class="rounded-lg bg-slate-900 px-3.5 py-1.5 font-semibold text-white">Export PDF / Word</button>
+              </div>
+            </div>
+
+            <div class="grid flex-1 grid-cols-1 lg:grid-cols-12 min-h-0">
+              <!-- Left Column: Chapter Accordion Editor -->
+              <div class="lg:col-span-5 border-r border-line bg-white p-5 space-y-2.5 overflow-y-auto">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-semibold text-slate-800">Chapters (${ver.sections.length})</span>
+                  <button type="button" class="text-xs font-semibold text-emerald-700 hover:underline">Draft all with AI →</button>
+                </div>
+
+                ${ver.sections.map((s) => {
+                  const open = sec.num === s.num;
+                  return `
+                    <div class="rounded-xl border ${open ? 'border-emerald-600 bg-emerald-50/20' : 'border-line bg-white'} overflow-hidden">
+                      <button type="button" data-sec="${s.num}" class="flex w-full items-center justify-between px-3.5 py-3 text-left text-xs">
+                        <span class="font-semibold text-slate-900 truncate">${s.num}.0 ${s.title}</span>
+                        <span class="num shrink-0 ml-2 text-[11px] ${s.prose ? 'text-emerald-700' : 'text-amber-600'}">${s.prose ? `${s.words}/${s.limit}w` : 'Empty'}</span>
+                      </button>
+                      ${open ? `
+                        <div class="border-t border-line bg-white p-3.5 space-y-3">
+                          <p class="text-[11px] text-slate-500">${s.prompt}</p>
+                          <textarea rows="5" class="w-full rounded-lg border border-line bg-surface/50 p-2.5 text-xs leading-relaxed text-slate-900 focus:bg-white focus:outline-none">${s.prose}</textarea>
+                          <div class="flex items-center justify-between">
+                            <button type="button" data-draft="${s.num}" class="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">
+                              ${s.prose ? 'Re-draft with AI' : 'Draft with AI'}
+                            </button>
+                            <span class="num text-[10px] text-slate-400">Weight: ${s.weight}%</span>
+                          </div>
+                        </div>
+                      ` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Right Column: Live A4 Publication Page Preview -->
+              <div class="lg:col-span-7 bg-surface p-6 overflow-y-auto">
+                ${auditBannerHtml(ver)}
+                ${renderChapterArticle(ver, { allowInlineEdit: false })}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const root = document.getElementById('canvas-root');
+      document.getElementById('opt-title').textContent = meta[state.activeOpt].title;
+      document.getElementById('opt-desc').textContent = '— ' + meta[state.activeOpt].desc;
+
+      document.querySelectorAll('.opt-tab').forEach((btn) => {
+        const isAct = Number(btn.dataset.opt) === state.activeOpt;
+        btn.className = 'opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition ' +
+          (isAct ? 'bg-slate-900 text-white' : 'bg-surface text-slate-600 hover:text-slate-900');
+      });
+
+      let body = '';
+      if (state.activeOpt === 1) body = renderOption1();
+      else if (state.activeOpt === 2) body = renderOption2();
+      else if (state.activeOpt === 3) body = renderOption3();
+      else if (state.activeOpt === 4) body = renderOption4();
+      else body = renderOption5();
+
+      root.innerHTML = body + newVersionModalHtml();
+    }
+
+    document.getElementById('option-tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.opt-tab');
+      if (!btn) return;
+      state.activeOpt = Number(btn.dataset.opt);
+      state.editingInlineNum = null;
+      render();
+    });
+
+    document.getElementById('toggle-audit-btn').addEventListener('click', () => {
+      state.showAudit = !state.showAudit;
+      render();
+    });
+
+    document.getElementById('toggle-newver-btn').addEventListener('click', () => {
+      state.showNewModal = !state.showNewModal;
+      render();
+    });
+
+    document.getElementById('canvas-root').addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.dataset.sec) {
+        state.selectedSecNum = Number(btn.dataset.sec);
+        render();
+      } else if (btn.dataset.ver) {
+        state.activeVerId = btn.dataset.ver;
+        state.selectedSecNum = 1;
+        render();
+      } else if (btn.dataset.edit) {
+        const n = Number(btn.dataset.edit);
+        state.editingInlineNum = state.editingInlineNum === n ? null : n;
+        render();
+      } else if (btn.dataset.draft) {
+        const n = Number(btn.dataset.draft);
+        const ver = getActiveVer();
+        const sec = ver.sections.find((s) => s.num === n);
+        if (sec && !sec.prose) {
+          sec.prose = 'At €189/month net subscription pricing and 88% unit contribution margin, RotaFlow reaches operational Pocket Profit breakeven at 34 care homes (Month 11), projecting €214,000 Year 1 turnover alongside a €50,000 vouched LEO Priming Grant request.';
+          sec.words = 37;
+          ver.readiness = 96;
+        }
+        render();
+      } else if (btn.dataset.opt3) {
+        state.opt3Mode = btn.dataset.opt3;
+        render();
+      } else if (btn.dataset.arch) {
+        state.selectedNewArch = btn.dataset.arch;
+        render();
+      } else if (btn.dataset.action === 'toggle-audit') {
+        state.showAudit = !state.showAudit;
+        render();
+      } else if (btn.dataset.action === 'close-audit') {
+        state.showAudit = false;
+        render();
+      } else if (btn.dataset.action === 'open-modal') {
+        state.showNewModal = true;
+        render();
+      } else if (btn.dataset.action === 'close-modal') {
+        state.showNewModal = false;
+        render();
+      }
+    });
+
+    document.getElementById('canvas-root').addEventListener('change', (e) => {
+      if (e.target.hasAttribute('data-ver-select')) {
+        state.activeVerId = e.target.value;
+        state.selectedSecNum = 1;
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>

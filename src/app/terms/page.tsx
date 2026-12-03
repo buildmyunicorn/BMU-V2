@@ -1,259 +1,223 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import {
-  ArrowLeft,
-  FileText,
-  Scale,
-  ShieldCheck,
-  Mail,
-  LogIn,
-  CheckCircle2,
-  AlertTriangle,
-  CreditCard,
-  Flame,
-  Users,
-} from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { BrandLogo } from '@/components/ui/brand-logo';
-import { MarketingHeader, MarketingFooter } from '@/components/marketing/marketing-layout-nav';
+import { LegalDocumentLayout } from '@/components/marketing/legal-document-layout';
 
 export const metadata: Metadata = {
-  title: 'Terms of Service | Startup Preflight',
+  title: 'Terms of service',
   description:
-    'Terms of Service and Platform Usage Agreement for Startup Preflight — AI Co-Founder & Grant Readiness Builder.',
+    'Terms of Service and Platform Usage Agreement for Startup Preflight.',
 };
 
 export default function TermsOfServicePage() {
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
-      {/* Header */}
-      <MarketingHeader />
-
-      {/* Main Content */}
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-10 sm:px-6 sm:py-14">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs sm:p-10">
-          {/* Top Banner */}
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-6">
-            <div>
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
-                <Scale className="h-3.5 w-3.5" />
-                Platform Terms of Service &amp; Master Agreement
-              </div>
-              <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-                Terms of Service
-              </h1>
-              <p className="mt-1 text-xs text-slate-500">
-                Effective Date: 1 January 2026 • Last Reviewed &amp; Updated: November 2026
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-2.5 text-xs text-slate-900">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />
-              <span>
-                <strong>100% Founder Ownership:</strong> You retain complete ownership of your business ideas, IP, and compiled business plans.
-              </span>
-            </div>
-          </div>
-
-          <div className="mt-8 space-y-8 text-sm leading-relaxed text-slate-700">
-            {/* 1. Agreement to Terms */}
-            <section className="space-y-2.5">
-              <h2 className="text-base font-bold text-slate-900">
-                1. Agreement to Terms &amp; Parties
-              </h2>
+    <LegalDocumentLayout
+      title="Terms of service"
+      updated="Nov 2026"
+      intro="The agreement between you and Startup Preflight, in plain English where we can."
+      sections={[
+        {
+          id: 's1',
+          title: 'The agreement',
+          content: (
+            <p>
+              By accessing, registering for, or using Startup Preflight,
+              operated from Dublin, Ireland, you agree to these Terms of Service
+              and our <Link href="/privacy">Privacy Policy</Link>. If you are
+              entering into this agreement on behalf of a company, startup
+              partnership, or university incubator, you confirm that you have
+              authority to bind that organisation. Effective date: 1 January
+              2026.
+            </p>
+          ),
+        },
+        {
+          id: 's2',
+          title: 'We’re not your adviser',
+          content: (
+            <>
               <p>
-                By accessing, browsing, registering for, or using Startup Preflight (the &ldquo;Platform&rdquo;), operated from Dublin, Ireland, you agree to be bound by these Terms of Service (&ldquo;Terms&rdquo;) and our{' '}
-                <Link
-                  href="/privacy"
-                  className="font-semibold text-emerald-700 underline hover:text-emerald-900"
-                >
-                  Privacy Policy
-                </Link>
-                . If you are entering into this agreement on behalf of a company, startup partnership, or university incubator, you confirm that you have the legal authority to bind that entity.
-              </p>
-            </section>
-
-            {/* 2. Non-Advisory Statutory Disclaimer */}
-            <section className="space-y-2.5 rounded-2xl border border-amber-200 bg-amber-50/60 p-5 text-amber-950">
-              <div className="flex items-center gap-2 font-bold">
-                <AlertTriangle className="h-5 w-5 text-amber-600" />
-                <h2 className="text-base text-amber-950">
-                  2. Non-Advisory Disclaimer &amp; Grant Approval Autonomy
-                </h2>
-              </div>
-              <p className="text-xs leading-relaxed sm:text-sm">
-                <strong>Educational &amp; Preparation Software Only:</strong> Startup Preflight is an AI-assisted software tool designed to help founders structure business ideas, test assumptions, and format funding applications. <strong>Startup Preflight is not a law firm, certified public accounting (CPA) firm, or regulated financial advisor.</strong>
-              </p>
-              <p className="text-xs leading-relaxed sm:text-sm">
-                <strong>No Guarantee of Funding:</strong> While our compiler formats business plans to official funding standards (e.g., Ireland Local Enterprise Office Feasibility/Priming grants, Enterprise Ireland PSSF, UK Innovate UK Smart Grants, British Business Bank Start Up Loans, and HMRC SEIS/EIS Advance Assurance), <strong>final grant awards, loans, or equity investments remain at the sole, independent discretion of each respective funding agency</strong>. Startup Preflight makes no representations, warranties, or guarantees that any submitted application will be funded.
-              </p>
-            </section>
-
-            {/* 3. Intellectual Property Ownership */}
-            <section className="space-y-2.5">
-              <h2 className="text-base font-bold text-slate-900">
-                3. Intellectual Property Rights &amp; Founder Confidentiality
-              </h2>
-              <ul className="list-disc space-y-2 pl-5">
-                <li>
-                  <strong>Your Content &amp; Inventions:</strong> You retain 100% full legal ownership, copyright, patent rights, and intellectual property rights in and to all startup concepts, financial models, team resumes, customer survey results, and compiled PDF/DOCX business plan documents generated through your workspace. Startup Preflight takes zero equity and makes no claim over your venture.
-                </li>
-                <li>
-                  <strong>Platform IP:</strong> Startup Preflight and its licensors retain all rights, title, and interest in the proprietary 12-module preflight methodology, user interfaces, algorithmic scoring heuristics, blind-spot analysis engines, and brand assets.
-                </li>
-                <li>
-                  <strong>AI Privacy Safeguards:</strong> Under our enterprise API architecture, your business data is never sold to third parties or used to train public machine learning foundation models.
-                </li>
-              </ul>
-            </section>
-
-            {/* 4. Passes, Billing & Subscriptions */}
-            <section className="space-y-2.5">
-              <div className="flex items-center gap-2">
-                <CreditCard className="h-5 w-5 text-emerald-700" />
-                <h2 className="text-base font-bold text-slate-900">
-                  4. Access Passes, Pricing &amp; Living Vault Subscriptions
-                </h2>
-              </div>
-              <p>Platform access is structured across transparent entitlements:</p>
-              <div className="space-y-2.5 text-xs sm:text-sm">
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-                  <strong>Module A Free Hook:</strong> Unrestricted free access to ideation, concept canvas, domain checking, and founder-idea fit scoring.
-                </div>
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-                  <strong>6-Month Launch Passes:</strong> Paid access (Solo or Co-Founder tier) providing full unlock of Modules B through L, document compiler exports, and grant readouts for 6 months.
-                </div>
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-                  <strong>Living Vault Micro-Subscription:</strong> At Month 6, workspaces transition to read-only vault mode. Founders may optionally subscribe to the Living Vault micro-subscription (€9/month or €79/year) to keep all 12 modules editable and receive automated 24/7 Grant Radar alerts. You may cancel anytime via your workspace billing settings or the Stripe Customer Portal.
-                </div>
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-                  <strong>Direct Purchase Refund Policy:</strong> We offer a 14-day refund window on direct software passes provided no deep AI Pre-Flight Audits (Module L) or document compiler exports have been executed.
-                </div>
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-                  <strong>AppSumo Marketplace 60-Day Guarantee:</strong> For licenses purchased through AppSumo, AppSumo&apos;s standard 60-day money-back guarantee applies. In the event of an AppSumo refund, the corresponding redeemed voucher code will be revoked in the platform, returning multi-plan limits or transitioning the account to read-only vault mode accordingly.
-                </div>
-              </div>
-            </section>
-
-            {/* 5. Guaranteed Survey Responses & Panel Terms */}
-            <section className="space-y-2.5 rounded-2xl border border-orange-200 bg-gradient-to-br from-amber-50/40 via-orange-50/20 to-white p-5">
-              <div className="flex items-center gap-2">
-                <Flame className="h-5 w-5 text-amber-600" />
-                <h2 className="text-base font-bold text-slate-900">
-                  5. Guaranteed Survey Responses (Survey Boost Packs)
-                </h2>
-              </div>
-              <p className="text-xs sm:text-sm">
-                Founders may purchase Guaranteed Human Response Packs (50, 100, or 250 responses) in Module C powered by verified participant panels (including Prolific Science Ltd):
-              </p>
-              <ul className="list-disc space-y-1.5 pl-5 text-xs sm:text-sm">
-                <li>
-                  <strong>Verified Human Participants:</strong> We guarantee the delivery of real, anti-bot verified human responses meeting your selected geographic (Ireland, UK, US) and demographic criteria within a 24–72 hour target delivery window.
-                </li>
-                <li>
-                  <strong>Unbiased Discovery (Mom-Test Policy):</strong> We guarantee the <em>delivery of responses</em>, <strong>not</strong> that respondents will agree with your concept or express willingness to buy. Responses reflect authentic, unvarnished consumer or business sentiment essential for valid proof of market demand.
-                </li>
-                <li>
-                  <strong>Quality Guard &amp; Replacement:</strong> Any response identified as a speeder (completed in unrealistically fast duration) or exhibiting nonsensical text will be automatically scrubbed and replaced at zero extra charge.
-                </li>
-                <li>
-                  <strong>Niche Pool Availability:</strong> Founders can check active participant pool sizes before purchasing. In the event an ultra-niche demographic cannot achieve minimum response fulfillment within 5 business days, founders are entitled to a pro-rata refund or credit.
-                </li>
-              </ul>
-            </section>
-
-            {/* 6. Co-Founder Alignment & Awkward Questions Survey */}
-            <section className="space-y-2.5">
-              <div className="flex items-center gap-2">
-                <Users className="h-5 w-5 text-emerald-700" />
-                <h2 className="text-base font-bold text-slate-900">
-                  6. Co-Founder Alignment Engine (Module F)
-                </h2>
-              </div>
-              <p>
-                Module F features a multi-seat Blind-Reveal Alignment Survey. Each co-founder agrees to submit honest assessments regarding equity splits, time commitments, and risk thresholds. Responses remain encrypted and hidden from other team members until all invited co-founders complete the interview, whereupon the side-by-side alignment heatmap is revealed.
-              </p>
-            </section>
-
-            {/* 7. Partner Slot & Affiliate Transparency */}
-            <section className="space-y-2.5">
-              <h2 className="text-base font-bold text-slate-900">
-                7. Partner Recommendations &amp; Affiliate Disclosure
-              </h2>
-              <p>
-                Across Modules D, E, G, and J, Startup Preflight presents contextual links and introductory forms to vetted startup partners (e.g., CRO/Companies House incorporation concierges, business banks, accounting software, and LEO-compliant 3-quote supplier agencies).
+                <strong>Educational and preparation software only:</strong>{' '}
+                Startup Preflight is a software tool that helps founders
+                structure ideas, test assumptions, and format funding
+                applications.{' '}
+                <strong>
+                  Startup Preflight is not a law firm, accountancy practice, or
+                  regulated financial adviser.
+                </strong>
               </p>
               <p>
-                <strong>Affiliate Transparency:</strong> Startup Preflight may receive referral fees, bank bounties, or introduction commissions from these partners. These partnerships do not increase the price you pay; in many instances, they provide exclusive startup discounts. Your engagement with any partner is subject solely to that third party&apos;s legal terms.
+                <strong>No guarantee of funding:</strong> While our compiler
+                formats plans to official standards (including Ireland LEO
+                Feasibility &amp; Priming, Enterprise Ireland, UK Innovate UK,
+                British Business Bank Start Up Loans, and HMRC SEIS/EIS), final
+                awards, loans, and investments remain at the sole, independent
+                discretion of each funding body.
               </p>
-            </section>
-
-            {/* 8. Acceptable Use Policy */}
-            <section className="space-y-2.5">
-              <h2 className="text-base font-bold text-slate-900">
-                8. Acceptable Use Policy
-              </h2>
-              <p>When using the Platform or public survey routes, you agree not to:</p>
-              <ul className="list-disc space-y-1.5 pl-5">
-                <li>
-                  Use hosted validation surveys (<code className="rounded bg-slate-100 px-1 py-0.5 text-xs">/v/[slug]</code>) for deceptive phishing, unlawful data harvesting, or unsolicited bulk email spam.
-                </li>
-                <li>
-                  Attempt to reverse-engineer, decompile, or tamper with the AI router, bypass entitlement limits, or exceed the daily platform AI safety ceiling.
-                </li>
-                <li>
-                  Submit fraudulent or deliberately falsified financial statements intended to deceive government grant assessment panels.
-                </li>
-              </ul>
-            </section>
-
-            {/* 9. Limitation of Liability */}
-            <section className="space-y-2.5">
-              <h2 className="text-base font-bold text-slate-900">
-                9. Limitation of Liability
-              </h2>
-              <p>
-                To the maximum extent permitted by applicable Irish and European law, Startup Preflight and its officers, directors, and employees shall not be liable for any indirect, incidental, punitive, special, or consequential damages, including lost profits, loss of business opportunity, rejected grant applications, loss of investor funding, or data loss arising from your use of the Platform. Our total aggregate liability under these Terms shall not exceed the amount actually paid by you to Startup Preflight in the 12 months preceding the claim.
-              </p>
-            </section>
-
-            {/* 10. Governing Law & Dispute Resolution */}
-            <section className="space-y-2.5">
-              <h2 className="text-base font-bold text-slate-900">
-                10. Governing Law &amp; Jurisdiction
-              </h2>
-              <p>
-                These Terms and any dispute or claim arising out of or in connection with them shall be governed by and construed in accordance with the laws of Ireland. The courts of Dublin, Ireland shall have exclusive jurisdiction to settle any dispute or claim arising from this agreement.
-              </p>
-            </section>
-
-            {/* 11. Contact Us */}
-            <section className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-              <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-                <Mail className="h-5 w-5 text-emerald-700" />
-                11. Questions &amp; Support
-              </h2>
-              <p className="mt-1 text-xs text-slate-600 sm:text-sm">
-                If you have questions regarding these Terms of Service or need enterprise/university cohort terms, please contact us at:
-              </p>
-              <div className="mt-3 flex items-center gap-3">
-                <a
-                  href="mailto:hello@startuppreflight.com"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-800"
-                >
-                  <Mail className="h-3.5 w-3.5" />
-                  hello@startuppreflight.com
-                </a>
-                <span className="text-xs text-slate-500">Dublin, Ireland</span>
-              </div>
-            </section>
-          </div>
-        </div>
-      </main>
-
-      {/* Footer */}
-      <MarketingFooter />
-    </div>
+            </>
+          ),
+        },
+        {
+          id: 's3',
+          title: 'You own your work',
+          content: (
+            <ul>
+              <li>
+                <strong>Founder ownership:</strong> You retain 100% ownership
+                and intellectual property rights in all startup ideas, financial
+                models, team profiles, survey responses, and exported PDF/DOCX
+                business plans created in your workspace. Startup Preflight
+                takes zero equity and makes no claim over your venture.
+              </li>
+              <li>
+                <strong>Platform IP:</strong> Startup Preflight retains all
+                rights in the 12-module methodology, software interfaces,
+                scoring logic, and brand assets.
+              </li>
+              <li>
+                <strong>Confidentiality:</strong> Your business data is never
+                sold to third parties or used to train public AI foundation
+                models.
+              </li>
+            </ul>
+          ),
+        },
+        {
+          id: 's4',
+          title: 'Passes and subscriptions',
+          content: (
+            <ul>
+              <li>
+                <strong>Module A:</strong> Free forever, no card required.
+              </li>
+              <li>
+                <strong>6-month passes:</strong> One-off payment unlocking
+                Modules B through L, official exports, and grant matching (Solo
+                €79 / £69 / $89; Co-Founder €129 / £109 / $139).
+              </li>
+              <li>
+                <strong>Living Vault micro-subscription:</strong> At Month 6,
+                workspaces move into read-only vault mode unless you activate
+                the optional Living Vault subscription (€7 / £6 / $8 per month)
+                to keep all 12 modules editable and receive Grant Radar alerts.
+                Cancel anytime in billing settings.
+              </li>
+              <li>
+                <strong>Refunds:</strong> Direct pass purchases carry a 14-day
+                refund window provided no deep Module L Pre-Flight Audits or
+                document compiler exports have been run. AppSumo purchases
+                follow AppSumo&rsquo;s 60-day guarantee; refunded voucher codes
+                are revoked automatically.
+              </li>
+            </ul>
+          ),
+        },
+        {
+          id: 's5',
+          title: 'Survey Boost Packs',
+          content: (
+            <p>
+              Optional packs of 50, 100, or 250 verified human responses in
+              Module C are fulfilled via participant panels including Prolific
+              Science Ltd, typically within 24–72 hours. We guarantee the
+              delivery of authentic, anti-bot verified human responses (with
+              speeders scrubbed and replaced free of charge),{' '}
+              <strong>not</strong> that respondents will endorse your idea or
+              express willingness to buy. If an ultra-niche demographic cannot
+              be fulfilled within 5 business days, a pro-rata refund or credit
+              applies.
+            </p>
+          ),
+        },
+        {
+          id: 's6',
+          title: 'Co-founder alignment and Team Lab',
+          content: (
+            <p>
+              In Module F&rsquo;s Blind-Reveal Alignment Survey and Team
+              Lab&rsquo;s Idea Shootout, individual submissions stay hidden from
+              other participants until scoring or submission concludes. Each
+              founder is responsible for their own inputs.
+            </p>
+          ),
+        },
+        {
+          id: 's7',
+          title: 'Partners and referrals',
+          content: (
+            <p>
+              Across Modules D, E, G, and J, Startup Preflight surfaces optional
+              partner links and 3-quote supplier introductions (incorporation,
+              banking, accounting, insurance, and vetted agencies). We may earn
+              a referral fee or bank bounty from these partners; it never
+              increases the price you pay, and engagements with any third party
+              are governed by that provider&rsquo;s own terms.
+            </p>
+          ),
+        },
+        {
+          id: 's8',
+          title: 'Acceptable use',
+          content: (
+            <ul>
+              <li>
+                Do not use hosted survey pages (
+                <code className="fc-num rounded bg-[#F6F7F6] px-1.5 py-0.5 text-xs text-slate-900">
+                  /v/[slug]
+                </code>
+                ) for phishing, unlawful data harvesting, or bulk spam.
+              </li>
+              <li>
+                Do not attempt to tamper with the AI router, bypass entitlement
+                limits, or scrape the platform.
+              </li>
+              <li>
+                Do not submit deliberately falsified financial statements
+                intended to mislead grant assessors or lenders.
+              </li>
+            </ul>
+          ),
+        },
+        {
+          id: 's9',
+          title: 'Liability',
+          content: (
+            <p>
+              To the maximum extent permitted by Irish and European law, Startup
+              Preflight shall not be liable for indirect, incidental, or
+              consequential damages, including rejected grant applications or
+              lost funding. Our total aggregate liability under these Terms
+              shall not exceed the fees you paid to Startup Preflight in the 12
+              months preceding a claim.
+            </p>
+          ),
+        },
+        {
+          id: 's10',
+          title: 'Governing law',
+          content: (
+            <p>
+              These Terms and any dispute arising from them are governed by the
+              laws of Ireland, and the courts of Dublin, Ireland have exclusive
+              jurisdiction.
+            </p>
+          ),
+        },
+        {
+          id: 's11',
+          title: 'Contact',
+          content: (
+            <p>
+              Questions about these Terms or institutional cohort agreements?
+              Email{' '}
+              <a href="mailto:hello@startuppreflight.com">
+                hello@startuppreflight.com
+              </a>{' '}
+              (Dublin, Ireland).
+            </p>
+          ),
+        },
+      ]}
+    />
   );
 }

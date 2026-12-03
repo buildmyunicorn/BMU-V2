@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Startup Preflight — Module E: Operations (Focus Canvas Mockup)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-surface: #F6F7F6;
+      --border-line: #E8EAE8;
+      --emerald: #047857;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #fff;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    .doc { font-family: 'Newsreader', Georgia, serif; }
+    .num { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .bg-surface { background-color: var(--bg-surface); }
+    .border-line { border-color: var(--border-line); }
+    .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: #d6dbd6; border-radius: 999px; }
+    .scroll-thin::-webkit-scrollbar-track { background: transparent; }
+  </style>
+</head>
+<body class="h-screen overflow-hidden flex flex-col">
+
+  <!-- TOP FOCUS CANVAS HEADER -->
+  <header class="shrink-0 h-14 border-b border-line bg-white px-4 sm:px-6 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="flex items-center gap-2 text-xs font-semibold text-slate-900">
+        <span class="flex h-6 w-6 items-center justify-center rounded-lg bg-slate-900 text-[11px] font-bold text-white">E</span>
+        <span>Operations</span>
+      </div>
+      <span class="text-slate-300">/</span>
+      <nav id="topbar-steps" class="flex items-center gap-1 overflow-x-auto scroll-thin py-1"></nav>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <div class="hidden md:flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/70 px-2.5 py-1 text-[11px] font-medium text-emerald-800">
+        <span>Synced from Team:</span>
+        <strong class="num">2 founders · 2 planned hires</strong>
+      </div>
+      <div class="inline-flex rounded-full border border-line bg-surface p-0.5 text-[11px] font-medium">
+        <button onclick="setCountry('IE')" id="btn-ie" class="rounded-full px-2.5 py-1 transition">IE (€)</button>
+        <button onclick="setCountry('GB')" id="btn-gb" class="rounded-full px-2.5 py-1 transition">UK (£)</button>
+        <button onclick="setCountry('US')" id="btn-us" class="rounded-full px-2.5 py-1 transition">Other ($)</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN SHELL: LEFT RAIL + ACTIVE STEP CANVAS -->
+  <div class="flex flex-1 min-h-0">
+    <!-- MINI LEFT RAIL PREVIEW -->
+    <aside class="hidden lg:flex w-[82px] shrink-0 flex-col items-center border-r border-line bg-surface py-4 gap-1.5 text-[10.5px] font-medium text-slate-500">
+      <div class="text-[9px] uppercase tracking-wider text-slate-400 mb-1">Build</div>
+      <div class="w-16 rounded-xl py-2 text-center hover:bg-white cursor-pointer">Product</div>
+      <div class="w-16 rounded-xl py-2 text-center hover:bg-white cursor-pointer text-emerald-700">Team ✓</div>
+      <div class="w-16 rounded-xl py-2 text-center bg-white text-slate-900 font-semibold shadow-2xs border border-line">Ops</div>
+      <div class="text-[9px] uppercase tracking-wider text-slate-400 mt-3 mb-1">Money</div>
+      <div class="w-16 rounded-xl py-2 text-center hover:bg-white cursor-pointer">Pricing</div>
+      <div class="w-16 rounded-xl py-2 text-center hover:bg-white cursor-pointer">Marketing</div>
+      <div class="w-16 rounded-xl py-2 text-center hover:bg-white cursor-pointer">Finance</div>
+    </aside>
+
+    <!-- STEP BODY -->
+    <main id="app-canvas" class="flex-1 min-w-0 h-full overflow-hidden"></main>
+  </div>
+
+  <script>
+    // SIMULATED UPSTREAM DATA PULLED FROM TEAM (MODULE F) & PRODUCT (MODULE D)
+    const TEAM_OWNERS = [
+      { id: 'thomas', label: 'Thomas Walsh (Founder · Part-time)' },
+      { id: 'sarah', label: 'Sarah Kelly (Co-Founder · Full-time)' },
+      { id: 'hire_eng', label: 'Planned Hire: Full-Stack Engineer (Y1 Q3)' },
+      { id: 'hire_ops', label: 'Planned Hire: Ops Coordinator (Y2 Q1)' },
+      { id: 'automated', label: 'Automated system / cloud' },
+      { id: 'external', label: 'External 3PL / supplier' },
+      { id: 'OTHER', label: 'Other' }
+    ];
+
+    const PRODUCT_UNIT_COGS = 12; // Pulled from Module D
+
+    const STEPS = [
+      { id: 'order', label: 'Order flow' },
+      { id: 'space', label: 'Space & gear' },
+      { id: 'risks', label: 'Risks' },
+      { id: 'qc', label: 'Quality & support' },
+      { id: 'compliance', label: 'Compliance' },
+      { id: 'blindspots', label: 'Blind spots' },
+      { id: 'brief', label: 'Brief' }
+    ];
+
+    const state = {
+      step: 0,
+      country: 'IE',
+      // Step 0: Order flow
+      fulfillmentMode: 'HYBRID_AUTOMATED_PLUS_HUMAN',
+      fulfillmentOther: '',
+      turnaroundSla: 'SAME_OR_NEXT_DAY_24_48H',
+      bottleneck: 'FOUNDER_MANUAL_HOURS',
+      weeklyOpsHours: 25,
+      stages: [
+        { id: 's1', title: '1. Order intake & payment verification', owner: 'automated', mins: 2, cost: 1.5, tools: 'Stripe Checkout + CRM webhook' },
+        { id: 's2', title: '2. Workspace setup & onboarding pack', owner: 'sarah', mins: 20, cost: 4.0, tools: 'Onboarding checklist + template repo' },
+        { id: 's3', title: '3. Quality check & kick-off review', owner: 'thomas', mins: 15, cost: 2.5, tools: 'QA rubric + Loom walkthrough' },
+        { id: 's4', title: '4. Delivery handoff & 7-day check-in', owner: 'hire_ops', mins: 8, cost: 1.0, tools: 'Automated email + support desk' }
+      ],
+      // Step 1: Space & gear
+      premisesMode: 'SHARED_COWORKING_INCUBATOR_HUB',
+      premisesZoning: 'COMMERCIAL_ZONING_APPROVED',
+      premisesLocation: 'Galway Enterprise Hub (2 hot-desks, scalable to 4)',
+      monthlyPremisesCost: 480,
+      equipment: [
+        { id: 'e1', name: 'Specialist R&D Prototype Test Rig', category: 'SPECIALIST_RND_TEST_RIG', funding: 'GRANT_50_MATCH', cost: 4200, quotes: 'NEEDS_3_QUOTES', lifeMonths: 36, usagePct: 100, requested: false },
+        { id: 'e2', name: 'MacBook Pro M4 (Founder Dev Laptop)', category: 'IT_LAPTOP_MOBILE_DEVICE', funding: 'GRANT_50_MATCH', cost: 2400, quotes: 'NEEDS_3_QUOTES', lifeMonths: 36, usagePct: 100, requested: false },
+        { id: 'e3', name: 'Packaging Bench & Barcode Printer', category: 'PACKAGING_BENCH_FIXTURES', funding: 'OWN_FUNDS_100', cost: 650, quotes: 'UNDER_1K_OK', lifeMonths: 48, usagePct: 100, requested: false }
+      ],
+      activeQuoteEquipId: null,
+      // Step 2: 4-Category Risk Register
+      redundancy: 'DUAL_SOURCED_VERIFIED',
+      leadTimeBufferDays: 14,
+      primarySuppliers: 'AWS eu-west-1 (Dublin) · Stripe Ireland · Local Print Co.',
+      backupSuppliers: 'AWS eu-central-1 failover · Secondary UK fulfillment partner',
+      risks: [
+        { id: 'r1', cat: 'TECHNICAL_PRODUCTION', title: 'API rate-limit or hosting outage during launch spike', l: 2, i: 4, owner: 'hire_eng', mitigation: 'Multi-AZ failover + automated retry queue + daily off-site backups.', residual: 'LOW' },
+        { id: 'r2', cat: 'COMMERCIAL_MARKET', title: 'Slower enterprise procurement cycle than 45-day forecast', l: 3, i: 4, owner: 'sarah', mitigation: 'Offer self-serve pilot tier under €500 to bypass procurement gates.', residual: 'MEDIUM' },
+        { id: 'r3', cat: 'FINANCIAL_SUPPLY_CHAIN', title: '60-day LEO grant reimbursement delay squeezes cashflow', l: 4, i: 4, owner: 'thomas', mitigation: 'Keep 4-month cash reserve + ring-fence equipment purchases until grant approval.', residual: 'MEDIUM' },
+        { id: 'r4', cat: 'MANAGERIAL_REGULATORY', title: 'Key-person illness or GDPR data-processing audit gap', l: 2, i: 4, owner: 'thomas', mitigation: 'Written 1-page SOPs shared between co-founders + EU-hosted DPA signed.', residual: 'LOW' }
+      ],
+      // Step 3: Quality & support
+      supportModel: 'SELF_SERVE_DOCS_PLUS_FOUNDER_TIER2',
+      supportSla: 'SAME_BUSINESS_DAY_UNDER_4H',
+      returnsPolicy: 'THIRTY_DAY_MONEY_BACK_OR_TRIAL',
+      returnRatePct: 3,
+      costPerReturn: 45,
+      warrantyMonths: 12,
+      qcGates: [
+        { id: 'q1', timing: 'INCOMING_MATERIAL_OR_DATA_CHECK', name: 'Customer intake & data validation check', standard: 'Zero missing required fields before onboarding starts', owner: 'automated' },
+        { id: 'q2', timing: 'IN_PROCESS_BUILD_OR_CODE_REVIEW', name: 'Peer review & automated test suite', standard: '100% pass on core checkout & export tests', owner: 'hire_eng' },
+        { id: 'q3', timing: 'PRE_DISPATCH_FINAL_INSPECTION', name: 'Pre-delivery sign-off checklist', standard: 'Founder spot-check against customer brief before handoff', owner: 'sarah' }
+      ],
+      // Step 4: Compliance & Insurance
+      regSector: 'STANDARD_COMMERCIAL_UNREGULATED',
+      dataPrivacy: 'B2B_DATA_PROCESSOR_DPA_SCC',
+      insuranceBundle: 'TECH_SAAS_PI_CYBER',
+      insuranceProvider: 'Hiscox Ireland (Tech PI + Cyber)',
+      annualInsurance: 780,
+      complianceItems: [
+        { id: 'c1', cat: 'TAX', title: 'Revenue Tax Clearance Certificate (TC2 via ROS)', body: 'Revenue Commissioners', status: 'VERIFIED', cost: 0 },
+        { id: 'c2', cat: 'GDPR', title: 'GDPR Privacy Policy, Cookie Banner & EU Data Processing Addendum', body: 'Data Protection Commission (DPC)', status: 'IN_PROGRESS', cost: 150 },
+        { id: 'c3', cat: 'HS', title: 'HSA Section 20 Written Safety Statement (via BeSMART.ie)', body: 'Health & Safety Authority', status: 'PLANNED', cost: 0 },
+        { id: 'c4', cat: 'INS', title: 'Employers Liability Insurance (Triggered by 2 planned PAYE hires in Team)', body: 'Statutory / Commercial Insurer', status: 'PLANNED', cost: 350 }
+      ],
+      // Step 5: Blind spots triage
+      triaged: {}
+    };
+
+    function sym() {
+      return state.country === 'GB' ? '£' : state.country === 'US' ? '$' : '€';
+    }
+    function fmt(n) {
+      return sym() + Math.round(n).toLocaleString('en-IE');
+    }
+    function isMobileOrLaptop(item) {
+      return item.category === 'IT_LAPTOP_MOBILE_DEVICE' || /laptop|macbook|ipad|iphone|phone|tablet|van|car|vehicle/i.test(item.name);
+    }
+    function ownerLabel(id) {
+      return (TEAM_OWNERS.find(o => o.id === id) || { label: id }).label.split(' (')[0];
+    }
+
+    function setCountry(c) {
+      state.country = c;
+      if (c === 'GB') {
+        state.insuranceProvider = 'Superscript / Hiscox UK (Tech PI + Cyber + £5m EL)';
+        state.annualInsurance = 660;
+        state.complianceItems[0].title = 'Companies House Filing & HMRC UTR / Corporation Tax Registration';
+        state.complianceItems[0].body = 'Companies House / HMRC';
+        state.complianceItems[1].title = 'UK GDPR Privacy Notice & ICO Data Protection Fee (£40/yr)';
+        state.complianceItems[1].body = 'Information Commissioner’s Office (ICO)';
+        state.complianceItems[1].cost = 40;
+        state.complianceItems[2].title = 'HSE Health & Safety Policy (HSWA 1974)';
+        state.complianceItems[2].body = 'Health and Safety Executive (HSE)';
+        state.complianceItems[3].title = 'Statutory £5m Employers’ Liability Insurance (Mandatory for PAYE hires)';
+      } else if (c === 'IE') {
+        state.insuranceProvider = 'Hiscox Ireland (Tech PI + Cyber)';
+        state.annualInsurance = 780;
+        state.complianceItems[0].title = 'Revenue Tax Clearance Certificate (TC2 via ROS)';
+        state.complianceItems[0].body = 'Revenue Commissioners';
+        state.complianceItems[1].title = 'GDPR Privacy Policy, Cookie Banner & EU Data Processing Addendum';
+        state.complianceItems[1].body = 'Data Protection Commission (DPC)';
+        state.complianceItems[1].cost = 150;
+        state.complianceItems[2].title = 'HSA Section 20 Written Safety Statement (via BeSMART.ie)';
+        state.complianceItems[2].body = 'Health & Safety Authority';
+        state.complianceItems[3].title = 'Employers’ Liability Insurance (Triggered by 2 planned PAYE hires in Team)';
+      } else {
+        state.insuranceProvider = 'General Tech E&O & Cyber Liability';
+        state.annualInsurance = 850;
+      }
+      render();
+    }
+
+    function computeMetrics() {
+      const totalMins = state.stages.reduce((s, st) => s + (Number(st.mins) || 0), 0);
+      const deliveryCogs = state.stages.reduce((s, st) => s + (Number(st.cost) || 0), 0);
+      const maxOrdersWeek = totalMins > 0 ? Math.floor((state.weeklyOpsHours * 60) / totalMins) : 1000;
+      const maxOrdersMonth = maxOrdersWeek * 4;
+
+      const totalCapex = state.equipment.reduce((s, e) => s + (Number(e.cost) || 0), 0);
+      const laptopViolations = state.country === 'IE' ? state.equipment.filter(e => e.funding === 'GRANT_50_MATCH' && isMobileOrLaptop(e)) : [];
+      const grantEligibleCapex = state.equipment
+        .filter(e => e.funding === 'GRANT_50_MATCH' && !(state.country === 'IE' && isMobileOrLaptop(e)))
+        .reduce((s, e) => s + (Number(e.cost) || 0), 0);
+      const leoRebate = state.country === 'IE' ? Math.round(grantEligibleCapex * 0.5) : 0;
+      const ukDepreciation = state.equipment.reduce((s, e) => s + Math.round((Number(e.cost) || 0) * (12 / (e.lifeMonths || 36)) * ((e.usagePct || 100) / 100)), 0);
+      const needs3Quotes = state.equipment.filter(e => (Number(e.cost) || 0) >= 1000 && e.quotes === 'NEEDS_3_QUOTES' && !e.requested);
+
+      const mandatoryCats = ['TECHNICAL_PRODUCTION', 'COMMERCIAL_MARKET', 'FINANCIAL_SUPPLY_CHAIN', 'MANAGERIAL_REGULATORY'];
+      const coveredCats = mandatoryCats.filter(c => state.risks.some(r => r.cat === c));
+      const highResidual = state.risks.filter(r => r.residual === 'HIGH');
+
+      const returnAllowancePerOrder = Math.round(((state.returnRatePct / 100) * state.costPerReturn) * 100) / 100;
+      const totalEffectiveUnitCogs = Math.round((PRODUCT_UNIT_COGS + deliveryCogs + returnAllowancePerOrder) * 100) / 100;
+
+      const monthlyInsurance = Math.round((Number(state.annualInsurance) || 0) / 12);
+      const monthlyCompliance = Math.round(state.complianceItems.reduce((s, c) => s + (Number(c.cost) || 0), 0) / 12);
+      const monthlyFixedOps = (Number(state.monthlyPremisesCost) || 0) + monthlyInsurance + monthlyCompliance;
+
+      return {
+        totalMins, deliveryCogs, maxOrdersWeek, maxOrdersMonth,
+        totalCapex, laptopViolations, grantEligibleCapex, leoRebate, ukDepreciation, needs3Quotes,
+        coveredCats, highResidual, returnAllowancePerOrder, totalEffectiveUnitCogs,
+        monthlyInsurance, monthlyCompliance, monthlyFixedOps
+      };
+    }
+
+    function ringSvg(pct, label, sublabel = '') {
+      const r = 20;
+      const c = 2 * Math.PI * r;
+      const clamped = Math.max(0, Math.min(100, pct));
+      return `
+        <div class="relative flex h-[84px] w-[84px] shrink-0 items-center justify-center">
+          <svg viewBox="0 0 48 48" width="84" height="84" class="absolute inset-0 -rotate-90">
+            <circle cx="24" cy="24" r="${r}" fill="none" stroke="#E8EAE8" stroke-width="4" />
+            <circle cx="24" cy="24" r="${r}" fill="none" stroke="#047857" stroke-width="4" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - clamped / 100)}" />
+          </svg>
+          <div class="flex flex-col items-center leading-none">
+            <span class="num text-base font-bold text-slate-900">${label}</span>
+            ${sublabel ? `<span class="mt-0.5 text-[10px] font-medium text-slate-500">${sublabel}</span>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTopbar() {
+      document.getElementById('btn-ie').className = `rounded-full px-2.5 py-1 transition ${state.country === 'IE' ? 'bg-slate-900 text-white' : 'text-slate-600'}`;
+      document.getElementById('btn-gb').className = `rounded-full px-2.5 py-1 transition ${state.country === 'GB' ? 'bg-slate-900 text-white' : 'text-slate-600'}`;
+      document.getElementById('btn-us').className = `rounded-full px-2.5 py-1 transition ${state.country === 'US' ? 'bg-slate-900 text-white' : 'text-slate-600'}`;
+
+      document.getElementById('topbar-steps').innerHTML = STEPS.map((s, idx) => {
+        const active = idx === state.step;
+        return `
+          <button onclick="goStep(${idx})" class="flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap transition ${
+            active ? 'bg-slate-900 text-white' : 'text-slate-500 hover:bg-surface hover:text-slate-900'
+          }">
+            <span>${s.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function goStep(idx) {
+      state.step = idx;
+      render();
+    }
+
+    function ringFenceLaptops() {
+      state.equipment = state.equipment.map(e => isMobileOrLaptop(e) ? { ...e, funding: 'OWN_FUNDS_100' } : e);
+      render();
+    }
+
+    function toggleHave3Quotes(id) {
+      state.equipment = state.equipment.map(e =>
+        e.id === id
+          ? { ...e, quotes: e.quotes === 'HAVE_3_WRITTEN_QUOTES' ? 'NEEDS_3_QUOTES' : 'HAVE_3_WRITTEN_QUOTES' }
+          : e
+      );
+      render();
+    }
+
+    function selectBroker(provider, cost, bundle) {
+      state.insuranceProvider = provider;
+      state.annualInsurance = cost;
+      state.insuranceBundle = bundle;
+      render();
+    }
+
+    function render() {
+      renderTopbar();
+      const m = computeMetrics();
+      const el = document.getElementById('app-canvas');
+
+      // STEP 0: ORDER FLOW
+      if (state.step === 0) {
+        const modes = [
+          ['AUTOMATED_CLOUD_SELF_SERVE', 'Automated self-serve'],
+          ['HYBRID_AUTOMATED_PLUS_HUMAN', 'Hybrid (software + human)'],
+          ['IN_HOUSE_WORKSHOP_BATCH', 'In-house workshop'],
+          ['CONTRACT_MANUFACTURED_3PL', '3PL / contract made'],
+          ['FOUNDER_LED_CONCIERGE_COHORT', 'Founder-led service'],
+          ['OTHER', 'Other']
+        ];
+        el.innerHTML = `
+          <div class="grid h-full grid-cols-1 lg:grid-cols-2">
+            <div class="overflow-y-auto bg-white px-6 pb-28 pt-10 sm:px-14 scroll-thin">
+              <div class="mx-auto max-w-[580px]">
+                <div class="text-xs font-medium text-slate-400">Order flow · Day in the life of an order</div>
+                <h1 class="mt-2 text-[28px] font-semibold tracking-tight text-slate-900 leading-tight">How does a customer order get fulfilled?</h1>
+                <p class="mt-2 text-sm text-slate-500">Map each step from payment to delivery and assign real owners from your Team module.</p>
+
+                <div class="mt-6">
+                  <div class="text-xs font-semibold text-slate-700 mb-2">Fulfillment style</div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${modes.map(([v, l]) => `
+                      <button onclick="state.fulfillmentMode='${v}';render()" class="rounded-full border px-3 py-1.5 text-xs font-medium transition ${state.fulfillmentMode === v ? 'border-slate-900 bg-slate-900 text-white' : 'border-line bg-surface text-slate-600 hover:bg-slate-200/70'}">${l}</button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="mt-5 flex items-center justify-between gap-4 rounded-2xl border border-line bg-surface px-4 py-3 text-xs">
+                  <div>
+                    <div class="font-semibold text-slate-900">Weekly team hours available for order fulfillment</div>
+                    <div class="text-slate-500 mt-0.5">Used to calculate your real weekly &amp; monthly order ceiling</div>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <input type="number" min="1" max="200" value="${state.weeklyOpsHours}" onchange="state.weeklyOpsHours=Math.max(1,Number(this.value)||1);render()" class="num w-16 rounded-lg border border-line bg-white px-2 py-1.5 text-right font-semibold text-slate-900 outline-none focus:border-emerald-700" />
+                    <span class="text-slate-500">hrs/wk</span>
+                  </div>
+                </div>
+
+                <div class="mt-6">
+                  <div class="flex items-center justify-between mb-2">
+                    <div class="text-xs font-semibold text-slate-700">Order lifecycle stages (${state.stages.length})</div>
+                    <span class="text-[11px] text-emerald-700 font-medium">Owners synced from Team ✓</span>
+                  </div>
+                  <div class="divide-y divide-line rounded-2xl border border-line bg-white">
+                    ${state.stages.map((st, i) => `
+                      <div class="p-4">
+                        <div class="flex items-center justify-between gap-2">
+                          <input value="${st.title}" onchange="state.stages[${i}].title=this.value" class="flex-1 text-sm font-semibold text-slate-900 outline-none" />
+                          <button onclick="if(state.stages.length>2){state.stages.splice(${i},1);render()}" class="text-slate-400 hover:text-slate-700 text-xs px-1">✕</button>
+                        </div>
+                        <div class="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
+                          <select onchange="state.stages[${i}].owner=this.value;render()" class="rounded-lg border border-line bg-surface px-2.5 py-1 text-slate-800 outline-none">
+                            ${TEAM_OWNERS.map(o => `<option value="${o.id}" ${st.owner === o.id ? 'selected' : ''}>${o.label}</option>`).join('')}
+                          </select>
+                          <label class="inline-flex items-center gap-1 rounded-lg border border-line bg-white px-2 py-1 text-slate-600">
+                            <input type="number" min="0" value="${st.mins}" onchange="state.stages[${i}].mins=Math.max(0,Number(this.value)||0);render()" class="num w-10 text-right font-semibold text-slate-900 outline-none" />
+                            <span>mins</span>
+                          </label>
+                          <label class="inline-flex items-center gap-1 rounded-lg border border-line bg-white px-2 py-1 text-slate-600">
+                            <span>${sym()}</span>
+                            <input type="number" min="0" step="0.5" value="${st.cost}" onchange="state.stages[${i}].cost=Math.max(0,Number(this.value)||0);render()" class="num w-12 text-right font-semibold text-slate-900 outline-none" />
+                            <span>/order</span>
+                          </label>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                  <button onclick="state.stages.push({id:'s'+Date.now(),title:(state.stages.length+1)+'. New fulfillment step',owner:'sarah',mins:10,cost:2,tools:''});render()" class="mt-2.5 inline-flex items-center gap-1 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-surface">+ Add order stage</button>
+                </div>
+
+                <div class="mt-8 flex justify-end border-t border-slate-100 pt-5">
+                  <button onclick="goStep(1)" class="rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-800">Next: Space &amp; gear →</button>
+                </div>
+              </div>
+            </div>
+
+            <aside class="overflow-y-auto border-l border-line bg-surface px-6 pb-24 pt-10 sm:px-10 scroll-thin">
+              <div class="text-sm text-slate-500">Real weekly order ceiling</div>
+              <div class="num mt-1 text-4xl font-semibold tracking-tight text-slate-900">${m.maxOrdersWeek} <span class="text-lg font-normal text-slate-400">orders / wk</span></div>
+              <div class="mt-1 text-xs text-slate-500"><strong class="num text-slate-800">${m.maxOrdersMonth} orders / month</strong> at ${state.weeklyOpsHours}h/wk &amp; ${m.totalMins} mins/order</div>
+
+              <div class="mt-5 rounded-2xl border border-line bg-white p-5 space-y-3 text-xs">
+                <div class="font-semibold text-slate-900">Live unit cost handshake (Product → Ops → Pricing)</div>
+                <div class="flex justify-between"><span class="text-slate-500">Product build COGS (from Product)</span><strong class="num">${fmt(PRODUCT_UNIT_COGS)}</strong></div>
+                <div class="flex justify-between"><span class="text-slate-500">Order delivery &amp; fulfillment cost</span><strong class="num">${fmt(m.deliveryCogs)}</strong></div>
+                <div class="flex justify-between"><span class="text-slate-500">Expected return buffer (from Quality)</span><strong class="num">${sym()}${m.returnAllowancePerOrder.toFixed(2)}</strong></div>
+                <div class="flex justify-between border-t border-slate-100 pt-2.5 text-sm font-semibold">
+                  <span class="text-slate-900">Effective unit cost</span>
+                  <span class="num text-emerald-800">${sym()}${m.totalEffectiveUnitCogs.toFixed(2)} / order</span>
+                </div>
+              </div>
+
+              <div class="mt-4 rounded-2xl border border-line bg-white p-5 text-xs">
+                <div class="font-semibold text-slate-900 mb-2.5">Active minutes per order by owner</div>
+                <div class="space-y-2">
+                  ${state.stages.map(st => `
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-slate-600 truncate">${st.title}</span>
+                      <span class="shrink-0 rounded-full bg-surface px-2.5 py-0.5 font-medium text-slate-700">${ownerLabel(st.owner)} · <span class="num">${st.mins}m</span></span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </aside>
+          </div>
+        `;
+        return;
+      }
+
+      // STEP 1: SPACE & GEAR
+      if (state.step === 1) {
+        const premModes = [
+          ['REMOTE_CLOUD_HOME_OFFICE', 'Home office / remote'],
+          ['HOME_GARAGE_GARDEN_WORKSHOP', 'Home workshop'],
+          ['SHARED_COWORKING_INCUBATOR_HUB', 'Coworking / incubator'],
+          ['COMMERCIAL_WORKSHOP_INDUSTRIAL_UNIT', 'Commercial unit'],
+          ['RETAIL_HIGH_STREET_PREMISES', 'Retail premises'],
+          ['OTHER', 'Other']
+        ];
+        el.innerHTML = `
+          <div class="grid h-full grid-cols-1 lg:grid-cols-2">
+            <div class="overflow-y-auto bg-white px-6 pb-28 pt-10 sm:px-14 scroll-thin">
+              <div class="mx-auto max-w-[580px]">
+                <div class="text-xs font-medium text-slate-400">Space &amp; gear · Premises, CapEx &amp; 3-Quote Rule</div>
+                <h1 class="mt-2 text-[28px] font-semibold tracking-tight text-slate-900 leading-tight">Where will you work and what gear do you need?</h1>
+                <p class="mt-2 text-sm text-slate-500">Sized for your <strong>2 founders → 4 team members</strong> from Team. Automatically checks grant equipment rules.</p>
+
+                <div class="mt-6 flex flex-wrap gap-1.5">
+                  ${premModes.map(([v, l]) => `
+                    <button onclick="state.premisesMode='${v}';render()" class="rounded-full border px-3 py-1.5 text-xs font-medium transition ${state.premisesMode === v ? 'border-slate-900 bg-slate-900 text-white' : 'border-line bg-surface text-slate-600'}">${l}</button>
+                  `).join('')}
+                </div>
+
+                <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <input value="${state.premisesLocation}" onchange="state.premisesLocation=this.value" placeholder="Location & space notes" class="sm:col-span-2 rounded-xl border border-line px-3.5 py-2.5 text-xs text-slate-900 outline-none focus:border-emerald-700" />
+                  <label class="flex items-center justify-between rounded-xl border border-line bg-surface px-3 py-2 text-xs">
+                    <span class="text-slate-500">Rent/mo</span>
+                    <span class="num font-semibold text-slate-900">${sym()}<input type="number" value="${state.monthlyPremisesCost}" onchange="state.monthlyPremisesCost=Math.max(0,Number(this.value)||0);render()" class="w-16 bg-transparent text-right outline-none" /></span>
+                  </label>
+                </div>
+
+                ${m.laptopViolations.length > 0 ? `
+                  <div class="mt-5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950">
+                    <div class="flex items-start justify-between gap-3">
+                      <div>
+                        <div class="font-semibold text-amber-900">IE LEO Rule Alert: Laptops, phones &amp; vehicles cannot be grant-funded</div>
+                        <p class="mt-1 text-amber-900/85"><strong>${m.laptopViolations.map(x => x.name).join(', ')}</strong> is marked for 50% Grant Match. Move it to 100% Own Funds so your LEO application isn't rejected.</p>
+                      </div>
+                      <button onclick="ringFenceLaptops()" class="shrink-0 rounded-xl bg-slate-900 px-3 py-2 text-[11px] font-semibold text-white hover:bg-slate-800">Tag as Own Funds</button>
+                    </div>
+                  </div>
+                ` : ''}
+
+                <div class="mt-6">
+                  <div class="text-xs font-semibold text-slate-700 mb-2">Equipment &amp; CapEx schedule (${state.equipment.length})</div>
+                  <div class="divide-y divide-line rounded-2xl border border-line bg-white">
+                    ${state.equipment.map((eq, i) => {
+                      const flaggedLaptop = state.country === 'IE' && eq.funding === 'GRANT_50_MATCH' && isMobileOrLaptop(eq);
+                      const needsQuotes = eq.cost >= 1000 && eq.quotes === 'NEEDS_3_QUOTES' && !eq.requested;
+                      return `
+                        <div class="p-4">
+                          <div class="flex items-center justify-between gap-2">
+                            <input value="${eq.name}" onchange="state.equipment[${i}].name=this.value;render()" class="flex-1 text-sm font-semibold text-slate-900 outline-none" />
+                            <span class="num text-sm font-semibold text-slate-900">${sym()}<input type="number" step="100" value="${eq.cost}" onchange="state.equipment[${i}].cost=Math.max(0,Number(this.value)||0);render()" class="w-20 rounded-lg border border-line px-2 py-1 text-right text-xs outline-none" /></span>
+                            <button onclick="state.equipment.splice(${i},1);render()" class="text-slate-400 hover:text-slate-700 text-xs px-1">✕</button>
+                          </div>
+                          <div class="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs">
+                            <select onchange="state.equipment[${i}].funding=this.value;render()" class="rounded-lg border ${flaggedLaptop ? 'border-amber-400 bg-amber-50 text-amber-900' : 'border-line bg-surface text-slate-700'} px-2 py-1 text-xs">
+                              <option value="GRANT_50_MATCH" ${eq.funding === 'GRANT_50_MATCH' ? 'selected' : ''}>50% Grant match</option>
+                              <option value="OWN_FUNDS_100" ${eq.funding === 'OWN_FUNDS_100' ? 'selected' : ''}>100% Own funds</option>
+                              <option value="STARTUP_LOAN_FINANCE" ${eq.funding === 'STARTUP_LOAN_FINANCE' ? 'selected' : ''}>Start Up Loan / lease</option>
+                            </select>
+                            ${eq.cost >= 1000 ? (
+                              eq.quotes === 'HAVE_3_WRITTEN_QUOTES'
+                                ? `<button onclick="toggleHave3Quotes('${eq.id}')" class="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800 hover:bg-emerald-100">✓ 3 written quotes ready (Appendix C)</button>`
+                                : `<button onclick="toggleHave3Quotes('${eq.id}')" class="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-medium text-amber-900 hover:bg-amber-100">⚠ Needs 3 written quotes · Mark ready</button>`
+                            ) : `<span class="rounded-full bg-surface px-2.5 py-0.5 text-[11px] text-slate-500">Under ${sym()}1,000 · Single quote OK</span>`}
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                  <button onclick="state.equipment.push({id:'e'+Date.now(),name:'New Equipment Item',category:'PRODUCTION_MACHINERY_TOOLS',funding:'GRANT_50_MATCH',cost:1500,quotes:'NEEDS_3_QUOTES',lifeMonths:36,usagePct:100,requested:false});render()" class="mt-2.5 inline-flex items-center gap-1 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-surface">+ Add equipment item</button>
+                </div>
+
+                <div class="mt-8 flex items-center justify-between border-t border-slate-100 pt-5">
+                  <button onclick="goStep(0)" class="rounded-xl border border-line px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-surface">← Order flow</button>
+                  <button onclick="goStep(2)" class="rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-800">Next: Risks →</button>
+                </div>
+              </div>
+            </div>
+
+            <aside class="overflow-y-auto border-l border-line bg-surface px-6 pb-24 pt-10 sm:px-10 scroll-thin">
+              <div class="text-sm text-slate-500">Cash needed upfront for equipment</div>
+              <div class="num mt-1 text-4xl font-semibold tracking-tight text-slate-900">${fmt(m.totalCapex)}</div>
+              <div class="mt-1 text-xs text-slate-500">Plus <strong class="num text-slate-800">${fmt(state.monthlyPremisesCost)}/mo</strong> for workspace &amp; utilities</div>
+
+              ${state.country === 'IE' ? `
+                <div class="mt-5 rounded-2xl border border-line bg-white p-5 text-xs space-y-2.5">
+                  <div class="font-semibold text-slate-900">How the cost breaks down (with IE LEO grant)</div>
+
+                  <div class="space-y-1.5 text-slate-600">
+                    <div class="flex justify-between">
+                      <span>Equipment eligible for 50% grant</span>
+                      <strong class="num text-slate-900">${fmt(m.grantEligibleCapex)}</strong>
+                    </div>
+                    <div class="flex justify-between">
+                      <span>Equipment paid from own funds (not grant-eligible)</span>
+                      <strong class="num text-slate-900">${fmt(m.totalCapex - m.grantEligibleCapex)}</strong>
+                    </div>
+                    <div class="flex justify-between border-t border-slate-100 pt-1.5 font-semibold text-slate-900">
+                      <span>Total you pay suppliers upfront</span>
+                      <span class="num">${fmt(m.totalCapex)}</span>
+                    </div>
+                  </div>
+
+                  <div class="flex justify-between rounded-xl bg-emerald-50 px-3 py-2 text-emerald-900">
+                    <span>Estimated LEO refund (~60 days later · 50% of ${fmt(m.grantEligibleCapex)})</span>
+                    <strong class="num text-emerald-800">-${fmt(m.leoRebate)}</strong>
+                  </div>
+
+                  <div class="flex justify-between border-t border-slate-200 pt-2.5 text-sm font-semibold text-slate-900">
+                    <span>Your final cost after refund</span>
+                    <span class="num text-emerald-800">${fmt(m.totalCapex - m.leoRebate)}</span>
+                  </div>
+
+                  <p class="text-[11px] leading-relaxed text-slate-500 pt-0.5">
+                    You need the full <strong class="num text-slate-700">${fmt(m.totalCapex)}</strong> upfront first — LEO refunds <strong class="num text-slate-700">${fmt(m.leoRebate)}</strong> after you pay suppliers and upload invoices &amp; 3 quotes.
+                  </p>
+                </div>
+              ` : state.country === 'GB' ? `
+                <div class="mt-5 rounded-2xl border border-line bg-white p-5 text-xs space-y-2.5">
+                  <div class="font-semibold text-slate-900">How the cost breaks down (UK Innovate UK)</div>
+                  <div class="flex justify-between text-slate-600"><span>Total you pay suppliers upfront</span><strong class="num text-slate-900">${fmt(m.totalCapex)}</strong></div>
+                  <div class="flex justify-between rounded-xl bg-emerald-50 px-3 py-2 text-emerald-900">
+                    <span>Eligible 12-month usage claim</span>
+                    <strong class="num text-emerald-800">${fmt(m.ukDepreciation)}</strong>
+                  </div>
+                  <p class="text-[11px] leading-relaxed text-slate-500">Innovate UK reimburses equipment depreciation over the project period rather than the full upfront purchase price.</p>
+                </div>
+              ` : `
+                <div class="mt-5 rounded-2xl border border-line bg-white p-5 text-xs text-slate-600">
+                  <div class="font-semibold text-slate-900">Upfront equipment cost</div>
+                  <p class="mt-1">Your full upfront equipment spend of <strong class="num text-slate-900">${fmt(m.totalCapex)}</strong> feeds directly into Month 1 of Finance.</p>
+                </div>
+              `}
+
+              <div class="mt-4 rounded-2xl border border-line bg-white p-5 text-xs">
+                <div class="font-semibold text-slate-900">Appendix C — 3-Quote Compliance</div>
+                <p class="mt-1 text-slate-500">${m.needs3Quotes.length === 0 ? 'All items over ' + sym() + '1,000 have quotes requested or verified.' : m.needs3Quotes.length + ' item(s) over ' + sym() + '1,000 still need 3 written quotes before grant submission.'}</p>
+              </div>
+            </aside>
+          </div>
+        `;
+        return;
+      }
+
+      // STEP 2: 4-CATEGORY RISK REGISTER
+      if (state.step === 2) {
+        const catLabels = {
+          TECHNICAL_PRODUCTION: 'Technical / Production',
+          COMMERCIAL_MARKET: 'Commercial / Market',
+          FINANCIAL_SUPPLY_CHAIN: 'Financial / Supply Chain',
+          MANAGERIAL_REGULATORY: 'Managerial / Regulatory',
+          OTHER: 'Other'
+        };
+        el.innerHTML = `
+          <div class="grid h-full grid-cols-1 lg:grid-cols-2">
+            <div class="overflow-y-auto bg-white px-6 pb-28 pt-10 sm:px-14 scroll-thin">
+              <div class="mx-auto max-w-[580px]">
+                <div class="text-xs font-medium text-slate-400">Risks · 4-Category Project Risk Register</div>
+                <h1 class="mt-2 text-[28px] font-semibold tracking-tight text-slate-900 leading-tight">What could break — and who owns the fix?</h1>
+                <p class="mt-2 text-sm text-slate-500">Grant panels (LEO &amp; Innovate UK Q9) require risks across all 4 categories with named owners from your Team.</p>
+
+                <div class="mt-5 divide-y divide-line rounded-2xl border border-line bg-white">
+                  ${state.risks.map((r, i) => {
+                    const gross = r.l * r.i;
+                    return `
+                      <div class="p-4">
+                        <div class="flex items-start justify-between gap-2">
+                          <div class="flex-1">
+                            <span class="inline-block rounded-full bg-surface px-2.5 py-0.5 text-[10.5px] font-medium text-slate-600">${catLabels[r.cat]}</span>
+                            <input value="${r.title}" onchange="state.risks[${i}].title=this.value" class="mt-1.5 w-full text-sm font-semibold text-slate-900 outline-none" />
+                          </div>
+                          <span class="num shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${gross >= 12 ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-surface text-slate-700'}">Score ${gross}/25</span>
+                        </div>
+                        <textarea rows="2" onchange="state.risks[${i}].mitigation=this.value" class="mt-2 w-full rounded-xl border border-line bg-surface/50 px-3 py-2 text-xs text-slate-700 outline-none focus:border-emerald-700">${r.mitigation}</textarea>
+                        <div class="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
+                          <select onchange="state.risks[${i}].owner=this.value;render()" class="rounded-lg border border-line bg-white px-2 py-1 text-slate-700">
+                            ${TEAM_OWNERS.map(o => `<option value="${o.id}" ${r.owner === o.id ? 'selected' : ''}>Owner: ${o.label.split(' (')[0]}</option>`).join('')}
+                          </select>
+                          <label class="text-slate-500">L:<input type="number" min="1" max="5" value="${r.l}" onchange="state.risks[${i}].l=Math.min(5,Math.max(1,Number(this.value)||1));render()" class="num ml-1 w-9 rounded border border-line px-1 py-0.5 text-center text-slate-900" /></label>
+                          <label class="text-slate-500">I:<input type="number" min="1" max="5" value="${r.i}" onchange="state.risks[${i}].i=Math.min(5,Math.max(1,Number(this.value)||1));render()" class="num ml-1 w-9 rounded border border-line px-1 py-0.5 text-center text-slate-900" /></label>
+                          <select onchange="state.risks[${i}].residual=this.value;render()" class="ml-auto rounded-lg border px-2 py-1 text-[11px] font-medium ${r.residual === 'HIGH' ? 'border-amber-300 bg-amber-50 text-amber-900' : r.residual === 'LOW' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-line bg-surface text-slate-700'}">
+                            <option value="LOW" ${r.residual === 'LOW' ? 'selected' : ''}>Residual: Low</option>
+                            <option value="MEDIUM" ${r.residual === 'MEDIUM' ? 'selected' : ''}>Residual: Medium</option>
+                            <option value="HIGH" ${r.residual === 'HIGH' ? 'selected' : ''}>Residual: High</option>
+                          </select>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+
+                <div class="mt-8 flex items-center justify-between border-t border-slate-100 pt-5">
+                  <button onclick="goStep(1)" class="rounded-xl border border-line px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-surface">← Space &amp; gear</button>
+                  <button onclick="goStep(3)" class="rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-800">Next: Quality &amp; support →</button>
+                </div>
+              </div>
+            </div>
+
+            <aside class="overflow-y-auto border-l border-line bg-surface px-6 pb-24 pt-10 sm:px-10 scroll-thin">
+              <div class="text-sm text-slate-500">Grant risk-register coverage</div>
+              <div class="mt-4 flex items-center gap-4 rounded-2xl border border-line bg-white p-5">
+                ${ringSvg((m.coveredCats.length / 4) * 100, `${m.coveredCats.length}/4`, 'categories')}
+                <div>
+                  <div class="text-[15px] font-semibold text-slate-900">${m.coveredCats.length === 4 ? 'All 4 mandatory categories covered' : 'Missing mandatory risk categories'}</div>
+                  <div class="mt-1 text-xs leading-relaxed text-slate-500">Technical, Commercial, Financial/Supply Chain, and Managerial/Regulatory.</div>
+                </div>
+              </div>
+              <div class="mt-4 rounded-2xl border border-line bg-white p-5 text-xs space-y-2">
+                <div class="font-semibold text-slate-900">Supplier resilience</div>
+                <div class="text-slate-600"><strong>Primary:</strong> ${state.primarySuppliers}</div>
+                <div class="text-slate-600"><strong>Backup:</strong> ${state.backupSuppliers}</div>
+              </div>
+            </aside>
+          </div>
+        `;
+        return;
+      }
+
+      // STEP 3: QUALITY & SUPPORT
+      if (state.step === 3) {
+        el.innerHTML = `
+          <div class="grid h-full grid-cols-1 lg:grid-cols-2">
+            <div class="overflow-y-auto bg-white px-6 pb-28 pt-10 sm:px-14 scroll-thin">
+              <div class="mx-auto max-w-[580px]">
+                <div class="text-xs font-medium text-slate-400">Quality &amp; support · Returns, SLA &amp; 3-Gate QC</div>
+                <h1 class="mt-2 text-[28px] font-semibold tracking-tight text-slate-900 leading-tight">How do you protect quality and handle returns?</h1>
+                <p class="mt-2 text-sm text-slate-500">Returns and remakes quietly eat margin — model your allowance upfront so Pricing stays accurate.</p>
+
+                <div class="mt-6 grid grid-cols-3 gap-3 rounded-2xl border border-line bg-surface p-4 text-xs">
+                  <label class="block">
+                    <span class="text-slate-500">Return / refund rate</span>
+                    <div class="num mt-1 flex items-center gap-1 rounded-lg border border-line bg-white px-2.5 py-1.5 font-semibold text-slate-900">
+                      <input type="number" min="0" max="50" step="0.5" value="${state.returnRatePct}" onchange="state.returnRatePct=Math.max(0,Number(this.value)||0);render()" class="w-full outline-none" /><span>%</span>
+                    </div>
+                  </label>
+                  <label class="block">
+                    <span class="text-slate-500">Cost per incident</span>
+                    <div class="num mt-1 flex items-center gap-1 rounded-lg border border-line bg-white px-2.5 py-1.5 font-semibold text-slate-900">
+                      <span>${sym()}</span><input type="number" min="0" value="${state.costPerReturn}" onchange="state.costPerReturn=Math.max(0,Number(this.value)||0);render()" class="w-full outline-none" />
+                    </div>
+                  </label>
+                  <label class="block">
+                    <span class="text-slate-500">Warranty</span>
+                    <div class="num mt-1 flex items-center gap-1 rounded-lg border border-line bg-white px-2.5 py-1.5 font-semibold text-slate-900">
+                      <input type="number" min="0" value="${state.warrantyMonths}" onchange="state.warrantyMonths=Math.max(0,Number(this.value)||0);render()" class="w-full outline-none" /><span>mo</span>
+                    </div>
+                  </label>
+                </div>
+
+                <div class="mt-6">
+                  <div class="text-xs font-semibold text-slate-700 mb-2">3-Gate Quality Control checkpoints</div>
+                  <div class="divide-y divide-line rounded-2xl border border-line bg-white">
+                    ${state.qcGates.map((q, i) => `
+                      <div class="p-4 text-xs">
+                        <div class="flex items-center justify-between gap-2">
+                          <strong class="text-sm text-slate-900">${q.name}</strong>
+                          <span class="rounded-full bg-surface px-2.5 py-0.5 text-slate-600">${ownerLabel(q.owner)}</span>
+                        </div>
+                        <div class="mt-1 text-slate-500">Pass standard: ${q.standard}</div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="mt-8 flex items-center justify-between border-t border-slate-100 pt-5">
+                  <button onclick="goStep(2)" class="rounded-xl border border-line px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-surface">← Risks</button>
+                  <button onclick="goStep(4)" class="rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-800">Next: Compliance →</button>
+                </div>
+              </div>
+            </div>
+
+            <aside class="overflow-y-auto border-l border-line bg-surface px-6 pb-24 pt-10 sm:px-10 scroll-thin">
+              <div class="text-sm text-slate-500">Expected return buffer per order</div>
+              <div class="num mt-1 text-4xl font-semibold tracking-tight text-slate-900">${sym()}${m.returnAllowancePerOrder.toFixed(2)}</div>
+              <div class="mt-1 text-xs text-slate-500">Automatically added to unit delivery COGS in Pricing</div>
+
+              <div class="mt-5 rounded-2xl border border-line bg-white p-5 text-xs leading-relaxed text-slate-600">
+                <div class="font-semibold text-slate-900">${state.country === 'GB' ? 'UK Consumer Rights Act 2015' : 'Irish Consumer Rights Act 2022 (CCPC)'}</div>
+                <p class="mt-1.5">${state.country === 'GB' ? 'Online consumers get a 14-day cooling-off window under Consumer Contracts Regulations 2013 (custom/bespoke goods exempt).' : 'Online consumers get a statutory 14-day cooling-off period under CRAA 2022 (made-to-order / bespoke goods exempt under Part 5 Sec 111(d)).'}</p>
+              </div>
+            </aside>
+          </div>
+        `;
+        return;
+      }
+
+      // STEP 4: COMPLIANCE & INSURANCE
+      if (state.step === 4) {
+        const brokers = state.country === 'GB' ? [
+          { name: 'Superscript / Hiscox UK', desc: 'Tech SaaS, PI & Cyber + £5m Employers’ Liability', cost: 660, bundle: 'TECH_SAAS_PI_CYBER' },
+          { name: 'Simply Business / Aviva UK', desc: 'Product, Public Liability & Workshop Stock', cost: 720, bundle: 'PRODUCT_PUBLIC_LIABILITY_STOCK' },
+          { name: 'Hiscox UK Commercial Combined', desc: 'All-risk premises + statutory £5m Employers’ Liability', cost: 1150, bundle: 'COMPREHENSIVE_COMMERCIAL_ALL_RISK' }
+        ] : state.country === 'IE' ? [
+          { name: 'Hiscox Ireland', desc: 'Tech PI, Cyber & Data Breach cover', cost: 780, bundle: 'TECH_SAAS_PI_CYBER' },
+          { name: 'Arachas / Allianz Ireland', desc: 'Product, Public Liability & Equipment cover', cost: 850, bundle: 'PRODUCT_PUBLIC_LIABILITY_STOCK' },
+          { name: 'FBD / Irish Commercial Combined', desc: 'Premises + Employers’ Liability (for PAYE hires)', cost: 1350, bundle: 'COMPREHENSIVE_COMMERCIAL_ALL_RISK' }
+        ] : [
+          { name: 'Tech E&O + Cyber Liability', desc: 'Indicative SaaS / digital business coverage', cost: 850, bundle: 'TECH_SAAS_PI_CYBER' },
+          { name: 'General Commercial + Public Liability', desc: 'Indicative physical/premises business coverage', cost: 950, bundle: 'PUBLIC_EMPLOYERS_CORE' }
+        ];
+
+        el.innerHTML = `
+          <div class="grid h-full grid-cols-1 lg:grid-cols-2">
+            <div class="overflow-y-auto bg-white px-6 pb-28 pt-10 sm:px-14 scroll-thin">
+              <div class="mx-auto max-w-[580px]">
+                <div class="text-xs font-medium text-slate-400">Compliance · Permits, GDPR &amp; Startup Insurance</div>
+                <h1 class="mt-2 text-[28px] font-semibold tracking-tight text-slate-900 leading-tight">Permits, privacy &amp; startup insurance</h1>
+                <p class="mt-2 text-sm text-slate-500">Localized for <strong>${state.country === 'GB' ? 'United Kingdom' : state.country === 'IE' ? 'Ireland' : 'Global'}</strong> — with Employers’ Liability auto-flagged because you scheduled 2 PAYE hires in Team.</p>
+
+                <div class="mt-5 rounded-2xl border border-amber-200 bg-amber-50/90 p-4 text-xs text-amber-950">
+                  <div class="font-semibold text-amber-900">Team handshake: Employers’ Liability Insurance required</div>
+                  <p class="mt-1 text-amber-900/85">You have <strong>2 planned PAYE hires</strong> in Team. ${state.country === 'GB' ? 'UK law requires at least £5m Employers’ Liability Insurance from Day 1 of employment (up to £2,500/day fine).' : 'Make sure Employers’ Liability is active before your first Year 1 Q3 hire starts.'}</p>
+                </div>
+
+                <div class="mt-6">
+                  <div class="text-xs font-semibold text-slate-700 mb-2">Instant Startup Insurance Matcher (indicative annual estimates)</div>
+                  <div class="grid grid-cols-1 gap-2.5">
+                    ${brokers.map(b => {
+                      const sel = state.insuranceProvider === b.name;
+                      return `
+                        <button onclick="selectBroker('${b.name}', ${b.cost}, '${b.bundle}')" class="flex items-center justify-between gap-3 rounded-2xl border p-4 text-left transition ${sel ? 'border-emerald-700 bg-emerald-50/50' : 'border-line bg-white hover:bg-surface'}">
+                          <div>
+                            <div class="text-sm font-semibold text-slate-900">${b.name}</div>
+                            <div class="text-xs text-slate-500 mt-0.5">${b.desc}</div>
+                          </div>
+                          <div class="num shrink-0 text-right">
+                            <div class="text-sm font-semibold text-slate-900">~${fmt(b.cost)}/yr</div>
+                            <div class="text-[11px] text-slate-400">${fmt(b.cost / 12)}/mo</div>
+                          </div>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <div class="mt-6">
+                  <div class="text-xs font-semibold text-slate-700 mb-2">Statutory compliance checklist</div>
+                  <div class="divide-y divide-line rounded-2xl border border-line bg-white">
+                    ${state.complianceItems.map((c, i) => `
+                      <div class="flex items-center justify-between gap-3 p-3.5 text-xs">
+                        <div>
+                          <div class="font-medium text-slate-900">${c.title}</div>
+                          <div class="text-slate-400 mt-0.5">${c.body}${c.cost > 0 ? ' · ' + fmt(c.cost) + '/yr' : ''}</div>
+                        </div>
+                        <button onclick="state.complianceItems[${i}].status = state.complianceItems[${i}].status === 'VERIFIED' ? 'PLANNED' : 'VERIFIED';render()" class="shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${c.status === 'VERIFIED' ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-line bg-surface text-slate-600'}">
+                          ${c.status === 'VERIFIED' ? '✓ Verified' : c.status === 'IN_PROGRESS' ? 'In progress' : 'Planned'}
+                        </button>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="mt-8 flex items-center justify-between border-t border-slate-100 pt-5">
+                  <button onclick="goStep(3)" class="rounded-xl border border-line px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-surface">← Quality &amp; support</button>
+                  <button onclick="goStep(5)" class="rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-800">Next: Blind spots →</button>
+                </div>
+              </div>
+            </div>
+
+            <aside class="overflow-y-auto border-l border-line bg-surface px-6 pb-24 pt-10 sm:px-10 scroll-thin">
+              <div class="text-sm text-slate-500">Monthly fixed operations overhead</div>
+              <div class="num mt-1 text-4xl font-semibold tracking-tight text-slate-900">${fmt(m.monthlyFixedOps)}<span class="text-lg font-normal text-slate-400"> / mo</span></div>
+              <div class="mt-1 text-xs text-slate-500">Feeds straight into Finance (Module J) overheads</div>
+
+              <div class="mt-5 rounded-2xl border border-line bg-white p-5 space-y-2.5 text-xs">
+                <div class="flex justify-between"><span class="text-slate-500">Premises &amp; utilities</span><strong class="num">${fmt(state.monthlyPremisesCost)}/mo</strong></div>
+                <div class="flex justify-between"><span class="text-slate-500">Startup insurance (${state.insuranceProvider.split(' ')[0]})</span><strong class="num">${fmt(m.monthlyInsurance)}/mo</strong></div>
+                <div class="flex justify-between"><span class="text-slate-500">Compliance / filing fees</span><strong class="num">${fmt(m.monthlyCompliance)}/mo</strong></div>
+              </div>
+            </aside>
+          </div>
+        `;
+        return;
+      }
+
+      // STEP 5: BLIND SPOTS
+      if (state.step === 5) {
+        const cards = [
+          ...(m.laptopViolations.length > 0 ? [{ id: 'b-laptop', tag: 'Grant rule', title: 'Laptop tagged for 50% IE LEO grant match', desc: 'LEO Ireland excludes laptops, phones, and vehicles from capital grants. Re-tag to 100% Own Funds in Space & gear.', step: 1 }] : []),
+          ...(m.needs3Quotes.length > 0 ? [{ id: 'b-quotes', tag: 'Appendix C', title: `${m.needs3Quotes.length} equipment item(s) over ${sym()}1,000 missing 3 written quotes`, desc: 'Collect 3 independent written quotes and mark them ready in Space & gear so Appendix C is audit-ready.', step: 1 }] : []),
+          { id: 'b-cap', tag: 'Capacity', title: `Manual fulfillment caps out at ${m.maxOrdersMonth} orders/month`, desc: 'Make sure your Year 1–2 Pricing sales forecast stays below this ceiling or triggers your Ops Coordinator hire earlier.', step: 0 },
+          { id: 'b-el', tag: 'Insurance', title: 'Employers’ Liability Insurance must be active before Y1 Q3 hire', desc: 'Your Team module schedules a Year 1 Q3 PAYE hire — confirm Employers’ Liability cover is bound before start date.', step: 4 }
+        ];
+        el.innerHTML = `
+          <div class="h-full overflow-y-auto bg-white px-6 pb-28 pt-10 sm:px-14 scroll-thin">
+            <div class="mx-auto max-w-[640px]">
+              <div class="text-xs font-medium text-slate-400">Blind spots · Operations pre-flight review</div>
+              <h1 class="mt-2 text-[28px] font-semibold tracking-tight text-slate-900">Things to consider before locking Operations</h1>
+              <p class="mt-2 text-sm text-slate-500">Review each operational flag — jump straight back to fix it or mark it addressed.</p>
+
+              <div class="mt-6 space-y-3">
+                ${cards.map(c => {
+                  const done = state.triaged[c.id];
+                  return `
+                    <div class="rounded-2xl border ${done ? 'border-emerald-200 bg-emerald-50/40' : 'border-line bg-white'} p-5">
+                      <div class="flex items-start justify-between gap-3">
+                        <div>
+                          <span class="rounded-full bg-surface px-2.5 py-0.5 text-[11px] font-medium text-slate-600">${c.tag}</span>
+                          <div class="mt-2 text-sm font-semibold text-slate-900">${c.title}</div>
+                          <p class="mt-1 text-xs leading-relaxed text-slate-600">${c.desc}</p>
+                        </div>
+                      </div>
+                      <div class="mt-4 flex flex-wrap gap-2 text-xs">
+                        <button onclick="goStep(${c.step})" class="rounded-xl border border-line bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-surface">Fix now</button>
+                        <button onclick="state.triaged['${c.id}']=!state.triaged['${c.id}'];render()" class="rounded-xl px-3 py-1.5 font-medium ${done ? 'bg-emerald-700 text-white' : 'border border-emerald-200 bg-emerald-50 text-emerald-800'}">${done ? '✓ Addressed' : 'Mark addressed'}</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="mt-8 flex items-center justify-between border-t border-slate-100 pt-5">
+                <button onclick="goStep(4)" class="rounded-xl border border-line px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-surface">← Compliance</button>
+                <button onclick="goStep(6)" class="rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-800">View Operations Brief →</button>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // STEP 6: OPERATIONS BRIEF
+      el.innerHTML = `
+        <div class="grid h-full grid-cols-1 lg:grid-cols-2">
+          <div class="overflow-y-auto bg-surface px-6 pb-24 pt-8 sm:px-10 scroll-thin">
+            <article class="mx-auto max-w-[600px] rounded-2xl border border-line bg-white px-8 py-10 sm:px-11 sm:py-12">
+              <div class="text-xs text-slate-400">Operations, Equipment &amp; Risk Brief</div>
+              <h1 class="doc mt-2 text-[28px] font-semibold leading-tight text-slate-900">Startup Sidekick — day-to-day operations</h1>
+
+              <div class="mt-7 grid grid-cols-3 gap-3">
+                <div class="rounded-xl bg-emerald-50 p-4">
+                  <div class="num text-xl font-semibold text-slate-900">${m.maxOrdersMonth}/mo</div>
+                  <div class="text-xs text-slate-500">Order ceiling</div>
+                </div>
+                <div class="rounded-xl bg-surface p-4">
+                  <div class="num text-xl font-semibold text-slate-900">${sym()}${m.totalEffectiveUnitCogs.toFixed(2)}</div>
+                  <div class="text-xs text-slate-500">Unit cost</div>
+                </div>
+                <div class="rounded-xl bg-surface p-4">
+                  <div class="num text-xl font-semibold text-slate-900">${fmt(m.monthlyFixedOps)}</div>
+                  <div class="text-xs text-slate-500">Fixed ops / mo</div>
+                </div>
+              </div>
+
+              <section class="mt-8 border-t border-slate-100 pt-6 text-xs">
+                <div class="font-medium text-slate-400">1 · Order lifecycle (${m.totalMins} mins/order)</div>
+                <div class="mt-3 divide-y divide-slate-100 rounded-xl border border-slate-100">
+                  ${state.stages.map(st => `<div class="flex justify-between px-4 py-2.5"><span class="font-medium text-slate-800">${st.title}</span><span class="text-slate-500">${ownerLabel(st.owner)} · <span class="num">${st.mins}m · ${fmt(st.cost)}</span></span></div>`).join('')}
+                </div>
+              </section>
+
+              <section class="mt-7 border-t border-slate-100 pt-6 text-xs">
+                <div class="font-medium text-slate-400">2 · Premises &amp; CapEx (${fmt(m.totalCapex)} ex-VAT)</div>
+                <div class="mt-2 text-slate-700">${state.premisesLocation} (${fmt(state.monthlyPremisesCost)}/mo)</div>
+                <div class="mt-2.5 divide-y divide-slate-100 rounded-xl border border-slate-100">
+                  ${state.equipment.map(eq => `<div class="flex justify-between px-4 py-2.5"><span class="font-medium text-slate-800">${eq.name}</span><span class="num text-slate-600">${fmt(eq.cost)}</span></div>`).join('')}
+                </div>
+              </section>
+
+              <section class="mt-7 border-t border-slate-100 pt-6 text-xs">
+                <div class="font-medium text-slate-400">3 · 4-Category Risk Register (${m.coveredCats.length}/4 categories)</div>
+                <div class="mt-3 divide-y divide-slate-100 rounded-xl border border-slate-100">
+                  ${state.risks.map(r => `<div class="flex justify-between gap-2 px-4 py-2.5"><span class="font-medium text-slate-800">${r.title}</span><span class="shrink-0 text-slate-500">${ownerLabel(r.owner)} · ${r.residual}</span></div>`).join('')}
+                </div>
+              </section>
+
+              <section class="mt-7 border-t border-slate-100 pt-6 text-xs">
+                <div class="font-medium text-slate-400">4 · Compliance &amp; insurance</div>
+                <div class="mt-2 text-slate-700">${state.insuranceProvider} (~${fmt(state.annualInsurance)}/yr) · ${state.complianceItems.filter(c => c.status === 'VERIFIED').length}/${state.complianceItems.length} statutory items verified.</div>
+              </section>
+            </article>
+          </div>
+
+          <div class="overflow-y-auto bg-white px-6 pb-24 pt-10 sm:px-14 scroll-thin">
+            <h2 class="text-[28px] font-semibold tracking-tight text-slate-900">Your operations plan is ready</h2>
+            <p class="mt-2 text-sm text-slate-500">Your unit delivery cost, return buffer, and fixed ops overhead now feed directly into Pricing and Finance.</p>
+            <div class="mt-8 divide-y divide-line rounded-2xl border border-line">
+              ${STEPS.slice(0, 6).map((s, idx) => `
+                <button onclick="goStep(${idx})" class="flex w-full items-center justify-between px-5 py-3.5 text-left text-[15px] hover:bg-surface">
+                  <span>✓ ${s.label}</span>
+                  <span class="text-slate-300">›</span>
+                </button>
+              `).join('')}
+            </div>
+            <button onclick="alert('In the live workspace this jumps straight to Pricing (Module H)!')" class="mt-6 w-full rounded-xl bg-emerald-700 py-4 text-[15px] font-semibold text-white hover:bg-emerald-800">Continue to Pricing →</button>
+          </div>
+        </div>
+      `;
+    }
+
+    render();
+  </script>
+</body>
+</html>

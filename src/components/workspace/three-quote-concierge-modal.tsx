@@ -1,23 +1,25 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import {
-  Zap,
+  ArrowRight,
+  Building2,
+  Check,
   CheckCircle2,
   Clock,
-  Building2,
-  FileText,
+  Code2,
+  Cog,
   ExternalLink,
+  FileCheck2,
+  FileText,
   Loader2,
-  AlertCircle,
-  X,
-  Mail,
-  User,
-  ShieldCheck,
+  MoreHorizontal,
+  Package,
   Plus,
+  ShoppingBag,
   Trash2,
+  X,
+  AlertCircle,
 } from 'lucide-react';
 import {
   submitThreeQuoteRfpAction,
@@ -37,6 +39,9 @@ interface ThreeQuoteConciergeModalProps {
   sourceModule: 'MOD_D_PRODUCT_BUILD' | 'MOD_E_OPERATIONS';
   defaultCategory?: QuoteSupplierCategory;
   initialEquipmentName?: string;
+  initialProjectTitle?: string;
+  initialBudgetRangeText?: string;
+  initialTimelineText?: string;
   initialWorkPackages?: Array<{
     id?: string;
     name?: string;
@@ -46,6 +51,7 @@ interface ThreeQuoteConciergeModalProps {
     targetDays?: number;
   }>;
   initialBudgetEstimate?: number;
+  initialScopeSummary?: string;
   initialFounderContact?: {
     name?: string;
     email?: string;
@@ -54,6 +60,44 @@ interface ThreeQuoteConciergeModalProps {
   };
   onSuccess?: () => void;
 }
+
+const SUPPLIER_CATEGORIES: Array<{
+  id: QuoteSupplierCategory;
+  label: string;
+  sub: string;
+  Icon: React.ComponentType<{ className?: string }>;
+}> = [
+  {
+    id: 'DEV_AGENCY',
+    label: 'Software & web build',
+    sub: 'Vetted dev studios',
+    Icon: Code2,
+  },
+  {
+    id: 'NO_CODE_STUDIO',
+    label: 'E-commerce & no-code',
+    sub: 'Shopify & web portals',
+    Icon: ShoppingBag,
+  },
+  {
+    id: 'EQUIPMENT_SUPPLIER',
+    label: 'Equipment & machinery',
+    sub: 'Tools, kit & hardware',
+    Icon: Cog,
+  },
+  {
+    id: 'BRANDING_DESIGN',
+    label: 'Packaging & brand',
+    sub: 'Print, tooling & design',
+    Icon: Package,
+  },
+  {
+    id: 'OTHER',
+    label: 'Other specialist',
+    sub: 'Custom supplier brief',
+    Icon: MoreHorizontal,
+  },
+];
 
 export function ThreeQuoteConciergeModal({
   isOpen,
@@ -65,13 +109,17 @@ export function ThreeQuoteConciergeModal({
   sourceModule,
   defaultCategory = 'DEV_AGENCY',
   initialEquipmentName,
+  initialProjectTitle,
+  initialBudgetRangeText,
+  initialTimelineText,
   initialWorkPackages,
   initialBudgetEstimate,
+  initialScopeSummary,
   initialFounderContact,
   onSuccess,
 }: ThreeQuoteConciergeModalProps) {
   const isUK = hqCountryCode === 'GB';
-  const currencySymbol = isUK ? '£' : '€';
+  const currencySymbol = isUK ? '£' : baseCurrency === 'USD' ? '$' : '€';
 
   const [rfpCategory, setRfpCategory] = useState<QuoteSupplierCategory>(
     sourceModule === 'MOD_E_OPERATIONS' ? 'EQUIPMENT_SUPPLIER' : defaultCategory
@@ -79,70 +127,83 @@ export function ThreeQuoteConciergeModal({
   const [customCategoryText, setCustomCategoryText] = useState('');
   const [projectTitle, setProjectTitle] = useState(
     initialEquipmentName
-      ? `3 Quotes for ${initialEquipmentName}`
-      : `${planTitle} - V1 Build & Delivery RFP`
+      ? `3 quotes for ${initialEquipmentName}`
+      : `${planTitle} — V1 build & delivery`
   );
   const [budgetRange, setBudgetRange] = useState(
     initialBudgetEstimate
       ? `${currencySymbol}${Math.round(initialBudgetEstimate * 0.8).toLocaleString()} – ${currencySymbol}${Math.round(initialBudgetEstimate * 1.2).toLocaleString()} ex-VAT`
-      : isUK
-        ? '£5,000 – £15,000 ex-VAT'
-        : '€5,000 – €15,000 ex-VAT'
+      : `${currencySymbol}5,000 – ${currencySymbol}15,000 ex-VAT`
   );
-  const [targetDeliveryTimeline, setTargetDeliveryTimeline] = useState('6–8 weeks');
+  const [targetDeliveryTimeline, setTargetDeliveryTimeline] =
+    useState('6–8 weeks');
   const [isCustomTimeline, setIsCustomTimeline] = useState(false);
   const [customTimelineText, setCustomTimelineText] = useState('');
   const [validationError, setValidationError] = useState<string | null>(null);
   const [scopeSummary, setScopeSummary] = useState(
-    sourceModule === 'MOD_E_OPERATIONS'
-      ? `Formal equipment quotation needed for grant compliance (${isUK ? 'Innovate UK & BBB' : 'LEO & Enterprise Ireland Appendix C'}). Specification must include make, model, delivery terms, warranty, and net ex-VAT breakdown.`
-      : `Complete V1 technical build scope broken down into distinct deliverable work packages. Requires formal itemized quotation for grant compliance (${isUK ? 'Innovate UK / SEIS' : 'LEO Priming / Feasibility Appendix C'}).`
+    initialScopeSummary ||
+      (sourceModule === 'MOD_E_OPERATIONS'
+        ? `Formal itemized equipment quotation needed for grant compliance (${
+            isUK ? 'Innovate UK & Start Up Loans' : 'LEO & Enterprise Ireland Appendix C'
+          }). Please include make, model, lead time, warranty, and net ex-VAT pricing.`
+        : `V1 build broken into clear deliverable work packages. Requires a formal itemized net ex-VAT quote on company letterhead for ${
+            isUK ? 'Innovate UK / SEIS' : 'LEO Priming / Feasibility Appendix C'
+          }.`)
   );
 
-  const [workPackages, setWorkPackages] = useState<QuoteRfpWorkPackageItem[]>(() => {
-    if (initialWorkPackages && initialWorkPackages.length > 0) {
-      return initialWorkPackages.map((wp, idx) => ({
-        id: wp.id || `wp_${idx + 1}`,
-        name: wp.name || wp.title || `Work Package ${idx + 1}`,
-        description: wp.description || wp.scope || '',
-        targetDays: wp.targetDays || 14,
-      }));
-    }
-    if (sourceModule === 'MOD_E_OPERATIONS' && initialEquipmentName) {
+  const [workPackages, setWorkPackages] = useState<QuoteRfpWorkPackageItem[]>(
+    () => {
+      if (initialWorkPackages && initialWorkPackages.length > 0) {
+        return initialWorkPackages.map((wp, idx) => ({
+          id: wp.id || `wp_${idx + 1}`,
+          name: wp.name || wp.title || `Work Package ${idx + 1}`,
+          description: wp.description || wp.scope || '',
+          targetDays: wp.targetDays || 14,
+        }));
+      }
+      if (sourceModule === 'MOD_E_OPERATIONS' && initialEquipmentName) {
+        return [
+          {
+            id: 'item_1',
+            name: initialEquipmentName,
+            description:
+              'Formal itemized quote on company letterhead showing VAT/company number, warranty, and lead time.',
+            targetDays: 7,
+          },
+        ];
+      }
       return [
         {
-          id: 'item_1',
-          name: initialEquipmentName,
-          description: 'Supplier itemized formal quote on company letterhead showing registration/VAT number, warranty, and lead time.',
-          targetDays: 7,
+          id: 'wp_1',
+          name: 'WP1 · Core setup & data',
+          description: 'Database schema, authentication, hosting, and core API.',
+          targetDays: 14,
+        },
+        {
+          id: 'wp_2',
+          name: 'WP2 · Customer screens & workflow',
+          description: 'Responsive customer interface and main user journey.',
+          targetDays: 21,
+        },
+        {
+          id: 'wp_3',
+          name: 'WP3 · Payments & launch testing',
+          description: 'Checkout integration, edge-case testing, and handover.',
+          targetDays: 14,
         },
       ];
     }
-    return [
-      {
-        id: 'wp_1',
-        name: 'WP1: Core Architecture & Database Setup',
-        description: 'Database schema, auth, hosting, and API scaffolding.',
-        targetDays: 14,
-      },
-      {
-        id: 'wp_2',
-        name: 'WP2: Frontend UI & User Workflows',
-        description: 'Interactive customer portal, responsive screens, and onboarding.',
-        targetDays: 21,
-      },
-      {
-        id: 'wp_3',
-        name: 'WP3: Integration & End-to-End Testing',
-        description: 'Payment gateways, third-party APIs, and security QA.',
-        targetDays: 14,
-      },
-    ];
-  });
+  );
 
-  const [founderName, setFounderName] = useState(initialFounderContact?.name || '');
-  const [founderEmail, setFounderEmail] = useState(initialFounderContact?.email || '');
-  const [founderPhone, setFounderPhone] = useState(initialFounderContact?.phone || '');
+  const [founderName, setFounderName] = useState(
+    initialFounderContact?.name || ''
+  );
+  const [founderEmail, setFounderEmail] = useState(
+    initialFounderContact?.email || ''
+  );
+  const [founderPhone, setFounderPhone] = useState(
+    initialFounderContact?.phone || ''
+  );
   const [founderCompany, setFounderCompany] = useState(
     initialFounderContact?.companyName || planTitle
   );
@@ -154,17 +215,82 @@ export function ThreeQuoteConciergeModal({
     error?: string;
   } | null>(null);
 
-  // Reset category if default changes
   useEffect(() => {
+    if (!isOpen) return;
     if (sourceModule === 'MOD_E_OPERATIONS') {
       setRfpCategory('EQUIPMENT_SUPPLIER');
       if (initialEquipmentName) {
-        setProjectTitle(`3 Quotes for ${initialEquipmentName}`);
+        setProjectTitle(`3 quotes for ${initialEquipmentName}`);
       }
     } else {
       setRfpCategory(defaultCategory);
+      setProjectTitle(
+        initialProjectTitle ||
+          (initialEquipmentName
+            ? `3 quotes for ${initialEquipmentName}`
+            : `${planTitle} — Statement of Work & quote request`)
+      );
     }
-  }, [sourceModule, defaultCategory, initialEquipmentName]);
+    if (initialScopeSummary) {
+      setScopeSummary(initialScopeSummary);
+    }
+    if (initialBudgetRangeText) {
+      setBudgetRange(initialBudgetRangeText);
+    } else if (
+      typeof initialBudgetEstimate === 'number' &&
+      initialBudgetEstimate > 0
+    ) {
+      setBudgetRange(
+        `${currencySymbol}${Math.round(initialBudgetEstimate * 0.85).toLocaleString()} – ${currencySymbol}${Math.round(initialBudgetEstimate * 1.15).toLocaleString()} ex-VAT`
+      );
+    }
+    if (initialTimelineText) {
+      if (['2–4 weeks', '6–8 weeks', '3–4 months'].includes(initialTimelineText)) {
+        setIsCustomTimeline(false);
+        setTargetDeliveryTimeline(initialTimelineText);
+      } else {
+        setIsCustomTimeline(true);
+        setCustomTimelineText(initialTimelineText);
+      }
+    }
+    if (initialFounderContact) {
+      if (initialFounderContact.name) setFounderName(initialFounderContact.name);
+      if (initialFounderContact.email) setFounderEmail(initialFounderContact.email);
+      if (initialFounderContact.phone) setFounderPhone(initialFounderContact.phone);
+      if (initialFounderContact.companyName) {
+        setFounderCompany(initialFounderContact.companyName);
+      }
+    }
+    if (initialWorkPackages && initialWorkPackages.length > 0) {
+      setWorkPackages(
+        initialWorkPackages.map((wp, idx) => ({
+          id: wp.id || `wp_${idx + 1}`,
+          name: wp.name || wp.title || `Deliverable ${idx + 1}`,
+          description: wp.description || wp.scope || '',
+          targetDays: wp.targetDays || 14,
+        }))
+      );
+    }
+  }, [
+    isOpen,
+    sourceModule,
+    defaultCategory,
+    initialEquipmentName,
+    planTitle,
+    initialScopeSummary,
+    initialBudgetEstimate,
+    initialWorkPackages,
+    currencySymbol,
+  ]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
 
   const handleAddWorkPackage = () => {
     const nextIdx = workPackages.length + 1;
@@ -172,7 +298,7 @@ export function ThreeQuoteConciergeModal({
       ...workPackages,
       {
         id: `wp_${nextIdx}`,
-        name: `WP${nextIdx}: Work Package ${nextIdx}`,
+        name: `WP${nextIdx} · Deliverable ${nextIdx}`,
         description: '',
         targetDays: 14,
       },
@@ -183,7 +309,11 @@ export function ThreeQuoteConciergeModal({
     setWorkPackages(workPackages.filter((_, i) => i !== idx));
   };
 
-  const handleUpdateWp = (idx: number, field: keyof QuoteRfpWorkPackageItem, val: unknown) => {
+  const handleUpdateWp = (
+    idx: number,
+    field: keyof QuoteRfpWorkPackageItem,
+    val: unknown
+  ) => {
     setWorkPackages((prev) =>
       prev.map((item, i) => (i === idx ? { ...item, [field]: val } : item))
     );
@@ -193,7 +323,7 @@ export function ThreeQuoteConciergeModal({
     e.preventDefault();
     if (!founderName.trim() || !founderEmail.trim()) {
       setValidationError(
-        'Please enter your full name and official email address below so suppliers can send your quotes.'
+        'Enter your name and email below so suppliers know where to send your quotes.'
       );
       return;
     }
@@ -242,7 +372,7 @@ export function ThreeQuoteConciergeModal({
     } else {
       setDispatchResult({
         ok: false,
-        error: res.error || 'Failed to dispatch quotation requests.',
+        error: res.error || 'Could not send quote request. Please try again.',
       });
     }
   };
@@ -250,395 +380,411 @@ export function ThreeQuoteConciergeModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/65 p-3 sm:p-4 backdrop-blur-xs">
-      <div className="relative flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
-        {/* Modal Header */}
-        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-800 bg-slate-950 px-6 py-4 text-white shadow-xs">
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="flex h-6 w-6 items-center justify-center rounded-md bg-emerald-500/30 text-white font-bold text-xs border border-emerald-400/40">
-                ⚡
-              </span>
-              <Badge className="border-emerald-400/40 bg-emerald-500/30 text-[10px] text-slate-200">
-                {isUK ? '🇬🇧 UK Innovate & BBB Ready' : '🇮🇪 IE LEO Appendix C Ready'}
-              </Badge>
-              <Badge className="border-emerald-400/40 bg-emerald-500/30 text-[10px] text-emerald-100">
-                Grant Compliant
-              </Badge>
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-3 backdrop-blur-xs sm:p-6"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="relative flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-2xl"
+      >
+        {/* Clean Focus Canvas Header */}
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line bg-white px-6 py-5 sm:px-8 sm:py-6">
+          <div>
+            <div className="text-xs font-medium text-emerald-800">
+              {isUK
+                ? 'Grant-ready quotes · UK Innovate & Start Up Loans'
+                : 'Grant-ready quotes · LEO Appendix C'}
             </div>
-            <h3 className="text-base font-bold text-white">
-              3-Quote Concierge Marketplace
+            <h3 className="mt-1 text-[22px] font-semibold leading-tight tracking-tight text-slate-900">
+              Get 3 independent quotes
             </h3>
-            <p className="text-xs text-slate-300/90 max-w-lg">
-              {sourceModule === 'MOD_E_OPERATIONS'
-                ? `State grant assessors (LEO / Enterprise Ireland / Innovate UK) mandate 3 written independent quotes. Our automated engine dispatches this brief to vetted suppliers.`
-                : `Dispatches your Work Packages and technical requirements to vetted software studios. You will receive 3 standardized net ex-VAT quotes on company letterhead.`}
+            <p className="mt-1 text-sm text-slate-500">
+              We send one clean brief to 3 vetted suppliers and attach returned
+              ex-VAT PDFs directly to your plan.
             </p>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10 hover:text-white transition"
+            aria-label="Close modal"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-400 transition hover:bg-surface hover:text-slate-700"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {dispatchResult?.ok ? (
-          <div className="p-6 space-y-5 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-              <CheckCircle2 className="h-8 w-8" />
+          <div className="flex flex-col items-center overflow-y-auto px-6 py-10 text-center sm:px-10">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
+              <CheckCircle2 className="h-7 w-7" />
             </div>
-            <div className="space-y-1">
-              <h3 className="text-lg font-bold text-slate-900">
-                3-Quote Request Dispatched!
-              </h3>
-              <p className="text-xs text-slate-600 max-w-md mx-auto">
-                We have notified our vetted partner network with secure Magic Links. A confirmation receipt has been sent to <strong>{founderEmail}</strong>.
-              </p>
-            </div>
+            <h3 className="mt-5 text-[24px] font-semibold tracking-tight text-slate-900">
+              Quote request sent
+            </h3>
+            <p className="mt-2 max-w-md text-[15px] text-slate-500">
+              We’ve sent your brief to vetted partners and emailed a copy to{' '}
+              <span className="font-medium text-slate-900">{founderEmail}</span>.
+            </p>
 
-            {dispatchResult.partnerNames && dispatchResult.partnerNames.length > 0 && (
-              <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 max-w-md mx-auto text-left">
-                <div className="text-[11px] font-bold text-slate-900 mb-2 flex items-center gap-1.5">
-                  <Building2 className="h-3.5 w-3.5 text-emerald-800" />
-                  Invited Supplier Partners:
+            {dispatchResult.partnerNames &&
+            dispatchResult.partnerNames.length > 0 ? (
+              <div className="mt-6 w-full max-w-md rounded-2xl border border-line bg-surface p-4 text-left">
+                <div className="text-xs font-medium text-slate-500">
+                  Invited suppliers
                 </div>
-                <ul className="space-y-1.5">
+                <ul className="mt-2.5 space-y-1.5">
                   {dispatchResult.partnerNames.map((name, i) => (
-                    <li key={i} className="text-xs font-semibold text-slate-800 flex items-center gap-2">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                      {name}
+                    <li
+                      key={i}
+                      className="flex items-center gap-2.5 text-sm font-medium text-slate-900"
+                    >
+                      <Check className="h-4 w-4 shrink-0 text-emerald-700" />
+                      <span>{name}</span>
                     </li>
                   ))}
                 </ul>
               </div>
-            )}
+            ) : null}
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 max-w-md mx-auto text-left text-xs text-slate-600 space-y-2">
-              <div className="font-bold text-slate-800 flex items-center gap-1.5">
-                <ShieldCheck className="h-4 w-4 text-emerald-600" />
-                What happens next?
-              </div>
-              <p>
-                1. Suppliers review your scope and upload official PDF quotes with net ex-VAT pricing.
-              </p>
-              <p>
-                2. You receive an email alert the instant each quote lands.
-              </p>
-              <p>
-                3. Received quotes automatically populate <strong>Module L Appendix C</strong> ready for your grant assessor.
-              </p>
+            <div className="mt-4 w-full max-w-md rounded-2xl border border-line bg-white p-4 text-left text-sm text-slate-600">
+              <div className="font-medium text-slate-900">What happens next</div>
+              <ol className="mt-2 space-y-1.5 text-xs leading-relaxed text-slate-500">
+                <li>
+                  <span className="num mr-2 text-slate-400">1</span>
+                  Suppliers upload itemized net ex-VAT PDF quotes on letterhead.
+                </li>
+                <li>
+                  <span className="num mr-2 text-slate-400">2</span>
+                  You get an email alert as each quote arrives.
+                </li>
+                <li>
+                  <span className="num mr-2 text-slate-400">3</span>
+                  All 3 quotes attach automatically to Business Plan Appendix C.
+                </li>
+              </ol>
             </div>
 
-            <Button
+            <button
               type="button"
               onClick={() => {
                 setDispatchResult(null);
                 onClose();
               }}
-              className="bg-emerald-700 text-white hover:bg-emerald-800 text-xs px-6"
+              className="mt-8 inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800"
             >
-              Done & Return to Workspace
-            </Button>
+              Done
+              <Check className="h-4 w-4" />
+            </button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="flex flex-1 flex-col overflow-hidden">
-            <div className="flex-1 space-y-5 overflow-y-auto p-6">
-            {(validationError || dispatchResult?.error) && (
-              <div className="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800 flex items-start gap-2">
-                <AlertCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold">
-                    {validationError ? 'Missing contact details: ' : 'Error dispatching quotes: '}
-                  </span>
-                  {validationError || dispatchResult?.error}
+          <form
+            onSubmit={handleSubmit}
+            className="flex min-h-0 flex-1 flex-col overflow-hidden"
+          >
+            <div className="flex-1 space-y-6 overflow-y-auto px-6 py-6 sm:px-8 scroll-thin">
+              {(validationError || dispatchResult?.error) && (
+                <div className="flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50/80 p-4 text-sm text-rose-900">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+                  <span>{validationError || dispatchResult?.error}</span>
                 </div>
-              </div>
-            )}
-
-            {/* Category Selector */}
-            <div>
-              <label className="block text-xs font-bold text-slate-900 mb-1.5">
-                Supplier / Provider Category:
-              </label>
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                {[
-                  { id: 'DEV_AGENCY' as const, label: 'Dev / Software Agency', icon: '💻' },
-                  { id: 'NO_CODE_STUDIO' as const, label: 'E-Commerce / No-Code', icon: '🛍️' },
-                  { id: 'EQUIPMENT_SUPPLIER' as const, label: 'Equipment & Machinery', icon: '⚙️' },
-                  { id: 'BRANDING_DESIGN' as const, label: 'Packaging, Print & Brand', icon: '📦' },
-                  { id: 'OTHER' as const, label: 'Other / Specialist', icon: '✨' },
-                ].map((cat) => (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => setRfpCategory(cat.id)}
-                    className={`rounded-xl border p-3 text-left text-xs transition ${
-                      rfpCategory === cat.id
-                        ? 'border-emerald-700 bg-emerald-50 font-bold text-slate-900 ring-2 ring-emerald-700/20'
-                        : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-300'
-                    }`}
-                  >
-                    <div className="text-base">{cat.icon}</div>
-                    <div className="mt-1 truncate text-sm font-semibold text-slate-900">{cat.label}</div>
-                  </button>
-                ))}
-              </div>
-              {rfpCategory === 'OTHER' && (
-                <input
-                  type="text"
-                  value={customCategoryText}
-                  onChange={(e) => setCustomCategoryText(e.target.value)}
-                  placeholder="Specify supplier category (e.g. Food-grade bottling, ISO lab testing, CAD tooling)..."
-                  className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 focus:border-emerald-700 focus:outline-hidden sm:text-xs"
-                />
               )}
-            </div>
 
-            {/* Project Title & Target Budget */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {/* 1. Supplier Category (Focus Canvas Cards) */}
               <div>
-                <label className="block text-xs font-bold text-slate-900 mb-1">
-                  Project / Equipment Title:
+                <label className="block text-sm font-medium text-slate-900">
+                  What kind of supplier do you need?
                 </label>
-                <input
-                  type="text"
-                  required
-                  value={projectTitle}
-                  onChange={(e) => setProjectTitle(e.target.value)}
-                  placeholder="e.g. V1 Mobile App MVP or 1325 CNC Router"
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 focus:border-emerald-700 focus:outline-hidden sm:text-xs"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-900 mb-1">
-                  Target Budget Range (Ex-VAT):
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={budgetRange}
-                  onChange={(e) => setBudgetRange(e.target.value)}
-                  placeholder="e.g. €7,000 - €12,000 ex-VAT"
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 focus:border-emerald-700 focus:outline-hidden sm:text-xs"
-                />
-              </div>
-            </div>
-
-            {/* Target Delivery Timeline */}
-            <div>
-              <label className="block text-xs font-bold text-slate-900 mb-1">
-                Target Timeline / Lead Time:
-              </label>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {['2–4 weeks', '6–8 weeks', '3–4 months'].map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => {
-                      setIsCustomTimeline(false);
-                      setTargetDeliveryTimeline(t);
-                    }}
-                    className={`rounded-lg border px-2.5 py-1.5 text-xs text-center transition ${
-                      !isCustomTimeline && targetDeliveryTimeline === t
-                        ? 'border-emerald-700 bg-emerald-50 font-bold text-slate-900'
-                        : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-300'
-                    }`}
-                  >
-                    {t}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  onClick={() => setIsCustomTimeline(true)}
-                  className={`rounded-lg border px-2.5 py-1.5 text-xs text-center transition ${
-                    isCustomTimeline
-                      ? 'border-emerald-700 bg-emerald-50 font-bold text-slate-900'
-                      : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-300'
-                  }`}
-                >
-                  Other / Custom
-                </button>
-              </div>
-              {isCustomTimeline && (
-                <input
-                  type="text"
-                  value={customTimelineText}
-                  onChange={(e) => setCustomTimelineText(e.target.value)}
-                  placeholder="Specify custom lead time or milestone schedule (e.g. Phased delivery over 12 weeks)..."
-                  className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 focus:border-emerald-700 focus:outline-hidden sm:text-xs"
-                />
-              )}
-            </div>
-
-            {/* Scope Summary */}
-            <div>
-              <label className="block text-xs font-bold text-slate-900 mb-1">
-                Scope Summary & Technical Requirements:
-              </label>
-              <textarea
-                rows={3}
-                required
-                value={scopeSummary}
-                onChange={(e) => setScopeSummary(e.target.value)}
-                placeholder="Describe key features, technical requirements, materials, or required standards..."
-                className="min-h-[96px] w-full resize-y rounded-lg border border-slate-300 bg-white p-3 text-base text-slate-900 focus:border-emerald-700 focus:outline-hidden sm:text-sm"
-              />
-            </div>
-
-            {/* Work Packages / Line Items */}
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between">
-                <label className="block text-xs font-bold text-slate-900">
-                  Itemized Work Packages / Procurement Schedule:
-                </label>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={handleAddWorkPackage}
-                  className="h-6 border-slate-200 text-[11px] text-emerald-800 hover:bg-emerald-50"
-                >
-                  <Plus className="mr-1 h-3 w-3" />
-                  Add Package / Item
-                </Button>
-              </div>
-
-              <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
-                {workPackages.map((wp, idx) => (
-                  <div
-                    key={wp.id || idx}
-                    className="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50/70 p-2.5"
-                  >
-                    <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-900 shrink-0 mt-1">
-                      {wp.name.split(':')[0] || `WP${idx + 1}`}
-                    </span>
-                    <div className="flex-1 space-y-1.5">
-                      <input
-                        type="text"
-                        value={wp.name}
-                        onChange={(e) => handleUpdateWp(idx, 'name', e.target.value)}
-                        placeholder="Package title or item name"
-                        className="w-full rounded border border-slate-300 bg-white px-2 py-1 text-base font-semibold text-slate-900 sm:text-xs"
-                      />
-                      <input
-                        type="text"
-                        value={wp.description}
-                        onChange={(e) => handleUpdateWp(idx, 'description', e.target.value)}
-                        placeholder="Deliverables or technical notes"
-                        className="w-full rounded border border-slate-200 bg-white px-2 py-0.5 text-base text-slate-600 sm:text-[11px]"
-                      />
-                    </div>
-                    {workPackages.length > 1 && (
+                <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {SUPPLIER_CATEGORIES.map(({ id, label, sub, Icon }) => {
+                    const on = rfpCategory === id;
+                    return (
                       <button
+                        key={id}
                         type="button"
-                        onClick={() => handleRemoveWorkPackage(idx)}
-                        className="text-slate-400 hover:text-rose-600 p-1"
+                        onClick={() => setRfpCategory(id)}
+                        className={`flex items-center gap-3.5 rounded-2xl border p-3.5 text-left transition ${
+                          on
+                            ? 'border-emerald-700 bg-emerald-50'
+                            : 'border-line bg-white hover:bg-surface'
+                        }`}
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <span
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                            on
+                              ? 'bg-white text-emerald-700'
+                              : 'bg-surface text-slate-500'
+                          }`}
+                        >
+                          <Icon className="h-4 w-4" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block truncate text-sm font-medium text-slate-900">
+                            {label}
+                          </span>
+                          <span className="block truncate text-xs text-slate-500">
+                            {sub}
+                          </span>
+                        </span>
                       </button>
-                    )}
+                    );
+                  })}
+                </div>
+                {rfpCategory === 'OTHER' && (
+                  <input
+                    type="text"
+                    value={customCategoryText}
+                    onChange={(e) => setCustomCategoryText(e.target.value)}
+                    placeholder="Describe the specialist supplier (e.g. food-grade bottling, CAD tooling)..."
+                    className="mt-3 w-full rounded-xl border border-line bg-white px-4 py-2.5 text-base text-slate-900 outline-none focus:border-emerald-600 sm:text-sm"
+                  />
+                )}
+              </div>
+
+              {/* 2. Title & Budget */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="block text-sm font-medium text-slate-700">
+                    Brief title
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={projectTitle}
+                    onChange={(e) => setProjectTitle(e.target.value)}
+                    placeholder="e.g. V1 web app build"
+                    className="mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base text-slate-900 outline-none focus:border-emerald-600 sm:text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-700">
+                    Target budget (ex-VAT)
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={budgetRange}
+                    onChange={(e) => setBudgetRange(e.target.value)}
+                    placeholder={`e.g. ${currencySymbol}5,000 – ${currencySymbol}12,000 ex-VAT`}
+                    className="num mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base text-slate-900 outline-none focus:border-emerald-600 sm:text-sm"
+                  />
+                </div>
+              </div>
+
+              {/* 3. Timeline Pills */}
+              <div>
+                <label className="block text-sm font-medium text-slate-700">
+                  Target timeline
+                </label>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {['2–4 weeks', '6–8 weeks', '3–4 months'].map((t) => {
+                    const on = !isCustomTimeline && targetDeliveryTimeline === t;
+                    return (
+                      <button
+                        key={t}
+                        type="button"
+                        onClick={() => {
+                          setIsCustomTimeline(false);
+                          setTargetDeliveryTimeline(t);
+                        }}
+                        className={`rounded-full border px-4 py-2 text-sm transition ${
+                          on
+                            ? 'border-emerald-700 bg-emerald-50 font-medium text-emerald-900'
+                            : 'border-line text-slate-600 hover:bg-surface'
+                        }`}
+                      >
+                        {on ? '✓ ' : ''}
+                        {t}
+                      </button>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    onClick={() => setIsCustomTimeline(true)}
+                    className={`rounded-full border px-4 py-2 text-sm transition ${
+                      isCustomTimeline
+                        ? 'border-emerald-700 bg-emerald-50 font-medium text-emerald-900'
+                        : 'border-line text-slate-600 hover:bg-surface'
+                    }`}
+                  >
+                    {isCustomTimeline ? '✓ ' : ''}Other
+                  </button>
+                </div>
+                {isCustomTimeline && (
+                  <input
+                    type="text"
+                    value={customTimelineText}
+                    onChange={(e) => setCustomTimelineText(e.target.value)}
+                    placeholder="Specify custom lead time (e.g. phased over 12 weeks)..."
+                    className="mt-3 w-full rounded-xl border border-line bg-white px-4 py-2.5 text-base text-slate-900 outline-none focus:border-emerald-600 sm:text-sm"
+                  />
+                )}
+              </div>
+
+              {/* 4. Scope Summary */}
+              <div>
+                <label className="block text-sm font-medium text-slate-700">
+                  What needs to be quoted?
+                </label>
+                <textarea
+                  rows={3}
+                  required
+                  value={scopeSummary}
+                  onChange={(e) => setScopeSummary(e.target.value)}
+                  placeholder="Key deliverables, specifications, or grant requirements..."
+                  className="mt-1.5 w-full resize-none rounded-2xl border border-line bg-white p-3.5 text-base leading-relaxed text-slate-900 outline-none focus:border-emerald-600 sm:text-sm"
+                />
+              </div>
+
+              {/* 5. Work Packages / Items */}
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <label className="block text-sm font-medium text-slate-700">
+                    Deliverables &amp; items
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleAddWorkPackage}
+                    className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-emerald-800 transition hover:bg-emerald-50"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    Add item
+                  </button>
+                </div>
+
+                <div className="mt-2 divide-y divide-line rounded-2xl border border-line bg-white">
+                  {workPackages.map((wp, idx) => (
+                    <div
+                      key={wp.id || idx}
+                      className="group flex items-start gap-3 p-3.5"
+                    >
+                      <span className="num mt-1.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-surface text-xs font-medium text-slate-500">
+                        {idx + 1}
+                      </span>
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        <input
+                          type="text"
+                          value={wp.name}
+                          onChange={(e) =>
+                            handleUpdateWp(idx, 'name', e.target.value)
+                          }
+                          placeholder="Deliverable or item name"
+                          className="w-full bg-transparent text-base font-medium text-slate-900 outline-none focus:text-emerald-900 sm:text-sm"
+                        />
+                        <input
+                          type="text"
+                          value={wp.description}
+                          onChange={(e) =>
+                            handleUpdateWp(idx, 'description', e.target.value)
+                          }
+                          placeholder="Short note on what’s included"
+                          className="w-full bg-transparent text-base text-slate-500 outline-none focus:text-slate-800 sm:text-xs"
+                        />
+                      </div>
+                      {workPackages.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveWorkPackage(idx)}
+                          className="p-1 text-slate-300 transition hover:text-rose-600"
+                          aria-label="Remove item"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* 6. Contact Details */}
+              <div className="rounded-2xl bg-surface p-5">
+                <div className="text-sm font-medium text-slate-900">
+                  Where should suppliers send your quotes?
+                </div>
+                <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500">
+                      Your name
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={founderName}
+                      onChange={(e) => setFounderName(e.target.value)}
+                      placeholder="e.g. Sarah Conroy"
+                      className="mt-1 w-full rounded-xl border border-line bg-white px-3.5 py-2 text-base text-slate-900 outline-none focus:border-emerald-600 sm:text-sm"
+                    />
                   </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Founder Contact Information */}
-            <div className="rounded-xl border border-slate-100 bg-slate-50 p-3.5 space-y-3">
-              <div className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                <User className="h-3.5 w-3.5 text-emerald-800" />
-                Where should official quotes be delivered?
-              </div>
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                    Founder Full Name:
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={founderName}
-                    onChange={(e) => setFounderName(e.target.value)}
-                    placeholder="e.g. Sarah Conroy"
-                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base text-slate-900 sm:text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                    Work / Official Email:
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={founderEmail}
-                    onChange={(e) => setFounderEmail(e.target.value)}
-                    placeholder="sarah@preflight.com"
-                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base text-slate-900 sm:text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                    Company / Trading Name:
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={founderCompany}
-                    onChange={(e) => setFounderCompany(e.target.value)}
-                    placeholder={planTitle}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base text-slate-900 sm:text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                    Phone (Optional):
-                  </label>
-                  <input
-                    type="tel"
-                    value={founderPhone}
-                    onChange={(e) => setFounderPhone(e.target.value)}
-                    placeholder="+353 87 123 4567"
-                    className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-base text-slate-900 sm:text-xs"
-                  />
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500">
+                      Email
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={founderEmail}
+                      onChange={(e) => setFounderEmail(e.target.value)}
+                      placeholder="you@company.com"
+                      className="mt-1 w-full rounded-xl border border-line bg-white px-3.5 py-2 text-base text-slate-900 outline-none focus:border-emerald-600 sm:text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500">
+                      Business name
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={founderCompany}
+                      onChange={(e) => setFounderCompany(e.target.value)}
+                      placeholder={planTitle}
+                      className="mt-1 w-full rounded-xl border border-line bg-white px-3.5 py-2 text-base text-slate-900 outline-none focus:border-emerald-600 sm:text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-slate-500">
+                      Phone (optional)
+                    </label>
+                    <input
+                      type="tel"
+                      value={founderPhone}
+                      onChange={(e) => setFounderPhone(e.target.value)}
+                      placeholder="+353 87 123 4567"
+                      className="mt-1 w-full rounded-xl border border-line bg-white px-3.5 py-2 text-base text-slate-900 outline-none focus:border-emerald-600 sm:text-sm"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
 
-            </div>
-
-            {/* Bottom Actions */}
-            <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-white px-6 py-4">
-              <Button
+            {/* Clean Focus Canvas Footer */}
+            <div className="flex shrink-0 items-center justify-between gap-3 border-t border-line bg-white px-6 py-4 sm:px-8">
+              <button
                 type="button"
-                variant="ghost"
-                size="sm"
                 onClick={onClose}
-                className="text-xs text-slate-600 hover:bg-slate-100"
+                className="rounded-xl px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-surface"
               >
                 Cancel
-              </Button>
+              </button>
 
-              <Button
+              <button
                 type="submit"
-                size="sm"
                 disabled={isSubmitting}
-                className="bg-emerald-700 text-white hover:bg-emerald-800 text-xs px-5 shadow-xs"
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-                    Dispatching 3-Quote Request...
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Sending request…
                   </>
                 ) : (
                   <>
-                    <Zap className="mr-1.5 h-3.5 w-3.5" />
-                    Dispatch 3-Quote Request
+                    Send to 3 suppliers
+                    <ArrowRight className="h-4 w-4" />
                   </>
                 )}
-              </Button>
+              </button>
             </div>
           </form>
         )}
@@ -648,8 +794,8 @@ export function ThreeQuoteConciergeModal({
 }
 
 /**
- * Embedded Tracker Card for Module D and Module E.
- * Fetches and displays quotes received from suppliers with PDF links and grant compliance status.
+ * Embedded Tracker Card for Module D, Module E, and Module L.
+ * Styled in clean Focus Canvas visual language.
  */
 export function PlanQuotesTrackerCard({
   planId,
@@ -710,65 +856,58 @@ export function PlanQuotesTrackerCard({
 
   if (loading) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs flex items-center justify-center gap-2 text-xs text-slate-500">
+      <div className="flex items-center justify-center gap-2 rounded-2xl border border-line bg-white p-6 text-sm text-slate-500">
         <Loader2 className="h-4 w-4 animate-spin text-emerald-700" />
-        Checking active supplier quotes...
+        Checking supplier quotes…
       </div>
     );
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white shadow-xs overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-gradient-to-r from-emerald-50/50 via-white to-slate-50/50 px-4 py-3">
-        <div className="flex items-center gap-2">
-          <span className="flex h-6 w-6 items-center justify-center rounded-md bg-emerald-700 text-white font-bold text-xs">
-            ⚡
-          </span>
+    <div className="overflow-hidden rounded-2xl border border-line bg-white">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+            <FileCheck2 className="h-4 w-4" />
+          </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h4 className="text-xs font-bold text-slate-900">
-                Active 3-Quote Concierge RFPs ({rfps.length})
-              </h4>
-              <Badge variant="outline" className="border-slate-200 bg-emerald-50 text-[10px] text-emerald-800">
-                Grant Compliance Bench
-              </Badge>
-            </div>
-            <p className="text-[11px] text-slate-500">
-              Quotes automatically attach to Module L Appendix C
+            <h4 className="text-sm font-semibold text-slate-900">
+              Supplier quotes (<span className="num">{rfps.length}</span>)
+            </h4>
+            <p className="text-xs text-slate-500">
+              Returned quotes attach automatically to Appendix C
             </p>
           </div>
         </div>
 
         {onRequestNewQuotes && (
-          <Button
+          <button
             type="button"
-            size="sm"
             onClick={onRequestNewQuotes}
-            className="h-7 border border-emerald-300 bg-white text-xs font-semibold text-emerald-800 hover:bg-emerald-50 shadow-xs"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-surface"
           >
-            <Plus className="mr-1 h-3.5 w-3.5" />
-            Request 3 Quotes
-          </Button>
+            <Plus className="h-3.5 w-3.5 text-emerald-700" />
+            Get 3 quotes
+          </button>
         )}
       </div>
 
-      <div className="p-4">
+      <div className="p-5">
         {rfps.length === 0 ? (
-          <div className="text-center py-5 space-y-2">
-            <Building2 className="mx-auto h-8 w-8 text-slate-300" />
-            <p className="text-xs text-slate-600">
-              No active 3-Quote requests dispatched yet for this plan.
+          <div className="py-6 text-center">
+            <Building2 className="mx-auto h-7 w-7 text-slate-300" />
+            <p className="mt-2 text-sm text-slate-500">
+              No quote requests sent yet for this plan.
             </p>
             {onRequestNewQuotes && (
-              <Button
+              <button
                 type="button"
-                size="sm"
                 onClick={onRequestNewQuotes}
-                className="bg-emerald-700 text-white text-xs hover:bg-emerald-800"
+                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800"
               >
-                <Zap className="mr-1.5 h-3.5 w-3.5" />
-                Request 3 Quotes Now
-              </Button>
+                Get 3 quotes
+                <ArrowRight className="h-4 w-4" />
+              </button>
             )}
           </div>
         ) : (
@@ -782,111 +921,110 @@ export function PlanQuotesTrackerCard({
               return (
                 <div
                   key={rfp.id}
-                  className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 space-y-3"
+                  className="space-y-3.5 rounded-2xl border border-line bg-surface/50 p-4"
                 >
-                  <div className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-200/80 pb-2.5">
+                  <div className="flex flex-wrap items-start justify-between gap-2 border-b border-line pb-3">
                     <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-xs text-slate-900">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-semibold text-slate-900">
                           {rfp.projectTitle}
                         </span>
-                        <Badge
-                          variant="outline"
-                          className={
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
                             isComplete
-                              ? 'border-emerald-300 bg-emerald-50 text-[10px] text-emerald-800'
-                              : 'border-amber-300 bg-amber-50 text-[10px] text-amber-800'
-                          }
+                              ? 'bg-emerald-50 text-emerald-800'
+                              : 'bg-amber-50 text-amber-800'
+                          }`}
                         >
-                          {isComplete
-                            ? '✅ 3/3 Quotes Received (Appendix C Ready)'
-                            : `⏳ ${submittedResponses.length}/3 Quotes Received`}
-                        </Badge>
+                          <span className="num">
+                            {submittedResponses.length}/3
+                          </span>{' '}
+                          quotes in
+                        </span>
                       </div>
-                      <div className="mt-0.5 text-[11px] text-slate-500">
-                        Budget: {rfp.budgetRange} • Target: {rfp.targetTimeline} • Dispatched{' '}
-                        {new Date(rfp.createdAt).toLocaleDateString()}
+                      <div className="mt-1 text-xs text-slate-500">
+                        <span className="num">{rfp.budgetRange}</span> ·{' '}
+                        {rfp.targetTimeline} · Sent{' '}
+                        <span className="num">
+                          {new Date(rfp.createdAt).toLocaleDateString()}
+                        </span>
                       </div>
-                    </div>
-
-                    <div className="text-[11px] font-semibold text-emerald-800">
-                      RFP ID: {rfp.id.slice(0, 8)}
                     </div>
                   </div>
 
-                  {/* Supplier Response Grid */}
                   <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                     {rfp.responses.map((resp) => {
                       const hasQuote = resp.status === 'QUOTE_SUBMITTED';
-
                       return (
                         <div
                           key={resp.id}
-                          className={`rounded-lg border p-3 flex flex-col justify-between transition ${
+                          className={`flex flex-col justify-between rounded-xl border p-3.5 ${
                             hasQuote
-                              ? 'border-emerald-200 bg-white shadow-xs'
-                              : 'border-slate-200 bg-white/70'
+                              ? 'border-emerald-200 bg-white'
+                              : 'border-line bg-white/80'
                           }`}
                         >
                           <div>
                             <div className="flex items-center justify-between gap-1.5">
-                              <span className="text-xs font-bold text-slate-800 truncate">
-                                {resp.partnerLogo} {resp.partnerName}
+                              <span className="truncate text-xs font-semibold text-slate-900">
+                                {resp.partnerName}
                               </span>
-                              <Badge
-                                variant="outline"
-                                className={`text-[9px] ${
+                              <span
+                                className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
                                   hasQuote
-                                    ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
-                                    : 'border-slate-300 bg-slate-50 text-slate-600'
+                                    ? 'bg-emerald-50 text-emerald-800'
+                                    : 'bg-surface text-slate-500'
                                 }`}
                               >
-                                {hasQuote ? 'Quote In' : 'Pending'}
-                              </Badge>
+                                {hasQuote ? 'Ready' : 'Pending'}
+                              </span>
                             </div>
 
                             {hasQuote ? (
                               <div className="mt-2 space-y-1">
-                                <div className="text-base font-extrabold text-emerald-700">
+                                <div className="num text-base font-semibold text-emerald-800">
                                   {formatPlanCurrency(
                                     Number(resp.quoteAmountNet) || 0,
                                     resp.quoteCurrency || baseCurrency
                                   )}{' '}
-                                  <span className="text-[10px] font-medium text-slate-500">
+                                  <span className="font-sans text-[11px] font-normal text-slate-400">
                                     ex-VAT
                                   </span>
                                 </div>
                                 {resp.estimatedWeeks && (
-                                  <div className="text-[11px] text-slate-600 flex items-center gap-1">
+                                  <div className="flex items-center gap-1 text-xs text-slate-500">
                                     <Clock className="h-3 w-3 text-slate-400" />
-                                    Est. {resp.estimatedWeeks} weeks
+                                    <span className="num">
+                                      {resp.estimatedWeeks}
+                                    </span>{' '}
+                                    weeks
                                   </div>
                                 )}
                                 {resp.quoteNotes && (
-                                  <p className="text-[11px] text-slate-500 italic line-clamp-2 mt-1">
-                                    &ldquo;{resp.quoteNotes}&rdquo;
+                                  <p className="mt-1 line-clamp-2 text-xs text-slate-500">
+                                    “{resp.quoteNotes}”
                                   </p>
                                 )}
                               </div>
                             ) : (
-                              <div className="mt-2 text-[11px] text-slate-400 italic flex items-center gap-1.5">
+                              <div className="mt-2 flex items-center gap-1.5 text-xs text-slate-400">
                                 <Clock className="h-3 w-3 text-slate-300" />
-                                Supplier reviewing brief...
+                                Reviewing brief…
                               </div>
                             )}
                           </div>
 
                           {hasQuote && resp.quoteFileUrl && (
-                            <div className="mt-3 border-t border-slate-100 pt-2">
+                            <div className="mt-3 border-t border-line pt-2.5">
                               <a
                                 href={resp.quoteFileUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:text-emerald-900"
+                                className="inline-flex items-center gap-1 text-xs font-medium text-emerald-800 hover:underline"
                               >
-                                <FileText className="h-3 w-3" />
-                                View Quote PDF
-                                <ExternalLink className="h-2.5 w-2.5" />
+                                <FileText className="h-3.5 w-3.5" />
+                                View PDF
+                                <ExternalLink className="h-3 w-3" />
                               </a>
                             </div>
                           )}

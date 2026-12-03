@@ -231,6 +231,82 @@ function verifyPayload(
   }
 }
 
+export interface CohortStaffInviteTokenPayload {
+  staffId: string;
+  cohortId: string;
+  email: string;
+  role: 'DIRECTOR' | 'MENTOR';
+  iat: number;
+  exp: number;
+}
+
+export function createCohortStaffInviteToken(payload: {
+  staffId: string;
+  cohortId: string;
+  email: string;
+  role: 'DIRECTOR' | 'MENTOR';
+  expiresInDays?: number;
+}): string {
+  const expiresInDays = payload.expiresInDays || 7;
+  const now = Date.now();
+  const tokenPayload: CohortStaffInviteTokenPayload = {
+    staffId: payload.staffId,
+    cohortId: payload.cohortId,
+    email: payload.email.trim().toLowerCase(),
+    role: payload.role,
+    iat: now,
+    exp: now + expiresInDays * 24 * 60 * 60 * 1000,
+  };
+  const key = derivePurposeKey('spf-cohort-staff-invite-v1');
+  const data = Buffer.from(JSON.stringify(tokenPayload)).toString('base64url');
+  const signature = crypto
+    .createHmac('sha256', key)
+    .update(data)
+    .digest('base64url');
+  return `${data}.${signature}`;
+}
+
+export function verifyCohortStaffInviteToken(
+  token: string
+): CohortStaffInviteTokenPayload | null {
+  try {
+    const [data, signature] = token.split('.');
+    if (!data || !signature) return null;
+    const key = derivePurposeKey('spf-cohort-staff-invite-v1');
+    const expectedSig = crypto
+      .createHmac('sha256', key)
+      .update(data)
+      .digest('base64url');
+    const sigBuf = Buffer.from(signature, 'utf8');
+    const expectedBuf = Buffer.from(expectedSig, 'utf8');
+    if (
+      sigBuf.length !== expectedBuf.length ||
+      !crypto.timingSafeEqual(sigBuf, expectedBuf)
+    ) {
+      return null;
+    }
+    const decoded = JSON.parse(
+      Buffer.from(data, 'base64url').toString('utf8')
+    ) as CohortStaffInviteTokenPayload;
+    if (
+      !decoded ||
+      typeof decoded.iat !== 'number' ||
+      typeof decoded.exp !== 'number' ||
+      !decoded.staffId ||
+      !decoded.cohortId ||
+      !decoded.email
+    ) {
+      return null;
+    }
+    if (Date.now() > decoded.exp) {
+      return null;
+    }
+    return decoded;
+  } catch {
+    return null;
+  }
+}
+
 export async function setServerSessionCookie(payload: {
   userId: string;
   email: string;
@@ -916,4 +992,111 @@ export async function ensureDefaultTenantId(): Promise<string> {
     .returning();
 
   return created.id;
+}
+
+// ==========================================
+// BMC MULTIPLAYER GUEST SEAT SIGNED COOKIE
+// ==========================================
+const BMC_SEAT_COOKIE_NAME = 'spf_bmc_seats_v1';
+const BMC_SEAT_TTL_MS = 1000 * 60 * 60 * 24 * 30; // 30 days
+
+interface BmcSeatCookiePayload {
+  seats: Record<string, string>; // boardId -> participantId
+  iat: number;
+}
+
+function signBmcSeatPayload(payload: BmcSeatCookiePayload): string {
+  const key = derivePurposeKey('spf-bmc-seat-cookie-v1');
+  const data = Buffer.from(JSON.stringify(payload)).toString('base64url');
+  const signature = crypto
+    .createHmac('sha256', key)
+    .update(data)
+    .digest('base64url');
+  return `${data}.${signature}`;
+}
+
+function verifyBmcSeatPayload(token: string): BmcSeatCookiePayload | null {
+  try {
+    const [data, signature] = token.split('.');
+    if (!data || !signature) return null;
+    const key = derivePurposeKey('spf-bmc-seat-cookie-v1');
+    const expectedSig = crypto
+      .createHmac('sha256', key)
+      .update(data)
+      .digest('base64url');
+    const sigBuf = Buffer.from(signature, 'utf8');
+    const expectedBuf = Buffer.from(expectedSig, 'utf8');
+    if (
+      sigBuf.length !== expectedBuf.length ||
+      !crypto.timingSafeEqual(sigBuf, expectedBuf)
+    ) {
+      return null;
+    }
+    const decoded = JSON.parse(
+      Buffer.from(data, 'base64url').toString('utf8')
+    ) as BmcSeatCookiePayload;
+    if (
+      !decoded ||
+      typeof decoded.iat !== 'number' ||
+      !decoded.seats ||
+      typeof decoded.seats !== 'object'
+    ) {
+      return null;
+    }
+    const ageMs = Date.now() - decoded.iat;
+    if (ageMs < -60_000 || ageMs > BMC_SEAT_TTL_MS) {
+      return null;
+    }
+    return decoded;
+  } catch {
+    return null;
+  }
+}
+
+export async function getBmcParticipantSeatFromCookie(
+  boardId: string
+): Promise<string | null> {
+  try {
+    const cookieStore = await cookies();
+    const raw = cookieStore.get(BMC_SEAT_COOKIE_NAME)?.value;
+    if (!raw) return null;
+    const payload = verifyBmcSeatPayload(raw);
+    if (!payload) return null;
+    const participantId = payload.seats[boardId];
+    return typeof participantId === 'string' && UUID_REGEX.test(participantId)
+      ? participantId
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function setBmcParticipantSeatCookie(
+  boardId: string,
+  participantId: string
+): Promise<void> {
+  const cookieStore = await cookies();
+  const existingRaw = cookieStore.get(BMC_SEAT_COOKIE_NAME)?.value;
+  const existing = existingRaw ? verifyBmcSeatPayload(existingRaw) : null;
+  const currentSeats = existing?.seats ? { ...existing.seats } : {};
+
+  // Cap stored boards per browser cookie at 25 most recent
+  const keys = Object.keys(currentSeats);
+  if (keys.length >= 25 && !currentSeats[boardId]) {
+    delete currentSeats[keys[0]];
+  }
+  currentSeats[boardId] = participantId;
+
+  const signed = signBmcSeatPayload({
+    seats: currentSeats,
+    iat: Date.now(),
+  });
+
+  cookieStore.set(BMC_SEAT_COOKIE_NAME, signed, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+    maxAge: 60 * 60 * 24 * 30,
+  });
 }

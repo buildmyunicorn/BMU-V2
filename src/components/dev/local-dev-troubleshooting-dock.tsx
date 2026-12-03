@@ -26,7 +26,9 @@ import {
   AlertCircle,
   HelpCircle,
   Sparkles,
+  Bug,
 } from 'lucide-react';
+import { GlobalFeedbackModal } from '@/components/feedback/global-feedback-dialog';
 import {
   getLocalDevDiagnosticsAction,
   type DevDiagnosticsData,
@@ -59,105 +61,105 @@ const MODULE_GUIDE: Record<
 > = {
   MOD_A_IDEATION: {
     name: 'Module A: Ideation & Concept Canvas',
-    component: 'src/components/workspace/module-a-grant-checker-step.tsx',
+    component: 'src/components/focus-canvas/focus-module-a-view.tsx',
     action: 'src/app/actions/module-a.ts',
     tables: ['startup_plans', 'early_access_waitlist'],
-    description: 'Founder motivations, 1-page canvas, domain availability & geo pre-selection.',
+    description: 'Founder motivations, 1-page canvas, domain availability, grants & geo pre-selection.',
   },
   MOD_B_MARKET: {
     name: 'Module B: Market & Competitors',
-    component: 'src/components/workspace/module-b-workspace.tsx',
+    component: 'src/components/focus-canvas/focus-module-b-view.tsx',
     action: 'src/app/actions/module-b.ts',
     tables: ['plan_modules_data'],
     description: 'Beachhead persona, AI competitor scout, TAM/SAM/SOM, and competitive wedge.',
   },
   MOD_C_SURVEYS_FEEDBACK: {
     name: 'Module C: Surveys & Waitlist Engine',
-    component: 'src/components/workspace/module-c-workspace.tsx',
+    component: 'src/components/focus-canvas/focus-module-c-view.tsx',
     action: 'src/app/actions/module-c.ts',
     tables: ['validation_surveys', 'survey_responses'],
     description: 'Mom-Test bias-free survey builder, public /v/[slug] page & interview logger.',
   },
   MOD_D_PRODUCT_BUILD: {
     name: 'Module D: Product & Build Architecture',
-    component: 'src/components/workspace/module-d-workspace.tsx',
+    component: 'src/components/focus-canvas/focus-module-d-view.tsx',
     action: 'src/app/actions/module-d.ts',
     tables: ['plan_modules_data', 'partner_offers'],
     description: 'Product vehicle selector, own vs rent channel, 3-tier build vs buy & work packages.',
   },
   MOD_E_OPERATIONS: {
     name: 'Module E: Operations & Risk Register',
-    component: 'src/components/workspace/module-e-workspace.tsx',
+    component: 'src/components/focus-canvas/focus-module-e-view.tsx',
     action: 'src/app/actions/module-e.ts',
     tables: ['plan_modules_data', 'partner_offers'],
     description: 'Day in life of order, premises & equipment schedule, 4-category risk register.',
   },
   MOD_F_COFOUNDER_TEAM: {
     name: 'Module F: Team & Co-Founder Alignment',
-    component: 'src/components/workspace/module-f-workspace.tsx',
+    component: 'src/components/focus-canvas/focus-module-f-view.tsx',
     action: 'src/app/actions/module-f.ts',
     tables: ['plan_modules_data'],
     description: '150-word promoter CVs, personal survival budget, blind-reveal 12 awkward questions.',
   },
   MOD_G_LAUNCHPAD: {
     name: 'Module G: Launchpad & Operations Hub',
-    component: 'src/components/workspace/module-g-workspace.tsx',
+    component: 'src/components/focus-canvas/focus-module-g-view.tsx',
     action: 'src/app/actions/module-g.ts',
     tables: ['partner_offers', 'partner_referral_events'],
     description: 'Readiness score across 6 cards (incorporation, banking, accounting, insurance).',
   },
   MOD_H_REVENUE: {
     name: 'Module H: Pricing & Pocket Profit Crossover',
-    component: 'src/components/workspace/module-h-workspace.tsx',
+    component: 'src/components/focus-canvas/focus-module-h-view.tsx',
     action: 'src/app/actions/module-h.ts',
     tables: ['plan_modules_data'],
     description: 'Pricing architect, written assumptions, 3-year breakeven & what-if sandbox.',
   },
   MOD_I_MARKETING: {
     name: 'Module I: Marketing & First 10 Customers',
-    component: 'src/components/workspace/module-i-workspace.tsx',
+    component: 'src/components/focus-canvas/focus-module-i-view.tsx',
     action: 'src/app/actions/module-i.ts',
     tables: ['plan_modules_data'],
     description: 'Brand positioning, 4Ps strategy, digital presence & reverse marketing budget.',
   },
   MOD_J_FINANCE: {
     name: 'Module J: 3-Year Finance & Cashflow',
-    component: 'src/components/workspace/module-j-workspace.tsx',
+    component: 'src/components/focus-canvas/focus-module-j-view.tsx',
     action: 'src/app/actions/module-j.ts',
     tables: ['plan_modules_data'],
     description: 'No-spreadsheet financial builder, localized overheads, cashflow trough & funding gap.',
   },
   MOD_K_GRANTS_FUNDING: {
     name: 'Module K: Grants & Tax Relief Hub',
-    component: 'src/components/workspace/module-k-workspace.tsx',
+    component: 'src/components/focus-canvas/focus-module-k-view.tsx',
     action: 'src/app/actions/module-k.ts',
     tables: ['grant_applications', 'grants_radar', 'plan_modules_data'],
     description: 'Non-dilutive matcher (LEO, Innovate UK, Start Up Loans, R&D tax credit, SEIS/EIS).',
   },
   MOD_L_BUSINESS_PLAN: {
     name: 'Module L: Business Plan & Grant Compiler',
-    component: 'src/components/workspace/module-l-workspace.tsx',
+    component: 'src/components/focus-canvas/focus-business-plan-studio-view.tsx',
     action: 'src/app/actions/module-l.ts',
     tables: ['compiled_business_plans', 'plan_modules_data'],
     description: 'Interactive business plan compiler supporting 5 official IE/UK committee formats.',
   },
   MASTER_DOCUMENT: {
     name: 'Master Living Document Studio',
-    component: 'src/components/workspace/master-document-workspace.tsx',
+    component: 'src/components/focus-canvas/focus-master-document-view.tsx',
     action: 'src/app/actions/master-document.ts',
     tables: ['startup_plans', 'plan_modules_data'],
     description: 'Synchronized live view of all modules weaving real-time evidence into unified plan.',
   },
   ASK_MY_STARTUP: {
     name: 'Ask Preflight AI / Startup Sidekick',
-    component: 'src/components/workspace/ask-my-startup-view.tsx',
+    component: 'src/components/focus-canvas/focus-ask-startup-view.tsx',
     action: 'src/app/actions/ask-startup.ts',
     tables: ['ai_usage_logs', 'startup_plans'],
     description: 'Context-aware AI companion with deep plan memory and instant coaching.',
   },
   GRANT_APPLICATIONS: {
     name: 'Grant Application Center',
-    component: 'src/components/workspace/grant-application-center-view.tsx',
+    component: 'src/components/focus-canvas/focus-grant-center-view.tsx',
     action: 'src/app/actions/grant-applications.ts',
     tables: ['grant_applications'],
     description: 'Pre-flight dossier tracking and agency submission portal.',
@@ -182,6 +184,8 @@ export function LocalDevTroubleshootingDock() {
 
   // Module context in workspace
   const [selectedModuleKey, setSelectedModuleKey] = useState<string>('MOD_A_IDEATION');
+  const [liveScreenSummary, setLiveScreenSummary] = useState<string>('');
+  const [isBugModalOpen, setIsBugModalOpen] = useState<boolean>(false);
 
   // 1. Initial local check
   useEffect(() => {
@@ -223,20 +227,83 @@ export function LocalDevTroubleshootingDock() {
     }
   }, []);
 
-  // 2. Synchronize active workspace module from query params or localStorage
+  // 2. Synchronize active workspace module & exact visible question/step for troubleshooting
   useEffect(() => {
-    if (pathname.includes('/workspace')) {
-      const moduleParam = searchParams.get('module') || searchParams.get('m');
-      if (moduleParam && MODULE_GUIDE[moduleParam]) {
-        setSelectedModuleKey(moduleParam);
-      } else {
-        // Fallback: check localStorage for active module or keep MOD_A
-        const savedMod = window.localStorage.getItem('bmu_active_module_key');
-        if (savedMod && MODULE_GUIDE[savedMod]) {
-          setSelectedModuleKey(savedMod);
+    if (typeof window === 'undefined') return;
+
+    const computeLiveLocation = () => {
+      const sp = new URLSearchParams(window.location.search);
+      const modParam = sp.get('module') || sp.get('m');
+      const viewParam = sp.get('view');
+      const stepParam = sp.get('step');
+      const fqParam = sp.get('fq');
+
+      if (pathname.includes('/workspace')) {
+        if (
+          viewParam === 'plan_studio' ||
+          viewParam === 'business_plan_studio'
+        ) {
+          setSelectedModuleKey('MOD_L_BUSINESS_PLAN');
+        } else if (viewParam === 'master_doc' || viewParam === 'master_document') {
+          setSelectedModuleKey('MASTER_DOCUMENT');
+        } else if (viewParam === 'grants' || viewParam === 'grant_center') {
+          setSelectedModuleKey('GRANT_APPLICATIONS');
+        } else if (viewParam === 'ask' || viewParam === 'ask_startup') {
+          setSelectedModuleKey('ASK_MY_STARTUP');
+        } else if (modParam && MODULE_GUIDE[modParam]) {
+          setSelectedModuleKey(modParam);
+        } else {
+          const savedMod = window.localStorage.getItem('bmu_active_module_key');
+          if (savedMod && MODULE_GUIDE[savedMod]) {
+            setSelectedModuleKey(savedMod);
+          }
         }
       }
-    }
+
+      const parts: string[] = [];
+      if (viewParam) {
+        parts.push(`View: ${viewParam}`);
+      } else if (modParam) {
+        parts.push(modParam.replace(/^MOD_/, ''));
+      }
+      if (stepParam) {
+        parts.push(`Step ${stepParam}`);
+      }
+      if (fqParam) {
+        parts.push(`Q${fqParam}`);
+      }
+
+      // Inspect active Focus Canvas question heading (preserve spaces across <br />)
+      const headingEl =
+        document.querySelector('main .q h2') ||
+        document.querySelector('.q h2') ||
+        document.querySelector('main h2') ||
+        document.querySelector('main h1');
+      const headingText = headingEl
+        ? ((headingEl as HTMLElement).innerText || headingEl.textContent || '')
+            .replace(/\s+/g, ' ')
+            .trim()
+        : '';
+      if (headingText) {
+        parts.push(`"${headingText.slice(0, 72)}"`);
+      }
+
+      setLiveScreenSummary(parts.join(' › '));
+    };
+
+    computeLiveLocation();
+
+    const observer = new MutationObserver(() => {
+      computeLiveLocation();
+    });
+    const target = document.querySelector('main') || document.body;
+    observer.observe(target, { childList: true, subtree: true, characterData: true });
+    window.addEventListener('popstate', computeLiveLocation);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('popstate', computeLiveLocation);
+    };
   }, [pathname, searchParams]);
 
   const refreshDiagnostics = () => {
@@ -295,7 +362,7 @@ export function LocalDevTroubleshootingDock() {
 
     const dump = `### Startup Preflight Local Dev Context
 - **Current URL:** \`${pathname}${window.location.search || ''}\`
-- **Route Component:** \`${getRouteGuide(pathname).pageFile}\`
+${liveScreenSummary ? `- **Exact Screen / Question:** ${liveScreenSummary}\n` : ''}- **Route Component:** \`${getRouteGuide(pathname).pageFile}\`
 ${
   currentModule
     ? `- **Active Module:** \`${selectedModuleKey}\` (${currentModule.name})
@@ -1090,10 +1157,15 @@ ${
 
           <span className="text-slate-600 hidden sm:inline">|</span>
 
-          {/* Current Route Pathname */}
-          <div className="flex items-center gap-1.5 font-mono text-slate-300 truncate">
+          {/* Current Route Pathname & Live Question/Location */}
+          <div className="flex items-center gap-1.5 font-mono text-slate-300 truncate min-w-0">
             <span className="text-slate-500">📍</span>
-            <span className="truncate max-w-[140px] sm:max-w-[220px]">{pathname}</span>
+            <span
+              className="truncate max-w-[200px] sm:max-w-[360px] lg:max-w-[460px] text-emerald-300"
+              title={liveScreenSummary || pathname}
+            >
+              {liveScreenSummary || pathname}
+            </span>
           </div>
 
           <span className="text-slate-600 hidden md:inline">|</span>
@@ -1162,6 +1234,17 @@ ${
             </span>
           )}
 
+          {/* Log Bug Button */}
+          <button
+            type="button"
+            onClick={() => setIsBugModalOpen(true)}
+            className="flex items-center gap-1 rounded bg-rose-950/80 border border-rose-500/40 px-2 py-0.5 text-[10px] font-semibold text-rose-200 hover:bg-rose-900 hover:text-white transition-colors"
+            title="Log a bug with exact screen, step, question & URL context to return to later"
+          >
+            <Bug className="h-3 w-3 text-rose-400" />
+            <span className="hidden sm:inline">Log Bug</span>
+          </button>
+
           {/* Copy Prompt Context Button */}
           <button
             type="button"
@@ -1193,6 +1276,17 @@ ${
           </button>
         </div>
       </div>
+
+      <GlobalFeedbackModal
+        isOpen={isBugModalOpen}
+        onClose={() => setIsBugModalOpen(false)}
+        activeModule={pathname.includes('/workspace') ? selectedModuleKey : 'GLOBAL'}
+        activeStepContext={liveScreenSummary || pathname}
+        planId={activePlan?.id}
+        planTitle={activePlan?.title}
+        userEmail={bmuSession?.user?.email || diagnostics?.userSession?.email || undefined}
+        userName={bmuSession?.user?.name || undefined}
+      />
     </aside>
   );
 }

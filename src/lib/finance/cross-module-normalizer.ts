@@ -500,12 +500,15 @@ export interface ExtractedModuleECosts {
   monthlyLeasedEquipmentCost: number;
   monthlyInsuranceCost: number | null;
   unitOrderFulfillmentCost: number;
+  avgActiveMinutesPerOrder: number;
+  estimatedMonthlyOrderCapacity: number | null;
   totalPurchasedCapExExVat: number;
   totalAlreadyOwnedAssetValue: number;
 }
 
 export function extractModuleECosts(
-  modE?: SavedModuleEData | null
+  modE?: SavedModuleEData | null,
+  modF?: SavedModuleFData | null
 ): ExtractedModuleECosts {
   const premises = modE?.premisesAndEquipment;
   const monthlyPremisesCost =
@@ -519,10 +522,80 @@ export function extractModuleECosts(
   const stages = Array.isArray(modE?.operationsBlueprint?.orderLifecycleStages)
     ? modE!.operationsBlueprint!.orderLifecycleStages
     : [];
-  const unitOrderFulfillmentCost = stages.reduce(
+
+  // Detect Focus Canvas per-channel rows (e.g. "1. Online orders", "2. Marketplace") vs sequential stages
+  const isPerChannelBlueprint =
+    stages.length > 1 &&
+    stages.some(
+      (st) =>
+        Boolean(st.id?.startsWith('ch-')) ||
+        Boolean(st.id?.startsWith('st-')) ||
+        /^\d+\.\s/.test(st.stageTitle || '') ||
+        /online|marketplace|wholesale|market|stockist|b2b|invoice/i.test(
+          st.stageTitle || ''
+        )
+    );
+
+  const rawCostSum = stages.reduce(
     (sum, st) => sum + Math.max(0, Number(st.directVariableCostPerOrder) || 0),
     0
   );
+  const rawBaseUnitCost =
+    stages.length > 0
+      ? isPerChannelBlueprint
+        ? rawCostSum / stages.length
+        : rawCostSum
+      : 0;
+
+  const returnRatePct = Math.max(
+    0,
+    Number(modE?.supportReturnsAndQc?.estimatedReturnOrRefundRatePercent) || 0
+  );
+  const costPerReturn = Math.max(
+    0,
+    Number(modE?.supportReturnsAndQc?.costPerReturnOrRemakeIncident) || 0
+  );
+  const returnBufferPerOrder =
+    rawBaseUnitCost > 0 && returnRatePct > 0 && costPerReturn > 0
+      ? Math.round(costPerReturn * (returnRatePct / 100) * 100) / 100
+      : 0;
+
+  const unitOrderFulfillmentCost = rawBaseUnitCost + returnBufferPerOrder;
+
+  const rawMinutesSum = stages.reduce(
+    (sum, st) => sum + Math.max(0, Number(st.activeMinutesPerOrder) || 0),
+    0
+  );
+  const avgActiveMinutesPerOrder =
+    stages.length > 0
+      ? Math.round(
+          isPerChannelBlueprint ? rawMinutesSum / stages.length : rawMinutesSum
+        )
+      : 0;
+
+  let estimatedMonthlyOrderCapacity: number | null = null;
+  if (avgActiveMinutesPerOrder > 0) {
+    const hats = modF?.step2RoleMatrixData?.hatAssignments || [];
+    const totalHatHours = hats.reduce(
+      (s, h) => s + Math.max(0, Number(h.weeklyHours) || 0),
+      0
+    );
+    const memberCommitment =
+      modF?.promoterProfiles?.teamMembers?.[0]?.weeklyCommitment;
+    const fallbackWeeklyHours =
+      totalHatHours > 0
+        ? totalHatHours
+        : memberCommitment === 'EVENING_WEEKEND_10_TO_15H'
+          ? 15
+          : memberCommitment === 'PART_TIME_20_TO_30H'
+            ? 25
+            : Number(modE?.operationsBlueprint?.weeklyOpsHoursAllocated) || 25;
+    const weeklyCap = Math.max(
+      1,
+      Math.floor((fallbackWeeklyHours * 60) / avgActiveMinutesPerOrder)
+    );
+    estimatedMonthlyOrderCapacity = Math.max(1, Math.round(weeklyCap * 4.33));
+  }
 
   const equipmentItems = Array.isArray(premises?.equipmentItems)
     ? premises!.equipmentItems
@@ -573,6 +646,8 @@ export function extractModuleECosts(
     monthlyLeasedEquipmentCost: Math.round(monthlyLeasedEquipmentCost),
     monthlyInsuranceCost,
     unitOrderFulfillmentCost: Math.round(unitOrderFulfillmentCost * 100) / 100,
+    avgActiveMinutesPerOrder,
+    estimatedMonthlyOrderCapacity,
     totalPurchasedCapExExVat: Math.round(totalPurchasedCapExExVat),
     totalAlreadyOwnedAssetValue: Math.round(totalAlreadyOwnedAssetValue),
   };
@@ -840,15 +915,104 @@ export interface ModuleFCompensationScheduleResult {
   founderSalaryWarnings: FounderSalaryBelowSurvivalWarning[];
 }
 
+export interface EmployerOnCostBreakdown {
+  grossAnnual: number;
+  payrollTaxAnnual: number;
+  payrollTaxLabel: string;
+  pensionAnnual: number;
+  pensionLabel: string;
+  totalEmployerOnCostAnnual: number;
+  trueEmployerAnnualCost: number;
+  trueEmployerMonthlyCost: number;
+  effectiveBurdenPercent: number;
+  jurisdictionNote: string;
+  isGenericEstimate: boolean;
+}
+
+/**
+ * Authoritative 2026 employer payroll tax & statutory pension calculator:
+ * - IE: 11.25% Employer PRSI + 1.5% My Future Fund Auto-Enrolment Pension (capped at €80,000 gross)
+ * - GB/UK: 15.0% Employer National Insurance above £5,000 threshold + 3.0% Workplace Pension
+ * - Other countries: Generic ~12.0% indicative employer payroll tax & statutory benefits buffer
+ */
+export function computeEmployerOnCostForAnnualSalary(
+  grossAnnualSalary: number,
+  hqCountryCode: string = 'IE'
+): EmployerOnCostBreakdown {
+  const g = Math.max(0, Number(grossAnnualSalary) || 0);
+  const country = (hqCountryCode || 'IE').toUpperCase();
+
+  if (country === 'IE') {
+    const prsi = Math.round(g * 0.1125);
+    const pension = Math.round(Math.min(g, 80000) * 0.015);
+    const extra = prsi + pension;
+    const total = g + extra;
+    return {
+      grossAnnual: g,
+      payrollTaxAnnual: prsi,
+      payrollTaxLabel: 'Employer PRSI (11.25%)',
+      pensionAnnual: pension,
+      pensionLabel: 'Auto-Enrolment Pension (1.5% up to €80k)',
+      totalEmployerOnCostAnnual: extra,
+      trueEmployerAnnualCost: total,
+      trueEmployerMonthlyCost: Math.round(total / 12),
+      effectiveBurdenPercent:
+        g > 0 ? Math.round((extra / g) * 1000) / 10 : 12.8,
+      jurisdictionNote:
+        'Ireland 2026: Employer PRSI (11.25%) + My Future Fund Auto-Enrolment Pension (1.5% Y1–Y3, capped at €80k gross).',
+      isGenericEstimate: false,
+    };
+  }
+
+  if (country === 'GB' || country === 'UK') {
+    const nic = Math.round(Math.max(0, g - 5000) * 0.15);
+    const pension = Math.round(g * 0.03);
+    const extra = nic + pension;
+    const total = g + extra;
+    return {
+      grossAnnual: g,
+      payrollTaxAnnual: nic,
+      payrollTaxLabel: 'Employer NIC (15% >£5k)',
+      pensionAnnual: pension,
+      pensionLabel: 'Workplace Pension (3%)',
+      totalEmployerOnCostAnnual: extra,
+      trueEmployerAnnualCost: total,
+      trueEmployerMonthlyCost: Math.round(total / 12),
+      effectiveBurdenPercent:
+        g > 0 ? Math.round((extra / g) * 1000) / 10 : 18.0,
+      jurisdictionNote:
+        'UK 2025/26: Employer National Insurance (15% above £5,000 threshold) + 3% statutory workplace pension.',
+      isGenericEstimate: false,
+    };
+  }
+
+  const genericExtra = Math.round(g * 0.12);
+  const total = g + genericExtra;
+  return {
+    grossAnnual: g,
+    payrollTaxAnnual: genericExtra,
+    payrollTaxLabel: 'Est. employer payroll taxes & benefits (~12%)',
+    pensionAnnual: 0,
+    pensionLabel: '',
+    totalEmployerOnCostAnnual: genericExtra,
+    trueEmployerAnnualCost: total,
+    trueEmployerMonthlyCost: Math.round(total / 12),
+    effectiveBurdenPercent: 12.0,
+    jurisdictionNote:
+      'Indicative ~12% employer on-cost buffer (exact statutory payroll taxes, social security & pension vary by country).',
+    isGenericEstimate: true,
+  };
+}
+
 export function computeModuleFCompensationSchedule(
   modF?: SavedModuleFData | null,
   hqCountryCode: string = 'IE'
 ): ModuleFCompensationScheduleResult {
   const country = (hqCountryCode || 'IE').toUpperCase();
-  const rulePack = getCountryRulePack(country);
-  const employerPayrollTaxPercent = rulePack.employerPayrollTaxPercent; // e.g., 11.15 IE, 13.8 GB, 7.65 US
+  const employerPayrollTaxPercent =
+    country === 'IE' ? 11.25 : country === 'GB' || country === 'UK' ? 15.0 : 12.0;
   const employerWorkplacePensionPercent =
-    country === 'GB' || country === 'UK' ? 3.0 : 0.0;
+    country === 'IE' ? 1.5 : country === 'GB' || country === 'UK' ? 3.0 : 0.0;
   const totalEmployerBurdenPercent =
     Math.round(
       (employerPayrollTaxPercent + employerWorkplacePensionPercent) * 100
@@ -993,6 +1157,7 @@ export function computeModuleFCompensationSchedule(
     const year: 1 | 2 | 3 = m <= 12 ? 1 : m <= 24 ? 2 : 3;
     let founderDrawingsOutflow = 0;
     let taxablePayeGrossSalaries = 0;
+    let payeEmployerTaxAndPensionAcc = 0;
     let nonTaxableContractorSpend =
       (year === 1 ? cBudgetY1 : year === 2 ? cBudgetY2 : cBudgetY3) / 12;
 
@@ -1008,11 +1173,15 @@ export function computeModuleFCompensationSchedule(
 
       if (activePaidFounderRoles.length > 0) {
         for (const r of activePaidFounderRoles) {
-          const monthlyGross = (Number(r.grossAnnualSalary) || 0) / 12;
+          const annualGross = Number(r.grossAnnualSalary) || 0;
+          const monthlyGross = annualGross / 12;
           if (r.employmentMode === 'CONTRACTOR_RETAINER') {
             nonTaxableContractorSpend += monthlyGross;
           } else {
             taxablePayeGrossSalaries += monthlyGross;
+            payeEmployerTaxAndPensionAcc +=
+              computeEmployerOnCostForAnnualSalary(annualGross, country)
+                .totalEmployerOnCostAnnual / 12;
           }
         }
       } else {
@@ -1029,12 +1198,16 @@ export function computeModuleFCompensationSchedule(
       ) {
         continue;
       }
-      const monthlyGross = (Number(r.grossAnnualSalary) || 0) / 12;
+      const annualGross = Number(r.grossAnnualSalary) || 0;
+      const monthlyGross = annualGross / 12;
       if (monthlyGross <= 0) continue;
       if (r.employmentMode === 'CONTRACTOR_RETAINER') {
         nonTaxableContractorSpend += monthlyGross;
       } else {
         taxablePayeGrossSalaries += monthlyGross;
+        payeEmployerTaxAndPensionAcc +=
+          computeEmployerOnCostForAnnualSalary(annualGross, country)
+            .totalEmployerOnCostAnnual / 12;
       }
     }
 
@@ -1042,7 +1215,7 @@ export function computeModuleFCompensationSchedule(
     const roundedTaxablePaye = Math.round(taxablePayeGrossSalaries);
     const roundedContractors = Math.round(nonTaxableContractorSpend);
     const employerPayrollTaxAndPension = Math.round(
-      roundedTaxablePaye * (totalEmployerBurdenPercent / 100)
+      payeEmployerTaxAndPensionAcc
     );
     const totalCompensationCashOutflow =
       roundedDrawings +

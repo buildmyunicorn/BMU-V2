@@ -1,0 +1,1052 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Startup Preflight — 5 Survey Studio Home Options (Focus Canvas)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="shared.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="shared.css" />
+</head>
+<body class="h-screen overflow-hidden bg-surface text-slate-900 flex flex-col">
+
+<!-- Top Mockup Option Selector Bar (same pattern as menu-options.html) -->
+<div class="shrink-0 border-b border-line bg-slate-950 px-5 py-2.5 text-white">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5">
+      <a href="survey.html" class="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white hover:bg-white/20" title="Back to Survey Flow">
+        <i data-lucide="arrow-left" class="h-4 w-4"></i>
+      </a>
+      <div class="text-sm font-semibold leading-tight">Survey Studio Home — 5 Options</div>
+    </div>
+
+    <!-- 5 Layout Option Tabs -->
+    <div id="optTabs" class="flex flex-wrap items-center gap-1 rounded-xl bg-white/10 p-1"></div>
+
+    <!-- Data Density State Switcher -->
+    <div class="flex items-center gap-2">
+      <span class="text-xs text-slate-400">Sample state:</span>
+      <div id="stateTabs" class="flex items-center gap-1 rounded-xl bg-white/10 p-1 text-xs"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Option Rationale Strip -->
+<div id="descStrip" class="shrink-0 flex flex-wrap items-center justify-between gap-4 border-b border-line bg-white px-6 py-2 text-sm"></div>
+
+<!-- Live Focus Canvas Frame (with Option 2 82px Icon + Word Rail + Module C Topbar) -->
+<div class="relative flex min-h-0 flex-1 overflow-hidden bg-white">
+  <!-- Left 82px Icon + Word Rail (Option 2) -->
+  <nav id="opt2Rail" class="hidden h-full w-[82px] shrink-0 flex-col items-center border-r border-line bg-white py-3 md:flex"></nav>
+
+  <!-- Main Workspace Column -->
+  <div class="flex min-w-0 flex-1 flex-col">
+    <!-- Module C Topbar with "Studio" as Tab 1 -->
+    <header class="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-line bg-white px-6">
+      <div class="flex min-w-0 items-center gap-4">
+        <span class="shrink-0 text-[15px] font-semibold">Surveys</span>
+        <span class="hidden rounded-full bg-surface px-2.5 py-1 text-xs font-medium text-slate-500 xl:inline-flex">Kiln &amp; Co. Ceramics · IE</span>
+        <div class="flex items-center gap-1 overflow-x-auto rounded-xl bg-surface p-1 text-sm">
+          <button class="flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 font-medium text-slate-900 shadow-sm">
+            <i data-lucide="layout-grid" class="h-3.5 w-3.5 text-emerald-700"></i> Studio
+          </button>
+          <button onclick="toast('Opens Plan wizard for selected survey')" class="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-slate-500 hover:text-slate-800"><span class="num text-xs text-slate-300">2</span> Plan</button>
+          <button onclick="toast('Opens 3-pane Mom-Test Builder')" class="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-slate-500 hover:text-slate-800"><span class="num text-xs text-slate-300">3</span> Build</button>
+          <button onclick="toast('Opens Share link & QR kit')" class="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-slate-500 hover:text-slate-800"><span class="num text-xs text-slate-300">4</span> Share</button>
+          <button onclick="toast('Opens Boost — Buy verified answers')" class="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-slate-500 hover:text-slate-800"><span class="num text-xs text-slate-300">5</span> Boost</button>
+          <button onclick="toast('Opens Survey Results & CSV')" class="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-slate-500 hover:text-slate-800"><span class="num text-xs text-slate-300">6</span> Results</button>
+          <button onclick="toast('Opens 1-on-1 Interview Logger')" class="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-slate-500 hover:text-slate-800"><span class="num text-xs text-slate-300">7</span> Interviews</button>
+          <button onclick="toast('Opens Blind Spots')" class="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-slate-500 hover:text-slate-800"><span class="num text-xs text-slate-300">8</span> Blind spots</button>
+          <button onclick="toast('Opens Validation Brief')" class="flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-slate-500 hover:text-slate-800"><span class="num text-xs text-slate-300">9</span> Brief</button>
+        </div>
+      </div>
+      <div class="flex shrink-0 items-center gap-3 text-sm text-slate-500">
+        <span class="hidden items-center gap-1.5 sm:flex"><i data-lucide="check" class="h-4 w-4 text-emerald-700"></i> Saved</span>
+        <button onclick="toast('Ask Co-Pilot')" class="flex items-center gap-2 rounded-xl border border-line px-3 py-2 text-slate-700 hover:bg-surface"><i data-lucide="message-circle" class="h-4 w-4"></i> Ask</button>
+      </div>
+    </header>
+
+    <!-- Active Studio Option Viewport -->
+    <main id="studioView" class="min-h-0 flex-1 overflow-y-auto bg-white scroll-thin"></main>
+  </div>
+</div>
+
+<!-- Interactive Preview Modal (New Survey / Log Interview) -->
+<div id="previewModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 p-4"></div>
+
+<script>
+const OPTIONS = [
+  {
+    id: 1,
+    name: '1 · Split Studio',
+    tag: 'Two-track workbench',
+    summary: 'Compact top signal bar with Surveys on the left and 1-on-1 Interviews on the right — equal weight, zero tab switching.',
+    pros: 'Best side-by-side visibility · Fastest daily workflow',
+  },
+  {
+    id: 2,
+    name: '2 · Command Deck',
+    tag: 'Executive overview',
+    summary: 'Question-led readiness hero + clean multi-survey table with Boost status + recent customer quote cards below.',
+    pros: 'Matches Today Dashboard · Great for multiple surveys',
+  },
+  {
+    id: 3,
+    name: '3 · Focus Split (50/50)',
+    tag: 'Pure Focus Canvas',
+    summary: 'Left white pane has big tactile Create actions & active survey switcher; right surface pane shows live answers, spend chart & chats.',
+    pros: 'Zero clutter · Consistent 50/50 Focus Canvas feel',
+  },
+  {
+    id: 4,
+    name: '4 · Evidence Pipeline',
+    tag: '3-stage board',
+    summary: '3 calm columns (Create & Draft → Live & Collecting → Proven Insights) showing how surveys & chats feed Pricing and your Plan.',
+    pros: 'Clear progression · Connects directly to Pricing & Grants',
+  },
+  {
+    id: 5,
+    name: '5 · Research Gallery',
+    tag: 'Cards + quote stream',
+    summary: 'Visual survey card shelf (with a "+ New survey" card tile) above an editorial stream of verbatim customer interview quotes.',
+    pros: 'Super scannable · Makes customer voice feel alive',
+  },
+];
+
+const DATA_STATES = {
+  live: {
+    label: 'Active (2 surveys · 8 chats)',
+    signalScore: 78,
+    totalAnswers: 37,
+    totalWaitlist: 19,
+    validatedSpend: '€35',
+    surveys: [
+      {
+        id: 's1',
+        title: 'Pottery & Craft Evening Classes',
+        audience: 'Adults within 20 min of Galway',
+        slug: '/v/kiln-co-galway',
+        status: 'live',
+        statusLabel: 'Live',
+        questions: 6,
+        answers: 37,
+        goal: 50,
+        organic: 37,
+        boosted: 0,
+        waitlist: 19,
+        topInsight: '68% paid €20–€40 last time · classes booked out',
+        updated: '14m ago',
+      },
+      {
+        id: 's2',
+        title: 'Corporate Team-Building Workshops',
+        audience: 'HR & office managers (Galway / hybrid)',
+        slug: '/v/kiln-co-teams',
+        status: 'draft',
+        statusLabel: 'Draft',
+        questions: 5,
+        answers: 0,
+        goal: 25,
+        organic: 0,
+        boosted: 0,
+        waitlist: 0,
+        topInsight: 'Mom-Test checked · ready to publish or boost',
+        updated: 'Yesterday',
+      },
+    ],
+    interviews: [
+      {
+        who: 'Siobhán M. · Primary teacher',
+        channel: 'Coffee',
+        when: 'Today',
+        signal: 'strong',
+        badge: 'Asked to pre-book',
+        quote: 'Every autumn term class in Salthill sells out in 20 minutes. I’d book a 6-week spot tomorrow.',
+        spend: 'Paid €190 for 6-week block',
+      },
+      {
+        who: 'Declan O’R. · HR Lead (MedTech, 90 staff)',
+        channel: 'Phone',
+        when: '2d ago',
+        signal: 'strong',
+        badge: 'Intro to 2 peers',
+        quote: 'We spend €55 a head on escape rooms and staff are bored of them. Needs invoicing and parking.',
+        spend: '€50–€65 / person budget',
+      },
+      {
+        who: 'Ciara K. · Graphic designer',
+        channel: 'Market stall',
+        when: '4d ago',
+        signal: 'fluff',
+        badge: 'Polite praise',
+        quote: 'Love pottery! Sounds super cosy, I’d definitely try to come along sometime.',
+        spend: '€0 spent in past 2 years',
+      },
+      {
+        who: 'Mark T. · Software engineer',
+        channel: 'WhatsApp call',
+        when: '6d ago',
+        signal: 'strong',
+        badge: 'Joined waitlist',
+        quote: 'Weekends are gone with kids’ sport — Thursday 7–9pm is the only slot that works.',
+        spend: 'Paid €38 drop-in in Dublin',
+      },
+    ],
+  },
+
+  scaled: {
+    label: 'Boosted (112 answers · 12 chats)',
+    signalScore: 91,
+    totalAnswers: 112,
+    totalWaitlist: 41,
+    validatedSpend: '€38',
+    surveys: [
+      {
+        id: 's1',
+        title: 'Pottery & Craft Evening Classes',
+        audience: 'Adults in Ireland · Consumer pulse',
+        slug: '/v/kiln-co-galway',
+        status: 'boosting',
+        statusLabel: 'Boost active · +50',
+        questions: 6,
+        answers: 87,
+        goal: 100,
+        organic: 37,
+        boosted: 50,
+        waitlist: 34,
+        topInsight: '71% prefer weekday 7pm slots · €38 median spend',
+        updated: '4m ago',
+      },
+      {
+        id: 's2',
+        title: 'Corporate Team-Building Workshops',
+        audience: 'UK & IE managers (B2B panel)',
+        slug: '/v/kiln-co-teams',
+        status: 'live',
+        statusLabel: 'Live',
+        questions: 5,
+        answers: 25,
+        goal: 25,
+        organic: 9,
+        boosted: 16,
+        waitlist: 7,
+        topInsight: 'Q4 & Q2 peak booking windows · €620 avg group spend',
+        updated: '2h ago',
+      },
+      {
+        id: 's3',
+        title: 'Gift Voucher & Take-Home Clay Kits',
+        audience: 'Christmas shoppers',
+        slug: '/v/kiln-co-gifts',
+        status: 'draft',
+        statusLabel: 'Draft',
+        questions: 4,
+        answers: 0,
+        goal: 30,
+        organic: 0,
+        boosted: 0,
+        waitlist: 0,
+        topInsight: '4 questions drafted · ready to review',
+        updated: '3d ago',
+      },
+    ],
+    interviews: [
+      {
+        who: 'Siobhán M. · Primary teacher',
+        channel: 'Coffee',
+        when: 'Today',
+        signal: 'strong',
+        badge: 'Asked to pre-book',
+        quote: 'Every autumn term class in Salthill sells out in 20 minutes. I’d book a 6-week spot tomorrow.',
+        spend: 'Paid €190 for 6-week block',
+      },
+      {
+        who: 'Declan O’R. · HR Lead (MedTech, 90 staff)',
+        channel: 'Phone',
+        when: '2d ago',
+        signal: 'strong',
+        badge: 'Requested quote',
+        quote: 'Send me a 1-pager for 16 people in November — we have €950 left in team budget.',
+        spend: '€950 team budget confirmed',
+      },
+      {
+        who: 'Aoife D. · Hotel concierge',
+        channel: 'In person',
+        when: '3d ago',
+        signal: 'strong',
+        badge: 'Partner referral',
+        quote: 'Rainy-day guests ask us every week for indoor craft experiences within walking distance.',
+        spend: 'Refers ~15 guests/month',
+      },
+      {
+        who: 'Ciara K. · Graphic designer',
+        channel: 'Market stall',
+        when: '5d ago',
+        signal: 'fluff',
+        badge: 'Polite praise',
+        quote: 'Sounds lovely, keep me posted when you open!',
+        spend: '€0 past spend',
+      },
+    ],
+  },
+
+  empty: {
+    label: 'Day 1 (Empty)',
+    signalScore: 0,
+    totalAnswers: 0,
+    totalWaitlist: 0,
+    validatedSpend: '—',
+    surveys: [],
+    interviews: [],
+  },
+};
+
+let opt = /^[1-5]$/.test(location.hash.slice(1)) ? +location.hash.slice(1) : 1;
+let dState = 'live';
+
+function renderOpt2Rail() {
+  const shortName = { 'Business plan': 'Plan', 'Operations': 'Ops' };
+  $('opt2Rail').innerHTML = `
+    <a href="index.html" class="mb-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white" title="Home">${icon('send')}</a>
+    <div class="flex w-full flex-1 flex-col items-center gap-0.5 overflow-y-auto px-1.5 py-1 scroll-thin">
+      ${MODULES.map((m, i) => {
+        const active = m.l === 'C';
+        const done = m.p >= 100;
+        const sep = i > 0 && MODULES[i - 1].s !== m.s ? '<div class="my-1.5 h-px w-8 shrink-0 bg-line"></div>' : '';
+        const lbl = shortName[m.n] || m.n;
+        return `${sep}<a href="${m.href || '#'}" class="relative flex w-full shrink-0 flex-col items-center gap-0.5 rounded-xl py-1.5 transition ${active ? 'bg-emerald-50 text-emerald-900' : 'hover:bg-surface'}">
+          <span class="relative flex h-7 w-7 items-center justify-center rounded-lg ${active ? 'bg-white text-emerald-700 shadow-sm' : done ? 'text-emerald-700' : m.p > 0 ? 'text-slate-700' : 'text-slate-300'}">
+            ${icon(m.icon, 'h-4 w-4')}
+            ${done ? `<span class="absolute -right-0.5 -top-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-emerald-700 text-white ring-2 ring-white"><svg viewBox="0 0 12 12" class="h-2 w-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="2.5 6.5 5 9 9.5 3.5"/></svg></span>` : m.p > 0 && !active ? '<span class="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white"></span>' : ''}
+          </span>
+          <span class="text-[11px] leading-tight ${active ? 'font-semibold text-emerald-900' : done ? 'font-medium text-slate-700' : m.p > 0 ? 'text-slate-600' : 'text-slate-400'}">${lbl}</span>
+          ${active ? '<span class="absolute -left-1.5 top-2.5 bottom-2.5 w-1 rounded-r bg-emerald-700"></span>' : ''}
+        </a>`;
+      }).join('')}
+    </div>
+    <button onclick="toast('4 parked questions')" class="relative mt-1 flex w-full flex-col items-center gap-0.5 rounded-xl py-1.5 hover:bg-surface">
+      ${icon('bookmark', 'h-4 w-4 text-amber-700')}
+      <span class="num text-[10px] font-medium text-amber-800">4 parked</span>
+    </button>`;
+}
+
+function statusPill(st, label) {
+  if (st === 'boosting') {
+    return `<span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800"><span class="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-pulse"></span>${label}</span>`;
+  }
+  if (st === 'live') {
+    return `<span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800"><span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>${label}</span>`;
+  }
+  return `<span class="inline-flex items-center gap-1.5 rounded-full bg-surface px-2.5 py-0.5 text-xs font-medium text-slate-600"><span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span>${label}</span>`;
+}
+
+function signalBadge(sig, text) {
+  return sig === 'strong'
+    ? `<span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800">${icon('check-circle-2', 'h-3 w-3 text-emerald-700')}${text}</span>`
+    : `<span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">${icon('alert-circle', 'h-3 w-3 text-amber-700')}${text}</span>`;
+}
+
+function openCreateSurveyModal() {
+  const m = $('previewModal');
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+  m.innerHTML = `
+    <div class="w-full max-w-lg rounded-2xl border border-line bg-white p-7 shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-semibold text-slate-900">New customer survey</h3>
+        <button onclick="closeModal()" class="rounded-lg p-1 text-slate-400 hover:bg-surface">${icon('x', 'h-4 w-4')}</button>
+      </div>
+      <p class="mt-1 text-sm text-slate-500">Pick a starting point — every question is checked for Mom-Test bias.</p>
+      <div class="mt-5 space-y-2">
+        ${[
+          ['Problem & past spend', '6 questions · Best first survey for strangers', 'compass'],
+          ['Price & package check', '5 questions · Anchors Module H Pricing', 'trending-up'],
+          ['B2B / corporate buyer pulse', '5 questions · Budget owner & sign-off', 'building-2'],
+          ['Blank survey', 'Start from scratch', 'plus'],
+        ].map(([t, s, ic], idx) => `
+          <button onclick="closeModal(); toast('Created: ${t}')" class="flex w-full items-center gap-3.5 rounded-2xl border ${idx === 0 ? 'border-emerald-700 bg-emerald-50/70' : 'border-line hover:bg-surface'} p-3.5 text-left">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${idx === 0 ? 'bg-white text-emerald-700' : 'bg-surface text-slate-500'}">${icon(ic, 'h-4 w-4')}</span>
+            <span class="flex-1"><span class="block text-sm font-medium text-slate-900">${t}</span><span class="block text-xs text-slate-500">${s}</span></span>
+            ${icon('arrow-right', 'h-4 w-4 text-slate-400')}
+          </button>`).join('')}
+      </div>
+    </div>`;
+  m.onclick = closeModal;
+  refreshIcons();
+}
+
+function openLogInterviewModal() {
+  const m = $('previewModal');
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+  m.innerHTML = `
+    <div class="w-full max-w-lg rounded-2xl border border-line bg-white p-7 shadow-2xl" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-semibold text-slate-900">Log a 1-on-1 chat</h3>
+        <button onclick="closeModal()" class="rounded-lg p-1 text-slate-400 hover:bg-surface">${icon('x', 'h-4 w-4')}</button>
+      </div>
+      <p class="mt-1 text-sm text-slate-500">Paste rough notes — we’ll pull out the quote, past spend, and signal strength.</p>
+      <input placeholder="Who did you speak with? (e.g. Sarah · Local café owner)" class="mt-4 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm outline-none focus:border-emerald-700" />
+      <textarea rows="4" placeholder="What happened last time they had this problem? What did they pay?" class="mt-3 w-full rounded-xl border border-line p-3.5 text-sm outline-none focus:border-emerald-700"></textarea>
+      <div class="mt-4 flex justify-end gap-2">
+        <button onclick="closeModal()" class="rounded-xl px-4 py-2.5 text-sm text-slate-600 hover:bg-surface">Cancel</button>
+        <button onclick="closeModal(); toast('Interview logged & extracted')" class="flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800">${icon('check', 'h-4 w-4')} Save chat</button>
+      </div>
+    </div>`;
+  m.onclick = closeModal;
+  refreshIcons();
+}
+
+function closeModal() {
+  const m = $('previewModal');
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+}
+
+/* =========================================================
+   OPTION 1: SPLIT STUDIO (Surveys Left · Interviews Right)
+   ========================================================= */
+function renderOption1(D) {
+  const interviewCount = D.interviews.length ? (dState === 'scaled' ? 12 : 8) : 0;
+  return `
+  <div class="min-h-full bg-surface">
+    <div class="mx-auto max-w-6xl px-8 pb-24 pt-8">
+      <!-- Compact Studio Pulse Strip -->
+      <div class="flex flex-wrap items-center justify-between gap-6 rounded-2xl border border-line bg-white px-6 py-5">
+        <div class="flex items-center gap-4">
+          <div class="relative flex h-12 w-12 items-center justify-center">
+            ${ring(D.signalScore, 48, 4)}
+            <span class="num text-sm font-semibold">${D.signalScore}</span>
+          </div>
+          <div>
+            <div class="text-xs text-slate-500">Validation Studio</div>
+            <h1 class="text-lg font-semibold tracking-tight text-slate-900">
+              ${D.totalAnswers ? `<span class="num">${D.totalAnswers}</span> survey answers &amp; <span class="num">${interviewCount}</span> customer chats` : 'Start collecting real customer proof'}
+            </h1>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-6 text-sm">
+          <div>
+            <div class="text-xs text-slate-400">Waitlist</div>
+            <div class="num font-semibold text-slate-900">${D.totalWaitlist} leads</div>
+          </div>
+          <div class="h-7 w-px bg-line"></div>
+          <div>
+            <div class="text-xs text-slate-400">Typical spend</div>
+            <div class="flex items-center gap-2">
+              <span class="num font-semibold text-emerald-800">${D.validatedSpend}</span>
+              ${D.totalAnswers ? `<button onclick="toast('Synced €35 to Pricing')" class="text-xs font-medium text-emerald-700 hover:underline">Use in Pricing →</button>` : ''}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two Equal Columns: Surveys Left · 1-on-1 Interviews Right -->
+      <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <!-- LEFT TRACK: SURVEYS -->
+        <section class="flex flex-col rounded-2xl border border-line bg-white p-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-semibold text-slate-900">Surveys</h2>
+              <p class="text-xs text-slate-500">Share a link or buy verified panel answers</p>
+            </div>
+            <button onclick="openCreateSurveyModal()" class="flex items-center gap-1.5 rounded-xl bg-emerald-700 px-3.5 py-2 text-sm font-semibold text-white hover:bg-emerald-800">
+              ${icon('plus', 'h-4 w-4')} New survey
+            </button>
+          </div>
+
+          ${D.surveys.length === 0 ? `
+            <div class="mt-6 flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-surface/60 px-6 py-12 text-center">
+              <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-emerald-700 border border-line">${icon('message-square', 'h-5 w-5')}</div>
+              <div class="mt-4 text-[15px] font-medium text-slate-900">No surveys yet</div>
+              <p class="mt-1 max-w-xs text-xs text-slate-500">Build a 6-question Mom-Test survey in 2 minutes, then share or boost responses.</p>
+              <button onclick="openCreateSurveyModal()" class="mt-5 flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white">${icon('plus', 'h-4 w-4')} Create first survey</button>
+            </div>
+          ` : `
+            <div class="mt-5 space-y-3">
+              ${D.surveys.map(s => `
+                <div class="rounded-2xl border border-line p-4 transition hover:border-emerald-300">
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="truncate text-[15px] font-semibold text-slate-900">${s.title}</div>
+                      <div class="mt-0.5 text-xs text-slate-500">${s.audience} · <span class="num">${s.questions}</span> Qs</div>
+                    </div>
+                    ${statusPill(s.status, s.statusLabel)}
+                  </div>
+
+                  <div class="mt-4 flex items-center gap-3">
+                    <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-surface">
+                      <div class="h-full rounded-full bg-emerald-700" style="width:${Math.min(100, Math.round(s.answers / s.goal * 100))}%"></div>
+                    </div>
+                    <span class="num text-xs font-medium text-slate-700">${s.answers} / ${s.goal}</span>
+                  </div>
+
+                  <div class="mt-2.5 flex items-center justify-between text-xs text-slate-500">
+                    <span class="truncate">${s.topInsight}</span>
+                    ${s.boosted ? `<span class="num shrink-0 text-emerald-800">${s.organic} organic · ${s.boosted} boosted</span>` : ''}
+                  </div>
+
+                  <div class="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-xs font-medium">
+                    <div class="flex items-center gap-1.5">
+                      <button onclick="toast('Opening Builder')" class="rounded-lg px-2.5 py-1.5 text-slate-700 hover:bg-surface">Edit</button>
+                      <button onclick="toast('Copied ${s.slug}')" class="rounded-lg px-2.5 py-1.5 text-slate-700 hover:bg-surface">Share</button>
+                      <button onclick="toast('Opening Survey Boost')" class="rounded-lg bg-emerald-50 px-2.5 py-1.5 text-emerald-800 hover:bg-emerald-100">Boost answers</button>
+                    </div>
+                    ${s.answers > 0 ? `<button onclick="toast('Opening Results')" class="flex items-center gap-1 text-slate-900 hover:text-emerald-800">Results ${icon('arrow-right', 'h-3.5 w-3.5')}</button>` : `<button onclick="toast('Published ${s.slug}')" class="text-emerald-700 hover:underline">Publish →</button>`}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </section>
+
+        <!-- RIGHT TRACK: 1-ON-1 INTERVIEWS -->
+        <section class="flex flex-col rounded-2xl border border-line bg-white p-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-semibold text-slate-900">1-on-1 Interviews</h2>
+              <p class="text-xs text-slate-500">Real conversations &amp; commitments</p>
+            </div>
+            <button onclick="openLogInterviewModal()" class="flex items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 py-2 text-sm font-medium text-slate-900 hover:bg-surface">
+              ${icon('mic', 'h-4 w-4 text-emerald-700')} Log chat
+            </button>
+          </div>
+
+          ${D.interviews.length === 0 ? `
+            <div class="mt-6 flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-surface/60 px-6 py-12 text-center">
+              <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-emerald-700 border border-line">${icon('mic', 'h-5 w-5')}</div>
+              <div class="mt-4 text-[15px] font-medium text-slate-900">No chats logged yet</div>
+              <p class="mt-1 max-w-xs text-xs text-slate-500">Even 5 quick coffee or phone chats give grant assessors strong qualitative proof.</p>
+              <button onclick="openLogInterviewModal()" class="mt-5 flex items-center gap-1.5 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-medium text-slate-900 hover:bg-surface">${icon('plus', 'h-4 w-4')} Log first interview</button>
+            </div>
+          ` : `
+            <div class="mt-5 space-y-3">
+              ${D.interviews.map(c => `
+                <div onclick="toast('Opening interview: ${c.who}')" class="cursor-pointer rounded-2xl border border-line p-4 transition hover:bg-surface/60">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="truncate text-sm font-semibold text-slate-900">${c.who}</div>
+                    ${signalBadge(c.signal, c.badge)}
+                  </div>
+                  <p class="doc mt-2 text-[15px] italic leading-snug text-slate-700">“${c.quote}”</p>
+                  <div class="mt-2.5 flex items-center justify-between text-xs text-slate-400">
+                    <span>${c.channel} · ${c.when}</span>
+                    <span class="num text-slate-600">${c.spend}</span>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </section>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+   OPTION 2: COMMAND DECK (Hero Readiness + Survey Table + Quotes Strip)
+   ========================================================= */
+function renderOption2(D) {
+  const interviewCount = D.interviews.length ? (dState === 'scaled' ? 12 : 8) : 0;
+  return `
+  <div class="min-h-full bg-surface">
+    <div class="mx-auto max-w-5xl px-8 pb-24 pt-9 space-y-7">
+      <!-- Hero Readiness Card -->
+      <div class="flex flex-wrap items-center justify-between gap-8 rounded-2xl border border-line bg-white p-8">
+        <div class="max-w-xl">
+          <div class="text-xs font-medium text-emerald-700">Validation Studio</div>
+          <h1 class="mt-1.5 text-[26px] font-semibold leading-tight tracking-tight text-slate-900">
+            ${D.totalAnswers >= 50 ? 'Strong buyer proof collected — ready for Pricing &amp; Plan.' : D.totalAnswers > 0 ? '13 more survey answers reach the 50-response benchmark.' : 'Prove real strangers want this before you build.'}
+          </h1>
+          <div class="mt-5 flex flex-wrap items-center gap-2.5">
+            <button onclick="openCreateSurveyModal()" class="flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800">${icon('plus', 'h-4 w-4')} New survey</button>
+            <button onclick="openLogInterviewModal()" class="flex items-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-medium text-slate-800 hover:bg-surface">${icon('mic', 'h-4 w-4 text-emerald-700')} Log 1-on-1 chat</button>
+            <button onclick="toast('Opening Boost — Buy verified answers')" class="flex items-center gap-2 rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-medium text-slate-800 hover:bg-surface">${icon('users', 'h-4 w-4 text-slate-500')} Buy answers</button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-7">
+          <div class="grid grid-cols-2 gap-x-6 gap-y-3 text-right">
+            <div><div class="num text-2xl font-semibold">${D.totalAnswers}</div><div class="text-xs text-slate-500">Answers</div></div>
+            <div><div class="num text-2xl font-semibold">${interviewCount}</div><div class="text-xs text-slate-500">Chats</div></div>
+            <div><div class="num text-2xl font-semibold">${D.totalWaitlist}</div><div class="text-xs text-slate-500">Waitlist</div></div>
+            <div><div class="num text-2xl font-semibold text-emerald-800">${D.validatedSpend}</div><div class="text-xs text-slate-500">Avg spend</div></div>
+          </div>
+          ${bigRing(D.signalScore, 'signal', 112)}
+        </div>
+      </div>
+
+      <!-- Surveys Table -->
+      <section>
+        <div class="mb-3 flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-slate-900">Your surveys <span class="num ml-1 text-xs font-normal text-slate-400">${D.surveys.length}</span></h2>
+          <button onclick="openCreateSurveyModal()" class="text-xs font-medium text-emerald-700 hover:underline">+ Create another survey</button>
+        </div>
+        <div class="divide-y divide-line rounded-2xl border border-line bg-white">
+          ${D.surveys.length === 0 ? `
+            <div class="p-10 text-center text-sm text-slate-500">No surveys created yet. Click <b>New survey</b> above to build your first Mom-Test survey.</div>
+          ` : D.surveys.map(s => `
+            <div class="flex flex-wrap items-center justify-between gap-4 px-6 py-4 hover:bg-surface/50">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2.5">
+                  <span class="truncate text-[15px] font-semibold text-slate-900">${s.title}</span>
+                  ${statusPill(s.status, s.statusLabel)}
+                </div>
+                <div class="mt-1 flex items-center gap-3 text-xs text-slate-500">
+                  <span class="num text-slate-600">${s.slug}</span>
+                  <span>·</span>
+                  <span>${s.topInsight}</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-6">
+                <div class="w-32">
+                  <div class="flex justify-between text-xs"><span class="num font-medium">${s.answers}/${s.goal}</span><span class="text-slate-400">answers</span></div>
+                  <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-surface"><div class="h-full rounded-full bg-emerald-700" style="width:${Math.min(100, Math.round(s.answers / s.goal * 100))}%"></div></div>
+                </div>
+                <div class="flex items-center gap-1.5 text-xs font-medium">
+                  <button onclick="toast('Share ${s.slug}')" class="rounded-xl border border-line px-3 py-2 text-slate-700 hover:bg-surface">Share</button>
+                  <button onclick="toast('Boost ${s.title}')" class="rounded-xl border border-line px-3 py-2 text-emerald-800 hover:bg-emerald-50">Boost</button>
+                  <button onclick="toast('Open ${s.title}')" class="rounded-xl bg-slate-900 px-3.5 py-2 text-white hover:bg-slate-800">${s.answers > 0 ? 'Results' : 'Build'}</button>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+
+      <!-- Interviews Horizontal Strip -->
+      <section>
+        <div class="mb-3 flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-slate-900">Recent 1-on-1 interviews <span class="num ml-1 text-xs font-normal text-slate-400">${interviewCount}</span></h2>
+          <button onclick="openLogInterviewModal()" class="text-xs font-medium text-emerald-700 hover:underline">+ Log new chat</button>
+        </div>
+        ${D.interviews.length === 0 ? `
+          <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">Log 1-on-1 customer conversations here to pair quotes with your survey numbers.</div>
+        ` : `
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+            ${D.interviews.slice(0, 3).map(c => `
+              <div onclick="toast('Viewing ${c.who}')" class="cursor-pointer flex flex-col justify-between rounded-2xl border border-line bg-white p-5 hover:border-emerald-300">
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    ${signalBadge(c.signal, c.badge)}
+                    <span class="text-xs text-slate-400">${c.when}</span>
+                  </div>
+                  <p class="doc mt-3 text-[15px] italic text-slate-800">“${c.quote}”</p>
+                </div>
+                <div class="mt-4 border-t border-line pt-3 flex items-center justify-between text-xs">
+                  <span class="font-medium text-slate-700 truncate">${c.who}</span>
+                  <span class="num text-slate-500 shrink-0">${c.spend}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      </section>
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+   OPTION 3: FOCUS SPLIT 50/50 (Launcher Left · Live Pulse Right)
+   ========================================================= */
+function renderOption3(D) {
+  const interviewCount = D.interviews.length ? (dState === 'scaled' ? 12 : 8) : 0;
+  return `
+  <div class="grid h-full grid-cols-1 lg:grid-cols-2">
+    <!-- Left White Pane: Calm Focus Canvas Launcher + Survey Switcher -->
+    <div class="flex flex-col overflow-y-auto px-10 pb-20 pt-10 lg:px-14 scroll-thin">
+      <div class="text-sm text-slate-500">Survey Studio</div>
+      <h1 class="mt-1 text-[28px] font-semibold leading-tight tracking-tight text-slate-900">What would you like to learn from customers?</h1>
+      <p class="mt-2 text-[15px] text-slate-500">Create a bias-free survey, log a live chat, or top up verified responses.</p>
+
+      <!-- 3 Big Action Cards -->
+      <div class="mt-8 space-y-2.5">
+        <button onclick="openCreateSurveyModal()" class="flex w-full items-center gap-4 rounded-2xl border border-emerald-700 bg-emerald-50/70 p-4 text-left transition hover:bg-emerald-50">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-700 shadow-sm">${icon('plus', 'h-5 w-5')}</span>
+          <span class="flex-1">
+            <span class="block text-[15px] font-semibold text-slate-900">Create a new survey</span>
+            <span class="block text-xs text-slate-600">6 Mom-Test questions drafted from your plan in 2 minutes</span>
+          </span>
+          ${icon('arrow-right', 'h-4 w-4 text-emerald-700')}
+        </button>
+
+        <button onclick="openLogInterviewModal()" class="flex w-full items-center gap-4 rounded-2xl border border-line bg-white p-4 text-left transition hover:bg-surface">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface text-slate-700">${icon('mic', 'h-5 w-5')}</span>
+          <span class="flex-1">
+            <span class="block text-[15px] font-semibold text-slate-900">Log a 1-on-1 interview</span>
+            <span class="block text-xs text-slate-500">Paste call or coffee notes · auto-extracts quotes &amp; signal</span>
+          </span>
+          ${icon('arrow-right', 'h-4 w-4 text-slate-400')}
+        </button>
+
+        <button onclick="toast('Opening Survey Boost')" class="flex w-full items-center gap-4 rounded-2xl border border-line bg-white p-4 text-left transition hover:bg-surface">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface text-slate-700">${icon('users', 'h-5 w-5')}</span>
+          <span class="flex-1">
+            <span class="block text-[15px] font-semibold text-slate-900">Buy verified answers (Boost)</span>
+            <span class="block text-xs text-slate-500">25–100 targeted IE / UK respondents delivered in ~24h</span>
+          </span>
+          ${icon('arrow-right', 'h-4 w-4 text-slate-400')}
+        </button>
+      </div>
+
+      <!-- Existing Surveys List -->
+      <div class="mt-9">
+        <div class="text-xs font-medium uppercase tracking-wider text-slate-400">Active &amp; draft surveys (${D.surveys.length})</div>
+        ${D.surveys.length === 0 ? `
+          <div class="mt-3 rounded-2xl bg-surface p-5 text-sm text-slate-500">Your surveys will appear here once created.</div>
+        ` : `
+          <div class="mt-3 divide-y divide-line rounded-2xl border border-line bg-white">
+            ${D.surveys.map(s => `
+              <div onclick="toast('Selected ${s.title}')" class="flex cursor-pointer items-center justify-between gap-3 px-4 py-3.5 hover:bg-surface">
+                <div class="min-w-0">
+                  <div class="truncate text-sm font-medium text-slate-900">${s.title}</div>
+                  <div class="num text-xs text-slate-400">${s.slug} · ${s.questions} Qs</div>
+                </div>
+                <div class="flex shrink-0 items-center gap-2.5">
+                  ${statusPill(s.status, s.answers ? s.answers + ' ans' : 'Draft')}
+                  ${icon('chevron-right', 'h-4 w-4 text-slate-300')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      </div>
+    </div>
+
+    <!-- Right Surface Pane: Live Validation Feed -->
+    <aside class="overflow-y-auto border-t border-line bg-surface px-10 pb-20 pt-10 lg:border-l lg:border-t-0 scroll-thin">
+      <div class="flex items-baseline justify-between">
+        <div>
+          <div class="text-sm text-slate-500">Live evidence collected</div>
+          <div class="mt-1 text-3xl font-semibold tracking-tight"><span class="num">${D.totalAnswers}</span> answers · <span class="num">${interviewCount}</span> chats</div>
+        </div>
+        <span class="num rounded-full bg-white px-3 py-1 text-xs font-medium text-emerald-800 border border-line">${D.totalWaitlist} waitlist</span>
+      </div>
+
+      <!-- Mini Spend Chart Card -->
+      <div class="mt-6 rounded-2xl border border-line bg-white p-5">
+        <div class="flex items-center justify-between text-xs text-slate-500">
+          <span>What respondents paid last time</span>
+          <span class="num font-medium text-emerald-800">Median ${D.validatedSpend}</span>
+        </div>
+        ${D.totalAnswers === 0 ? `
+          <div class="py-8 text-center text-xs text-slate-400">Live answer distribution appears as responses arrive.</div>
+        ` : `
+          <div class="mt-4 flex h-24 items-end gap-3">
+            ${[['<€20', 14], ['€20–40', 52], ['€40–80', 26], ['>€80', 8]].map(([l, pct], idx) => `
+              <div class="flex flex-1 flex-col items-center gap-1.5">
+                <div class="w-full rounded-t ${idx === 1 ? 'bg-emerald-700' : 'bg-slate-200'}" style="height:${pct * 1.3}px"></div>
+                <span class="num text-[11px] text-slate-500">${l}</span>
+              </div>
+            `).join('')}
+          </div>
+        `}
+      </div>
+
+      <!-- Latest Customer Voices -->
+      <div class="mt-6">
+        <div class="mb-3 flex items-center justify-between text-xs font-medium text-slate-500">
+          <span>Latest 1-on-1 interviews</span>
+          <button onclick="toast('View all interviews')" class="text-emerald-700 hover:underline">See all →</button>
+        </div>
+        <div class="space-y-2.5">
+          ${D.interviews.length === 0 ? `
+            <div class="rounded-2xl border border-line bg-white p-6 text-center text-xs text-slate-400">No interviews logged yet.</div>
+          ` : D.interviews.slice(0, 3).map(c => `
+            <div class="rounded-2xl border border-line bg-white p-4">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-900">${c.who}</span>
+                ${signalBadge(c.signal, c.badge)}
+              </div>
+              <p class="doc mt-1.5 text-sm italic text-slate-700">“${c.quote}”</p>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </aside>
+  </div>`;
+}
+
+/* =========================================================
+   OPTION 4: EVIDENCE PIPELINE (3-Column Studio Board)
+   ========================================================= */
+function renderOption4(D) {
+  const drafts = D.surveys.filter(s => s.status === 'draft');
+  const actives = D.surveys.filter(s => s.status !== 'draft');
+  const strongChats = D.interviews.filter(i => i.signal === 'strong');
+  const interviewCount = D.interviews.length ? (dState === 'scaled' ? 12 : 8) : 0;
+
+  return `
+  <div class="h-full overflow-y-auto bg-surface scroll-thin">
+    <div class="mx-auto max-w-6xl px-8 pb-24 pt-8">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div class="text-xs font-medium text-slate-500">Survey &amp; Interview Studio</div>
+          <h1 class="mt-0.5 text-2xl font-semibold tracking-tight text-slate-900">From question to proven demand</h1>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openLogInterviewModal()" class="flex items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-surface">${icon('mic', 'h-4 w-4 text-emerald-700')} Log chat</button>
+          <button onclick="openCreateSurveyModal()" class="flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800">${icon('plus', 'h-4 w-4')} New survey</button>
+        </div>
+      </div>
+
+      <!-- 3 Stage Columns -->
+      <div class="mt-7 grid grid-cols-1 gap-5 lg:grid-cols-3">
+        <!-- COL 1: CREATE & DRAFT -->
+        <div class="rounded-2xl border border-line bg-white/70 p-4">
+          <div class="flex items-center justify-between px-1 pb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">1 · Create &amp; Draft</span>
+            <span class="num text-xs text-slate-400">${drafts.length}</span>
+          </div>
+          <div class="space-y-3">
+            <button onclick="openCreateSurveyModal()" class="flex w-full items-center gap-3 rounded-2xl border border-dashed border-emerald-400 bg-emerald-50/50 p-4 text-left hover:bg-emerald-50">
+              <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-emerald-700">${icon('plus', 'h-4 w-4')}</span>
+              <span>
+                <span class="block text-sm font-semibold text-slate-900">New Mom-Test survey</span>
+                <span class="block text-xs text-slate-500">Problem, pricing, or B2B template</span>
+              </span>
+            </button>
+
+            ${drafts.map(s => `
+              <div class="rounded-2xl border border-line bg-white p-4">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-medium text-slate-400">Survey draft</span>
+                  <span class="num text-xs text-slate-400">${s.questions} Qs</span>
+                </div>
+                <div class="mt-1 text-sm font-semibold text-slate-900">${s.title}</div>
+                <div class="mt-1 text-xs text-slate-500">${s.audience}</div>
+                <div class="mt-3 flex gap-2 border-t border-line pt-2.5 text-xs font-medium">
+                  <button onclick="toast('Edit ${s.title}')" class="text-slate-700 hover:underline">Build questions</button>
+                  <span class="text-slate-300">·</span>
+                  <button onclick="toast('Published!')" class="text-emerald-700 hover:underline">Publish →</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- COL 2: LIVE & COLLECTING -->
+        <div class="rounded-2xl border border-line bg-white/70 p-4">
+          <div class="flex items-center justify-between px-1 pb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-800">2 · Live &amp; Collecting</span>
+            <span class="num text-xs text-emerald-800">${actives.length + (interviewCount ? 1 : 0)}</span>
+          </div>
+          <div class="space-y-3">
+            ${actives.length === 0 ? `
+              <div class="rounded-2xl border border-line bg-white p-5 text-center text-xs text-slate-400">Publish a survey to collect live answers via link, QR code, or Survey Boost.</div>
+            ` : actives.map(s => `
+              <div class="rounded-2xl border border-line bg-white p-4">
+                <div class="flex items-center justify-between">
+                  ${statusPill(s.status, s.statusLabel)}
+                  <span class="num text-xs font-medium text-slate-700">${s.answers}/${s.goal}</span>
+                </div>
+                <div class="mt-2 text-sm font-semibold text-slate-900">${s.title}</div>
+                <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-surface"><div class="h-full rounded-full bg-emerald-700" style="width:${Math.min(100, Math.round(s.answers / s.goal * 100))}%"></div></div>
+                <div class="mt-3 flex items-center justify-between text-xs font-medium">
+                  <button onclick="toast('Share ${s.slug}')" class="text-slate-600 hover:text-slate-900">Copy link &amp; QR</button>
+                  <button onclick="toast('Boost +25 answers')" class="rounded-lg bg-emerald-50 px-2.5 py-1 text-emerald-800">+ Boost</button>
+                </div>
+              </div>
+            `).join('')}
+
+            <!-- Live Interviews Tracker Card -->
+            <div class="rounded-2xl border border-line bg-white p-4">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700">${icon('mic', 'h-3.5 w-3.5 text-emerald-700')} 1-on-1 Discovery Chats</span>
+                <span class="num text-xs font-semibold">${interviewCount} / 10</span>
+              </div>
+              ${D.interviews.length ? `<p class="doc mt-2.5 text-sm italic text-slate-600">Latest: “${D.interviews[0].quote}”</p>` : `<p class="mt-2 text-xs text-slate-400">Aim for 5–10 short conversations.</p>`}
+              <div class="mt-3 flex items-center justify-between border-t border-line pt-2.5 text-xs font-medium">
+                <button onclick="openLogInterviewModal()" class="text-emerald-700 hover:underline">+ Log another chat</button>
+                <button onclick="toast('Open all interviews')" class="text-slate-500 hover:text-slate-900">View all</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- COL 3: PROVEN & CONNECTED -->
+        <div class="rounded-2xl border border-line bg-white/70 p-4">
+          <div class="flex items-center justify-between px-1 pb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">3 · Ready to Use</span>
+            <span class="num text-xs text-slate-400">${D.totalAnswers ? 3 : 0}</span>
+          </div>
+          <div class="space-y-3">
+            <div class="rounded-2xl border border-line bg-white p-4">
+              <div class="text-xs text-slate-400">Validated customer spend</div>
+              <div class="num mt-1 text-2xl font-semibold text-slate-900">${D.validatedSpend}</div>
+              <p class="mt-1 text-xs text-slate-500">${D.totalAnswers ? 'Based on past spend across ' + D.totalAnswers + ' responses' : 'Run your first survey to unlock'}</p>
+              <button onclick="toast('Sent to Module H Pricing')" class="mt-3 flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:underline">Send to Pricing ${icon('arrow-right', 'h-3.5 w-3.5')}</button>
+            </div>
+
+            <div class="rounded-2xl border border-line bg-white p-4">
+              <div class="text-xs text-slate-400">Early waitlist &amp; pilot leads</div>
+              <div class="num mt-1 text-2xl font-semibold text-slate-900">${D.totalWaitlist} emails · ${strongChats.length} warm</div>
+              <p class="mt-1 text-xs text-slate-500">Ready for your First 10 Customers launch</p>
+              <button onclick="toast('Exported waitlist CSV')" class="mt-3 flex items-center gap-1 text-xs font-semibold text-slate-700 hover:underline">Export CSV ${icon('download', 'h-3.5 w-3.5')}</button>
+            </div>
+
+            <div class="rounded-2xl border border-line bg-white p-4">
+              <div class="text-xs text-slate-400">Business Plan · Section 4</div>
+              <div class="mt-1 text-sm font-semibold text-slate-900">${D.totalAnswers ? 'Auto-cited in Customer Evidence' : 'Waiting on evidence'}</div>
+              <button onclick="toast('Jumping to Business Plan')" class="mt-2.5 flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-900">Preview in Business Plan →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+   OPTION 5: RESEARCH GALLERY (Survey Card Shelf + Quote Stream)
+   ========================================================= */
+function renderOption5(D) {
+  const interviewCount = D.interviews.length ? (dState === 'scaled' ? 12 : 8) : 0;
+  return `
+  <div class="min-h-full bg-white">
+    <div class="mx-auto max-w-6xl px-8 pb-24 pt-8">
+      <!-- Clean Editorial Header -->
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-6">
+        <div>
+          <h1 class="text-2xl font-semibold tracking-tight text-slate-900">Validation Studio</h1>
+          <div class="mt-1 flex flex-wrap items-center gap-3 text-sm text-slate-500">
+            <span><strong class="num font-semibold text-slate-900">${D.surveys.length}</strong> surveys</span>
+            <span>·</span>
+            <span><strong class="num font-semibold text-slate-900">${D.totalAnswers}</strong> responses</span>
+            <span>·</span>
+            <span><strong class="num font-semibold text-slate-900">${interviewCount}</strong> 1-on-1 interviews</span>
+            <span>·</span>
+            <span><strong class="num font-semibold text-emerald-800">${D.totalWaitlist}</strong> waitlist</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button onclick="openLogInterviewModal()" class="flex items-center gap-2 rounded-xl border border-line px-4 py-2.5 text-sm font-medium text-slate-800 hover:bg-surface">${icon('mic', 'h-4 w-4 text-emerald-700')} Log interview</button>
+          <button onclick="openCreateSurveyModal()" class="flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800">${icon('plus', 'h-4 w-4')} New survey</button>
+        </div>
+      </div>
+
+      <!-- Upper Shelf: Survey Cards Grid (+ Dashed Create Tile) -->
+      <div class="mt-7">
+        <div class="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">Surveys</div>
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+          ${D.surveys.map(s => `
+            <div class="flex flex-col justify-between rounded-2xl border border-line bg-white p-5 transition hover:border-emerald-400">
+              <div>
+                <div class="flex items-center justify-between">
+                  ${statusPill(s.status, s.statusLabel)}
+                  <span class="num text-xs text-slate-400">${s.updated}</span>
+                </div>
+                <div class="mt-3 text-base font-semibold leading-snug text-slate-900">${s.title}</div>
+                <div class="mt-1 text-xs text-slate-500">${s.audience}</div>
+              </div>
+
+              <div class="mt-6">
+                <div class="flex items-baseline justify-between">
+                  <div><span class="num text-3xl font-semibold text-slate-900">${s.answers}</span> <span class="text-xs text-slate-400">/ <span class="num">${s.goal}</span> answers</span></div>
+                  ${s.waitlist ? `<span class="num text-xs text-emerald-800">${s.waitlist} waitlist</span>` : ''}
+                </div>
+                <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-surface"><div class="h-full rounded-full bg-emerald-700" style="width:${Math.min(100, Math.round(s.answers / s.goal * 100))}%"></div></div>
+                <div class="mt-4 flex items-center justify-between border-t border-line pt-3 text-xs font-medium text-slate-600">
+                  <button onclick="toast('Build ${s.title}')" class="hover:text-slate-900">Build</button>
+                  <button onclick="toast('Share ${s.slug}')" class="hover:text-slate-900">Share</button>
+                  <button onclick="toast('Boost ${s.title}')" class="text-emerald-700 hover:underline">Boost</button>
+                  <button onclick="toast('Results ${s.title}')" class="font-semibold text-slate-900 hover:text-emerald-800">Results →</button>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+
+          <!-- Always-visible "+ Create new survey" Gallery Tile -->
+          <button onclick="openCreateSurveyModal()" class="flex min-h-[210px] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-surface/50 p-6 text-center transition hover:border-emerald-600 hover:bg-emerald-50/40">
+            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-emerald-700 border border-line">${icon('plus', 'h-5 w-5')}</span>
+            <span class="mt-3 text-sm font-semibold text-slate-900">Create a new survey</span>
+            <span class="mt-1 max-w-[200px] text-xs text-slate-500">Test a new customer group, price point, or product idea</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Lower Split: Verbatim Interview Stream (2fr) + Assessor Proof Checklist (1fr) -->
+      <div class="mt-9 grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div class="lg:col-span-2">
+          <div class="mb-3 flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">1-on-1 Interview Stream</span>
+            <button onclick="openLogInterviewModal()" class="text-xs font-semibold text-emerald-700 hover:underline">+ Log new chat</button>
+          </div>
+          ${D.interviews.length === 0 ? `
+            <div class="rounded-2xl border border-line bg-surface/50 p-8 text-center text-sm text-slate-500">No interviews yet — log your first customer chat to build your quote bank.</div>
+          ` : `
+            <div class="divide-y divide-line rounded-2xl border border-line bg-white">
+              ${D.interviews.map(c => `
+                <div class="p-5 hover:bg-surface/40">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="text-sm font-semibold text-slate-900">${c.who} <span class="ml-2 text-xs font-normal text-slate-400">${c.channel} · ${c.when}</span></div>
+                    ${signalBadge(c.signal, c.badge)}
+                  </div>
+                  <blockquote class="doc mt-2 text-base italic text-slate-800">“${c.quote}”</blockquote>
+                  <div class="num mt-2 text-xs text-slate-500">Past spend: ${c.spend}</div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+
+        <aside>
+          <div class="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">Grant &amp; Pricing Readiness</div>
+          <div class="rounded-2xl border border-line bg-surface p-5 space-y-3.5">
+            ${[
+              ['Bias-free Mom-Test questions', D.surveys.length > 0],
+              ['30+ stranger survey answers', D.totalAnswers >= 30],
+              ['5+ logged 1-on-1 chats', interviewCount >= 5],
+              ['Past spend proven (' + D.validatedSpend + ')', D.totalAnswers > 0],
+              ['Early waitlist leads (' + D.totalWaitlist + ')', D.totalWaitlist >= 10],
+            ].map(([label, ok]) => `
+              <div class="flex items-center gap-2.5 text-sm">
+                ${ok ? icon('check-circle-2', 'h-4 w-4 text-emerald-700 shrink-0') : icon('circle', 'h-4 w-4 text-slate-300 shrink-0')}
+                <span class="${ok ? 'text-slate-800' : 'text-slate-500'}">${label}</span>
+              </div>
+            `).join('')}
+
+            <div class="pt-2 border-t border-line">
+              <button onclick="toast('Opening Survey Boost')" class="flex w-full items-center justify-center gap-2 rounded-xl bg-white border border-line py-2.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-50">
+                ${icon('zap', 'h-3.5 w-3.5')} Need faster proof? Boost answers
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>`;
+}
+
+function render() {
+  history.replaceState(null, '', '#' + opt);
+
+  $('optTabs').innerHTML = OPTIONS.map(o => `
+    <button onclick="opt=${o.id}; render()" class="rounded-lg px-3 py-1.5 text-xs font-medium transition ${opt === o.id ? 'bg-emerald-500 text-slate-950 font-semibold' : 'text-slate-300 hover:bg-white/10 hover:text-white'}">${o.name}</button>
+  `).join('');
+
+  $('stateTabs').innerHTML = Object.entries(DATA_STATES).map(([k, v]) => `
+    <button onclick="dState='${k}'; render()" class="rounded-lg px-2.5 py-1 transition ${dState === k ? 'bg-white text-slate-950 font-semibold' : 'text-slate-300 hover:text-white'}">${v.label}</button>
+  `).join('');
+
+  const cur = OPTIONS.find(o => o.id === opt);
+  $('descStrip').innerHTML = `
+    <div class="flex items-center gap-3 min-w-0">
+      <span class="shrink-0 rounded-md bg-surface px-2.5 py-0.5 text-xs font-semibold text-slate-700">${cur.tag}</span>
+      <span class="text-slate-700 truncate">${cur.summary}</span>
+    </div>
+    <span class="shrink-0 text-xs font-medium text-emerald-800">${cur.pros}</span>`;
+
+  const D = DATA_STATES[dState];
+  const renderFn = { 1: renderOption1, 2: renderOption2, 3: renderOption3, 4: renderOption4, 5: renderOption5 }[opt];
+  $('studioView').innerHTML = renderFn(D);
+  renderOpt2Rail();
+  refreshIcons();
+}
+
+document.addEventListener('DOMContentLoaded', render);
+</script>
+</body>
+</html>

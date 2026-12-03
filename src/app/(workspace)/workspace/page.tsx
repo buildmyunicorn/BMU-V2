@@ -286,7 +286,16 @@ import { ModuleIWorkspace } from '@/components/workspace/module-i-workspace';
 import { ModuleJWorkspace } from '@/components/workspace/module-j-workspace';
 import { ModuleKWorkspace } from '@/components/workspace/module-k-workspace';
 import { ModuleLWorkspace } from '@/components/workspace/module-l-workspace';
-import { BusinessPlanStudioWorkspace } from '@/components/workspace/business-plan-studio-workspace';
+import { FocusBusinessPlanStudioView } from '@/components/focus-canvas/focus-business-plan-studio-view';
+import {
+  FocusPlanSettingsModal,
+  FocusPaywallModal,
+  FocusDeletePlanModal,
+} from '@/components/focus-canvas/focus-workspace-modals';
+import {
+  FocusStepCopilotPanel,
+  type StepCopilotTurnItem,
+} from '@/components/focus-canvas/focus-step-copilot-panel';
 import { ProjectDashboardView } from '@/components/workspace/project-dashboard-view';
 import { CohortMilestoneTracker } from '@/components/workspace/cohort-milestone-tracker';
 import {
@@ -300,14 +309,13 @@ import {
   saveModuleLStep1ModeAction,
   saveModuleLPartialDataAction,
 } from '@/app/actions/module-l';
-import { MasterDocumentWorkspace } from '@/components/workspace/master-document-workspace';
-import { GrantApplicationCenterView } from '@/components/workspace/grant-application-center-view';
+import { FocusMasterDocumentView } from '@/components/focus-canvas/focus-master-document-view';
+import { FocusGrantCenterView } from '@/components/focus-canvas/focus-grant-center-view';
 import { saveGrantCenterDataAction } from '@/app/actions/grant-applications';
-import { AskMyStartupView } from '@/components/workspace/ask-my-startup-view';
+import { FocusAskStartupView } from '@/components/focus-canvas/focus-ask-startup-view';
 import { evaluatePlanGrantReadiness } from '@/lib/grants/grant-readiness-evaluator';
 import type { SavedGrantCenterData } from '@/lib/auth/session-store';
 import { GlobalFeedbackButton } from '@/components/feedback/global-feedback-dialog';
-import { PreflightGuideModal } from '@/components/workspace/preflight-guide-modal';
 import {
   AutosaveStatusIndicator,
   type AutosaveStatus,
@@ -333,6 +341,39 @@ import {
   type MasterDocumentVerifiedFacts,
 } from '@/lib/export/master-document-brief';
 import type { BlindSpotItem } from '@/db/schema';
+import {
+  FocusShell,
+  FOCUS_MODULES_CONFIG,
+  type FocusTopbarStep,
+  type FocusActionAlert,
+} from '@/components/focus-canvas/focus-shell';
+import {
+  FocusDashboardView,
+  type FocusActivityItem,
+} from '@/components/focus-canvas/focus-dashboard-view';
+import { FocusBlankModuleView } from '@/components/focus-canvas/focus-blank-module-view';
+import { FocusModuleAView } from '@/components/focus-canvas/focus-module-a-view';
+import { FocusModuleBView } from '@/components/focus-canvas/focus-module-b-view';
+import { FocusModuleCView } from '@/components/focus-canvas/focus-module-c-view';
+import { FocusModuleDView } from '@/components/focus-canvas/focus-module-d-view';
+import { FocusModuleEView } from '@/components/focus-canvas/focus-module-e-view';
+import { FocusModuleFView } from '@/components/focus-canvas/focus-module-f-view';
+import { FocusModuleGView } from '@/components/focus-canvas/focus-module-g-view';
+import { FocusModuleHView } from '@/components/focus-canvas/focus-module-h-view';
+import { FocusModuleIView } from '@/components/focus-canvas/focus-module-i-view';
+import { FocusModuleJView } from '@/components/focus-canvas/focus-module-j-view';
+import { FocusModuleKView } from '@/components/focus-canvas/focus-module-k-view';
+import { FocusModuleLView } from '@/components/focus-canvas/focus-module-l-view';
+import { FocusTeamCanvasView } from '@/components/focus-canvas/focus-team-canvas-view';
+import { FocusIdeaShootoutView } from '@/components/focus-canvas/focus-idea-shootout-view';
+import { FocusBmcReferencePanel } from '@/components/focus-canvas/focus-bmc-reference-panel';
+import {
+  saveModuleJStep1OverheadsTaxAction,
+  saveModuleJStep2WorkingCapitalAction,
+  saveModuleJStep3CashflowGapAction,
+  saveModuleJStep4StatementsAction,
+  saveModuleJStep5BriefAction,
+} from '@/app/actions/module-j';
 
 const MODULES_LIST: Array<{
   code: ModuleCode;
@@ -715,6 +756,15 @@ export default function WorkspacePage() {
 
   // Workspace UX Interactive States
   const [isDashboardOpen, setIsDashboardOpen] = useState(true);
+  const [dashboardFounderMode, setDashboardFounderMode] = useState<
+    'auto' | 'new' | 'returning'
+  >('auto');
+  const [focusStepByModule, setFocusStepByModule] = useState<
+    Partial<Record<ModuleCode, number>>
+  >({});
+  const [validatedSpendFromSurvey, setValidatedSpendFromSurvey] = useState<
+    number | undefined
+  >(undefined);
   const [showWelcomeBanner, setShowWelcomeBanner] = useState(false);
   const [activeModule, setActiveModule] =
     useState<ModuleCode>('MOD_A_IDEATION');
@@ -722,8 +772,10 @@ export default function WorkspacePage() {
   const [isBusinessPlanStudioOpen, setIsBusinessPlanStudioOpen] = useState(false);
   const [isGrantCenterOpen, setIsGrantCenterOpen] = useState(false);
   const [isAskStartupOpen, setIsAskStartupOpen] = useState(false);
+  const [isTeamCanvasOpen, setIsTeamCanvasOpen] = useState(false);
+  const [teamLabTool, setTeamLabTool] = useState<'bmc' | 'shootout'>('bmc');
+  const [isBmcReferenceOpen, setIsBmcReferenceOpen] = useState(false);
   const [askStartupInitialPrompt, setAskStartupInitialPrompt] = useState<string | undefined>(undefined);
-  const [isGuideOpen, setIsGuideOpen] = useState(false);
   const [hasHydratedLocation, setHasHydratedLocation] = useState(false);
   const hasHydratedLocationRef = useRef(false);
   const sessionRef = useRef(session);
@@ -784,11 +836,7 @@ export default function WorkspacePage() {
   const [askUnicornOpen, setAskUnicornOpen] = useState(false);
   const [askSidekickQuery, setAskSidekickQuery] = useState('');
   const [isSidekickAsking, setIsSidekickAsking] = useState(false);
-  const [sidekickAnswer, setSidekickAnswer] = useState<{
-    question: string;
-    answerMarkdown: string;
-    suggestedFollowUps: string[];
-  } | null>(null);
+  const [sidekickTurns, setSidekickTurns] = useState<StepCopilotTurnItem[]>([]);
   const [sidekickError, setSidekickError] = useState<string | null>(null);
   const [isPlanSettingsOpen, setIsPlanSettingsOpen] = useState(false);
   const [settingsTitle, setSettingsTitle] = useState('');
@@ -985,6 +1033,7 @@ export default function WorkspacePage() {
         let resolvedBpStudio = false;
         let resolvedGrantCenter = false;
         let resolvedAskStartup = false;
+        let resolvedTeamCanvas = false;
         let resolvedInitialMod: ModuleCode | null = null;
 
         if (typeof window !== 'undefined') {
@@ -1013,6 +1062,20 @@ export default function WorkspacePage() {
           } else if (viewParam === 'dashboard') {
             resolvedDashboard = true;
           } else if (
+            viewParam === 'team_canvas' ||
+            viewParam === 'canvas' ||
+            viewParam === 'idea_shootout' ||
+            viewParam === 'shootout' ||
+            moduleParam === 'team_canvas'
+          ) {
+            resolvedDashboard = false;
+            resolvedTeamCanvas = true;
+            if (viewParam === 'idea_shootout' || viewParam === 'shootout') {
+              setTeamLabTool('shootout');
+            } else {
+              setTeamLabTool('bmc');
+            }
+          } else if (
             viewParam === 'ask_startup' ||
             viewParam === 'ask_my_startup' ||
             moduleParam === 'ask_startup'
@@ -1025,6 +1088,7 @@ export default function WorkspacePage() {
             }
           } else if (
             (viewParam === 'grant_center' ||
+              viewParam === 'grant-center' ||
               viewParam === 'grants_apply' ||
               moduleParam === 'grant_center') &&
             isGrantCheckerSupportedForCountry(activePlan.hqCountryCode)
@@ -1049,11 +1113,23 @@ export default function WorkspacePage() {
             if (fromParam) {
               resolvedDashboard = false;
               resolvedInitialMod = fromParam;
+              const boostReturn =
+                searchParams.get('boost_success') === 'true' ||
+                searchParams.get('boost_canceled') === 'true';
               const stepParam = searchParams.get('step');
-              if (stepParam) {
+              if (boostReturn && fromParam === 'MOD_C_SURVEYS_FEEDBACK') {
+                setFocusStepByModule((prev) => ({
+                  ...prev,
+                  MOD_C_SURVEYS_FEEDBACK: 4,
+                }));
+              } else if (stepParam) {
                 const parsedStep = parseInt(stepParam, 10);
                 if (!isNaN(parsedStep) && parsedStep > 0) {
                   setModuleNavTarget({ step: parsedStep });
+                  setFocusStepByModule((prev) => ({
+                    ...prev,
+                    [fromParam]: parsedStep - 1,
+                  }));
                   if (fromParam === 'MOD_A_IDEATION') {
                     setOpenStep(parsedStep);
                   }
@@ -1087,6 +1163,14 @@ export default function WorkspacePage() {
           setIsMasterDocumentOpen(false);
           setIsGrantCenterOpen(false);
           setIsAskStartupOpen(false);
+          setIsTeamCanvasOpen(false);
+        } else if (resolvedTeamCanvas) {
+          setIsDashboardOpen(false);
+          setIsBusinessPlanStudioOpen(false);
+          setIsMasterDocumentOpen(false);
+          setIsGrantCenterOpen(false);
+          setIsAskStartupOpen(false);
+          setIsTeamCanvasOpen(true);
         } else if (resolvedAskStartup) {
           setIsDashboardOpen(false);
           setIsBusinessPlanStudioOpen(false);
@@ -1876,6 +1960,14 @@ export default function WorkspacePage() {
       url.searchParams.delete('step');
       url.searchParams.delete('view');
       url.searchParams.delete('q');
+    } else if (isTeamCanvasOpen) {
+      url.searchParams.delete('module');
+      url.searchParams.delete('step');
+      url.searchParams.delete('q');
+      url.searchParams.set(
+        'view',
+        teamLabTool === 'shootout' ? 'idea_shootout' : 'team_canvas'
+      );
     } else if (isAskStartupOpen) {
       url.searchParams.delete('module');
       url.searchParams.delete('step');
@@ -1904,7 +1996,10 @@ export default function WorkspacePage() {
       url.searchParams.delete('view');
       url.searchParams.delete('q');
       url.searchParams.set('module', activeModule);
-      if (activeModule === 'MOD_A_IDEATION' && typeof openStep === 'number' && openStep > 0) {
+      const focusIdx = focusStepByModule[activeModule];
+      if (typeof focusIdx === 'number' && focusIdx >= 0) {
+        url.searchParams.set('step', String(focusIdx + 1));
+      } else if (activeModule === 'MOD_A_IDEATION' && typeof openStep === 'number' && openStep > 0) {
         url.searchParams.set('step', String(openStep));
       } else if (moduleNavTarget?.step && moduleNavTarget.step > 0) {
         url.searchParams.set('step', String(moduleNavTarget.step));
@@ -1923,6 +2018,11 @@ export default function WorkspacePage() {
         localStorage.setItem('spf_last_active_view', 'dashboard');
         if (activePlanId) {
           localStorage.setItem(`spf_active_view_${activePlanId}`, 'dashboard');
+        }
+      } else if (isTeamCanvasOpen) {
+        localStorage.setItem('spf_last_active_view', 'team_canvas');
+        if (activePlanId) {
+          localStorage.setItem(`spf_active_view_${activePlanId}`, 'team_canvas');
         }
       } else if (isAskStartupOpen) {
         localStorage.setItem('spf_last_active_view', 'ask_startup');
@@ -1968,6 +2068,8 @@ export default function WorkspacePage() {
     isBusinessPlanStudioOpen,
     isGrantCenterOpen,
     isAskStartupOpen,
+    isTeamCanvasOpen,
+    teamLabTool,
     askStartupInitialPrompt,
     session?.activePlanId,
   ]);
@@ -2166,6 +2268,18 @@ export default function WorkspacePage() {
         setIsGrantCenterOpen(false);
         setModuleNavTarget(null);
       } else if (
+        viewParam === 'team_canvas' ||
+        viewParam === 'canvas' ||
+        moduleParam === 'team_canvas'
+      ) {
+        setIsDashboardOpen(false);
+        setIsBusinessPlanStudioOpen(false);
+        setIsMasterDocumentOpen(false);
+        setIsGrantCenterOpen(false);
+        setIsAskStartupOpen(false);
+        setIsTeamCanvasOpen(true);
+        setModuleNavTarget(null);
+      } else if (
         viewParam === 'ask_startup' ||
         viewParam === 'ask_my_startup' ||
         moduleParam === 'ask_startup'
@@ -2182,6 +2296,7 @@ export default function WorkspacePage() {
         setModuleNavTarget(null);
       } else if (
         (viewParam === 'grant_center' ||
+          viewParam === 'grant-center' ||
           viewParam === 'grants_apply' ||
           moduleParam === 'grant_center') &&
         isGrantCheckerSupportedForCountry(selectedCountry)
@@ -2220,11 +2335,16 @@ export default function WorkspacePage() {
           setActiveModule(resolved);
           if (validStep) {
             setModuleNavTarget({ step: validStep });
+            setFocusStepByModule((prev) => ({
+              ...prev,
+              [resolved]: validStep - 1,
+            }));
             if (resolved === 'MOD_A_IDEATION') {
               setOpenStep(validStep);
             }
           } else {
             setModuleNavTarget(null);
+            setFocusStepByModule((prev) => ({ ...prev, [resolved]: 0 }));
             setOpenStep(0);
           }
         }
@@ -2257,6 +2377,34 @@ export default function WorkspacePage() {
     setIsBusinessPlanStudioOpen(false);
     setIsMasterDocumentOpen(false);
     setIsAskStartupOpen(false);
+    setIsTeamCanvasOpen(false);
+    setMobileSidebarOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function openTeamCanvasWithHistory(initialTool: 'bmc' | 'shootout' = 'bmc') {
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('module');
+      url.searchParams.delete('step');
+      url.searchParams.set(
+        'view',
+        initialTool === 'shootout' ? 'idea_shootout' : 'team_canvas'
+      );
+      const activeId = sessionRef.current?.activePlanId || session.activePlanId;
+      if (activeId) {
+        url.searchParams.set('planId', activeId);
+      }
+      window.history.pushState(null, '', url.toString());
+    }
+    setTeamLabTool(initialTool);
+    setIsDashboardOpen(false);
+    setIsGrantCenterOpen(false);
+    setIsBusinessPlanStudioOpen(false);
+    setIsMasterDocumentOpen(false);
+    setIsAskStartupOpen(false);
+    setIsBmcReferenceOpen(false);
+    setIsTeamCanvasOpen(true);
     setMobileSidebarOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -2278,6 +2426,7 @@ export default function WorkspacePage() {
     setIsMasterDocumentOpen(true);
     setIsBusinessPlanStudioOpen(false);
     setIsAskStartupOpen(false);
+    setIsTeamCanvasOpen(false);
     setMobileSidebarOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -2299,6 +2448,7 @@ export default function WorkspacePage() {
     setIsBusinessPlanStudioOpen(true);
     setIsMasterDocumentOpen(false);
     setIsAskStartupOpen(false);
+    setIsTeamCanvasOpen(false);
     setMobileSidebarOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -2326,6 +2476,7 @@ export default function WorkspacePage() {
     setIsBusinessPlanStudioOpen(false);
     setIsMasterDocumentOpen(false);
     setIsAskStartupOpen(false);
+    setIsTeamCanvasOpen(false);
     setMobileSidebarOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -2352,6 +2503,7 @@ export default function WorkspacePage() {
     setIsBusinessPlanStudioOpen(false);
     setIsMasterDocumentOpen(false);
     setIsAskStartupOpen(true);
+    setIsTeamCanvasOpen(false);
     if (initialPrompt !== undefined) {
       setAskStartupInitialPrompt(initialPrompt);
     }
@@ -2390,6 +2542,7 @@ export default function WorkspacePage() {
     setIsBusinessPlanStudioOpen(false);
     setIsMasterDocumentOpen(false);
     setIsAskStartupOpen(false);
+    setIsTeamCanvasOpen(false);
     setMobileSidebarOpen(false);
     setActiveModule(modCode);
 
@@ -2720,20 +2873,21 @@ export default function WorkspacePage() {
   }
 
   function handleScrollToOpenQuestions() {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('spf:open-parking-drawer'));
+    }
     setMobileSidebarOpen(true);
-    setTimeout(() => {
-      const el = document.getElementById('open-questions-parking-lot-card');
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        el.classList.remove('attention-highlight');
-        void el.offsetWidth;
-        el.classList.add('attention-highlight');
-        setTimeout(() => el.classList.remove('attention-highlight'), 3000);
-      }
-    }, 120);
   }
 
   async function handleParkSpecificQuestion(questionText: string) {
+    if (questionText.startsWith('__UNPARK__:')) {
+      const targetQ = questionText.slice('__UNPARK__:'.length).trim();
+      const idx = openQuestions.findIndex((q) => q.trim() === targetQ);
+      if (idx >= 0) {
+        await handleResolveOpenQuestion(idx);
+      }
+      return;
+    }
     const clean = questionText.trim();
     if (!clean) return;
     triggerParkToast(clean);
@@ -2835,6 +2989,67 @@ export default function WorkspacePage() {
     setIsPlanSettingsOpen(true);
   }
 
+  async function handleStartModalCheckout(
+    planType: 'SIX_MONTH_SOLO' | 'SIX_MONTH_COFOUNDER' | 'LIVING_VAULT_MONTHLY'
+  ) {
+    setIsRedirectingToStripe(true);
+    setStripeCheckoutError(null);
+    const checkoutCurrency: 'EUR' | 'GBP' | 'USD' =
+      countryPack.defaultCurrency === 'GBP'
+        ? 'GBP'
+        : countryPack.defaultCurrency === 'USD'
+          ? 'USD'
+          : 'EUR';
+    try {
+      const res = await createStripeCheckoutSessionAction({
+        planType,
+        currency: checkoutCurrency,
+        planId: currentPlan?.id,
+      });
+      if (res.success && res.url) {
+        window.location.href = res.url;
+      } else if (res.redirectToRegister) {
+        window.location.href = res.redirectToRegister;
+      } else {
+        setIsRedirectingToStripe(false);
+        setStripeCheckoutError(
+          res.error || 'Failed to initialize checkout session.'
+        );
+      }
+    } catch {
+      setIsRedirectingToStripe(false);
+      setStripeCheckoutError('Network error while connecting to checkout.');
+    }
+  }
+
+  // Support ?modal=plan_settings | paywall | delete_plan and ?copilot=open for direct deep-linking and review
+  useEffect(() => {
+    if (typeof window === 'undefined' || !currentPlan?.id) return;
+    const sp = new URLSearchParams(window.location.search);
+    const modalParam = sp.get('modal');
+    const copilotParam = sp.get('copilot');
+    if (!modalParam && !copilotParam) return;
+    if (modalParam === 'plan_settings') {
+      openPlanSettingsModal();
+    } else if (modalParam === 'paywall') {
+      setPaywallModalFeature('Module B — Market & Customer Validation');
+    } else if (modalParam === 'delete_plan') {
+      setPlanToDelete({ id: currentPlan.id, title: currentPlan.title });
+    }
+    if (copilotParam === 'open') {
+      setAskUnicornOpen(true);
+    }
+    sp.delete('modal');
+    sp.delete('copilot');
+    const cleanQuery = sp.toString();
+    window.history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}${cleanQuery ? `?${cleanQuery}` : ''}`
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentPlan?.id]);
+
   async function handleSavePlanSettingsInPlace(e: React.FormEvent) {
     e.preventDefault();
     const cleanTitle = settingsTitle.trim();
@@ -2901,16 +3116,28 @@ export default function WorkspacePage() {
     try {
       const activeModLabel =
         MODULES_LIST.find((m) => m.code === activeModule)?.title || activeModule;
-      const contextualQuestion = `[Viewing ${activeModule} — ${activeModLabel}${
-        activeModule === 'MOD_A_IDEATION' && typeof openStep === 'number' && openStep > 0
-          ? `, Step ${openStep}`
-          : ''
-      }] ${q}`;
+      const activeFocusStepNum = focusStepByModule[activeModule] ?? 0;
+      const isAnyDocOpen =
+        isMasterDocumentOpen ||
+        isBusinessPlanStudioOpen ||
+        isGrantCenterOpen ||
+        isAskStartupOpen;
+      const stepSuffix = !isDashboardOpen && !isAnyDocOpen
+        ? `, Step ${activeFocusStepNum + 1}`
+        : '';
+      const contextualQuestion = `[Viewing ${activeModule} — ${activeModLabel}${stepSuffix}] ${q}`;
 
       const result = await askStartupPlanAction({
         planId: currentPlan.id,
         question: contextualQuestion,
-        persona: 'CO_FOUNDER_COACH' as any,
+        persona: 'EXECUTIVE_COFOUNDER',
+        conversationHistory: sidekickTurns
+          .slice(0, 3)
+          .reverse()
+          .flatMap((t) => [
+            { role: 'user' as const, text: t.question },
+            { role: 'assistant' as const, text: t.answerMarkdown },
+          ]),
         planSnapshot: {
           ...currentPlan,
           hqCountryCode: selectedCountry,
@@ -2930,11 +3157,13 @@ export default function WorkspacePage() {
         );
         return;
       }
-      setSidekickAnswer({
+      const nextTurn: StepCopilotTurnItem = {
+        id: `copilot-${Date.now()}`,
         question: q,
         answerMarkdown: result.answer.answerMarkdown,
         suggestedFollowUps: result.answer.suggestedFollowUps || [],
-      });
+      };
+      setSidekickTurns((prev) => [nextTurn, ...prev.slice(0, 5)]);
       if (!promptOverride) {
         setAskSidekickQuery('');
       }
@@ -3039,6 +3268,7 @@ export default function WorkspacePage() {
     targetCustomerDescription: string;
     targetMarketsArray: string[];
     buyerTypes: BuyerModelType[];
+    existingCompetitorNames?: string[];
   }) {
     if (!aiCreditCheck.allowed) {
       setPaywallModalFeature(
@@ -3059,6 +3289,7 @@ export default function WorkspacePage() {
       hqCountryCode: selectedCountry,
       targetMarketsArray: params.targetMarketsArray,
       buyerTypes: params.buyerTypes,
+      existingCompetitorNames: params.existingCompetitorNames,
     });
 
     setSession((prev) => {
@@ -4084,13 +4315,20 @@ export default function WorkspacePage() {
     selectedTrack: ProductTrackType;
     otherProductTrackText?: string;
     formFactor?: ProductFormFactorType;
+    formFactorsSummary?: string;
+    productDescription?: string;
+    buildMethodsSummary?: string;
+    launchTimelineSummary?: string;
+    sowSummary?: string;
     primaryChannel?: SalesChannelOptionType;
+    channelsSummary?: string;
+    onboardingSummary?: string;
     validatedPainSummary?: string;
     currentScopeItems?: ScopeFilterItem[];
   }) {
     if (!aiCreditCheck.allowed) {
       setPaywallModalFeature(
-        `AI Anti-Scope-Creep Charter & Grant Justification Draft (${aiCreditCheck.reason})`
+        `AI Product Scope & Quote-Ready Parts Estimator (${aiCreditCheck.reason})`
       );
       return {
         allowed: false,
@@ -4103,6 +4341,35 @@ export default function WorkspacePage() {
       };
     }
 
+    // Gather upstream customer pain & competitor context from Modules B & C automatically
+    const latestSurveySynthesis = (currentPlan.moduleCData?.surveys || [])
+      .map(
+        (sv) =>
+          sv.aiInsightsSummary?.headlineTakeaway ||
+          sv.aiInsightsSummary?.validatedPainPoints?.join('; ') ||
+          ''
+      )
+      .filter(Boolean)
+      .join(' | ');
+    const interviewHighlights = (currentPlan.moduleCData?.interviewLogs || [])
+      .slice(0, 4)
+      .map((iv) => iv.keyTakeaway || iv.workaroundAndSpend || '')
+      .filter(Boolean)
+      .join(' | ');
+    const autoValidatedPain =
+      params.validatedPainSummary ||
+      [latestSurveySynthesis, interviewHighlights].filter(Boolean).join(' — ');
+
+    const competitorGapsSummary = [
+      currentPlan.moduleBData?.competitiveWedge?.competitiveEdgeSummary,
+      currentPlan.moduleBData?.competitorsAndStatusQuo?.whySwitchOneSentence,
+      ...(currentPlan.moduleBData?.competitorsAndStatusQuo?.competitors || [])
+        .slice(0, 3)
+        .map((c) => `${c.name}: gap is ${c.whereTheyFallShort || ''}`),
+    ]
+      .filter(Boolean)
+      .join(' | ');
+
     const res = await generateModuleDScopeFilterWithAiAction({
       planId: currentPlan.id,
       planTitle: currentPlan.title,
@@ -4112,12 +4379,21 @@ export default function WorkspacePage() {
       coreProblem: effectiveCanvas.coreProblem,
       targetCustomer: effectiveCanvas.targetCustomer,
       proposedSolution: effectiveCanvas.proposedSolution,
+      uniqueValueProposition: effectiveCanvas.unfairAdvantage,
       beachheadSegment: currentPlan.moduleBData?.beachhead?.beachheadSegment,
+      competitorGapsSummary,
       selectedTrack: params.selectedTrack,
       otherProductTrackText: params.otherProductTrackText,
       formFactor: params.formFactor,
+      formFactorsSummary: params.formFactorsSummary,
+      productDescription: params.productDescription,
+      buildMethodsSummary: params.buildMethodsSummary,
+      launchTimelineSummary: params.launchTimelineSummary,
+      sowSummary: params.sowSummary,
       primaryChannel: params.primaryChannel,
-      validatedPainSummary: params.validatedPainSummary,
+      channelsSummary: params.channelsSummary,
+      onboardingSummary: params.onboardingSummary,
+      validatedPainSummary: autoValidatedPain,
       currentScopeItems: params.currentScopeItems,
     });
 
@@ -4149,21 +4425,24 @@ export default function WorkspacePage() {
     selectedTrack: ProductTrackType;
     otherProductTrackText?: string;
     formFactor?: ProductFormFactorType;
+    productDescription?: string;
+    buildMethodsSummary?: string;
     primaryChannel?: SalesChannelOptionType;
     validatedPainSummary?: string;
     v1MustHaveTitles?: string[];
     currentBoardItems?: BuildVsBuyItem[];
-    mode?: 'POPULATE_BOARD_AND_CHARTER' | 'CHARTER_ONLY';
+    mode?: 'POPULATE_BOARD_AND_CHARTER' | 'CHARTER_ONLY' | 'GUIDE_EXISTING_PARTS';
   }) {
     if (!aiCreditCheck.allowed) {
       setPaywallModalFeature(
-        `AI Build-vs-Buy & Secret Sauce Matrix (${aiCreditCheck.reason})`
+        `AI Build-vs-Buy Advisor & Cost Benchmarks (${aiCreditCheck.reason})`
       );
       return {
         allowed: false,
         reason: aiCreditCheck.reason,
         coreIpOwnershipRule: '' as const,
         items: params.currentBoardItems || [],
+        guidedParts: [],
         secretSauceInHouseNarrative: '',
         whyBuyAndPartnerSavesTimeNarrative: '',
         engineMode: 'smart-synthesizer' as const,
@@ -4175,6 +4454,7 @@ export default function WorkspacePage() {
       planTitle: currentPlan.title,
       industryCategory: currentPlan.industryCategory,
       hqCountryCode: selectedCountry,
+      baseCurrency: currentPlan.baseCurrency,
       brainDumpText,
       coreProblem: effectiveCanvas.coreProblem,
       targetCustomer: effectiveCanvas.targetCustomer,
@@ -4183,6 +4463,8 @@ export default function WorkspacePage() {
       selectedTrack: params.selectedTrack,
       otherProductTrackText: params.otherProductTrackText,
       formFactor: params.formFactor,
+      productDescription: params.productDescription,
+      buildMethodsSummary: params.buildMethodsSummary,
       primaryChannel: params.primaryChannel,
       validatedPainSummary: params.validatedPainSummary,
       v1MustHaveTitles: params.v1MustHaveTitles,
@@ -4208,6 +4490,7 @@ export default function WorkspacePage() {
       reason: res.reason,
       coreIpOwnershipRule: res.coreIpOwnershipRule,
       items: res.items,
+      guidedParts: res.guidedParts || [],
       secretSauceInHouseNarrative: res.secretSauceInHouseNarrative,
       whyBuyAndPartnerSavesTimeNarrative: res.whyBuyAndPartnerSavesTimeNarrative,
       engineMode: res.engineMode,
@@ -4218,23 +4501,29 @@ export default function WorkspacePage() {
     selectedTrack: ProductTrackType;
     otherProductTrackText?: string;
     formFactor?: ProductFormFactorType;
+    productDescription?: string;
+    buildMethodsSummary?: string;
+    launchTimelineSummary?: string;
+    sowSummary?: string;
     primaryChannel?: SalesChannelOptionType;
     validatedPainSummary?: string;
     v1MustHaveTitles?: string[];
+    currentScopeItems?: ScopeFilterItem[];
     buildVsBuyItems?: BuildVsBuyItem[];
     currentWorkPackages?: ProductWorkPackageItem[];
     currentFlowStages?: ProductFlowStageItem[];
-    mode?: 'POPULATE_WPS_AND_FLOW' | 'CHARTER_ONLY';
+    mode?: 'POPULATE_WPS_AND_FLOW' | 'CHARTER_ONLY' | 'GANTT_FROM_BUILD_OR_BUY';
   }) {
     if (!aiCreditCheck.allowed) {
       setPaywallModalFeature(
-        `AI Work Packages & Technical Flow Diagram (${aiCreditCheck.reason})`
+        `AI Work Plan & Interactive Gantt Scheduler (${aiCreditCheck.reason})`
       );
       return {
         allowed: false,
         reason: aiCreditCheck.reason,
         executionCadenceRule: '' as const,
         workPackages: params.currentWorkPackages || [],
+        ganttWorkPackages: [],
         flowStages: params.currentFlowStages || [],
         technicalMeritAndInnovationNarrative: '',
         bottleneckAndDeRiskingNarrative: '',
@@ -4247,6 +4536,7 @@ export default function WorkspacePage() {
       planTitle: currentPlan.title,
       industryCategory: currentPlan.industryCategory,
       hqCountryCode: selectedCountry,
+      baseCurrency: currentPlan.baseCurrency,
       brainDumpText,
       coreProblem: effectiveCanvas.coreProblem,
       targetCustomer: effectiveCanvas.targetCustomer,
@@ -4255,10 +4545,16 @@ export default function WorkspacePage() {
       selectedTrack: params.selectedTrack,
       otherProductTrackText: params.otherProductTrackText,
       formFactor: params.formFactor,
+      productDescription: params.productDescription,
+      buildMethodsSummary: params.buildMethodsSummary,
+      launchTimelineSummary: params.launchTimelineSummary,
+      sowSummary: params.sowSummary,
       primaryChannel: params.primaryChannel,
       validatedPainSummary: params.validatedPainSummary,
       v1MustHaveTitles: params.v1MustHaveTitles,
+      currentScopeItems: params.currentScopeItems,
       buildVsBuyItems: params.buildVsBuyItems,
+      currentBuildVsBuyItems: params.buildVsBuyItems,
       currentWorkPackages: params.currentWorkPackages,
       currentFlowStages: params.currentFlowStages,
       mode: params.mode,
@@ -4282,6 +4578,7 @@ export default function WorkspacePage() {
       reason: res.reason,
       executionCadenceRule: res.executionCadenceRule,
       workPackages: res.workPackages,
+      ganttWorkPackages: res.ganttWorkPackages || [],
       flowStages: res.flowStages,
       technicalMeritAndInnovationNarrative:
         res.technicalMeritAndInnovationNarrative,
@@ -5807,11 +6104,20 @@ export default function WorkspacePage() {
     step5ModDScore +
     step6ModDScore;
   const moduleDProgressPercent =
-    totalModDScore > 0
-      ? Math.min(100, totalModDScore)
-      : activeModule === 'MOD_D_PRODUCT_BUILD'
-        ? 10
-        : 0;
+    savedModDBlindSpotAudit &&
+    (Boolean(savedModDBlindSpotAudit.executiveProductBriefSummary?.trim()) ||
+      (savedModDBlindSpotAudit.blindSpots || []).length > 0) &&
+    Boolean(savedModDVehicle) &&
+    Boolean(savedModDChannelMatrix) &&
+    Boolean(savedModDScopeFilter) &&
+    Boolean(savedModDBuildVsBuy) &&
+    Boolean(savedModDWorkPackages)
+      ? 100
+      : totalModDScore > 0
+        ? Math.min(100, totalModDScore)
+        : activeModule === 'MOD_D_PRODUCT_BUILD'
+          ? 10
+          : 0;
 
   const savedModEBlueprint = currentPlan.moduleEData?.operationsBlueprint;
   const savedModEPremisesEquipment =
@@ -5845,11 +6151,16 @@ export default function WorkspacePage() {
     step5ModEScore +
     step6ModEScore;
   const moduleEProgressPercent =
-    totalModEScore > 0
-      ? Math.min(100, totalModEScore)
-      : activeModule === 'MOD_E_OPERATIONS'
-        ? 10
-        : 0;
+    Boolean(savedModEBlindSpotAudit?.executiveOperationsSummaryNarrative?.trim()) &&
+    step1ModEScore > 0 &&
+    step2ModEScore > 0 &&
+    step3ModEScore > 0
+      ? 100
+      : totalModEScore > 0
+        ? Math.min(100, totalModEScore)
+        : activeModule === 'MOD_E_OPERATIONS'
+          ? 10
+          : 0;
 
   const savedModFStep1 = currentPlan.moduleFData?.promoterProfiles;
   const savedModFStep2 = currentPlan.moduleFData?.step2RoleMatrixData;
@@ -6097,6 +6408,29 @@ export default function WorkspacePage() {
           ? 10
           : 0;
 
+  const moduleGProgressPercent =
+    currentPlan.moduleGData?.completionPercentage || 0;
+  const moduleKProgressPercent =
+    currentPlan.moduleKData?.completionPercentage ||
+    (activeModule === 'MOD_K_GRANTS_FUNDING' ? 15 : 0);
+  const hasCompiledStudioVersion = Boolean(
+    (currentPlan.moduleLData?.versions || []).some((v) =>
+      (v.sections || []).some(
+        (s) => (s.compiledResponseText || '').trim().length >= 30
+      )
+    ) ||
+      (currentPlan.moduleLData?.step3Compiler?.sections || []).some(
+        (s) => (s.compiledResponseText || '').trim().length >= 30
+      )
+  );
+  const moduleLProgressPercent =
+    currentPlan.moduleLData?.completionPercentage ||
+    (hasCompiledStudioVersion
+      ? 100
+      : activeModule === 'MOD_L_BUSINESS_PLAN'
+        ? 20
+        : 0);
+
   const masterDocChapterPills: Array<{
     short: string;
     code: ModuleCode;
@@ -6114,8 +6448,14 @@ export default function WorkspacePage() {
       code: 'MOD_D_PRODUCT_BUILD',
       progress: moduleDProgressPercent,
     },
-    { short: 'E', code: 'MOD_E_OPERATIONS', progress: moduleEProgressPercent },
     { short: 'F', code: 'MOD_F_COFOUNDER_TEAM', progress: moduleFProgressPercent },
+    { short: 'E', code: 'MOD_E_OPERATIONS', progress: moduleEProgressPercent },
+    { short: 'G', code: 'MOD_G_LAUNCHPAD', progress: moduleGProgressPercent },
+    { short: 'H', code: 'MOD_H_REVENUE', progress: moduleHProgressPercent },
+    { short: 'I', code: 'MOD_I_MARKETING', progress: moduleIProgressPercent },
+    { short: 'J', code: 'MOD_J_FINANCE', progress: moduleJProgressPercent },
+    { short: 'K', code: 'MOD_K_GRANTS_FUNDING', progress: moduleKProgressPercent },
+    { short: 'L', code: 'MOD_L_BUSINESS_PLAN', progress: moduleLProgressPercent },
   ];
   const syncedChaptersCount = masterDocChapterPills.filter(
     (c) => c.progress > 0
@@ -6124,15 +6464,6 @@ export default function WorkspacePage() {
     masterDocChapterPills.reduce((acc, c) => acc + c.progress, 0) /
       masterDocChapterPills.length
   );
-
-  const moduleGProgressPercent =
-    currentPlan.moduleGData?.completionPercentage || 0;
-  const moduleKProgressPercent =
-    currentPlan.moduleKData?.completionPercentage ||
-    (activeModule === 'MOD_K_GRANTS_FUNDING' ? 15 : 0);
-  const moduleLProgressPercent =
-    currentPlan.moduleLData?.completionPercentage ||
-    (activeModule === 'MOD_L_BUSINESS_PLAN' ? 20 : 0);
 
   const dashboardGrantReadiness = evaluatePlanGrantReadiness(currentPlan);
 
@@ -6299,19 +6630,507 @@ export default function WorkspacePage() {
     }
   }
 
-  return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 print:bg-white">
+  const focusModuleProgressMap: Record<ModuleCode, number> = {
+    MOD_A_IDEATION: moduleAProgressPercent,
+    MOD_B_MARKET: moduleBProgressPercent,
+    MOD_C_SURVEYS_FEEDBACK: moduleCProgressPercent,
+    MOD_D_PRODUCT_BUILD: moduleDProgressPercent,
+    MOD_E_OPERATIONS: moduleEProgressPercent,
+    MOD_F_COFOUNDER_TEAM: moduleFProgressPercent,
+    MOD_G_LAUNCHPAD: moduleGProgressPercent,
+    MOD_H_REVENUE: moduleHProgressPercent,
+    MOD_I_MARKETING: moduleIProgressPercent,
+    MOD_J_FINANCE: moduleJProgressPercent,
+    MOD_K_GRANTS_FUNDING: moduleKProgressPercent,
+    MOD_L_BUSINESS_PLAN: moduleLProgressPercent,
+  };
+
+  function handleFocusStepChange(code: ModuleCode, nextIdx: number) {
+    const safeIdx = Math.max(0, nextIdx);
+    setFocusStepByModule((prev) => ({ ...prev, [code]: safeIdx }));
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('view');
+      url.searchParams.delete('q');
+      url.searchParams.delete('fq');
+      url.searchParams.set('module', code);
+      url.searchParams.set('step', String(safeIdx + 1));
+      const activeId = sessionRef.current?.activePlanId || session?.activePlanId;
+      if (activeId) {
+        url.searchParams.set('planId', activeId);
+      }
+      if (url.search !== window.location.search) {
+        window.history.pushState(null, '', url.toString());
+      }
+    }
+  }
+
+  function handleFocusSelectModule(code: ModuleCode, stepIdx?: number) {
+    const access = canAccessModule(activeEntitlement, code);
+    if (!access.allowed) {
+      setPendingModuleAfterUnlock(code);
+      setPaywallModalFeature(
+        `${code} — ${access.reason || 'Requires an upgraded pass.'}`
+      );
+      return;
+    }
+    if (code === 'MOD_L_BUSINESS_PLAN') {
+      openBusinessPlanStudioWithHistory();
+      return;
+    }
+    if (typeof stepIdx === 'number' && stepIdx >= 0) {
+      setFocusStepByModule((prev) => ({ ...prev, [code]: stepIdx }));
+    } else if (code === 'MOD_C_SURVEYS_FEEDBACK') {
+      setFocusStepByModule((prev) => ({ ...prev, MOD_C_SURVEYS_FEEDBACK: 0 }));
+    }
+    navigateToModuleWithHistory(
+      code,
+      typeof stepIdx === 'number' ? stepIdx + 1 : undefined
+    );
+  }
+
+  function getTopbarStepsForModule(code: ModuleCode): FocusTopbarStep[] {
+    switch (code) {
+      case 'MOD_A_IDEATION': {
+        const base: FocusTopbarStep[] = [
+          { id: 'idea', label: 'Idea', done: Boolean(moduleAReadinessSteps[0]?.isComplete) },
+          { id: 'concept', label: 'Concept', done: Boolean(moduleAReadinessSteps[1]?.isComplete) },
+          { id: 'ambition', label: 'Ambition', done: Boolean(moduleAReadinessSteps[2]?.isComplete) },
+          { id: 'team', label: 'Team', done: Boolean(moduleAReadinessSteps[3]?.isComplete) },
+          { id: 'reality', label: 'Reality', done: Boolean(moduleAReadinessSteps[4]?.isComplete) },
+        ];
+        if (isGrantCheckerSupported) {
+          base.push({
+            id: 'grants',
+            label: 'Grants',
+            done: Boolean(grantEligibilityCheck?.lastCheckedAt),
+          });
+        }
+        base.push(
+          {
+            id: 'blindspots',
+            label: 'Blind spots',
+            done: filledCanvasBoxesCount === 5,
+          },
+          {
+            id: 'brief',
+            label: 'Brief',
+            done: moduleAProgressPercent >= 95,
+          }
+        );
+        return base;
+      }
+      case 'MOD_B_MARKET':
+        return [
+          { id: 'customer', label: 'Customer', done: Boolean(savedBeachhead?.beachheadSegment) },
+          { id: 'competitors', label: 'Competitors', done: (savedStep2Competitors?.competitors?.length || 0) > 0 },
+          { id: 'sizing', label: 'Market size', done: step3ModBScore > 0 },
+          { id: 'edge', label: 'Edge', done: step4ModBScore > 0 },
+          { id: 'blindspots', label: 'Blind spots', done: step5ModBScore > 0 },
+          { id: 'brief', label: 'Brief', done: moduleBProgressPercent >= 80 },
+        ];
+      case 'MOD_C_SURVEYS_FEEDBACK':
+        return [
+          { id: 'studio', label: 'Studio', done: hasSurveyWithQuestions || hasLoggedInterviews },
+          { id: 'plan', label: 'Plan', done: hasSurveyWithQuestions },
+          { id: 'build', label: 'Build', done: hasSurveyWithQuestions },
+          { id: 'share', label: 'Share', done: Boolean(primaryPublicSurveySlug) },
+          { id: 'boost', label: 'Boost' },
+          { id: 'results', label: 'Results', done: hasSurveyResponses },
+          { id: 'interviews', label: 'Interviews', done: hasLoggedInterviews },
+          { id: 'blindspots', label: 'Blind spots', done: hasSurveyInsightsOrBlindSpots },
+          { id: 'brief', label: 'Brief', done: moduleCProgressPercent >= 75 },
+        ];
+      case 'MOD_D_PRODUCT_BUILD':
+        return [
+          { id: 'format', label: 'Format', done: Boolean(savedModDVehicle) },
+          { id: 'channels', label: 'Channels', done: Boolean(savedModDChannelMatrix) },
+          { id: 'scope', label: 'Scope', done: Boolean(savedModDScopeFilter) },
+          { id: 'makebuy', label: 'Build or buy', done: Boolean(savedModDBuildVsBuy) },
+          { id: 'workplan', label: 'Work plan', done: Boolean(savedModDWorkPackages) },
+          { id: 'blindspots', label: 'Blind spots', done: Boolean(savedModDBlindSpotAudit) },
+          { id: 'brief', label: 'Brief', done: moduleDProgressPercent >= 80 },
+        ];
+      case 'MOD_F_COFOUNDER_TEAM': {
+        const isModFCoFounder =
+          savedModFStep1?.teamStructurePosture === 'CO_FOUNDING_DUO_OR_TRIO' ||
+          (savedModFStep1?.teamMembers?.filter(
+            (m) => m.roleClassification === 'FOUNDER_PROMOTER'
+          ).length ?? 0) >= 2 ||
+          (!savedModFStep1 &&
+            currentPlan.teamAndBudget?.teamStructureType === 'COFOUNDER_TEAM');
+        return [
+          { id: 'people', label: 'People', done: step1ModFScore > 0 },
+          { id: 'hats', label: '7 Hats', done: step2ModFScore > 0 },
+          { id: 'survival', label: 'Survival', done: step3ModFScore > 0 },
+          {
+            id: 'alignment',
+            label: isModFCoFounder ? 'Alignment' : 'Guardrails',
+            done: step4ModFScore > 0,
+          },
+          { id: 'hiring', label: 'Hiring', done: step5ModFScore > 0 },
+          { id: 'blindspots', label: 'Blind spots', done: step6ModFScore > 0 },
+          { id: 'brief', label: 'Brief', done: step6ModFScore > 0 },
+        ];
+      }
+      case 'MOD_E_OPERATIONS':
+        return [
+          { id: 'order', label: 'Order flow', done: step1ModEScore > 0 },
+          { id: 'space', label: 'Space & gear', done: step2ModEScore > 0 },
+          { id: 'risks', label: 'Risks', done: step3ModEScore > 0 },
+          { id: 'quality', label: 'Quality & support', done: step4ModEScore > 0 },
+          { id: 'compliance', label: 'Compliance', done: step5ModEScore > 0 },
+          { id: 'blindspots', label: 'Blind spots', done: step6ModEScore > 0 },
+          { id: 'brief', label: 'Brief', done: step6ModEScore > 0 },
+        ];
+      case 'MOD_H_REVENUE':
+        return [
+          { id: 'prices', label: 'Prices', done: step2ModHScore > 0 },
+          { id: 'costs', label: 'Costs', done: step3ModHScore > 0 },
+          { id: 'sales', label: 'Sales', done: step4ModHScore > 0 },
+          { id: 'whatif', label: 'What-if' },
+          { id: 'blindspots', label: 'Blind spots', done: step5ModHScore > 0 },
+          { id: 'brief', label: 'Brief', done: step5ModHScore > 0 },
+        ];
+      case 'MOD_I_MARKETING':
+        return [
+          { id: 'positioning', label: 'Positioning', done: Boolean(currentPlan.moduleIData?.step1Positioning) },
+          { id: 'fourps', label: '4Ps & Channels', done: Boolean(currentPlan.moduleIData?.step2FourPs) },
+          { id: 'first10', label: 'First 10', done: Boolean(currentPlan.moduleIData?.step3First10) },
+          { id: 'budget', label: 'Budget & CAC', done: Boolean(currentPlan.moduleIData?.step4Budget) },
+          { id: 'blindspots', label: 'Blind spots', done: Boolean(currentPlan.moduleIData?.step5MarketingBrief) },
+          { id: 'brief', label: 'Brief', done: Boolean(currentPlan.moduleIData?.step5MarketingBrief) },
+        ];
+      case 'MOD_J_FINANCE':
+        return [
+          { id: 'costs_vat', label: 'Costs & VAT', done: Boolean(currentPlan.moduleJData?.step1OverheadsTax) },
+          { id: 'timing', label: 'Cash Timing', done: Boolean(currentPlan.moduleJData?.step2WorkingCapital) },
+          { id: 'funding', label: 'Funding Gap', done: Boolean(currentPlan.moduleJData?.step3CashflowGap) },
+          { id: 'stress', label: 'Stress Test', done: Boolean(currentPlan.moduleJData?.step4Statements) },
+          { id: 'blindspots', label: 'Blind spots', done: Boolean(currentPlan.moduleJData?.step5FinanceBrief) },
+          { id: 'brief', label: 'Brief', done: Boolean(currentPlan.moduleJData?.step5FinanceBrief) },
+        ];
+      case 'MOD_K_GRANTS_FUNDING':
+        return [
+          { id: 'eligibility', label: 'Eligibility', done: Boolean(currentPlan.moduleKData?.step1Audit) },
+          { id: 'roadmap', label: 'Roadmap', done: Boolean(currentPlan.moduleKData?.step2CapitalStack) },
+          { id: 'cash_bridge', label: 'Cash Bridge', done: Boolean(currentPlan.moduleKData?.step3ReimbursementBridge) },
+          { id: 'tax_relief', label: 'Tax Relief', done: Boolean(currentPlan.moduleKData?.step4TaxRelief) },
+          { id: 'blindspots', label: 'Blind spots', done: Boolean(currentPlan.moduleKData?.step5FundingBrief) },
+          { id: 'brief', label: 'Brief', done: Boolean(currentPlan.moduleKData?.step5FundingBrief) },
+        ];
+      case 'MOD_G_LAUNCHPAD':
+        return [
+          { id: 'company', label: 'Company', done: Boolean(currentPlan.moduleGData?.step1?.registeredEntityName || currentPlan.moduleGData?.step1?.targetFormationTimeline) },
+          { id: 'domain', label: 'Domain & Email', done: Boolean(currentPlan.moduleGData?.step2?.primaryDomain) },
+          { id: 'bank', label: 'Bank Account', done: Boolean(currentPlan.moduleGData?.step3?.hasDedicatedIban || currentPlan.moduleGData?.step3?.targetOpeningTimeline) },
+          { id: 'accounting', label: 'Accounting & Tax', done: Boolean(currentPlan.moduleGData?.step4?.softwareChoice) },
+          { id: 'insurance', label: 'Insurance', done: Boolean(currentPlan.moduleGData?.step5?.currentInsurerName || currentPlan.moduleGData?.step5?.targetCoverageTimeline) },
+          { id: 'legal', label: 'Legal & GDPR', done: Boolean(currentPlan.moduleGData?.step6?.hasIpAssignmentSigned || currentPlan.moduleGData?.step6?.hasPrivacyPolicy) },
+          { id: 'brief', label: 'Brief', done: (currentPlan.moduleGData?.completionPercentage || 0) >= 80 },
+        ];
+      case 'MOD_L_BUSINESS_PLAN':
+        return [
+          { id: 'reader', label: 'Reader', done: Boolean(currentPlan.moduleLData?.step1Mode) },
+          { id: 'write', label: 'Write', done: Boolean(currentPlan.moduleLData?.step3Compiler) },
+          { id: 'audit', label: 'Audit', done: Boolean(currentPlan.moduleLData?.step2Audit) },
+          { id: 'appendices', label: 'Appendices', done: Boolean(currentPlan.moduleLData?.step4Appendices) },
+          { id: 'export', label: 'Export', done: Boolean(currentPlan.moduleLData?.step5DossierBrief) },
+        ];
+      default:
+        return [];
+    }
+  }
+
+  const isDocumentViewOpen =
+    !isDashboardOpen &&
+    (isMasterDocumentOpen ||
+      isBusinessPlanStudioOpen ||
+      isGrantCenterOpen ||
+      isAskStartupOpen ||
+      isTeamCanvasOpen);
+
+  const shellMode: 'dashboard' | 'module' | 'document' = isDashboardOpen
+    ? 'dashboard'
+    : isDocumentViewOpen
+      ? 'document'
+      : 'module';
+
+  const documentTopbarSteps: FocusTopbarStep[] =
+    isTeamCanvasOpen
+      ? [
+          { id: 'shootout', label: 'Idea Shootout' },
+          { id: 'bmc', label: '9-Block Canvas' },
+        ]
+      : isMasterDocumentOpen || isBusinessPlanStudioOpen
+        ? [
+            { id: 'studio', label: 'Plan Studio' },
+            { id: 'master', label: 'Master Document' },
+          ]
+        : [];
+
+  const activeDocStepIndex = isTeamCanvasOpen
+    ? teamLabTool === 'shootout'
+      ? 0
+      : 1
+    : isMasterDocumentOpen
+      ? 1
+      : 0;
+
+  const moduleSteps = isDocumentViewOpen
+    ? documentTopbarSteps
+    : getTopbarStepsForModule(activeModule);
+
+  const currentFocusStepIndex = isDocumentViewOpen
+    ? activeDocStepIndex
+    : Math.min(
+        Math.max(0, focusStepByModule[activeModule] ?? 0),
+        Math.max(0, moduleSteps.length - 1)
+      );
+
+  const isSurveyStudioHome =
+    !isDocumentViewOpen &&
+    activeModule === 'MOD_C_SURVEYS_FEEDBACK' &&
+    currentFocusStepIndex === 0;
+  const isSurveyFlowStep =
+    !isDocumentViewOpen &&
+    activeModule === 'MOD_C_SURVEYS_FEEDBACK' &&
+    currentFocusStepIndex >= 1 &&
+    currentFocusStepIndex <= 5;
+  const isSurveyInterviewsView =
+    !isDocumentViewOpen &&
+    activeModule === 'MOD_C_SURVEYS_FEEDBACK' &&
+    currentFocusStepIndex === 6;
+  const isSurveyWrapUpView =
+    !isDocumentViewOpen &&
+    activeModule === 'MOD_C_SURVEYS_FEEDBACK' &&
+    currentFocusStepIndex >= 7;
+  const isSurveySubStep =
+    isSurveyFlowStep || isSurveyInterviewsView || isSurveyWrapUpView;
+
+  const shellTopbarSteps = isSurveyStudioHome || isSurveyInterviewsView
+    ? []
+    : isSurveyFlowStep
+      ? moduleSteps.slice(1, 6)
+      : isSurveyWrapUpView
+        ? moduleSteps.slice(7, 9)
+        : moduleSteps;
+
+  const shellCurrentStepIndex = isSurveyFlowStep
+    ? currentFocusStepIndex - 1
+    : isSurveyWrapUpView
+      ? currentFocusStepIndex - 7
+      : currentFocusStepIndex;
+
+  const activeFocusModuleMeta = FOCUS_MODULES_CONFIG.find(
+    (m) => m.code === activeModule
+  );
+
+  const shellTitle = isDocumentViewOpen
+    ? isTeamCanvasOpen
+      ? 'Team Lab'
+      : isAskStartupOpen
+        ? 'Ask My Startup'
+        : isMasterDocumentOpen
+          ? 'Master Document'
+          : isBusinessPlanStudioOpen
+            ? 'Business Plan Studio'
+            : 'Grant Application Center'
+    : isSurveyInterviewsView
+      ? '1-on-1 Interviews'
+      : isSurveyWrapUpView
+        ? 'Validation Review'
+        : activeFocusModuleMeta?.label || activeModuleMeta.title;
+
+  // Dashboard computed props
+  const modulesStartedCount = Object.values(focusModuleProgressMap).filter(
+    (p) => p > 0
+  ).length;
+  const overallReadyPercent = Math.round(
+    Object.values(focusModuleProgressMap).reduce((s, p) => s + p, 0) / 12
+  );
+  const isNewFounderModeResolved =
+    dashboardFounderMode === 'new'
+      ? true
+      : dashboardFounderMode === 'returning'
+        ? false
+        : modulesStartedCount <= 1 && moduleAProgressPercent < 30;
+
+  const recommendedModuleCode: ModuleCode =
+    FOCUS_MODULES_CONFIG.find((m) => (focusModuleProgressMap[m.code] ?? 0) < 100)
+      ?.code || 'MOD_L_BUSINESS_PLAN';
+
+  const activeStudioVersion = (() => {
+    const vers = currentPlan.moduleLData?.versions || [];
+    if (vers.length === 0) return undefined;
+    return (
+      vers.find((v) => v.id === currentPlan.moduleLData?.activeVersionId) ||
+      vers[0]
+    );
+  })();
+
+  const modLSections =
+    activeStudioVersion?.sections && activeStudioVersion.sections.length > 0
+      ? activeStudioVersion.sections
+      : currentPlan.moduleLData?.step3Compiler?.sections || [];
+  const bpSectionsWritten = modLSections.filter(
+    (s) =>
+      (s.compiledResponseText || '').trim().split(/\s+/).filter(Boolean)
+        .length >= 15
+  ).length;
+  const bpSectionsTotal =
+    modLSections.length > 0
+      ? modLSections.length
+      : selectedCountry === 'GB'
+        ? 5
+        : 7;
+
+  const breakevenLabel = (() => {
+    const step3 = currentPlan.moduleHData?.step3BreakevenCalculator;
+    if (step3?.activeCustomerSlider && step3.activeCustomerSlider > 0) {
+      return `${step3.activeCustomerSlider}/mo target`;
+    }
+    return moduleHProgressPercent > 0 ? 'Configured' : 'Set in Pricing';
+  })();
+
+  const supplierQuotesLabel = (() => {
+    const eq = currentPlan.moduleEData?.premisesAndEquipment?.equipmentItems || [];
+    if (eq.length === 0) return '0 items';
+    const quoteRequiredItems = eq.filter(
+      (i) =>
+        (Number(i.totalCostExVat) || 0) >= 1000 &&
+        i.quoteComplianceStatus !== 'ALREADY_OWNED_EXEMPT' &&
+        i.assetCategory !== 'IT_LAPTOP_MOBILE_DEVICE'
+    );
+    if (quoteRequiredItems.length === 0) {
+      return `Exempt (<1k · ${eq.length} items)`;
+    }
+    const ready = quoteRequiredItems.filter(
+      (i) => i.quoteComplianceStatus === 'HAVE_3_WRITTEN_QUOTES'
+    ).length;
+    return `${ready}/${quoteRequiredItems.length} ready`;
+  })();
+
+  const focusActionAlerts: FocusActionAlert[] = [];
+  if (
+    dashboardSurveyResponsesCount === 0 &&
+    canAccessModule(activeEntitlement, 'MOD_C_SURVEYS_FEEDBACK').allowed
+  ) {
+    focusActionAlerts.push({
+      id: 'alert-survey',
+      tone: 'amber',
+      title: 'Collect your first survey answers',
+      subtitle: 'Share your link or boost verified responses in Surveys.',
+      ctaLabel: 'Open Surveys',
+      onAction: () => handleFocusSelectModule('MOD_C_SURVEYS_FEEDBACK', 3),
+    });
+  }
+  if (openQuestions.length > 0) {
+    focusActionAlerts.push({
+      id: 'alert-parked',
+      tone: 'neutral',
+      title: `${openQuestions.length} parked question${openQuestions.length === 1 ? '' : 's'}`,
+      subtitle: openQuestions[0] || 'Review parked items.',
+      ctaLabel: 'Review',
+      onAction: () => handleScrollToOpenQuestions(),
+    });
+  }
+  if (
+    moduleHProgressPercent < 40 &&
+    canAccessModule(activeEntitlement, 'MOD_H_REVENUE').allowed
+  ) {
+    focusActionAlerts.push({
+      id: 'alert-pricing',
+      tone: 'neutral',
+      title: 'Check your pocket-profit breakeven',
+      subtitle: 'See how many monthly sales cover your costs.',
+      ctaLabel: 'Open Pricing',
+      onAction: () => handleFocusSelectModule('MOD_H_REVENUE', 2),
+    });
+  }
+
+  const recentActivityItems: FocusActivityItem[] = [
+    ...(moduleAProgressPercent > 0
+      ? [
+          {
+            id: 'act-idea',
+            icon: 'plan' as const,
+            label: `Idea canvas ${moduleAProgressPercent}% complete`,
+            whenLabel: 'Saved',
+          },
+        ]
+      : []),
+    ...(dashboardSurveyResponsesCount > 0
+      ? [
+          {
+            id: 'act-survey',
+            icon: 'survey' as const,
+            label: `${dashboardSurveyResponsesCount} survey response${dashboardSurveyResponsesCount === 1 ? '' : 's'} logged`,
+            whenLabel: 'Live',
+          },
+        ]
+      : []),
+    ...(moduleHProgressPercent > 0
+      ? [
+          {
+            id: 'act-pricing',
+            icon: 'pricing' as const,
+            label: `Pricing & breakeven (${breakevenLabel})`,
+            whenLabel: 'Synced',
+          },
+        ]
+      : []),
+    ...(isGrantCheckerSupported && liveGrantEvaluation
+      ? [
+          {
+            id: 'act-grants',
+            icon: 'grant' as const,
+            label: `${liveGrantEvaluation.qualifiesNowGrants.length} grants matched`,
+            whenLabel: selectedCountry,
+          },
+        ]
+      : []),
+  ];
+
+  // Cross-module numbers for Module D & Module H
+  const moduleDMonthlyToolCost = (
+    currentPlan.moduleDData?.buildVsBuy?.items || []
+  ).reduce(
+    (sum, it) =>
+      sum +
+      (it.costModel === 'MONTHLY_SUBSCRIPTION'
+        ? Number(it.estimatedCostAmount) || 0
+        : 0),
+    0
+  );
+  const moduleFSurvivalMonthly = (
+    currentPlan.moduleFData?.step3SurvivalBudgetData?.founderBudgets || []
+  ).reduce(
+    (sum, b) =>
+      sum +
+      Math.max(
+        0,
+        (Number(b.housingAndUtilities) || 0) +
+          (Number(b.groceriesAndEssentials) || 0) +
+          (Number(b.transportAndCommute) || 0) +
+          (Number(b.debtAndLoanCommitments) || 0) +
+          (Number(b.dependentsAndFamily) || 0) -
+          (Number(b.incomeOffsetCushion) || 0)
+      ),
+    0
+  );
+
+  const topBannerNode = (
+    <>
       {isSyntheticPersonaPlan(currentPlan) && (
-        <div className="border-b border-amber-300 bg-amber-50 px-4 py-2 text-xs text-amber-950">
+        <div className="border-b border-amber-300 bg-amber-50 px-4 py-2 text-xs text-amber-950 no-print print:hidden">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Badge className="bg-amber-600 text-[10px] text-white">
                 Persona Sandbox Preview
               </Badge>
               <span>
-                You are previewing synthetic persona{' '}
-                <strong>{currentPlan.title}</strong>. Your real startup plan is
-                safely preserved in your vault.
+                Previewing synthetic persona <strong>{currentPlan.title}</strong>.
               </span>
             </div>
             <div className="flex items-center gap-2 shrink-0">
@@ -6321,9 +7140,8 @@ export default function WorkspacePage() {
                   const restored = exitPersonaPreviewAndRestoreRealPlans();
                   setSession(restored);
                   const realPlan =
-                    restored.plans.find(
-                      (p) => p.id === restored.activePlanId
-                    ) || restored.plans[0];
+                    restored.plans.find((p) => p.id === restored.activePlanId) ||
+                    restored.plans[0];
                   if (realPlan) {
                     handleSelectPlan(realPlan.id);
                   }
@@ -6331,1264 +7149,344 @@ export default function WorkspacePage() {
                 }}
                 className="h-7 bg-amber-900 px-3 text-xs font-semibold text-white hover:bg-amber-800"
               >
-                Exit Sandbox &amp; Restore My Real Plan
+                Exit Sandbox
               </Button>
               <Link
                 href="/admin?tab=persona-lab"
                 className="rounded-md border border-amber-400 bg-white px-2.5 py-1 text-xs font-medium text-amber-900 hover:bg-amber-100"
               >
-                Back to Persona Lab
+                Persona Lab
               </Link>
             </div>
           </div>
         </div>
       )}
-      {/* Clean Production Top Navigation Bar with Google Cloud-Style Project Switcher */}
-      <header className="sticky top-0 z-30 w-full border-b border-slate-200 bg-white/95 backdrop-blur no-print print:hidden">
-        <div className="flex w-full flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 sm:gap-3 sm:px-6 sm:py-3 lg:px-8">
-          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
-            <button
-              type="button"
-              onClick={openProjectDashboardWithHistory}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-slate-900 shadow-xs transition-opacity hover:opacity-95 sm:h-9 sm:w-9"
-              title="Project Dashboard Home"
-            >
-              <PreflightMark size={24} />
-            </button>
-
-            <button
-              type="button"
-              onClick={openProjectDashboardWithHistory}
-              className="hidden shrink-0 text-base font-bold tracking-tight text-slate-900 hover:text-emerald-800 xl:inline"
-            >
-              Startup Preflight
-            </button>
-
-            <span className="hidden shrink-0 text-slate-300 xl:inline">/</span>
-
-            {/* Google Cloud-Style Top Project Switcher Dropdown */}
-            <div className="relative min-w-0">
-              <button
-                type="button"
-                onClick={() => setPlanDropdownOpen(!planDropdownOpen)}
-                className="flex max-w-full items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/90 px-2.5 py-1.5 text-left shadow-2xs transition-all hover:border-emerald-300 hover:bg-white sm:px-3"
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="max-w-[130px] truncate text-xs font-bold text-slate-900 sm:max-w-[180px] sm:text-sm xl:max-w-[240px]">
-                      {currentPlan.title}
-                    </span>
-                    {currentPlan.isPivot && (
-                      <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[9px] font-bold text-emerald-800">
-                        Pivot
-                      </span>
-                    )}
-                    <Badge
-                      variant="secondary"
-                      className="hidden shrink-0 border-slate-200 bg-white px-1.5 py-0 text-[10px] font-semibold text-slate-700 md:inline-flex"
-                    >
-                      {selectedCountry} • {countryPack.defaultCurrency}
-                    </Badge>
-                  </div>
-                  <div className="hidden max-w-[170px] truncate text-[10px] text-slate-500 sm:block xl:max-w-[260px]">
-                    {countryPack.countryName} • {currentPlan.industryCategory} (
-                    {session.plans.length || 1}/
-                    {activeEntitlement.maxStartupPlans} Projects)
-                  </div>
-                </div>
-                <ChevronDown
-                  className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${
-                    planDropdownOpen ? 'rotate-180 text-emerald-700' : ''
-                  }`}
-                />
-              </button>
-
-              {planDropdownOpen && (
-                <div className="absolute left-0 top-full z-40 mt-2 w-72 rounded-2xl border border-slate-200 bg-white p-2.5 shadow-xl sm:w-80">
-                  <div className="flex items-center justify-between px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                    <span>Switch Active Venture</span>
-                    <span>
-                      {session.plans.length || 1} /{' '}
-                      {activeEntitlement.maxStartupPlans} Used
-                    </span>
-                  </div>
-                  <div className="mt-1 max-h-60 space-y-1 overflow-y-auto">
-                    {session.plans.map((p) => (
-                      <div
-                        key={p.id}
-                        className={`group/plan flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs transition-colors ${
-                          p.id === currentPlan.id
-                            ? 'bg-emerald-50/90 font-semibold text-slate-950 ring-1 ring-emerald-200'
-                            : 'text-slate-700 hover:bg-slate-50'
-                        }`}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => handleSelectPlan(p.id)}
-                          className="min-w-0 flex-1 truncate pr-2 text-left"
-                        >
-                          <div className="flex items-center gap-1.5 truncate">
-                            <span className="truncate font-bold">{p.title}</span>
-                            {p.isPivot && (
-                              <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800">
-                                Pivot
-                              </span>
-                            )}
-                          </div>
-                          <div className="mt-0.5 text-[11px] font-normal text-slate-500">
-                            {p.hqCountryCode} ({p.baseCurrency}) •{' '}
-                            {p.industryCategory}
-                          </div>
-                        </button>
-                        <div className="flex shrink-0 items-center gap-1">
-                          {p.id === currentPlan.id && (
-                            <Check className="mr-1 h-4 w-4 shrink-0 text-emerald-700" />
-                          )}
-                          <button
-                            type="button"
-                            title={`Delete ${p.title}`}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setPlanDropdownOpen(false);
-                              setPlanToDelete({ id: p.id, title: p.title });
-                            }}
-                            className="rounded p-1 text-slate-400 opacity-60 transition-opacity hover:bg-red-50 hover:text-red-600 hover:opacity-100 group-hover/plan:opacity-100"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="my-2 border-t border-slate-100" />
-
-                  {/* Quick Jurisdiction & Funding Track Switcher for Active Venture */}
-                  <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-2.5">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                      Active Venture Jurisdiction &amp; Track
-                    </div>
-                    <div className="mt-1.5 flex flex-wrap gap-1">
-                      {(
-                        [
-                          { code: 'IE', flag: '🇮🇪', label: 'IE' },
-                          { code: 'GB', flag: '🇬🇧', label: 'UK' },
-                          { code: 'US', flag: '🇺🇸', label: 'US' },
-                          { code: 'CA', flag: '🇨🇦', label: 'CA' },
-                          { code: 'AU', flag: '🇦🇺', label: 'AU' },
-                          { code: 'EU', flag: '🇪🇺', label: 'EU' },
-                          { code: 'ROW', flag: '🌍', label: 'Global' },
-                        ] as const
-                      ).map((reg) => {
-                        const isSelectedCountry = selectedCountry === reg.code;
-                        return (
-                          <button
-                            key={reg.code}
-                            type="button"
-                            onClick={() => {
-                              const nextRule = getCountryRulePack(reg.code);
-                              const nextTrackMode =
-                                reg.code === 'IE' || reg.code === 'GB'
-                                  ? currentPlan.fundingTrackMode || 'GRANT_AND_INVESTOR'
-                                  : 'COMMERCIAL_ONLY';
-                              setSelectedCountry(reg.code);
-                              const nextCountryGrantsSupported = isGrantCheckerSupportedForCountry(reg.code);
-                              if (!nextCountryGrantsSupported && isGrantCenterOpen) {
-                                setIsGrantCenterOpen(false);
-                                setIsDashboardOpen(true);
-                              }
-                              setSession((prev) => {
-                                const next = {
-                                  ...prev,
-                                  plans: prev.plans.map((pl) =>
-                                    pl.id === currentPlan.id
-                                      ? {
-                                          ...pl,
-                                          hqCountryCode: reg.code,
-                                          baseCurrency: nextRule.defaultCurrency,
-                                          fundingTrackMode: nextTrackMode,
-                                        }
-                                      : pl
-                                  ),
-                                };
-                                saveBmuSession(next);
-                                return next;
-                              });
-                            }}
-                            className={`rounded-md border px-1.5 py-1 text-[10px] font-semibold transition-all ${
-                              isSelectedCountry
-                                ? 'border-emerald-700 bg-emerald-700 text-white'
-                                : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-300'
-                            }`}
-                          >
-                            {reg.flag} {reg.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {(selectedCountry === 'IE' || selectedCountry === 'GB') && (
-                      <div className="mt-2 grid grid-cols-2 gap-1">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSession((prev) => {
-                              const next = {
-                                ...prev,
-                                plans: prev.plans.map((pl) =>
-                                  pl.id === currentPlan.id
-                                    ? { ...pl, fundingTrackMode: 'GRANT_AND_INVESTOR' as const }
-                                    : pl
-                                ),
-                              };
-                              saveBmuSession(next);
-                              return next;
-                            });
-                          }}
-                          className={`rounded-md border px-2 py-1 text-[10px] font-semibold transition-all ${
-                            trackCaps.isGrantsEnabled
-                              ? 'border-emerald-600 bg-emerald-600 text-white'
-                              : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
-                          }`}
-                        >
-                          🏛️ Grants &amp; Investor
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSession((prev) => {
-                              const next = {
-                                ...prev,
-                                plans: prev.plans.map((pl) =>
-                                  pl.id === currentPlan.id
-                                    ? { ...pl, fundingTrackMode: 'COMMERCIAL_ONLY' as const }
-                                    : pl
-                                ),
-                              };
-                              saveBmuSession(next);
-                              return next;
-                            });
-                          }}
-                          className={`rounded-md border px-2 py-1 text-[10px] font-semibold transition-all ${
-                            !trackCaps.isGrantsEnabled
-                              ? 'border-emerald-700 bg-emerald-700 text-white'
-                              : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
-                          }`}
-                        >
-                          🚀 Commercial Only
-                        </button>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="my-2 border-t border-slate-100" />
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPlanDropdownOpen(false);
-                      if (!multiPlanCheck.allowed) {
-                        setPaywallModalFeature(
-                          `Create a 2nd Startup Plan (${multiPlanCheck.reason})`
-                        );
-                      } else {
-                        window.location.href = '/onboarding';
-                      }
-                    }}
-                    className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
-                  >
-                    <span className="flex items-center gap-1.5">
-                      <Plus className="h-3.5 w-3.5" />+ Create New Venture
-                    </span>
-                    {!multiPlanCheck.allowed && (
-                      <Lock className="h-3.5 w-3.5 text-amber-600" />
-                    )}
-                  </button>
-
-                  {clonePlanError && (
-                    <div className="mx-2 mb-1 rounded-lg border border-red-200 bg-red-50 p-2 text-xs text-red-700">
-                      {clonePlanError}
-                    </div>
-                  )}
-
-                  <button
-                    type="button"
-                    disabled={isCloningPlan}
-                    onClick={handleClonePlan}
-                    className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-                  >
-                    <span className="flex items-center gap-1.5">
-                      {isCloningPlan ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin text-emerald-700" />
-                      ) : (
-                        <GitBranch className="h-3.5 w-3.5 text-emerald-700" />
-                      )}
-                      {isCloningPlan
-                        ? 'Cloning Venture & Modules...'
-                        : 'Clone & Pivot Current Venture'}
-                    </span>
-                    {!multiPlanCheck.allowed && (
-                      <Lock className="h-3.5 w-3.5 text-amber-600" />
-                    )}
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* Compact Top-Navbar Country Switcher [ 🇮🇪 | 🇬🇧 ] */}
-            <div className="hidden shrink-0 items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5 sm:inline-flex">
-              {(
-                [
-                  { code: 'IE' as const, flag: '🇮🇪', label: 'IE' },
-                  { code: 'GB' as const, flag: '🇬🇧', label: 'UK' },
-                ] as const
-              ).map((reg) => {
-                const isSelectedReg = selectedCountry === reg.code;
-                return (
-                  <button
-                    key={reg.code}
-                    type="button"
-                    title={`Switch to ${reg.label} (${reg.code === 'IE' ? 'EUR' : 'GBP'})`}
-                    onClick={() => {
-                      const nextRule = getCountryRulePack(reg.code);
-                      setSelectedCountry(reg.code);
-                      setSession((prev) => {
-                        const next = {
-                          ...prev,
-                          plans: prev.plans.map((pl) =>
-                            pl.id === currentPlan.id
-                              ? {
-                                  ...pl,
-                                  hqCountryCode: reg.code,
-                                  baseCurrency: nextRule.defaultCurrency,
-                                }
-                              : pl
-                          ),
-                        };
-                        saveBmuSession(next);
-                        return next;
-                      });
-                    }}
-                    className={`rounded-md px-2 py-1 text-[11px] font-bold transition-colors ${
-                      isSelectedReg
-                        ? 'bg-emerald-700 text-white shadow-2xs'
-                        : 'text-slate-600 hover:bg-white hover:text-slate-900'
-                    }`}
-                  >
-                    {reg.flag} <span className="hidden lg:inline">{reg.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {!isDashboardOpen && (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={openProjectDashboardWithHistory}
-                className="h-8 shrink-0 border-slate-200 bg-slate-50 px-2.5 text-xs font-bold text-emerald-800 hover:bg-slate-100"
-              >
-                <LayoutGrid className="h-3.5 w-3.5 sm:mr-1.5" />
-                <span className="hidden xl:inline">Project Dashboard</span>
-                <span className="hidden sm:inline xl:hidden">Dashboard</span>
-              </Button>
-            )}
+      {activeEntitlement.isVaultReadonly && (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-amber-300 bg-amber-50 px-5 py-2 text-xs text-amber-950 no-print print:hidden">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
+            <span>
+              <strong>Read-Only Vault Mode:</strong> Your pass has expired. Viewing and exporting remain unlocked.
+            </span>
           </div>
-
-          {/* Right User & Co-Pilot Actions */}
-          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
-            <div className="hidden items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs 2xl:flex">
-              <span className="max-w-[120px] truncate font-semibold text-slate-800">
-                {session.user.name}
-              </span>
-              {(() => {
-                const badge = getPlanTypeBadgeProps(
-                  activeEntitlement.planType,
-                  activeEntitlement.isVaultReadonly
-                );
-                return (
-                  <Badge variant="secondary" className={`text-[10px] ${badge.className}`}>
-                    {badge.label}
-                  </Badge>
-                );
-              })()}
-            </div>
-
-            {/* Live Cloud Autosave Status Pill */}
-            <AutosaveStatusIndicator
-              status={globalSaveStatus}
-              lastSavedAt={globalLastSavedAt}
-              onRetry={() => {
-                if (activeModule === 'MOD_A_IDEATION') {
-                  void handleSaveCanvasEdits(undefined, { silent: true });
-                }
-              }}
-            />
-
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => setIsGuideOpen(true)}
-              className="h-8 shrink-0 border-amber-200 bg-amber-50/80 px-2 text-xs font-semibold text-amber-900 hover:bg-amber-100 sm:px-2.5"
-              title="How to Use Modules, Button Colors & Jargon Key"
-            >
-              <Lightbulb className="h-3.5 w-3.5 text-amber-600 sm:mr-1.5" />
-              <span className="hidden xl:inline">Module Guide</span>
-              <span className="hidden sm:inline xl:hidden">Guide</span>
-            </Button>
-
-            <GlobalFeedbackButton
-              variant="header-pill"
-              activeModule={activeModule}
-              activeStepContext={currentPlan.currentModuleStep}
-              planId={currentPlan.id}
-              planTitle={currentPlan.title}
-              userEmail={session.user.email}
-              userName={session.user.name}
-            />
-
-            <Link href="/account" title="My Account & Billing">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 px-2 text-xs text-slate-600 xl:px-2.5"
-              >
-                <User className="h-3.5 w-3.5 text-emerald-700 xl:mr-1" />
-                <span className="hidden xl:inline">My Account</span>
-              </Button>
-            </Link>
-
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              title="Edit Plan Settings"
-              onClick={openPlanSettingsModal}
-              className="h-8 px-2 text-xs text-slate-600 xl:px-2.5"
-            >
-              <Settings className="h-3.5 w-3.5 text-slate-500 xl:mr-1" />
-              <span className="hidden xl:inline">Plan Settings</span>
-            </Button>
-
-            <Link
-              href="/login"
-              title="Sign Out"
-              onClick={() => {
-                clearActiveBmuSession();
-                logoutFounderAction().catch(() => {});
-              }}
-            >
-              <Button
-                variant="ghost"
-                size="sm"
-                className="h-8 px-2 text-xs text-slate-600 xl:px-2.5"
-              >
-                <LogOut className="h-3.5 w-3.5 text-slate-500 xl:mr-1" />
-                <span className="hidden xl:inline">Sign Out</span>
-              </Button>
-            </Link>
-          </div>
+          <Button
+            size="sm"
+            className="h-7 bg-emerald-700 text-xs text-white hover:bg-emerald-800"
+            onClick={() => setPaywallModalFeature('Reactivate Full Founder Workspace')}
+          >
+            Reactivate Pass
+          </Button>
         </div>
-      </header>
+      )}
+    </>
+  );
 
-      {/* ========================================================= */}
-      {/* MAIN FOUNDER COMMAND CENTER OR WORKSPACE                  */}
-      {/* ========================================================= */}
-      <div className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 gap-4 px-3.5 py-4 sm:gap-6 sm:px-6 sm:py-6 lg:grid-cols-12 print:block print:w-full print:max-w-none print:p-0 print:m-0 print:bg-white">
-        {/* LEFT SIDEBAR: Shown ONLY when inside the Step-by-Step Founder Workspace (Modules A–L) */}
-        {!isDashboardOpen && !isBusinessPlanStudioOpen && !isMasterDocumentOpen && !isGrantCenterOpen && !isAskStartupOpen && (
-          <aside className="space-y-3.5 sm:space-y-4 lg:col-span-4 xl:col-span-3 no-print print:hidden">
-            {/* Slim Back to Project Dashboard + Quick Switch Card */}
-            <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-xs">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={openProjectDashboardWithHistory}
-                className="w-full justify-start border-slate-200 bg-slate-50 text-xs font-bold text-emerald-900 hover:bg-slate-100/80"
-              >
-                <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
-                Back to Project Dashboard
-              </Button>
-              <div
-                className={`mt-2 grid ${
-                  isGrantCheckerSupportedForCountry(selectedCountry)
-                    ? 'grid-cols-4'
-                    : 'grid-cols-3'
-                } gap-1`}
-              >
-                <button
-                  type="button"
-                  onClick={() => openAskStartupWithHistory()}
-                  className="flex items-center justify-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-1 py-1.5 text-[10px] font-semibold text-slate-700 transition-colors hover:border-emerald-300 hover:bg-slate-50 hover:text-emerald-900"
-                  title="Ask My Startup (AI Venture Intelligence)"
-                >
-                  <BrainCircuit className="h-3 w-3 text-emerald-700 shrink-0" />
-                  <span className="truncate">Ask AI</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={openMasterDocumentWithHistory}
-                  className="flex items-center justify-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-1.5 py-1.5 text-[10px] font-semibold text-slate-700 transition-colors hover:border-emerald-300 hover:bg-emerald-50/60 hover:text-emerald-800"
-                  title="Living Master Document"
-                >
-                  <BookOpen className="h-3 w-3 text-emerald-600 shrink-0" />
-                  <span className="truncate">Master Doc</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={openBusinessPlanStudioWithHistory}
-                  className="flex items-center justify-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-1.5 py-1.5 text-[10px] font-semibold text-slate-700 transition-colors hover:border-emerald-300 hover:bg-slate-50 hover:text-emerald-900"
-                  title="Business Plan Studio"
-                >
-                  <Sparkles className="h-3 w-3 text-emerald-700 shrink-0" />
-                  <span className="truncate">Plan Studio</span>
-                </button>
-                {isGrantCheckerSupportedForCountry(selectedCountry) && (
-                  <button
-                    type="button"
-                    onClick={() => openGrantCenterWithHistory()}
-                    className="flex items-center justify-center gap-1 rounded-lg border border-amber-200 bg-amber-50/50 px-1.5 py-1.5 text-[10px] font-semibold text-amber-900 transition-colors hover:border-amber-400 hover:bg-amber-100 hover:text-amber-950"
-                    title="Grant Application Center"
-                  >
-                    <Landmark className="h-3 w-3 text-amber-600 shrink-0" />
-                    <span className="truncate">Grants</span>
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Mobile/Tablet Collapsible Module & Parking Lot Toggle (< lg only) */}
-            <button
-              type="button"
-              onClick={() => setMobileSidebarOpen(!mobileSidebarOpen)}
-              className="flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-left shadow-xs transition-colors hover:bg-slate-50 lg:hidden"
-            >
-              <div className="flex min-w-0 items-center gap-2.5">
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-700 text-xs font-bold text-white">
-                  {activeModule.replace('MOD_', '').split('_')[0] || 'A'}
-                </div>
-                <div className="min-w-0">
-                  <div className="truncate text-xs font-bold text-slate-900">
-                    {activeModuleMeta.short}: {activeModuleMeta.title}
-                  </div>
-                  <div className="text-[11px] text-emerald-800">
-                    {mobileSidebarOpen
-                      ? 'Hide Modules (A–L) & Parked Questions'
-                      : `Tap to Switch Module (A–L) • ${openQuestions.length} Parked`}
-                  </div>
-                </div>
-              </div>
-              <ChevronDown
-                className={`h-4 w-4 shrink-0 text-emerald-700 transition-transform ${
-                  mobileSidebarOpen ? 'rotate-180' : ''
-                }`}
-              />
-            </button>
-
-            <div
-              className={`${
-                mobileSidebarOpen ? 'block' : 'hidden'
-              } space-y-3.5 sm:space-y-4 lg:block`}
-            >
-              {/* Clean 4-Stage Grouped Navigation List (Collapsible Sections) */}
-              <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-xs space-y-3">
-                <div className="flex items-center justify-between px-1 border-b border-slate-100 pb-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    Founder Workspace
-                  </span>
-                  <span className="text-[10px] font-semibold text-emerald-800">
-                    4 Stages
-                  </span>
-                </div>
-
-                {(() => {
-                  const STAGES_CONFIG = [
-                    {
-                      stage: 1,
-                      title: 'Stage 1: Idea & Validation',
-                      moduleCodes: ['MOD_A_IDEATION', 'MOD_B_MARKET', 'MOD_C_SURVEYS_FEEDBACK'],
-                    },
-                    {
-                      stage: 2,
-                      title: 'Stage 2: Product, Operations & Team',
-                      moduleCodes: [
-                        'MOD_D_PRODUCT_BUILD',
-                        'MOD_E_OPERATIONS',
-                        'MOD_F_COFOUNDER_TEAM',
-                      ],
-                    },
-                    {
-                      stage: 3,
-                      title: 'Stage 3: Pricing & 3-Yr Finance',
-                      moduleCodes: ['MOD_H_REVENUE', 'MOD_I_MARKETING', 'MOD_J_FINANCE'],
-                    },
-                    {
-                      stage: 4,
-                      title: isGrantCheckerSupportedForCountry(selectedCountry)
-                        ? 'Stage 4: Grants, Launchpad & Plan'
-                        : 'Stage 4: Capital, Launchpad & Plan',
-                      moduleCodes: [
-                        'MOD_K_GRANTS_FUNDING',
-                        'MOD_G_LAUNCHPAD',
-                        'MOD_L_BUSINESS_PLAN',
-                      ],
-                    },
-                  ];
-
-                  return (
-                    <div className="space-y-2.5">
-                      {STAGES_CONFIG.map((stg) => {
-                        const isStageCollapsed = Boolean(collapsedStages[stg.stage]);
-                        const stageMods = effectiveModulesList.filter((m) =>
-                          stg.moduleCodes.includes(m.code)
-                        );
-                        const hasActiveMod = stageMods.some((m) => m.code === activeModule);
-                        const stageProgressList = dashboardModuleProgressList.filter((m) =>
-                          stg.moduleCodes.includes(m.code)
-                        );
-                        const avgStageProgress = Math.round(
-                          stageProgressList.reduce((acc, m) => acc + m.progress, 0) /
-                            Math.max(1, stageProgressList.length)
-                        );
-
-                        return (
-                          <div
-                            key={stg.stage}
-                            className={`rounded-lg border transition-all ${
-                              hasActiveMod
-                                ? 'border-emerald-300 bg-slate-50'
-                                : 'border-slate-100 bg-slate-50/30'
-                            }`}
-                          >
-                            {/* Collapsible Stage Header Accordion Button */}
-                            <button
-                              type="button"
-                              onClick={() => toggleStageCollapse(stg.stage)}
-                              className="flex w-full items-center justify-between p-2 text-left transition hover:bg-slate-50 rounded-lg"
-                            >
-                              <div className="flex items-center gap-1.5 min-w-0">
-                                <span
-                                  className={`flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded text-[10px] font-extrabold ${
-                                    hasActiveMod
-                                      ? 'bg-emerald-700 text-white'
-                                      : avgStageProgress === 100
-                                        ? 'bg-emerald-600 text-white'
-                                        : 'bg-slate-200 text-slate-700'
-                                  }`}
-                                >
-                                  {stg.stage}
-                                </span>
-                                <span className="truncate text-xs font-bold text-slate-800">
-                                  {stg.title}
-                                </span>
-                              </div>
-                              <div className="flex items-center gap-1.5 shrink-0">
-                                <span
-                                  className={`text-[10px] font-bold ${
-                                    avgStageProgress === 100
-                                      ? 'text-emerald-600'
-                                      : avgStageProgress > 0
-                                        ? 'text-emerald-700'
-                                        : 'text-slate-400'
-                                  }`}
-                                >
-                                  {avgStageProgress}%
-                                </span>
-                                <ChevronDown
-                                  className={`h-3.5 w-3.5 text-slate-400 transition-transform duration-200 ${
-                                    isStageCollapsed ? '-rotate-90' : ''
-                                  }`}
-                                />
-                              </div>
-                            </button>
-
-                            {/* Stage Modules List (Collapsible) */}
-                            {!isStageCollapsed && (
-                              <div className="space-y-1 p-1.5 pt-0 border-t border-slate-100/80 mt-1">
-                                {stageMods.map((mod) => {
-                                  const access = canAccessModule(activeEntitlement, mod.code);
-                                  const IconComponent = mod.icon;
-                                  const isCurrent = activeModule === mod.code;
-                                  const modProgress =
-                                    dashboardModuleProgressList.find((m) => m.code === mod.code)
-                                      ?.progress ?? mod.progress;
-
-                                  return (
-                                    <button
-                                      key={mod.code}
-                                      type="button"
-                                      onClick={() => {
-                                        if (!access.allowed) {
-                                          setPendingModuleAfterUnlock(mod.code);
-                                          setPaywallModalFeature(
-                                            `${mod.short}: ${mod.title} — ${access.reason}`
-                                          );
-                                          return;
-                                        }
-                                        setMobileSidebarOpen(false);
-                                        navigateToModuleWithHistory(mod.code);
-                                      }}
-                                      className={`group flex w-full items-start gap-2 rounded-lg p-2 text-left transition-all ${
-                                        isCurrent
-                                          ? 'bg-emerald-50/90 ring-1 ring-emerald-200'
-                                          : 'hover:bg-slate-50'
-                                      }`}
-                                    >
-                                      <div
-                                        className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold ${
-                                          isCurrent
-                                            ? 'bg-emerald-700 text-white'
-                                            : access.allowed
-                                              ? 'bg-emerald-50 text-emerald-700'
-                                              : 'bg-slate-100 text-slate-400'
-                                        }`}
-                                      >
-                                        <IconComponent className="h-3.5 w-3.5" />
-                                      </div>
-                                      <div className="min-w-0 flex-1">
-                                        <div className="flex items-center justify-between gap-1">
-                                          <span
-                                            className={`text-xs font-bold truncate ${
-                                              isCurrent ? 'text-slate-950' : 'text-slate-800'
-                                            }`}
-                                          >
-                                            {mod.title}
-                                          </span>
-                                          {!access.allowed ? (
-                                            <Lock className="h-3 w-3 shrink-0 text-amber-500" />
-                                          ) : isCurrent || modProgress > 0 ? (
-                                            <span
-                                              className={`text-[10px] font-bold ${
-                                                modProgress === 100
-                                                  ? 'text-emerald-600'
-                                                  : 'text-emerald-700'
-                                              }`}
-                                            >
-                                              {modProgress}%
-                                            </span>
-                                          ) : null}
-                                        </div>
-                                        <p className="truncate text-[10px] text-slate-500">
-                                          {mod.subtitle}
-                                        </p>
-                                        {(isCurrent || modProgress > 0) && access.allowed && (
-                                          <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-slate-100">
-                                            <div
-                                              className={`h-full rounded-full transition-all duration-300 ${
-                                                modProgress === 100
-                                                  ? 'bg-emerald-500'
-                                                  : 'bg-emerald-700'
-                                              }`}
-                                              style={{ width: `${modProgress}%` }}
-                                            />
-                                          </div>
-                                        )}
-                                      </div>
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  );
-                })()}
-              </div>
-
-              {/* Open Questions Parking Lot Sidebar Card */}
-              <div
-                id="open-questions-parking-lot-card"
-                className="scroll-mt-24 rounded-xl border border-amber-200/80 bg-amber-50/40 p-3.5 shadow-xs transition-colors"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="flex items-center gap-1.5 text-xs font-bold text-amber-950">
-                    <BookmarkPlus className="h-3.5 w-3.5 text-amber-600" />
-                    Open Questions Parking Lot
-                  </span>
-                  <Badge
-                    variant="secondary"
-                    className="bg-amber-100 text-[10px] text-amber-900"
-                  >
-                    {openQuestions.length} Parked
-                  </Badge>
-                </div>
-                <p className="mt-1 text-[11px] text-amber-900/80">
-                  Tricky questions you parked so you never lose momentum:
-                </p>
-                {openQuestions.length === 0 ? (
-                  <div className="mt-2.5 rounded-lg border border-dashed border-amber-200/80 bg-white/70 px-2.5 py-2 text-[11px] text-slate-500">
-                    No open questions parked yet. Use &ldquo;Park Question&rdquo; on any step when you want to come back to a detail later.
-                  </div>
-                ) : (
-                  <>
-                    <ul className="mt-2.5 space-y-1.5 text-xs text-slate-700">
-                      {(showAllOpenQuestions
-                        ? openQuestions
-                        : openQuestions.slice(0, 4)
-                      ).map((q, idx) => {
-                        const target = parseParkedQuestionTarget(q, activeModule);
-                        return (
-                          <li
-                            key={idx}
-                            onClick={() => {
-                              navigateToModuleWithHistory(
-                                target.moduleCode,
-                                target.step,
-                                target.targetId
-                              );
-                            }}
-                            title="Click to jump directly to this step in your plan"
-                            className="group flex cursor-pointer items-start justify-between gap-2 rounded-lg border border-amber-200/70 bg-white p-2 text-[11px] leading-snug transition-all hover:border-emerald-500 hover:bg-emerald-50/40 hover:shadow-xs"
-                          >
-                            <div className="flex flex-1 flex-col gap-1 min-w-0">
-                              <div className="flex items-center gap-1.5">
-                                <span className="inline-flex items-center rounded-sm border border-amber-300/80 bg-amber-100/80 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900">
-                                  {target.badgeLabel}
-                                </span>
-                              </div>
-                              <span className="line-clamp-2 text-slate-800 group-hover:text-emerald-950 font-medium">
-                                {target.cleanText || q}
-                              </span>
-                            </div>
-                            <div className="mt-0.5 flex shrink-0 items-center gap-1">
-                              <span
-                                className="opacity-0 transition-opacity group-hover:opacity-100 text-emerald-700"
-                                title="Jump to this step"
-                              >
-                                <ArrowRight className="h-3.5 w-3.5" />
-                              </span>
-                              {!activeEntitlement.isVaultReadonly && (
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    void handleResolveOpenQuestion(idx);
-                                  }}
-                                  title="Mark resolved & permanently remove from Parking Lot"
-                                  className="rounded p-0.5 text-slate-400 opacity-70 transition-opacity hover:bg-red-100 hover:text-red-700 group-hover:opacity-100"
-                                >
-                                  <X className="h-3.5 w-3.5" />
-                                </button>
-                              )}
-                            </div>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                    {openQuestions.length > 4 && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setShowAllOpenQuestions(!showAllOpenQuestions)
-                        }
-                        className="mt-2 w-full rounded-lg border border-amber-200/70 bg-white/80 py-1 text-center text-[11px] font-semibold text-amber-900 hover:bg-amber-100/60"
-                      >
-                        {showAllOpenQuestions
-                          ? 'Show Fewer Questions'
-                          : `Show All ${openQuestions.length} Parked Questions`}
-                      </button>
-                    )}
-                  </>
-                )}
-              </div>
-            </div>
-          </aside>
-        )}
-
-        {/* CENTER WORKSPACE OR FULL-WIDTH DASHBOARD / MASTER DOC / PLAN STUDIO / GRANT CENTER / ASK STARTUP */}
-        <main
-          className={`space-y-6 print:block print:w-full print:max-w-none print:p-0 print:m-0 print:space-y-0 print:bg-white ${
-            isDashboardOpen || isBusinessPlanStudioOpen || isMasterDocumentOpen || isGrantCenterOpen || isAskStartupOpen
-              ? 'lg:col-span-12'
-              : 'lg:col-span-8 xl:col-span-9'
-          }`}
-        >
-          {/* Read-Only Vault Banner if Expired */}
-          {activeEntitlement.isVaultReadonly && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 no-print print:hidden">
-              <div className="flex items-center gap-2.5">
-                <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600" />
-                <div>
-                  <strong>Read-Only Vault Mode Active:</strong> Your 6-Month
-                  Pass has expired. Your startup plan is safely preserved for
-                  viewing and exporting, but AI editing is paused.
-                </div>
-              </div>
-              <Button
-                size="sm"
-                onClick={() => setSelectedTierPreset('SIX_MONTH_COFOUNDER')}
-              >
-                Reactivate Pass (€29)
-              </Button>
-            </div>
-          )}
-
-          {/* Global Workspace Status / Save Banner */}
-          {synthesisBanner && (
-            <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-950 shadow-2xs no-print print:hidden">
-              <span>{synthesisBanner}</span>
-              <button
-                type="button"
-                onClick={() => setSynthesisBanner(null)}
-                className="ml-3 rounded-md px-2 py-0.5 text-[11px] font-bold text-emerald-900 underline opacity-80 hover:bg-emerald-100 hover:opacity-100"
-              >
-                Dismiss
-              </button>
-            </div>
-          )}
-
-          {/* Incoming "Carried Forward Bridge" Context Pill for Modules B–L */}
-          {!isDashboardOpen &&
-            !isMasterDocumentOpen &&
-            !isBusinessPlanStudioOpen &&
-            !isGrantCenterOpen &&
-            !isAskStartupOpen &&
-            activeModule !== 'MOD_A_IDEATION' && (() => {
-              const targetSummary =
-                effectiveCanvas?.targetCustomer?.trim()?.slice(0, 65) ||
-                currentPlan.industryCategory ||
-                'your target customer';
-              const nonSimResponses = (currentPlan.moduleCData?.surveys || []).reduce(
-                (sum, s) =>
-                  sum +
-                  (s.responses || []).filter((r) => !r.isSimulated).length,
-                0
-              );
-              const waitlistLeads = (currentPlan.moduleCData?.surveys || []).reduce(
-                (sum, s) =>
-                  sum +
-                  (s.responses || []).filter(
-                    (r) =>
-                      !r.isSimulated &&
-                      (r.joinedWaitlist ||
-                        Boolean(r.respondentEmail && r.respondentEmail.includes('@')))
-                  ).length,
-                0
-              );
-              const interviewCount = (currentPlan.moduleCData?.interviewLogs || []).length;
-              const survivalDrawings = (
-                currentPlan.moduleFData?.step3SurvivalBudgetData?.founderBudgets || []
-              ).reduce(
-                (sum, b) =>
-                  sum +
-                  Math.max(
-                    0,
-                    (Number(b.housingAndUtilities) || 0) +
-                      (Number(b.groceriesAndEssentials) || 0) +
-                      (Number(b.transportAndCommute) || 0) +
-                      (Number(b.debtAndLoanCommitments) || 0) +
-                      (Number(b.dependentsAndFamily) || 0) -
-                      (Number(b.incomeOffsetCushion) || 0)
-                  ),
-                0
-              );
-
-              const bridgeByModule: Partial<
-                Record<
-                  ModuleCode,
-                  {
-                    upstreamCode: ModuleCode;
-                    upstreamLabel: string;
-                    summary: string;
+  return (
+    <div className="h-screen overflow-hidden bg-white text-slate-900 print:h-auto print:overflow-visible">
+      <FocusShell
+        mode={shellMode}
+        activeModuleCode={
+          isBusinessPlanStudioOpen
+            ? 'MOD_L_BUSINESS_PLAN'
+            : isDashboardOpen || isDocumentViewOpen
+              ? null
+              : activeModule
+        }
+        moduleTitle={shellTitle}
+        topbarSteps={shellTopbarSteps}
+        currentStepIndex={shellCurrentStepIndex}
+        onBackToModuleHome={
+          isSurveySubStep
+            ? () => handleFocusStepChange('MOD_C_SURVEYS_FEEDBACK', 0)
+            : undefined
+        }
+        backToModuleHomeLabel="Studio"
+        onSelectStep={(idx) => {
+          if (isDocumentViewOpen) {
+            if (isTeamCanvasOpen) {
+              openTeamCanvasWithHistory(idx === 0 ? 'shootout' : 'bmc');
+              return;
+            }
+            if (idx === 0) openBusinessPlanStudioWithHistory();
+            else if (idx === 1) openMasterDocumentWithHistory();
+            return;
+          }
+          if (isSurveyFlowStep) {
+            handleFocusStepChange('MOD_C_SURVEYS_FEEDBACK', idx + 1);
+            return;
+          }
+          if (isSurveyWrapUpView) {
+            handleFocusStepChange('MOD_C_SURVEYS_FEEDBACK', idx + 7);
+            return;
+          }
+          handleFocusStepChange(activeModule, idx);
+        }}
+        userName={session.user.name}
+        userEmail={session.user.email}
+        entitlement={activeEntitlement}
+        plans={session.plans}
+        currentPlan={currentPlan}
+        selectedCountry={selectedCountry}
+        moduleProgressMap={focusModuleProgressMap}
+        openQuestions={openQuestions}
+        dashboardFounderMode={dashboardFounderMode}
+        onChangeDashboardFounderMode={setDashboardFounderMode}
+        actionAlerts={focusActionAlerts}
+        saveStatus={globalSaveStatus}
+        lastSavedAt={globalLastSavedAt}
+        onRetrySave={() => {
+          if (activeModule === 'MOD_A_IDEATION') {
+            void handleSaveCanvasEdits(undefined, { silent: true });
+          }
+        }}
+        onOpenDashboard={openProjectDashboardWithHistory}
+        onSelectModule={handleFocusSelectModule}
+        onSelectPlan={(planId) => handleSelectPlan(planId)}
+        onCreateNewPlan={() => {
+          if (!multiPlanCheck.allowed) {
+            setPaywallModalFeature(
+              `Create a 2nd Startup Plan (${multiPlanCheck.reason})`
+            );
+          } else {
+            window.location.href = '/onboarding';
+          }
+        }}
+        onClonePivotPlan={() => void handleClonePlan()}
+        isCloningPlan={isCloningPlan}
+        onInviteCofounder={() => {
+          if (!coFounderCheck.allowed) {
+            setPaywallModalFeature(
+              `Invite Co-Founder Seat (${coFounderCheck.reason})`
+            );
+          } else {
+            window.location.href = '/account';
+          }
+        }}
+        onOpenPlanSettings={openPlanSettingsModal}
+        onDeletePlanRequest={(plan) =>
+          setPlanToDelete({ id: plan.id, title: plan.title })
+        }
+        onSwitchCountryQuick={(code) => {
+          const nextRule = getCountryRulePack(code);
+          setSelectedCountry(code);
+          setSession((prev) => {
+            const next = {
+              ...prev,
+              plans: prev.plans.map((pl) =>
+                pl.id === currentPlan.id
+                  ? {
+                      ...pl,
+                      hqCountryCode: code,
+                      baseCurrency: nextRule.defaultCurrency,
+                    }
+                  : pl
+              ),
+            };
+            saveBmuSession(next);
+            return next;
+          });
+        }}
+        onOpenMasterDocument={openMasterDocumentWithHistory}
+        onOpenBusinessPlanStudio={openBusinessPlanStudioWithHistory}
+        onOpenGrantCenter={
+          isGrantCheckerSupportedForCountry(selectedCountry)
+            ? () => openGrantCenterWithHistory()
+            : undefined
+        }
+        isTeamCanvasActive={isTeamCanvasOpen}
+        onOpenTeamCanvas={() => openTeamCanvasWithHistory('bmc')}
+        isBmcReferenceOpen={isBmcReferenceOpen && !isTeamCanvasOpen}
+        onToggleBmcReference={() => {
+          setIsBmcReferenceOpen((prev) => {
+            const next = !prev;
+            if (next) setAskUnicornOpen(false);
+            return next;
+          });
+        }}
+        onOpenAskSidekick={(initialPrompt) => {
+          setIsBmcReferenceOpen(false);
+          if (initialPrompt) {
+            setAskSidekickQuery(initialPrompt);
+            setAskUnicornOpen(true);
+            void handleAskPreflightSidekick(initialPrompt);
+          } else {
+            setAskUnicornOpen((v) => !v);
+          }
+        }}
+        isAskSidekickOpen={askUnicornOpen && !isAskStartupOpen}
+        rightSplitPanel={
+          <>
+            <FocusBmcReferencePanel
+              isOpen={isBmcReferenceOpen && !isTeamCanvasOpen}
+              planId={currentPlan.id}
+              activeModuleCode={isDocumentViewOpen ? null : activeModule}
+              onOpenFullCanvas={() => openTeamCanvasWithHistory('bmc')}
+              onClose={() => setIsBmcReferenceOpen(false)}
+            />
+            <FocusStepCopilotPanel
+              isOpen={askUnicornOpen && !isAskStartupOpen}
+              contextLabel={
+                isDocumentViewOpen
+                  ? shellTitle
+                  : `${shellTitle}${
+                      shellTopbarSteps[shellCurrentStepIndex]?.label
+                        ? ` · ${shellTopbarSteps[shellCurrentStepIndex].label}`
+                        : ''
+                    }`
+              }
+              planTitle={currentPlan.title}
+              countryName={countryPack.countryName}
+              industryCategory={currentPlan.industryCategory}
+              isAsking={isSidekickAsking}
+              errorMessage={sidekickError}
+              turns={sidekickTurns}
+              isVaultReadonly={activeEntitlement.isVaultReadonly}
+              onAsk={(questionText) =>
+                void handleAskPreflightSidekick(questionText)
+              }
+              onClearHistory={() => {
+                setSidekickTurns([]);
+                setSidekickError(null);
+              }}
+              onParkQuestion={handleParkSpecificQuestion}
+              onOpenFullAskView={(initialPrompt) =>
+                openAskStartupWithHistory(initialPrompt)
+              }
+              onClose={() => setAskUnicornOpen(false)}
+            />
+          </>
+        }
+        onOpenFullAskStartup={(initialPrompt) =>
+          openAskStartupWithHistory(initialPrompt)
+        }
+        onParkNewQuestion={handleParkSpecificQuestion}
+        onJumpToParkedQuestion={(rawQ) => {
+          const target = parseParkedQuestionTarget(rawQ, activeModule);
+          handleFocusSelectModule(
+            target.moduleCode,
+            target.step ? Math.max(0, target.step - 1) : 0
+          );
+        }}
+        onResolveParkedQuestion={(idx) => void handleResolveOpenQuestion(idx)}
+        onSignOut={() => {
+          clearActiveBmuSession();
+          logoutFounderAction().catch(() => {});
+          window.location.href = '/login';
+        }}
+        topBanner={topBannerNode}
+      >
+        {isDashboardOpen ? (
+          <div className="h-full overflow-y-auto scroll-thin">
+            {session.user.cohortCode && (
+              <div className="mx-auto max-w-6xl px-6 pt-6">
+                <CohortMilestoneTracker
+                  planId={currentPlan.id}
+                  hqCountryCode={selectedCountry}
+                  founderName={session.user.name}
+                  founderEmail={session.user.email}
+                  cohortCode={session.user.cohortCode}
+                  isDashboardOpen={isDashboardOpen}
+                  moduleProgressList={dashboardModuleProgressList}
+                  prefilledDomainFromLaunchpad={
+                    currentPlan.moduleGData?.step2?.primaryDomain
                   }
-                >
-              > = {
-                MOD_B_MARKET: {
-                  upstreamCode: 'MOD_A_IDEATION',
-                  upstreamLabel: 'Module A',
-                  summary: `Building on Module A: Taking your first customer group ("${targetSummary}") and testing competitor habits & market size.`,
-                },
-                MOD_C_SURVEYS_FEEDBACK: {
-                  upstreamCode: 'MOD_B_MARKET',
-                  upstreamLabel: 'Module B',
-                  summary: `Building on Module B: Turning your buyer persona & competitor gaps into a bias-free customer survey & early waitlist.`,
-                },
-                MOD_D_PRODUCT_BUILD: {
-                  upstreamCode: 'MOD_C_SURVEYS_FEEDBACK',
-                  upstreamLabel: 'Module C',
-                  summary: `Building on Module C: Using your ${nonSimResponses} real survey response${nonSimResponses === 1 ? '' : 's'}, ${interviewCount} interview${interviewCount === 1 ? '' : 's'} & ${waitlistLeads} waitlist lead${waitlistLeads === 1 ? '' : 's'} to keep V1 lean.`,
-                },
-                MOD_E_OPERATIONS: {
-                  upstreamCode: 'MOD_D_PRODUCT_BUILD',
-                  upstreamLabel: 'Module D',
-                  summary: `Building on Module D: Mapping step-by-step fulfillment, premises, equipment quotes & risk controls around your V1 build.`,
-                },
-                MOD_F_COFOUNDER_TEAM: {
-                  upstreamCode: 'MOD_E_OPERATIONS',
-                  upstreamLabel: 'Module E',
-                  summary: `Building on Module E: Assigning clear human ownership, survival budget & lean hiring around your daily operations.`,
-                },
-                MOD_H_REVENUE: {
-                  upstreamCode: 'MOD_F_COFOUNDER_TEAM',
-                  upstreamLabel: 'Modules D–F',
-                  summary: `Building on Modules D–F: Combining your product unit costs${
-                    survivalDrawings > 0
-                      ? ` and ${formatPlanCurrency(survivalDrawings, countryPack.defaultCurrency)}/mo survival budget`
-                      : ''
-                  } to calculate real Pocket Profit per sale.`,
-                },
-                MOD_I_MARKETING: {
-                  upstreamCode: 'MOD_H_REVENUE',
-                  upstreamLabel: 'Module H',
-                  summary: `Building on Module H: Designing your positioning, First 10 Customers playbook & marketing budget around your target sales volume.`,
-                },
-                MOD_J_FINANCE: {
-                  upstreamCode: 'MOD_I_MARKETING',
-                  upstreamLabel: 'Modules F, H & I',
-                  summary: `Building on Modules F, H & I: Auto-pulling your pricing, wages & marketing spend into a 36-month cashflow & funding gap forecast.`,
-                },
-                MOD_K_GRANTS_FUNDING: {
-                  upstreamCode: 'MOD_J_FINANCE',
-                  upstreamLabel: 'Module J',
-                  summary: `Building on Module J: Matching your cashflow trough, hiring plan & export profile against non-dilutive grants, loans & tax reliefs.`,
-                },
-                MOD_G_LAUNCHPAD: {
-                  upstreamCode: 'MOD_K_GRANTS_FUNDING',
-                  upstreamLabel: 'Module K',
-                  summary: `Building on Module K: Sequencing incorporation, domain/email, business banking & insurance without tripping grant age clocks.`,
-                },
-                MOD_L_BUSINESS_PLAN: {
-                  upstreamCode: 'MOD_G_LAUNCHPAD',
-                  upstreamLabel: 'Modules A–K & Launchpad',
-                  summary: `Building on Modules A–K & Launchpad: Assembling your verified answers, financials & quotes into an official submission-ready plan.`,
-                },
-              };
-
-              const bridge = bridgeByModule[activeModule];
-              if (!bridge) return null;
-
-              return (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200/80 bg-emerald-50/60 px-3.5 py-2 text-xs text-slate-800 shadow-2xs no-print print:hidden">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <Badge
-                      variant="outline"
-                      className="shrink-0 border-emerald-300 bg-white text-[10px] font-bold text-emerald-800"
-                    >
-                      Carried Forward
-                    </Badge>
-                    <span className="truncate font-medium text-slate-800">
-                      {bridge.summary}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => navigateToModuleWithHistory(bridge.upstreamCode)}
-                    className="shrink-0 text-[11px] font-semibold text-emerald-800 hover:text-emerald-950 hover:underline"
-                  >
-                    ← View {bridge.upstreamLabel}
-                  </button>
-                </div>
-              );
-            })()}
-
-          {/* Full-Width Navigation Strip when in Master Document, Business Plan Studio, Grant Center, or Ask My Startup */}
-          {!isDashboardOpen &&
-            (isMasterDocumentOpen || isBusinessPlanStudioOpen || isGrantCenterOpen || isAskStartupOpen) && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-2xs no-print print:hidden">
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={openProjectDashboardWithHistory}
-                    className="h-8 border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50"
-                  >
-                    <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
-                    Back to Project Dashboard
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => navigateToModuleWithHistory(activeModule)}
-                    className="h-8 text-xs font-semibold text-emerald-800 hover:bg-emerald-50"
-                  >
-                    Open Founder Workspace ({activeModuleMeta.short})
-                  </Button>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant={isAskStartupOpen ? 'default' : 'outline'}
-                    onClick={() => openAskStartupWithHistory()}
-                    className={`h-8 text-xs font-bold ${
-                      isAskStartupOpen
-                        ? 'bg-emerald-700 text-white hover:bg-emerald-800'
-                        : 'border-slate-200 text-slate-700'
-                    }`}
-                  >
-                    <BrainCircuit className="mr-1.5 h-3.5 w-3.5" />
-                    Ask My Startup
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant={isMasterDocumentOpen ? 'default' : 'outline'}
-                    onClick={openMasterDocumentWithHistory}
-                    className={`h-8 text-xs font-bold ${
-                      isMasterDocumentOpen
-                        ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                        : 'border-slate-200 text-slate-700'
-                    }`}
-                  >
-                    <BookOpen className="mr-1.5 h-3.5 w-3.5" />
-                    Living Master Document
-                  </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant={isBusinessPlanStudioOpen ? 'default' : 'outline'}
-                    onClick={openBusinessPlanStudioWithHistory}
-                    className={`h-8 text-xs font-bold ${
-                      isBusinessPlanStudioOpen
-                        ? 'bg-emerald-700 text-white hover:bg-emerald-800'
-                        : 'border-slate-200 text-slate-700'
-                    }`}
-                  >
-                    <Sparkles className="mr-1.5 h-3.5 w-3.5" />
-                    Business Plan Studio
-                  </Button>
-                  {isGrantCheckerSupportedForCountry(selectedCountry) && (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant={isGrantCenterOpen ? 'default' : 'outline'}
-                      onClick={() => openGrantCenterWithHistory()}
-                      className={`h-8 text-xs font-bold ${
-                        isGrantCenterOpen
-                          ? 'bg-amber-600 text-white hover:bg-amber-700'
-                          : 'border-slate-200 text-slate-700'
-                      }`}
-                    >
-                      <Landmark className="mr-1.5 h-3.5 w-3.5" />
-                      Apply for Grants
-                    </Button>
-                  )}
-                </div>
+                  prefilledEmailFromLaunchpad={
+                    currentPlan.moduleGData?.step2?.officialBusinessEmail
+                  }
+                  executiveSummary={{
+                    startupTitle: currentPlan.title,
+                    oneLiner:
+                      currentPlan.oneLinerSummary ||
+                      effectiveCanvas?.proposedSolution ||
+                      '',
+                    industryCategory: currentPlan.industryCategory,
+                    hqCountryCode: selectedCountry,
+                    coreProblem: effectiveCanvas?.coreProblem,
+                    proposedSolution: effectiveCanvas?.proposedSolution,
+                    beachheadPersona: savedBeachhead?.beachheadSegment,
+                    mvpProductVehicle: savedModDVehicle?.formFactor,
+                    surveyRespondentsCount: dashboardSurveyResponsesCount,
+                    waitlistLeadsCount: dashboardWaitlistLeadsCount,
+                  }}
+                  onNavigateToModule={(mod) => handleFocusSelectModule(mod)}
+                />
               </div>
             )}
-
-          {/* Institutional Cohort Partner & Milestone Gate Tracker (e.g., Google for Startups / University Incubator) */}
-          <CohortMilestoneTracker
-            planId={currentPlan.id}
-            hqCountryCode={selectedCountry}
-            founderName={session.user.name}
-            founderEmail={session.user.email}
-            cohortCode={session.user.cohortCode}
-            isDashboardOpen={isDashboardOpen}
-            moduleProgressList={dashboardModuleProgressList}
-            prefilledDomainFromLaunchpad={
-              currentPlan.moduleGData?.step2?.primaryDomain
-            }
-            prefilledEmailFromLaunchpad={
-              currentPlan.moduleGData?.step2?.officialBusinessEmail
-            }
-            executiveSummary={{
-              startupTitle: currentPlan.title,
-              oneLiner:
-                currentPlan.oneLinerSummary ||
-                effectiveCanvas?.proposedSolution ||
-                '',
-              industryCategory: currentPlan.industryCategory,
-              hqCountryCode: selectedCountry,
-              coreProblem: effectiveCanvas?.coreProblem,
-              proposedSolution: effectiveCanvas?.proposedSolution,
-              beachheadPersona: savedBeachhead?.beachheadSegment,
-              mvpProductVehicle: savedModDVehicle?.formFactor,
-              surveyRespondentsCount: dashboardSurveyResponsesCount,
-              waitlistLeadsCount: dashboardWaitlistLeadsCount,
-            }}
-            onNavigateToModule={(targetMod) => {
-              const access = canAccessModule(activeEntitlement, targetMod);
-              if (!access.allowed) {
-                setPendingModuleAfterUnlock(targetMod);
-                setPaywallModalFeature(
-                  `${targetMod} — ${access.reason || 'Requires an upgraded pass.'}`
-                );
-                return;
-              }
-              navigateToModuleWithHistory(targetMod);
-            }}
-          />
-
-          {showWelcomeBanner && (
-            <div className="mb-6 flex items-center justify-between rounded-2xl border border-emerald-300 bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 p-4 shadow-xs">
-              <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
-                  <CheckCircle2 className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-slate-950">
-                    Welcome to your founder workspace, {session.user.name.split(' ')[0]}! 🚀
-                  </h3>
-                  <p className="mt-0.5 text-xs text-slate-600">
-                    Your venture project is initialized. Start with Module A to extract your concept canvas, or explore your project roadmap below.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowWelcomeBanner(false)}
-                className="ml-3 rounded-lg p-1 text-slate-400 transition-colors hover:bg-emerald-100 hover:text-slate-700"
-                title="Dismiss welcome greeting"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-          )}
-
-          {isDashboardOpen ? (
-            <ProjectDashboardView
+            <FocusDashboardView
               founderName={session.user.name}
-              planId={currentPlan.id}
               planTitle={currentPlan.title}
-              oneLinerSummary={
-                currentPlan.oneLinerSummary ||
-                effectiveCanvas?.proposedSolution
-              }
-              industryCategory={currentPlan.industryCategory}
               hqCountryCode={selectedCountry}
-              countryName={countryPack.countryName}
               currencyCode={countryPack.defaultCurrency}
-              isPivot={currentPlan.isPivot}
-              activeModule={activeModule}
-              activeModuleTitle={`${activeModuleMeta.short}: ${activeModuleMeta.title}`}
-              moduleProgressList={dashboardModuleProgressList}
-              masterDocSyncedChaptersCount={syncedChaptersCount}
-              masterDocTotalChaptersCount={masterDocChapterPills.length}
-              masterDocOverallProgressPercent={overallSyncedProgressPercent}
-              savedDossiersCount={currentPlan.moduleLData?.versions?.length || 1}
+              isGrantsEnabled={isGrantCheckerSupported}
+              entitlement={activeEntitlement}
+              isNewFounderMode={isNewFounderModeResolved}
+              overallReadyPercent={overallReadyPercent}
+              recommendedModuleCode={recommendedModuleCode}
+              moduleProgressMap={focusModuleProgressMap}
+              modulesStartedCount={modulesStartedCount}
+              masterDocSyncedCount={syncedChaptersCount}
+              masterDocTotalCount={masterDocChapterPills.length}
+              businessPlanSectionsWritten={bpSectionsWritten}
+              businessPlanSectionsTotal={bpSectionsTotal}
+              grantReadinessPercent={
+                typeof currentPlan.moduleKData?.step1Audit
+                  ?.overallAssessorReadinessScore === 'number'
+                  ? currentPlan.moduleKData.step1Audit.overallAssessorReadinessScore
+                  : dashboardGrantReadiness.readinessPercentage
+              }
+              grantAgencyShortLabel={selectedCountry === 'GB' ? 'Innovate UK' : 'LEO'}
               surveyResponsesCount={dashboardSurveyResponsesCount}
-              waitlistLeadsCount={dashboardWaitlistLeadsCount}
-              publicSurveySlug={primaryPublicSurveySlug}
-              matchedGrantsCount={getGrantsForCountry(selectedCountry).length}
-              grantReadinessPercent={dashboardGrantReadiness.readinessPercentage}
-              grantReadinessCompletedCount={dashboardGrantReadiness.completedCount}
-              grantReadinessTotalCriteria={dashboardGrantReadiness.totalCount}
-              launchpadStepsCompletedCount={dashboardLaunchpadCompletedCount}
-              launchpadProgressPercent={moduleGProgressPercent}
+              surveyDeltaSubtext={
+                dashboardWaitlistLeadsCount > 0
+                  ? `${dashboardWaitlistLeadsCount} waitlist`
+                  : undefined
+              }
+              breakevenLabel={breakevenLabel}
+              qualifiedGrantsFormatted={
+                typeof currentPlan.moduleKData?.step2CapitalStack
+                  ?.totalGrantsAllocated === 'number' &&
+                (currentPlan.moduleKData.step2CapitalStack.totalGrantsAllocated +
+                  (currentPlan.moduleKData.step2CapitalStack.totalLoansAllocated ||
+                    0)) >
+                  0
+                  ? formatPlanCurrency(
+                      currentPlan.moduleKData.step2CapitalStack
+                        .totalGrantsAllocated +
+                        (currentPlan.moduleKData.step2CapitalStack
+                          .totalLoansAllocated || 0),
+                      countryPack.defaultCurrency
+                    )
+                  : liveGrantEvaluation?.immediateQualifiedPoolFormatted ||
+                    formatPlanCurrency(25000, countryPack.defaultCurrency)
+              }
+              matchedGrantsCount={
+                currentPlan.moduleKData?.step1Audit?.roadmapPicks
+                  ? Object.values(
+                      currentPlan.moduleKData.step1Audit.roadmapPicks
+                    ).filter(
+                      (v) => v === 'NOW' || v === 'NEXT' || v === 'LOAN_ON'
+                    ).length || countryGrants.length
+                  : countryGrants.length
+              }
+              launchpadDoneCount={dashboardLaunchpadCompletedCount}
+              supplierQuotesLabel={supplierQuotesLabel}
               openQuestionsCount={openQuestions.length}
-              openQuestionsPreview={openQuestions}
-              moduleAProgressPercent={moduleAProgressPercent}
-              moduleHProgressPercent={moduleHProgressPercent}
-              onEnterWorkspace={(targetMod, targetStep) => {
-                const modToOpen = targetMod || activeModule;
-                const access = canAccessModule(activeEntitlement, modToOpen);
-                if (!access.allowed) {
-                  setPendingModuleAfterUnlock(modToOpen);
-                  setPaywallModalFeature(
-                    `${modToOpen} — ${access.reason || 'Requires an upgraded pass.'}`
-                  );
-                  return;
-                }
-                navigateToModuleWithHistory(modToOpen, targetStep);
-              }}
+              actionAlerts={focusActionAlerts}
+              recentActivity={recentActivityItems}
+              collaboratorInitials={[
+                session.user.name
+                  ? session.user.name
+                      .trim()
+                      .split(/\s+/)
+                      .map((n) => n[0])
+                      .slice(0, 2)
+                      .join('')
+                      .toUpperCase()
+                  : 'SP',
+              ]}
+              seatsUsed={1}
+              maxSeats={activeEntitlement.maxSeatsPerPlan || 1}
+              onSelectModule={handleFocusSelectModule}
               onOpenMasterDocument={openMasterDocumentWithHistory}
               onOpenBusinessPlanStudio={openBusinessPlanStudioWithHistory}
               onOpenGrantCenter={
@@ -7596,11 +7494,50 @@ export default function WorkspacePage() {
                   ? () => openGrantCenterWithHistory()
                   : undefined
               }
-              onOpenAskStartup={(prompt) => openAskStartupWithHistory(prompt)}
-              onOpenGuide={() => setIsGuideOpen(true)}
+              onOpenTeamCanvas={() => openTeamCanvasWithHistory('shootout')}
+              onOpenParkedQuestions={handleScrollToOpenQuestions}
+              onAskStartup={(prompt) => openAskStartupWithHistory(prompt)}
+                    onInviteCofounder={() => {
+                if (!coFounderCheck.allowed) {
+                  setPaywallModalFeature(
+                    `Invite Co-Founder Seat (${coFounderCheck.reason})`
+                  );
+                } else {
+                  window.location.href = '/account';
+                }
+              }}
             />
-          ) : isGrantCenterOpen ? (
-            <GrantApplicationCenterView
+          </div>
+        ) : isTeamCanvasOpen ? (
+          <div className="h-full overflow-y-auto bg-surface scroll-thin print:h-auto print:overflow-visible print:bg-white">
+            {teamLabTool === 'shootout' ? (
+              <FocusIdeaShootoutView
+                key={`idea-shootout-${currentPlan.id}`}
+                variant="workspace"
+                planId={currentPlan.id}
+                planTitle={currentPlan.title}
+                onTriggerPaywall={(featureLabel) =>
+                  setPaywallModalFeature(featureLabel)
+                }
+                onSwitchToBmc={() => openTeamCanvasWithHistory('bmc')}
+              />
+            ) : (
+              <FocusTeamCanvasView
+                key={`team-canvas-${currentPlan.id}`}
+                variant="workspace"
+                planId={currentPlan.id}
+                planTitle={currentPlan.title}
+                founderName={session.user.name}
+                onTriggerPaywall={(featureLabel) =>
+                  setPaywallModalFeature(featureLabel)
+                }
+                onBackToDashboard={openProjectDashboardWithHistory}
+              />
+            )}
+          </div>
+        ) : isGrantCenterOpen ? (
+          <div className="h-full overflow-y-auto bg-white scroll-thin">
+            <FocusGrantCenterView
               key={`grant-center-${currentPlan.id}`}
               plan={{
                 ...currentPlan,
@@ -7615,17 +7552,14 @@ export default function WorkspacePage() {
               }}
               founderName={session.user.name}
               selectedCountry={selectedCountry}
+              isVaultReadonly={activeEntitlement.isVaultReadonly}
+              onBackToDashboard={openProjectDashboardWithHistory}
               onNavigateToModule={(modCode, targetStep) => {
-                const access = canAccessModule(activeEntitlement, modCode);
-                if (!access.allowed) {
-                  setPendingModuleAfterUnlock(modCode);
-                  setPaywallModalFeature(
-                    access.reason || 'This module requires an upgraded plan.'
-                  );
-                  return;
-                }
                 setIsGrantCenterOpen(false);
-                navigateToModuleWithHistory(modCode, targetStep);
+                handleFocusSelectModule(
+                  modCode,
+                  targetStep ? Math.max(0, targetStep - 1) : 0
+                );
               }}
               onOpenBusinessPlanStudio={() => {
                 setIsGrantCenterOpen(false);
@@ -7635,14 +7569,11 @@ export default function WorkspacePage() {
                 void runWithAutosaveTracking(async () => {
                   const nowIso = new Date().toISOString();
                   setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        updatedAtIso: nowIso,
-                        grantCenterData: updatedData,
-                      };
-                    });
+                    const updatedPlans = prev.plans.map((p) =>
+                      p.id === currentPlan.id
+                        ? { ...p, updatedAtIso: nowIso, grantCenterData: updatedData }
+                        : p
+                    );
                     const updatedSession: BmuLocalSession = {
                       ...prev,
                       plans: updatedPlans,
@@ -7657,5894 +7588,1668 @@ export default function WorkspacePage() {
                 });
               }}
             />
-          ) : isBusinessPlanStudioOpen ? (
-            <BusinessPlanStudioWorkspace
-              key={`bp-studio-${currentPlan.id}`}
-              plan={{
-                ...currentPlan,
-                hqCountryCode: selectedCountry,
-                brainDumpText,
-                conceptCanvas: effectiveCanvas,
-                founderMotivation,
-                teamAndBudget,
-                founderRealityCheck,
-                thingsToConsider: liveThingsToConsider,
-                openQuestions,
-              }}
-              selectedCountry={selectedCountry}
-              founderName={session.user.name}
-              isVaultReadonly={activeEntitlement.isVaultReadonly}
-              whiteLabelEnabled={activeEntitlement.whiteLabelExportEnabled}
-              onUpdatePlanModuleLData={(updatedModuleL: SavedModuleLData) => {
-                void runWithAutosaveTracking(async () => {
-                  const nowIso = new Date().toISOString();
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        updatedAtIso: nowIso,
-                        moduleLData: updatedModuleL,
+          </div>
+        ) : isBusinessPlanStudioOpen ? (
+          <div className="h-full overflow-y-auto bg-surface px-4 py-6 sm:px-8 scroll-thin print:h-auto print:overflow-visible print:bg-white print:p-0">
+            <div className="mx-auto max-w-6xl print:max-w-none">
+              <FocusBusinessPlanStudioView
+                key={`bp-studio-${currentPlan.id}`}
+                plan={{
+                  ...currentPlan,
+                  hqCountryCode: selectedCountry,
+                  brainDumpText,
+                  conceptCanvas: effectiveCanvas,
+                  founderMotivation,
+                  teamAndBudget,
+                  founderRealityCheck,
+                  thingsToConsider: liveThingsToConsider,
+                  openQuestions,
+                }}
+                selectedCountry={selectedCountry}
+                founderName={session.user.name}
+                isVaultReadonly={activeEntitlement.isVaultReadonly}
+                whiteLabelEnabled={activeEntitlement.whiteLabelExportEnabled}
+                onUpdatePlanModuleLData={(updatedModuleL: SavedModuleLData) => {
+                  void runWithAutosaveTracking(async () => {
+                    const nowIso = new Date().toISOString();
+                    setSession((prev) => {
+                      const updatedPlans = prev.plans.map((p) =>
+                        p.id === currentPlan.id
+                          ? { ...p, updatedAtIso: nowIso, moduleLData: updatedModuleL }
+                          : p
+                      );
+                      const updatedSession: BmuLocalSession = {
+                        ...prev,
+                        plans: updatedPlans,
                       };
+                      saveBmuSession(updatedSession);
+                      return updatedSession;
                     });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
                   });
-                });
-              }}
-              onJumpToModule={(modCode: ModuleCode, targetStep?: number) => {
-                const access = canAccessModule(activeEntitlement, modCode);
-                if (!access.allowed) {
-                  setPendingModuleAfterUnlock(modCode);
-                  setPaywallModalFeature(
-                    access.reason || 'This module requires an upgraded plan.'
+                }}
+                onJumpToModule={(modCode: ModuleCode, targetStep?: number) => {
+                  setIsBusinessPlanStudioOpen(false);
+                  handleFocusSelectModule(
+                    modCode,
+                    targetStep ? Math.max(0, targetStep - 1) : 0
                   );
-                  return;
-                }
-                setIsBusinessPlanStudioOpen(false);
-                navigateToModuleWithHistory(modCode, targetStep);
-              }}
-            />
-          ) : isMasterDocumentOpen ? (
-            <MasterDocumentWorkspace
-              key={`master-doc-${currentPlan.id}`}
-              plan={{
-                ...currentPlan,
+                }}
+              />
+            </div>
+          </div>
+        ) : isMasterDocumentOpen ? (
+          <FocusMasterDocumentView
+            key={`master-doc-${currentPlan.id}`}
+            plan={{
+              ...currentPlan,
+              hqCountryCode: selectedCountry,
+              brainDumpText,
+              conceptCanvas: effectiveCanvas,
+              founderMotivation,
+              teamAndBudget,
+              founderRealityCheck,
+              thingsToConsider: liveThingsToConsider,
+              openQuestions,
+            }}
+            founderName={session.user.name}
+            brainDumpText={brainDumpText}
+            conceptCanvas={effectiveCanvas}
+            founderMotivation={founderMotivation}
+            teamAndBudget={teamAndBudget}
+            founderRealityCheck={founderRealityCheck}
+            moduleABlindSpots={liveThingsToConsider}
+            isVaultReadonly={activeEntitlement.isVaultReadonly}
+            whiteLabelEnabled={activeEntitlement.whiteLabelExportEnabled}
+            onSaveMasterDocumentData={handleSaveMasterDocumentData}
+            onWeaveStoryWithAi={handleWeaveMasterDocumentStoryWithAi}
+            onJumpToModule={(modCode) => {
+              setIsMasterDocumentOpen(false);
+              handleFocusSelectModule(modCode);
+            }}
+          />
+        ) : isAskStartupOpen ? (
+          <FocusAskStartupView
+            key={`ask-startup-${currentPlan.id}`}
+            plan={{
+              ...currentPlan,
+              hqCountryCode: selectedCountry,
+              brainDumpText,
+              conceptCanvas: effectiveCanvas,
+              founderMotivation,
+              teamAndBudget,
+              founderRealityCheck,
+              thingsToConsider: liveThingsToConsider,
+              openQuestions,
+            }}
+            founderName={session.user.name}
+            initialPrompt={askStartupInitialPrompt}
+            onNavigateToModule={(modCode, targetStep) => {
+              setIsAskStartupOpen(false);
+              handleFocusSelectModule(
+                modCode,
+                targetStep ? Math.max(0, targetStep - 1) : 0
+              );
+            }}
+            onOpenMasterDocument={() => {
+              setIsAskStartupOpen(false);
+              openMasterDocumentWithHistory();
+            }}
+            onOpenBusinessPlanStudio={() => {
+              setIsAskStartupOpen(false);
+              openBusinessPlanStudioWithHistory();
+            }}
+          />
+        ) : activeModule === 'MOD_A_IDEATION' ? (
+          <FocusModuleAView
+            key={`focus-a-${currentPlan.id}-${cloudHydrationEpoch}`}
+            plan={{
+              ...currentPlan,
+              hqCountryCode: selectedCountry,
+              brainDumpText,
+              conceptCanvas: effectiveCanvas,
+              founderMotivation,
+              teamAndBudget,
+              founderRealityCheck,
+              grantEligibilityCheck,
+              thingsToConsider: liveThingsToConsider,
+              openQuestions,
+            }}
+            selectedCountry={selectedCountry}
+            isVaultReadonly={activeEntitlement.isVaultReadonly}
+            founderName={session.user.name}
+            whiteLabelEnabled={activeEntitlement.whiteLabelExportEnabled}
+            stepIndex={currentFocusStepIndex}
+            onStepChange={(idx) => handleFocusStepChange('MOD_A_IDEATION', idx)}
+            brainDumpText={brainDumpText}
+            onChangeBrainDump={setBrainDumpText}
+            planTitle={currentPlan.title}
+            onChangePlanTitle={async (newTitle) => {
+              const clean = newTitle.trim();
+              if (!clean || clean === currentPlan.title) return;
+              setSession((prev) => {
+                const updated = {
+                  ...prev,
+                  plans: prev.plans.map((p) =>
+                    p.id === currentPlan.id ? { ...p, title: clean } : p
+                  ),
+                };
+                saveBmuSession(updated);
+                return updated;
+              });
+              await updateStartupPlanSettingsAction({
+                planId: currentPlan.id,
+                title: clean,
+                oneLinerSummary: currentPlan.oneLinerSummary || '',
                 hqCountryCode: selectedCountry,
-                brainDumpText,
-                conceptCanvas: effectiveCanvas,
-                founderMotivation,
-                teamAndBudget,
-                founderRealityCheck,
-                thingsToConsider: liveThingsToConsider,
-                openQuestions,
-              }}
-              founderName={session.user.name}
-              brainDumpText={brainDumpText}
-              conceptCanvas={effectiveCanvas}
-              founderMotivation={founderMotivation}
-              teamAndBudget={teamAndBudget}
-              founderRealityCheck={founderRealityCheck}
-              moduleABlindSpots={liveThingsToConsider}
-              isVaultReadonly={activeEntitlement.isVaultReadonly}
-              whiteLabelEnabled={activeEntitlement.whiteLabelExportEnabled}
-              onSaveMasterDocumentData={handleSaveMasterDocumentData}
-              onWeaveStoryWithAi={handleWeaveMasterDocumentStoryWithAi}
-              onJumpToModule={(modCode) => {
-                const access = canAccessModule(activeEntitlement, modCode);
-                if (!access.allowed) {
-                  setPendingModuleAfterUnlock(modCode);
-                  setPaywallModalFeature(
-                    `${modCode} — ${access.reason}`
-                  );
-                  return;
-                }
-                navigateToModuleWithHistory(modCode);
-              }}
-            />
-          ) : isAskStartupOpen ? (
-            <AskMyStartupView
-              key={`ask-startup-${currentPlan.id}`}
-              plan={{
-                ...currentPlan,
-                hqCountryCode: selectedCountry,
-                brainDumpText,
-                conceptCanvas: effectiveCanvas,
-                founderMotivation,
-                teamAndBudget,
-                founderRealityCheck,
-                thingsToConsider: liveThingsToConsider,
-                openQuestions,
-              }}
-              founderName={session.user.name}
-              initialPrompt={askStartupInitialPrompt}
-              onNavigateToModule={(modCode, targetStep) => {
-                const access = canAccessModule(activeEntitlement, modCode);
-                if (!access.allowed) {
-                  setPendingModuleAfterUnlock(modCode);
-                  setPaywallModalFeature(
-                    `${modCode} — ${access.reason || 'Requires an upgraded pass.'}`
-                  );
-                  return;
-                }
-                setIsAskStartupOpen(false);
-                navigateToModuleWithHistory(modCode, targetStep);
-              }}
-              onOpenMasterDocument={() => {
-                setIsAskStartupOpen(false);
-                openMasterDocumentWithHistory();
-              }}
-              onOpenBusinessPlanStudio={() => {
-                setIsAskStartupOpen(false);
-                openBusinessPlanStudioWithHistory();
-              }}
-            />
-          ) : activeModule === 'MOD_F_COFOUNDER_TEAM' ? (
-            <ModuleFWorkspace
-              key={`${currentPlan.id}-${cloudHydrationEpoch}`}
-              plan={{
-                ...currentPlan,
-                conceptCanvas: effectiveCanvas,
-              }}
-              selectedCountry={selectedCountry}
-              isVaultReadonly={activeEntitlement.isVaultReadonly}
-              onRequestUpgrade={() =>
-                setPaywallModalFeature(
-                  'Multi-Seat Co-Founder Alignment & Cap Table Pack'
-                )
+                baseCurrency: countryPack.defaultCurrency,
+                industryCategory: currentPlan.industryCategory,
+                fundingTrackMode:
+                  currentPlan.fundingTrackMode === 'COMMERCIAL_ONLY'
+                    ? 'COMMERCIAL_ONLY'
+                    : 'GRANT_AND_INVESTOR',
+              });
+            }}
+            conceptCanvas={effectiveCanvas}
+            onChangeConceptCanvas={setConceptCanvas}
+            founderMotivation={founderMotivation}
+            onChangeMotivation={setFounderMotivation}
+            teamAndBudget={teamAndBudget}
+            onChangeTeamAndBudget={setTeamAndBudget}
+            founderRealityCheck={founderRealityCheck}
+            onChangeRealityCheck={setFounderRealityCheck}
+            grantEligibilityCheck={grantEligibilityCheck}
+            onChangeGrantCheck={(next) => {
+              setGrantEligibilityCheck(next);
+              void handleSaveCanvasEdits(next, { silent: true });
+            }}
+            onSaveModuleA={() => handleSaveCanvasEdits(undefined, { silent: true })}
+            onSynthesizeConceptWithAi={async () => {
+              if (!aiCreditCheck.allowed) {
+                setPaywallModalFeature(`AI Concept Draft (${aiCreditCheck.reason})`);
+                return null;
               }
-              onSaveStep1PromoterProfiles={async (promoterProfiles, progress = 20) => {
-                return runWithAutosaveTracking(async () => {
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_F_STEP_1',
-                        moduleFData: {
-                          ...(p.moduleFData || {}),
-                          promoterProfiles,
-                          completionPercentage: Math.max(
-                            p.moduleFData?.completionPercentage || 0,
-                            progress
-                          ),
-                          lastSavedAt: new Date().toISOString(),
-                        },
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-
-                  await saveModuleFStep1PromoterProfilesAction({
-                    planId: currentPlan.id,
-                    promoterProfiles,
-                    completionPercentage: progress,
-                  });
-                });
-              }}
-              onSaveStep2RoleMatrix={async (step2RoleMatrixData, progress = 40) => {
-                return runWithAutosaveTracking(async () => {
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_F_STEP_2',
-                        moduleFData: {
-                          ...(p.moduleFData || {}),
-                          step2RoleMatrixData,
-                          completionPercentage: Math.max(
-                            p.moduleFData?.completionPercentage || 0,
-                            progress
-                          ),
-                          lastSavedAt: new Date().toISOString(),
-                        },
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-
-                  await saveModuleFStep2RoleMatrixAction({
-                    planId: currentPlan.id,
-                    roleMatrix: step2RoleMatrixData,
-                    completionPercentage: progress,
-                  });
-                });
-              }}
-              onSaveStep3SurvivalBudget={async (step3SurvivalBudgetData, progress = 60) => {
-                return runWithAutosaveTracking(async () => {
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_F_STEP_3',
-                        moduleFData: {
-                          ...(p.moduleFData || {}),
-                          step3SurvivalBudgetData,
-                          completionPercentage: Math.max(
-                            p.moduleFData?.completionPercentage || 0,
-                            progress
-                          ),
-                          lastSavedAt: new Date().toISOString(),
-                        },
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-
-                  await saveModuleFStep3SurvivalBudgetAction({
-                    planId: currentPlan.id,
-                    survivalBudget: step3SurvivalBudgetData,
-                    completionPercentage: progress,
-                  });
-                });
-              }}
-              onSaveStep4Alignment={async (step4AlignmentData, progress = 80) => {
-                return runWithAutosaveTracking(async () => {
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_F_STEP_4',
-                        moduleFData: {
-                          ...(p.moduleFData || {}),
-                          step4AlignmentData,
-                          completionPercentage: Math.max(
-                            p.moduleFData?.completionPercentage || 0,
-                            progress
-                          ),
-                          lastSavedAt: new Date().toISOString(),
-                        },
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-
-                  await saveModuleFStep4AlignmentAction({
-                    planId: currentPlan.id,
-                    step4AlignmentData,
-                    completionPercentage: progress,
-                  });
-                });
-              }}
-              onSaveStep5HiringPlan={async (step5HiringPlanData, progress = 90) => {
-                return runWithAutosaveTracking(async () => {
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_F_STEP_5',
-                        moduleFData: {
-                          ...(p.moduleFData || {}),
-                          step5HiringPlanData,
-                          completionPercentage: Math.max(
-                            p.moduleFData?.completionPercentage || 0,
-                            progress
-                          ),
-                          lastSavedAt: new Date().toISOString(),
-                        },
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-
-                  await saveModuleFStep5HiringPlanAction({
-                    planId: currentPlan.id,
-                    hiringPlan: step5HiringPlanData,
-                    completionPercentage: progress,
-                  });
-                });
-              }}
-              onSaveBriefOverview={async (step6BlindSpotAuditData, progress = 100) => {
-                return runWithAutosaveTracking(async () => {
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_F_STEP_6',
-                        moduleFData: {
-                          ...(p.moduleFData || {}),
-                          step6BlindSpotAuditData,
-                          completionPercentage: Math.max(
-                            p.moduleFData?.completionPercentage || 0,
-                            progress
-                          ),
-                          lastSavedAt: new Date().toISOString(),
-                        },
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-
-                  await saveModuleFStep6BlindSpotAuditAction({
-                    planId: currentPlan.id,
-                    blindSpotAudit: step6BlindSpotAuditData,
-                    thingsToConsider: step6BlindSpotAuditData.blindSpots.map((b) => ({
-                      id: b.id,
-                      title: b.title,
-                      category: b.category,
-                      explanation: b.whyItMatters,
-                      suggestedAction: b.recommendedActionOrFix,
-                      severity: b.severity === 'CRITICAL' ? 'WARNING' : 'INFO',
-                    })),
-                    completionPercentage: progress,
-                  });
-                });
-              }}
-              userId={session.user.id}
-              userName={session.user.name}
-              userEmail={session.user.email}
-              onParkOpenQuestion={(question) => {
-                handleParkSpecificQuestion(question);
-                parkModuleFOpenQuestionAction({
+              setIsSynthesizing(true);
+              try {
+                const result = await generateModuleAConceptCanvasAction({
+                  userId: session.user.id,
                   planId: currentPlan.id,
-                  questionText: question,
+                  planTitle: currentPlan.title,
+                  brainDumpText,
+                  industryCategory: currentPlan.industryCategory,
+                  hqCountryCode: selectedCountry,
+                  exportPotential: currentPlan.exportPotential,
+                  draftCanvas: effectiveCanvas,
+                  founderMotivation,
+                  teamAndBudget,
+                  founderRealityCheck,
                 });
-              }}
-              onBackToModuleE={() => {
-                navigateToModuleWithHistory('MOD_E_OPERATIONS', 6, 'module-e-step-6');
-              }}
-              initialStep={moduleNavTarget?.step}
-              highlightTarget={moduleNavTarget?.highlightTarget}
-              onContinueToModuleG={() => {
-                const access = canAccessModule(
-                  activeEntitlement,
-                  'MOD_H_REVENUE'
-                );
-                if (!access.allowed) {
-                  setPendingModuleAfterUnlock('MOD_H_REVENUE');
-                  setPaywallModalFeature(
-                    `Module H: Selling, Sales Assumptions & Pocket Profit — ${access.reason}`
-                  );
-                  return;
-                }
-                navigateToModuleWithHistory('MOD_H_REVENUE');
-              }}
-            />
-          ) : activeModule === 'MOD_G_LAUNCHPAD' ? (
-            <ModuleGWorkspace
-              key={`${currentPlan.id}-${cloudHydrationEpoch}`}
-              plan={{
-                ...currentPlan,
-                conceptCanvas: effectiveCanvas,
-              }}
-              selectedCountry={selectedCountry}
-              isVaultReadonly={activeEntitlement.isVaultReadonly}
-              initialData={currentPlan.moduleGData}
-              initialStep={moduleNavTarget?.step}
-              highlightTarget={moduleNavTarget?.highlightTarget}
-              onSave={async (modGData) => {
-                return runWithAutosaveTracking(async () => {
-                  const nowIso = new Date().toISOString();
-                  const { completionPercentage: completionPct } =
-                    computeModuleGPillarReadiness(modGData);
-
-                  const savedPayload = {
-                    ...modGData,
-                    completionPercentage: completionPct,
-                    lastSavedAt: nowIso,
+                setConceptCanvas(result.canvas);
+                setThingsToConsider(result.thingsToConsider);
+                setSession((prev) => {
+                  const updated: BmuLocalSession = {
+                    ...prev,
+                    entitlement: {
+                      ...prev.entitlement,
+                      aiCreditsUsedThisMonth:
+                        result.creditsUsedAfter ??
+                        prev.entitlement.aiCreditsUsedThisMonth + 1,
+                    },
+                    plans: prev.plans.map((p) =>
+                      p.id === currentPlan.id
+                        ? {
+                            ...p,
+                            brainDumpText,
+                            conceptCanvas: result.canvas,
+                            thingsToConsider: result.thingsToConsider,
+                          }
+                        : p
+                    ),
                   };
-
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_G_LAUNCHPAD',
-                        moduleGData: savedPayload,
-                      };
-                    });
-                    const next = { ...prev, plans: updatedPlans };
-                    saveBmuSession(next);
-                    return next;
-                  });
-
-                  await saveModuleGLaunchpadDataAction({
-                    planId: currentPlan.id,
-                    data: savedPayload,
-                    completionPercentage: completionPct,
-                  });
+                  saveBmuSession(updated);
+                  return updated;
                 });
-              }}
-              onBackToModuleK={() => {
-                navigateToModuleWithHistory('MOD_K_GRANTS_FUNDING', 5, 'module-k-step-5');
-              }}
-              onContinueToModuleL={() => {
-                const access = canAccessModule(
-                  activeEntitlement,
-                  'MOD_L_BUSINESS_PLAN'
-                );
-                if (!access.allowed) {
-                  setPendingModuleAfterUnlock('MOD_L_BUSINESS_PLAN');
-                  setPaywallModalFeature(
-                    `Module L: Official Plan & Grant Compiler — ${access.reason}`
-                  );
-                  return;
-                }
-                navigateToModuleWithHistory('MOD_L_BUSINESS_PLAN');
-              }}
-            />
-          ) : activeModule === 'MOD_H_REVENUE' ? (
-            <ModuleHWorkspace
-              key={`${currentPlan.id}-${cloudHydrationEpoch}`}
-              plan={{
-                ...currentPlan,
-                conceptCanvas: effectiveCanvas,
-              }}
-              selectedCountry={selectedCountry}
-              isVaultReadonly={activeEntitlement.isVaultReadonly}
-              initialStep={moduleNavTarget?.step}
-              highlightTarget={moduleNavTarget?.highlightTarget}
-              navToken={moduleNavTarget?.navToken}
-              onParkOpenQuestion={handleParkSpecificQuestion}
-              onSaveStep1RevenueModel={async (step1Data, progress = 20) => {
-                return runWithAutosaveTracking(async () => {
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_H_STEP_1_REVENUE_MODEL',
-                        moduleHData: {
-                          ...(p.moduleHData || {}),
-                          step1RevenueModel: step1Data,
-                          completionPercentage: Math.max(
-                            p.moduleHData?.completionPercentage || 0,
-                            progress
-                          ),
-                          lastSavedAt: new Date().toISOString(),
-                        },
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-                });
-              }}
-              onSaveStep2PricingTiers={async (step2Data, progress = 40) => {
-                return runWithAutosaveTracking(async () => {
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_H_STEP_2_PRICING_TIERS',
-                        moduleHData: {
-                          ...(p.moduleHData || {}),
-                          step2PricingTiers: step2Data,
-                          completionPercentage: Math.max(
-                            p.moduleHData?.completionPercentage || 0,
-                            progress
-                          ),
-                          lastSavedAt: new Date().toISOString(),
-                        },
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-                });
-              }}
-              onSaveStep3BreakevenCalculator={async (step3Data, progress = 65) => {
-                return runWithAutosaveTracking(async () => {
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_H_STEP_3_BREAKEVEN_ENGINE',
-                        moduleHData: {
-                          ...(p.moduleHData || {}),
-                          step3BreakevenCalculator: step3Data,
-                          completionPercentage: Math.max(
-                            p.moduleHData?.completionPercentage || 0,
-                            progress
-                          ),
-                          lastSavedAt: new Date().toISOString(),
-                        },
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-                });
-              }}
-              onSaveStep4SalesAssumptions={async (step4Data, progress = 85) => {
-                return runWithAutosaveTracking(async () => {
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_H_STEP_4_SALES_ASSUMPTIONS',
-                        moduleHData: {
-                          ...(p.moduleHData || {}),
-                          step4SalesAssumptions: step4Data,
-                          completionPercentage: Math.max(
-                            p.moduleHData?.completionPercentage || 0,
-                            progress
-                          ),
-                          lastSavedAt: new Date().toISOString(),
-                        },
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-                });
-              }}
-              onSaveStep5RevenueBrief={async (step5Data, thingsToConsider, progress = 100) => {
-                return runWithAutosaveTracking(async () => {
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_H_STEP_5_REVENUE_BRIEF',
-                        moduleHData: {
-                          ...(p.moduleHData || {}),
-                          step5RevenueBrief: step5Data,
-                          thingsToConsider: thingsToConsider ?? p.moduleHData?.thingsToConsider,
-                          completionPercentage: Math.max(
-                            p.moduleHData?.completionPercentage || 0,
-                            progress
-                          ),
-                          lastSavedAt: new Date().toISOString(),
-                        },
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-                });
-              }}
-              onBackToModuleG={() => {
-                navigateToModuleWithHistory('MOD_F_COFOUNDER_TEAM', 6, 'module-f-step-6');
-              }}
-              onNavigateToModule={(modCode, targetStep, highlightId) => {
-                const access = canAccessModule(activeEntitlement, modCode);
-                if (!access.allowed) {
-                  setPendingModuleAfterUnlock(modCode);
-                  setPaywallModalFeature(access.reason || 'This module requires an upgraded plan.');
-                  return;
-                }
-                navigateToModuleWithHistory(modCode, targetStep, highlightId);
-              }}
-              onContinueToModuleI={() => {
-                const access = canAccessModule(
-                  activeEntitlement,
-                  'MOD_I_MARKETING'
-                );
-                if (!access.allowed) {
-                  setPendingModuleAfterUnlock('MOD_I_MARKETING');
-                  setPaywallModalFeature(
-                    `Module I: Marketing & Customer Acquisition — ${access.reason}`
-                  );
-                  return;
-                }
-                navigateToModuleWithHistory('MOD_I_MARKETING');
-              }}
-            />
-          ) : activeModule === 'MOD_I_MARKETING' ? (
-            <ModuleIWorkspace
-              key={`${currentPlan.id}-${cloudHydrationEpoch}`}
-              plan={{
-                ...currentPlan,
-                conceptCanvas: effectiveCanvas,
-              }}
-              selectedCountry={selectedCountry}
-              isVaultReadonly={activeEntitlement.isVaultReadonly}
-              initialStep={moduleNavTarget?.step}
-              highlightTarget={moduleNavTarget?.highlightTarget}
-              navToken={moduleNavTarget?.navToken}
-              onParkOpenQuestion={handleParkSpecificQuestion}
-              onSaveStep1Positioning={async (step1Data, progress = 25) => {
-                return runWithAutosaveTracking(async () => {
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_I_STEP_1_POSITIONING',
-                        moduleIData: {
-                          ...(p.moduleIData || {}),
-                          step1Positioning: step1Data,
-                          completionPercentage: Math.max(
-                            p.moduleIData?.completionPercentage || 0,
-                            progress
-                          ),
-                          lastSavedAt: new Date().toISOString(),
-                        },
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-                });
-              }}
-              onSaveStep2FourPs={async (step2Data, progress = 45) => {
-                return runWithAutosaveTracking(async () => {
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_I_STEP_2_FOUR_PS',
-                        moduleIData: {
-                          ...(p.moduleIData || {}),
-                          step2FourPs: step2Data,
-                          completionPercentage: Math.max(
-                            p.moduleIData?.completionPercentage || 0,
-                            progress
-                          ),
-                          lastSavedAt: new Date().toISOString(),
-                        },
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-                });
-              }}
-              onSaveStep3First10={async (step3Data, progress = 65) => {
-                return runWithAutosaveTracking(async () => {
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_I_STEP_3_FIRST_10',
-                        moduleIData: {
-                          ...(p.moduleIData || {}),
-                          step3First10: step3Data,
-                          completionPercentage: Math.max(
-                            p.moduleIData?.completionPercentage || 0,
-                            progress
-                          ),
-                          lastSavedAt: new Date().toISOString(),
-                        },
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-                });
-              }}
-              onSaveStep4Budget={async (step4Data, progress = 90) => {
-                return runWithAutosaveTracking(async () => {
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_I_STEP_4_BUDGET',
-                        moduleIData: {
-                          ...(p.moduleIData || {}),
-                          step4Budget: step4Data,
-                          completionPercentage: Math.max(
-                            p.moduleIData?.completionPercentage || 0,
-                            progress
-                          ),
-                          lastSavedAt: new Date().toISOString(),
-                        },
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-                });
-              }}
-              onSaveStep5Brief={async (step5Data, progress = 100) => {
-                return runWithAutosaveTracking(async () => {
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_I_STEP_5_BRIEF',
-                        moduleIData: {
-                          ...(p.moduleIData || {}),
-                          step5MarketingBrief: step5Data,
-                          thingsToConsider: step5Data.blindSpots,
-                          completionPercentage: Math.max(
-                            p.moduleIData?.completionPercentage || 0,
-                            progress
-                          ),
-                          lastSavedAt: new Date().toISOString(),
-                        },
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-                });
-              }}
-              onBackToModuleH={() => {
-                navigateToModuleWithHistory('MOD_H_REVENUE', 5, 'module-h-step-5');
-              }}
-              onContinueToModuleJ={() => {
-                const access = canAccessModule(
-                  activeEntitlement,
-                  'MOD_J_FINANCE'
-                );
-                if (!access.allowed) {
-                  setPendingModuleAfterUnlock('MOD_J_FINANCE');
-                  setPaywallModalFeature(
-                    `Module J: Financial Projections & Cashflow — ${access.reason}`
-                  );
-                  return;
-                }
-                navigateToModuleWithHistory('MOD_J_FINANCE');
-              }}
-              onNavigateToModule={(modCode, targetStep, highlightId) => {
-                const access = canAccessModule(activeEntitlement, modCode);
-                if (!access.allowed) {
-                  setPendingModuleAfterUnlock(modCode);
-                  setPaywallModalFeature(
-                    access.reason || 'This module requires an upgraded plan.'
-                  );
-                  return;
-                }
-                navigateToModuleWithHistory(modCode, targetStep, highlightId);
-              }}
-            />
-          ) : activeModule === 'MOD_J_FINANCE' ? (
-            <ModuleJWorkspace
-              key={`${currentPlan.id}-${cloudHydrationEpoch}`}
-              plan={{
-                ...currentPlan,
-                conceptCanvas: effectiveCanvas,
-              }}
-              selectedCountry={selectedCountry}
-              isVaultReadonly={activeEntitlement.isVaultReadonly}
-              initialStep={moduleNavTarget?.step}
-              highlightTarget={moduleNavTarget?.highlightTarget}
-              navToken={moduleNavTarget?.navToken}
-              onParkOpenQuestion={handleParkSpecificQuestion}
-              onSaveStep1OverheadsTax={async (step1Data, progress = 25) => {
-                return runWithAutosaveTracking(async () => {
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_J_STEP_1_OVERHEADS_TAX',
-                        moduleJData: {
-                          ...(p.moduleJData || {}),
-                          step1OverheadsTax: step1Data,
-                          completionPercentage: Math.max(
-                            p.moduleJData?.completionPercentage || 0,
-                            progress
-                          ),
-                          lastSavedAt: new Date().toISOString(),
-                        },
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-                });
-              }}
-              onSaveStep2WorkingCapital={async (step2Data, progress = 50) => {
-                return runWithAutosaveTracking(async () => {
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_J_STEP_2_WORKING_CAPITAL',
-                        moduleJData: {
-                          ...(p.moduleJData || {}),
-                          step2WorkingCapital: step2Data,
-                          completionPercentage: Math.max(
-                            p.moduleJData?.completionPercentage || 0,
-                            progress
-                          ),
-                          lastSavedAt: new Date().toISOString(),
-                        },
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-                });
-              }}
-              onSaveStep3CashflowGap={async (step3Data, progress = 65) => {
-                return runWithAutosaveTracking(async () => {
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_J_STEP_3_CASHFLOW_GAP',
-                        moduleJData: {
-                          ...(p.moduleJData || {}),
-                          step3CashflowGap: step3Data,
-                          completionPercentage: Math.max(
-                            p.moduleJData?.completionPercentage || 0,
-                            progress
-                          ),
-                          lastSavedAt: new Date().toISOString(),
-                        },
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-                });
-              }}
-              onSaveStep4Statements={async (step4Data, progress = 85) => {
-                return runWithAutosaveTracking(async () => {
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_J_STEP_4_STATEMENTS_STRESS_TEST',
-                        moduleJData: {
-                          ...(p.moduleJData || {}),
-                          step4Statements: step4Data,
-                          completionPercentage: Math.max(
-                            p.moduleJData?.completionPercentage || 0,
-                            progress
-                          ),
-                          lastSavedAt: new Date().toISOString(),
-                        },
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-                });
-              }}
-              onSaveStep5Brief={async (step5Data, progress = 100) => {
-                return runWithAutosaveTracking(async () => {
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_J_STEP_5_EXECUTIVE_FINANCE_BRIEF',
-                        moduleJData: {
-                          ...(p.moduleJData || {}),
-                          step5FinanceBrief: step5Data,
-                          completionPercentage: Math.max(
-                            p.moduleJData?.completionPercentage || 0,
-                            progress
-                          ),
-                          lastSavedAt: new Date().toISOString(),
-                        },
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-                });
-              }}
-              onBackToModuleI={() => {
-                navigateToModuleWithHistory('MOD_I_MARKETING', 5, 'module-i-step-5');
-              }}
-              onContinueToModuleK={() => {
-                const access = canAccessModule(
-                  activeEntitlement,
-                  'MOD_K_GRANTS_FUNDING'
-                );
-                if (!access.allowed) {
-                  setPendingModuleAfterUnlock('MOD_K_GRANTS_FUNDING');
-                  setPaywallModalFeature(
-                    `Module K: Non-Dilutive Grants & Tax Relief — ${access.reason}`
-                  );
-                  return;
-                }
-                navigateToModuleWithHistory('MOD_K_GRANTS_FUNDING');
-              }}
-              onNavigateToModule={(modCode, targetStep, highlightId) => {
-                const access = canAccessModule(activeEntitlement, modCode);
-                if (!access.allowed) {
-                  setPendingModuleAfterUnlock(modCode);
-                  setPaywallModalFeature(
-                    access.reason || 'This module requires an upgraded plan.'
-                  );
-                  return;
-                }
-                navigateToModuleWithHistory(modCode, targetStep, highlightId);
-              }}
-            />
-          ) : activeModule === 'MOD_K_GRANTS_FUNDING' ? (
-            <ModuleKWorkspace
-              key={`${currentPlan.id}-${cloudHydrationEpoch}`}
-              plan={{
-                ...currentPlan,
-                conceptCanvas: effectiveCanvas,
-              }}
-              selectedCountry={selectedCountry}
-              isVaultReadonly={activeEntitlement.isVaultReadonly}
-              initialStep={moduleNavTarget?.step}
-              highlightTarget={moduleNavTarget?.highlightTarget}
-              navToken={moduleNavTarget?.navToken}
-              onParkOpenQuestion={handleParkSpecificQuestion}
-              onSaveStep1Audit={async (step1Data, progress = 25) => {
-                return runWithAutosaveTracking(async () => {
-                  const nowIso = new Date().toISOString();
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_K_STEP_1_AUDIT',
-                        updatedAtIso: nowIso,
-                        moduleKData: {
-                          ...(p.moduleKData || {}),
-                          step1Audit: {
-                            ...step1Data,
-                            lastAuditedAt: nowIso,
-                          },
-                          completionPercentage: Math.max(
-                            p.moduleKData?.completionPercentage || 0,
-                            progress
-                          ),
-                          lastSavedAt: nowIso,
-                        },
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-                  await saveModuleKStep1AuditAction({
-                    planId: currentPlan.id,
-                    step1Audit: step1Data,
-                    completionPercentage: progress,
-                  });
-                });
-              }}
-              onSaveStep2CapitalStack={async (step2Data, progress = 50) => {
-                return runWithAutosaveTracking(async () => {
-                  const nowIso = new Date().toISOString();
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_K_STEP_2_CAPITAL_STACK',
-                        updatedAtIso: nowIso,
-                        moduleKData: {
-                          ...(p.moduleKData || {}),
-                          step2CapitalStack: {
-                            ...step2Data,
-                            lastSavedAt: nowIso,
-                          },
-                          completionPercentage: Math.max(
-                            p.moduleKData?.completionPercentage || 0,
-                            progress
-                          ),
-                          lastSavedAt: nowIso,
-                        },
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-                  await saveModuleKStep2CapitalStackAction({
-                    planId: currentPlan.id,
-                    step2CapitalStack: step2Data,
-                    completionPercentage: progress,
-                  });
-                });
-              }}
-              onSaveStep3Bridge={async (step3Data, progress = 65) => {
-                return runWithAutosaveTracking(async () => {
-                  const nowIso = new Date().toISOString();
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_K_STEP_3_REIMBURSEMENT_BRIDGE',
-                        updatedAtIso: nowIso,
-                        moduleKData: {
-                          ...(p.moduleKData || {}),
-                          step3ReimbursementBridge: {
-                            ...step3Data,
-                            lastSavedAt: nowIso,
-                          },
-                          completionPercentage: Math.max(
-                            p.moduleKData?.completionPercentage || 0,
-                            progress
-                          ),
-                          lastSavedAt: nowIso,
-                        },
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-                  await saveModuleKStep3ReimbursementBridgeAction({
-                    planId: currentPlan.id,
-                    step3Bridge: step3Data,
-                    completionPercentage: progress,
-                  });
-                });
-              }}
-              onSaveStep4TaxRelief={async (step4Data, progress = 85) => {
-                return runWithAutosaveTracking(async () => {
-                  const nowIso = new Date().toISOString();
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_K_STEP_4_TAX_RELIEF',
-                        updatedAtIso: nowIso,
-                        moduleKData: {
-                          ...(p.moduleKData || {}),
-                          step4TaxRelief: {
-                            ...step4Data,
-                            lastSavedAt: nowIso,
-                          },
-                          completionPercentage: Math.max(
-                            p.moduleKData?.completionPercentage || 0,
-                            progress
-                          ),
-                          lastSavedAt: nowIso,
-                        },
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-                  await saveModuleKStep4TaxReliefAction({
-                    planId: currentPlan.id,
-                    step4TaxRelief: step4Data,
-                    completionPercentage: progress,
-                  });
-                });
-              }}
-              onSaveStep5Brief={async (step5Data, progress = 100) => {
-                return runWithAutosaveTracking(async () => {
-                  const nowIso = new Date().toISOString();
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_K_STEP_5_FUNDING_BRIEF',
-                        updatedAtIso: nowIso,
-                        moduleKData: {
-                          ...(p.moduleKData || {}),
-                          step5FundingBrief: {
-                            ...step5Data,
-                            lastSavedAt: nowIso,
-                          },
-                          completionPercentage: Math.max(
-                            p.moduleKData?.completionPercentage || 0,
-                            progress
-                          ),
-                          lastSavedAt: nowIso,
-                        },
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-                  await saveModuleKStep5FundingBriefAction({
-                    planId: currentPlan.id,
-                    step5FundingBrief: step5Data,
-                    completionPercentage: progress,
-                  });
-                });
-              }}
-              onBackToModuleJ={() => {
-                navigateToModuleWithHistory('MOD_J_FINANCE', 5, 'module-j-step-5');
-              }}
-              onContinueToModuleL={() => {
-                const access = canAccessModule(
-                  activeEntitlement,
-                  'MOD_G_LAUNCHPAD'
-                );
-                if (!access.allowed) {
-                  setPendingModuleAfterUnlock('MOD_G_LAUNCHPAD');
-                  setPaywallModalFeature(
-                    `Module G: Launchpad & Operations Hub — ${access.reason}`
-                  );
-                  return;
-                }
-                navigateToModuleWithHistory('MOD_G_LAUNCHPAD');
-              }}
-              onNavigateToModule={(modCode, targetStep, highlightId) => {
-                const access = canAccessModule(activeEntitlement, modCode);
-                if (!access.allowed) {
-                  setPendingModuleAfterUnlock(modCode);
-                  setPaywallModalFeature(
-                    access.reason || 'This module requires an upgraded plan.'
-                  );
-                  return;
-                }
-                navigateToModuleWithHistory(modCode, targetStep, highlightId);
-              }}
-            />
-          ) : activeModule === 'MOD_L_BUSINESS_PLAN' ? (
-            <ModuleLWorkspace
-              key={`mod-l-${currentPlan.id}-${cloudHydrationEpoch}`}
-              plan={{
-                ...currentPlan,
-                hqCountryCode: selectedCountry,
-                brainDumpText,
-                conceptCanvas: effectiveCanvas,
-                founderMotivation,
-                teamAndBudget,
-                founderRealityCheck,
-                thingsToConsider: liveThingsToConsider,
-                openQuestions,
-              }}
-              selectedCountry={selectedCountry}
-              founderName={session.user.name}
-              whiteLabelEnabled={activeEntitlement.whiteLabelExportEnabled}
-              isVaultReadonly={activeEntitlement.isVaultReadonly}
-              initialStep={moduleNavTarget?.step}
-              highlightTarget={moduleNavTarget?.highlightTarget}
-              navToken={moduleNavTarget?.navToken}
-              onUpdatePlanModuleLData={(updatedModuleL) => {
-                void runWithAutosaveTracking(async () => {
-                  const nowIso = new Date().toISOString();
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        updatedAtIso: nowIso,
-                        moduleLData: updatedModuleL,
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-                });
-              }}
-              onSaveStep1Mode={async (step1Data, progress = 20) => {
-                return runWithAutosaveTracking(async () => {
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_L_STEP_1_MODE',
-                        moduleLData: {
-                          ...(p.moduleLData || {}),
-                          step1Mode: step1Data,
-                          completionPercentage: Math.max(
-                            p.moduleLData?.completionPercentage || 0,
-                            progress
-                          ),
-                          lastSavedAt: new Date().toISOString(),
-                        },
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-
-                  await saveModuleLStep1ModeAction({
-                    planId: currentPlan.id,
-                    step1Mode: step1Data,
-                    completionPercentage: progress,
-                  });
-                });
-              }}
-              onSaveStep2Audit={async (step2Data, progress = 40) => {
-                return runWithAutosaveTracking(async () => {
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_L_STEP_2_AUDIT',
-                        moduleLData: {
-                          ...(p.moduleLData || {}),
-                          step2Audit: step2Data,
-                          completionPercentage: Math.max(
-                            p.moduleLData?.completionPercentage || 0,
-                            progress
-                          ),
-                          lastSavedAt: new Date().toISOString(),
-                        },
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-
-                  await saveModuleLPartialDataAction({
-                    planId: currentPlan.id,
-                    stepKey: 'step2Audit',
-                    payload: step2Data,
-                    completionPercentage: progress,
-                  });
-                });
-              }}
-              onSaveStep3Compiler={async (step3Data, progress = 60) => {
-                return runWithAutosaveTracking(async () => {
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_L_STEP_3_COMPILER',
-                        moduleLData: {
-                          ...(p.moduleLData || {}),
-                          step3Compiler: step3Data,
-                          completionPercentage: Math.max(
-                            p.moduleLData?.completionPercentage || 0,
-                            progress
-                          ),
-                          lastSavedAt: new Date().toISOString(),
-                        },
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-
-                  await saveModuleLPartialDataAction({
-                    planId: currentPlan.id,
-                    stepKey: 'step3Compiler',
-                    payload: step3Data,
-                    completionPercentage: progress,
-                  });
-                });
-              }}
-              onSaveStep4Appendices={async (step4Data, progress = 80) => {
-                return runWithAutosaveTracking(async () => {
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_L_STEP_4_APPENDICES',
-                        moduleLData: {
-                          ...(p.moduleLData || {}),
-                          step4Appendices: step4Data,
-                          completionPercentage: Math.max(
-                            p.moduleLData?.completionPercentage || 0,
-                            progress
-                          ),
-                          lastSavedAt: new Date().toISOString(),
-                        },
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-
-                  await saveModuleLPartialDataAction({
-                    planId: currentPlan.id,
-                    stepKey: 'step4Appendices',
-                    payload: step4Data,
-                    completionPercentage: progress,
-                  });
-                });
-              }}
-              onSaveStep5Brief={async (step5Data, progress = 100) => {
-                return runWithAutosaveTracking(async () => {
-                  setSession((prev) => {
-                    const updatedPlans = prev.plans.map((p) => {
-                      if (p.id !== currentPlan.id) return p;
-                      return {
-                        ...p,
-                        currentModuleStep: 'MOD_L_STEP_5_BRIEF',
-                        moduleLData: {
-                          ...(p.moduleLData || {}),
-                          step5DossierBrief: step5Data,
-                          completionPercentage: Math.max(
-                            p.moduleLData?.completionPercentage || 0,
-                            progress
-                          ),
-                          lastSavedAt: new Date().toISOString(),
-                        },
-                      };
-                    });
-                    const updatedSession: BmuLocalSession = {
-                      ...prev,
-                      plans: updatedPlans,
-                    };
-                    saveBmuSession(updatedSession);
-                    return updatedSession;
-                  });
-
-                  await saveModuleLPartialDataAction({
-                    planId: currentPlan.id,
-                    stepKey: 'step5DossierBrief',
-                    payload: step5Data,
-                    completionPercentage: progress,
-                  });
-                });
-              }}
-              onParkQuestionInSession={handleParkSpecificQuestion}
-              onBackToModuleK={() => {
-                navigateToModuleWithHistory('MOD_G_LAUNCHPAD', 7, 'mod-g-step-7');
-              }}
-              onOpenMasterBlueprint={() => {
-                setIsMasterDocumentOpen(true);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              onNavigateToModule={(modCode, targetStep, highlightId) => {
-                const access = canAccessModule(activeEntitlement, modCode);
-                if (!access.allowed) {
-                  setPendingModuleAfterUnlock(modCode);
-                  setPaywallModalFeature(
-                    access.reason || 'This module requires an upgraded plan.'
-                  );
-                  return;
-                }
-                navigateToModuleWithHistory(modCode, targetStep, highlightId);
-              }}
-            />
-          ) : activeModule === 'MOD_E_OPERATIONS' ? (
-            <ModuleEWorkspace
-              key={`${currentPlan.id}-${cloudHydrationEpoch}`}
-              plan={{
-                ...currentPlan,
-                conceptCanvas: effectiveCanvas,
-              }}
-              selectedCountry={selectedCountry}
-              isVaultReadonly={activeEntitlement.isVaultReadonly}
-              onSaveStep1OperationsBlueprint={
-                handleSaveModuleEStep1OperationsBlueprint
+                return result.canvas;
+              } finally {
+                setIsSynthesizing(false);
               }
-              onGenerateAiOperationsBlueprint={
-                handleGenerateModuleEOperationsBlueprintWithAi
-              }
-              onSaveStep2PremisesEquipment={
-                handleSaveModuleEStep2PremisesEquipment
-              }
-              onGenerateAiPremisesEquipment={
-                handleGenerateModuleEPremisesEquipmentWithAi
-              }
-              onSaveStep3RiskRegister={handleSaveModuleEStep3RiskRegister}
-              onGenerateAiRiskRegister={
-                handleGenerateModuleERiskRegisterWithAi
-              }
-              onSaveStep4SupportReturnsAndQc={
-                handleSaveModuleEStep4SupportReturnsAndQc
-              }
-              onGenerateAiSupportReturnsAndQc={
-                handleGenerateModuleESupportReturnsAndQcWithAi
-              }
-              onSaveStep5PermitsAndInsurance={
-                handleSaveModuleEStep5PermitsAndInsurance
-              }
-              onGenerateAiPermitsAndInsurance={
-                handleGenerateModuleEPermitsAndInsuranceWithAi
-              }
-              onSaveStep6BlindSpotAudit={handleSaveModuleEStep6BlindSpotAudit}
-              onGenerateAiBlindSpotAudit={
-                handleGenerateModuleEBlindSpotAuditWithAi
-              }
-              userId={session.user.id}
-              initialStep={moduleNavTarget?.step}
-              highlightTarget={moduleNavTarget?.highlightTarget}
-              onParkOpenQuestion={handleParkModuleEQuestion}
-              onBackToModuleD={() => {
-                navigateToModuleWithHistory('MOD_D_PRODUCT_BUILD', 6, 'module-d-step-6');
-              }}
-              onContinueToModuleF={() => {
-                const access = canAccessModule(
-                  activeEntitlement,
-                  'MOD_F_COFOUNDER_TEAM'
-                );
-                if (!access.allowed) {
-                  setPendingModuleAfterUnlock('MOD_F_COFOUNDER_TEAM');
-                  setPaywallModalFeature(
-                    `Module F: Co-Founder, Team & Roles — ${access.reason}`
-                  );
-                  return;
-                }
-                setSynthesisBanner(
-                  '✅ Module E Operations & Logistics Complete! Welcome to Module F (Co-Founder, Team & Roles).'
-                );
-                navigateToModuleWithHistory('MOD_F_COFOUNDER_TEAM');
-              }}
-            />
-          ) : activeModule === 'MOD_D_PRODUCT_BUILD' ? (
-            <ModuleDWorkspace
-              key={`${currentPlan.id}-${cloudHydrationEpoch}`}
-              founderName={session.user.name}
-              plan={{
-                ...currentPlan,
-                conceptCanvas: effectiveCanvas,
-              }}
-              selectedCountry={selectedCountry}
-              isVaultReadonly={activeEntitlement.isVaultReadonly}
-              onSaveStep1ProductVehicle={handleSaveModuleDStep1ProductVehicle}
-              onSaveStep2ChannelMatrix={handleSaveModuleDStep2ChannelMatrix}
-              onSaveStep3ScopeFilter={handleSaveModuleDStep3ScopeFilter}
-              onSaveStep4BuildVsBuy={handleSaveModuleDStep4BuildVsBuy}
-              onSaveStep5WorkPackages={handleSaveModuleDStep5WorkPackages}
-              onSaveStep6BlindSpotAudit={handleSaveModuleDStep6BlindSpotAudit}
-              onGenerateAiProductVehicle={
-                handleGenerateModuleDProductVehicleWithAi
-              }
-              onGenerateAiChannelMatrix={
-                handleGenerateModuleDChannelMatrixWithAi
-              }
-              onGenerateAiScopeFilter={
-                handleGenerateModuleDScopeFilterWithAi
-              }
-              onGenerateAiBuildVsBuy={
-                handleGenerateModuleDBuildVsBuyWithAi
-              }
-              onGenerateAiWorkPackages={
-                handleGenerateModuleDWorkPackagesWithAi
-              }
-              onGenerateAiBlindSpotAudit={
-                handleGenerateModuleDBlindSpotAuditWithAi
-              }
-              onParkOpenQuestion={handleParkModuleDQuestion}
-              initialStep={moduleNavTarget?.step}
-              highlightTarget={moduleNavTarget?.highlightTarget}
-              onBackToModuleC={() => {
-                navigateToModuleWithHistory('MOD_C_SURVEYS_FEEDBACK', 4, 'module-c-step-4');
-              }}
-              onContinueToModuleE={() => {
-                navigateToModuleWithHistory('MOD_E_OPERATIONS');
-              }}
-              whiteLabelEnabled={activeEntitlement.whiteLabelExportEnabled}
-            />
-          ) : activeModule === 'MOD_C_SURVEYS_FEEDBACK' ? (
-            <ModuleCWorkspace
-              key={`${currentPlan.id}-${cloudHydrationEpoch}`}
-              plan={{
-                ...currentPlan,
-                conceptCanvas: effectiveCanvas,
-              }}
-              selectedCountry={selectedCountry}
-              isVaultReadonly={activeEntitlement.isVaultReadonly}
-              founderName={session.user.name}
-              whiteLabelEnabled={activeEntitlement.whiteLabelExportEnabled}
-              initialStep={moduleNavTarget?.step}
-              highlightTarget={moduleNavTarget?.highlightTarget}
-              onSaveSurvey={handleSaveModuleCSurvey}
-              onDeleteSurvey={handleDeleteModuleCSurvey}
-              onSaveInterviewLogs={handleSaveModuleCInterviewLogs}
-              onSaveModuleCBlindSpots={handleSaveModuleCBlindSpots}
-              onExtractMomTestInterviewWithAi={
-                handleExtractMomTestInterviewWithAi
-              }
-              onGenerateSurveyWithAi={handleGenerateModuleCSurveyWithAi}
-              onCheckMomTestQuestionWithAi={handleCheckMomTestQuestionWithAi}
-              onSuggestNextQuestionWithAi={handleSuggestNextQuestionWithAi}
-              onAnalyzeResultsWithAi={handleAnalyzeSurveyResultsWithAi}
-              onParkQuestion={handleParkModuleCQuestion}
-              onBackToModuleB={() => {
-                navigateToModuleWithHistory('MOD_B_MARKET', 5, 'module-b-step-5');
-              }}
-              onContinueToModuleD={() => {
-                const access = canAccessModule(
-                  activeEntitlement,
-                  'MOD_D_PRODUCT_BUILD'
-                );
-                if (!access.allowed) {
-                  setPendingModuleAfterUnlock('MOD_D_PRODUCT_BUILD');
-                  setPaywallModalFeature(
-                    `Module D: Product & Build Vehicle — ${access.reason}`
-                  );
-                  return;
-                }
-                setSynthesisBanner(
-                  '✅ Module C Customer Validation Surveys & Insights saved! Welcome to Module D (Step 1: Adaptive Product Vehicle).'
-                );
-                navigateToModuleWithHistory('MOD_D_PRODUCT_BUILD');
-              }}
-            />
-          ) : activeModule === 'MOD_B_MARKET' ? (
-            <ModuleBWorkspace
-              key={`${currentPlan.id}-${cloudHydrationEpoch}`}
-              plan={{
-                ...currentPlan,
-                conceptCanvas: effectiveCanvas,
-              }}
-              selectedCountry={selectedCountry}
-              isVaultReadonly={activeEntitlement.isVaultReadonly}
-              founderName={session.user.name}
-              whiteLabelEnabled={activeEntitlement.whiteLabelExportEnabled}
-              initialStep={moduleNavTarget?.step}
-              highlightTarget={moduleNavTarget?.highlightTarget}
-              navToken={moduleNavTarget?.navToken}
-              onSaveStep1Beachhead={handleSaveModuleBStep1}
-              onSaveStep2Competitors={handleSaveModuleBStep2}
-              onScoutCompetitorsWithAi={handleScoutModuleBCompetitors}
-              onSaveStep3MarketSizing={handleSaveModuleBStep3}
-              onEstimateMarketSizingWithAi={handleEstimateModuleBMarketSizing}
-              onSaveStep4CompetitiveWedge={handleSaveModuleBStep4}
-              onGenerateCompetitiveEdgeWithAi={
-                handleGenerateModuleBCompetitiveEdge
-              }
-              onSaveStep5Complete={handleSaveModuleBStep5}
-              onParkQuestion={handleParkModuleBQuestion}
-              onBackToModuleA={() => {
-                navigateToModuleWithHistory('MOD_A_IDEATION', briefStepNumber, briefStepId);
-              }}
-              onContinueToModuleC={() => {
-                const modCAccess = canAccessModule(
-                  activeEntitlement,
-                  'MOD_C_SURVEYS_FEEDBACK'
-                );
-                if (!modCAccess.allowed) {
-                  setPendingModuleAfterUnlock('MOD_C_SURVEYS_FEEDBACK');
-                  setPaywallModalFeature(
-                    `Module C: Customer Surveys, Feedback & Early Waitlist — ${modCAccess.reason}`
-                  );
-                  return;
-                }
-                navigateToModuleWithHistory('MOD_C_SURVEYS_FEEDBACK');
-              }}
-            />
-          ) : (
-            <>
-              {/* Module A Top Header Banner (Matches Module B Top Tile Style) */}
-              <div className="relative rounded-2xl border border-slate-800 bg-slate-950 p-6 text-white shadow-xs">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge className="border-emerald-400/40 bg-emerald-500/30 text-slate-200">
-                        Module A • Ideation &amp; Founder Readiness
-                      </Badge>
-                      <Badge className="border-emerald-400/30 bg-emerald-500/20 text-emerald-200">
-                        <CheckCircle2 className="mr-1 h-3 w-3" />
-                        Capture First, Expand Second
-                      </Badge>
-                    </div>
-                    <h1 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
-                      Module A: Ideation, Concept Canvas &amp; Founder Fit
-                    </h1>
-                    <p className="max-w-2xl text-xs text-slate-300 sm:text-sm">
-                      Capture your core idea for <strong className="text-white">{currentPlan.title}</strong>, shape a clean 1-page canvas, set your starting runway, and uncover your blind spots before spending a penny.
-                    </p>
-                  </div>
-
-                  <div className="flex flex-col items-end gap-2 shrink-0">
-                    <div className="flex items-center gap-2">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() =>
-                          setOpenStep((prev) => (prev === 'ALL' ? 0 : 'ALL'))
-                        }
-                        className="border-emerald-400/40 bg-white/10 text-xs text-white hover:bg-white/20"
-                      >
-                        {openStep === 'ALL'
-                          ? 'Focus Step-by-Step'
-                          : 'Expand All Steps'}
-                      </Button>
-                    </div>
-                    <div className="text-right text-[11px] text-slate-300">
-                      Module A Progress:{' '}
-                      <strong className="text-white">
-                        {moduleAProgressPercent}%
-                      </strong>{' '}
-                      ({completedReadinessCount} of {totalReadinessStepsCount} Core Steps Ready)
-                    </div>
-                  </div>
-                </div>
-
-                {/* Progress Strip inside Module A Top Tile (7 steps default, 8 steps when in IE or GB Grant Track) */}
-                <div
-                  className={`mt-5 grid grid-cols-2 gap-2 border-t border-slate-850 pt-4 sm:grid-cols-4 ${
-                    isGrantCheckerSupported
-                      ? 'lg:grid-cols-8'
-                      : 'lg:grid-cols-7'
-                  }`}
-                >
-                  {[
-                    {
-                      step: 'Step 1',
-                      title: 'Idea Dump',
-                      targetId: 'mod-a-step-1',
-                      stepNum: 1,
-                      done: moduleAReadinessSteps[0]?.isComplete ?? false,
-                    },
-                    {
-                      step: 'Step 2',
-                      title: 'Concept Canvas',
-                      targetId: 'mod-a-step-2',
-                      stepNum: 2,
-                      done: moduleAReadinessSteps[1]?.isComplete ?? false,
-                    },
-                    {
-                      step: 'Step 3',
-                      title: 'Your "Why"',
-                      targetId: 'mod-a-step-3',
-                      stepNum: 3,
-                      done: moduleAReadinessSteps[2]?.isComplete ?? false,
-                    },
-                    {
-                      step: 'Step 4',
-                      title: 'Team & Budget',
-                      targetId: 'mod-a-step-4',
-                      stepNum: 4,
-                      done: moduleAReadinessSteps[3]?.isComplete ?? false,
-                    },
-                    {
-                      step: 'Step 5',
-                      title: 'Reality Check',
-                      targetId: 'mod-a-step-5',
-                      stepNum: 5,
-                      done: moduleAReadinessSteps[4]?.isComplete ?? false,
-                    },
-                    ...(isGrantCheckerSupported
-                      ? [
-                          {
-                            step: 'Step 6',
-                            title: 'Grant Checker',
-                            targetId: 'mod-a-step-6',
-                            stepNum: 6,
-                            done: Boolean(grantEligibilityCheck?.lastCheckedAt),
-                          },
-                          {
-                            step: 'Step 7',
-                            title: 'Blind Spots',
-                            targetId: 'mod-a-step-7',
-                            stepNum: 7,
-                            done:
-                              (liveThingsToConsider?.length ?? 0) >= 6 &&
-                              filledCanvasBoxesCount === 5,
-                          },
-                          {
-                            step: 'Overview',
-                            title: 'Startup Summary',
-                            targetId: 'mod-a-step-8',
-                            stepNum: 8,
-                            done:
-                              completedReadinessCount ===
-                              totalReadinessStepsCount,
-                          },
-                        ]
-                      : [
-                          {
-                            step: 'Step 6',
-                            title: 'Blind Spots',
-                            targetId: 'mod-a-step-6',
-                            stepNum: 6,
-                            done:
-                              (liveThingsToConsider?.length ?? 0) >= 6 &&
-                              filledCanvasBoxesCount === 5,
-                          },
-                          {
-                            step: 'Overview',
-                            title: 'Startup Summary',
-                            targetId: 'mod-a-step-7',
-                            stepNum: 7,
-                            done:
-                              completedReadinessCount ===
-                              totalReadinessStepsCount,
-                          },
-                        ]),
-                  ].map((item, idx, arr) => {
-                    const firstIncompleteIdx = arr.findIndex((s) => !s.done);
-                    const isStepOpen =
-                      openStep === 'ALL'
-                        ? (firstIncompleteIdx === -1
-                            ? idx === arr.length - 1
-                            : idx === firstIncompleteIdx)
-                        : openStep === item.stepNum;
-                    return (
-                      <button
-                        key={item.step}
-                        type="button"
-                        onClick={() => {
-                          setOpenStep(item.stepNum);
-                          setTimeout(() => {
-                            const el = document.getElementById(item.targetId);
-                            if (el) {
-                              el.scrollIntoView({
-                                behavior: 'smooth',
-                                block: 'start',
-                              });
-                            }
-                          }, 40);
-                        }}
-                        className={`rounded-xl border px-3 py-2 text-left text-xs transition-all hover:border-white/50 hover:bg-white/15 ${
-                          isStepOpen
-                            ? 'border-amber-300/80 bg-white/20 text-white shadow-xs ring-1 ring-amber-300/50'
-                            : item.done
-                              ? 'border-emerald-400/40 bg-emerald-950/30 text-emerald-100'
-                              : 'border-slate-800 bg-slate-900 text-slate-400'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between font-bold">
-                          <span className="font-semibold text-white/90 text-xs">{item.step}</span>
-                          {item.done ? (
-                            <Check className="h-3.5 w-3.5 text-emerald-300" />
-                          ) : isStepOpen ? (
-                            <span className="h-2 w-2 rounded-full bg-amber-400" />
-                          ) : null}
-                        </div>
-                        <div className="mt-0.5 truncate text-[11px] text-slate-400">
-                          {item.title}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* STEP 1: RAW IDEA BRAIN DUMP CARD */}
-              {openStep !== 'ALL' && openStep !== 1 ? (
-                <div
-                  id="mod-a-step-1"
-                  onClick={() => setOpenStep(1)}
-                  className="group scroll-mt-24 cursor-pointer rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition-all hover:border-emerald-300 hover:shadow-sm"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <span
-                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                          moduleAReadinessSteps[0]?.isComplete
-                            ? 'bg-emerald-600 text-white'
-                            : 'bg-slate-900 text-white'
-                        }`}
-                      >
-                        {moduleAReadinessSteps[0]?.isComplete ? (
-                          <Check className="h-4 w-4" />
-                        ) : (
-                          '1'
-                        )}
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <h2 className="truncate text-sm font-bold text-slate-900 group-hover:text-emerald-800">
-                            Step 1: Tell us your idea in your own words
-                          </h2>
-                          {moduleAReadinessSteps[0]?.isComplete ? (
-                            <Badge variant="success" className="shrink-0 text-[10px]">
-                              Completed
-                            </Badge>
-                          ) : (
-                            <Badge variant="outline" className="shrink-0 text-[10px] text-slate-600">
-                              In Progress
-                            </Badge>
-                          )}
-                        </div>
-                        <p className="mt-0.5 truncate text-xs text-slate-500">
-                          {brainDumpText.trim().length >= 20
-                            ? `"${brainDumpText.trim().slice(0, 90)}..."`
-                            : 'Don’t worry about sounding polished. Write a rough sentence or two to kick off.'}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0 ml-3">
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="h-8 shrink-0 px-2.5 text-xs font-medium text-emerald-700 group-hover:bg-emerald-50"
-                      >
-                        <span>
-                          {moduleAReadinessSteps[0]?.isComplete
-                            ? 'Edit Step'
-                            : 'Open Step'}
-                        </span>
-                        <ChevronDown className="ml-1 h-3.5 w-3.5" />
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div
-                  id="mod-a-step-1"
-                  className="scroll-mt-24 rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
-                >
-                  <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span
-                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                            moduleAReadinessSteps[0]?.isComplete
-                              ? 'bg-emerald-600 text-white'
-                              : 'bg-slate-900 text-white'
-                          }`}
-                        >
-                          {moduleAReadinessSteps[0]?.isComplete ? (
-                            <Check className="h-3.5 w-3.5" />
-                          ) : (
-                            '1'
-                          )}
-                        </span>
-                        <h2 className="text-base font-bold text-slate-900">
-                          Step 1: Tell us your idea in your own words ({currentPlan.title})
-                        </h2>
-                        <Badge variant="success" className="shrink-0">Plain English</Badge>
-                      </div>
-                      <p className="mt-1 text-xs text-slate-600">
-                        Don&apos;t worry about sounding polished. Bullet points, rough notes, or a quick paragraph all work.
-                      </p>
-                    </div>
-
-                    {openStep !== 'ALL' && (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="ghost"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setOpenStep(0);
-                        }}
-                        className="h-8 shrink-0 text-xs text-slate-500 hover:text-slate-900"
-                      >
-                        <span>Collapse Step</span>
-                        <ChevronUp className="ml-1 h-3.5 w-3.5" />
-                      </Button>
-                    )}
-                  </div>
-
-                  {/* LAYER 1 SUPPORT BAR: Why Are We Asking This? + Show Me an Example + Jargon Tooltip */}
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setShowWhyCard(!showWhyCard)}
-                        className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                          showWhyCard
-                            ? 'bg-slate-100 text-slate-900'
-                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                        }`}
-                      >
-                        <HelpCircle className="h-3.5 w-3.5 text-emerald-700" />
-                        💡 Why this matters
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setShowExamples(!showExamples)}
-                        className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                          showExamples
-                            ? 'bg-emerald-100 text-emerald-900'
-                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                        }`}
-                      >
-                        <Lightbulb className="h-3.5 w-3.5 text-emerald-600" />
-                        Example ({currentPlan.industryCategory})
-                      </button>
-                    </div>
-
-                    {/* Inline Jargon Pill */}
-                    <div className="flex items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1 text-xs text-slate-600">
-                      <Info className="h-3.5 w-3.5 text-slate-400" />
-                      <span>Value Proposition = Why someone pays you instead of doing nothing</span>
-                    </div>
-                  </div>
-
-                  {/* Collapsible Micro-Coaching Card (Replaces Videos!) */}
-                  {showWhyCard && (
-                    <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-950">
-                      <div className="font-bold text-slate-900">
-                        💡 Why this matters:
-                      </div>
-                      <p className="mt-1 leading-relaxed text-slate-900/90">
-                        Grant assessors (like your Local Enterprise Office or Innovate UK) and early customers want to know who is hurting today, what manual hacks they use, and how your solution saves them time or money. Keep it simple and direct.
-                      </p>
-                    </div>
-                  )}
-
-                  {/* Collapsible Industry Examples Card */}
-                  {showExamples && (
-                    <div className="mt-3 grid grid-cols-1 gap-3 rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-xs md:grid-cols-3">
-                      <div className="flex flex-col justify-between rounded-lg bg-white p-3 shadow-2xs">
-                        <div>
-                          <div className="font-bold text-emerald-800">
-                            1. B2B / Software
-                          </div>
-                          <p className="mt-1 text-slate-600">
-                            &ldquo;Independent grocers lose{' '}
-                            {formatPlanCurrency(1800, countryPack.defaultCurrency)}/wk
-                            in expired fresh food because staff check dates manually on
-                            Friday nights.&rdquo;
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const exampleText = `Independent grocers lose ${formatPlanCurrency(1800, countryPack.defaultCurrency)}/wk in expired fresh food because staff check dates manually on Friday nights. Our mobile app scans shelf labels and automatically triggers 40% markdown alerts 48 hours before expiry.`;
-                            if (
-                              brainDumpText.trim().length > 15 &&
-                              brainDumpText.trim() !== exampleText &&
-                              !window.confirm(
-                                'Replace your current Brain Dump text with this example?'
-                              )
-                            ) {
-                              return;
-                            }
-                            setBrainDumpText(exampleText);
-                          }}
-                          className="mt-2 self-start text-[11px] font-semibold text-emerald-700 underline hover:text-emerald-900"
-                        >
-                          Use This Example →
-                        </button>
-                      </div>
-                      <div className="flex flex-col justify-between rounded-lg bg-white p-3 shadow-2xs">
-                        <div>
-                          <div className="font-bold text-emerald-800">
-                            2. Service / Agency
-                          </div>
-                          <p className="mt-1 text-slate-600">
-                            &ldquo;Local dental clinics miss 30% of new patient calls
-                            during lunch hours. We provide a 24/7 AI WhatsApp booking
-                            concierge.&rdquo;
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const exampleText =
-                              'Local dental clinics miss 30% of new patient calls during lunch hours and evenings. We provide a 24/7 AI WhatsApp booking concierge that books hygiene & emergency slots directly into their calendar.';
-                            if (
-                              brainDumpText.trim().length > 15 &&
-                              brainDumpText.trim() !== exampleText &&
-                              !window.confirm(
-                                'Replace your current Brain Dump text with this example?'
-                              )
-                            ) {
-                              return;
-                            }
-                            setBrainDumpText(exampleText);
-                          }}
-                          className="mt-2 self-start text-[11px] font-semibold text-emerald-700 underline hover:text-emerald-900"
-                        >
-                          Use This Example →
-                        </button>
-                      </div>
-                      <div className="flex flex-col justify-between rounded-lg bg-white p-3 shadow-2xs">
-                        <div>
-                          <div className="font-bold text-emerald-800">
-                            3. Physical / Consumer Product
-                          </div>
-                          <p className="mt-1 text-slate-600">
-                            &ldquo;Commuters in rainy cities ruin leather work shoes. We
-                            make breathable waterproof merino slip-ons.&rdquo;
-                          </p>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const exampleText =
-                              'Urban bike and rail commuters in rainy cities ruin smart leather work shoes or have to carry a spare pair in their backpack. We make breathable waterproof merino wool dress slip-ons.';
-                            if (
-                              brainDumpText.trim().length > 15 &&
-                              brainDumpText.trim() !== exampleText &&
-                              !window.confirm(
-                                'Replace your current Brain Dump text with this example?'
-                              )
-                            ) {
-                              return;
-                            }
-                            setBrainDumpText(exampleText);
-                          }}
-                          className="mt-2 self-start text-[11px] font-semibold text-emerald-700 underline hover:text-emerald-900"
-                        >
-                          Use This Example →
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Guided Brain Dump Input */}
-                  <div className="mt-5">
-                    <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                      <label htmlFor="brain-dump-textarea" className="text-sm font-semibold text-slate-800">
-                        Your Raw Idea Brain Dump
-                      </label>
-                      <div className="flex items-center gap-2">
-                        <FieldParkButton
-                          moduleCode="MOD_A_IDEATION"
-                          stepNumber={1}
-                          fieldId="brain-dump-textarea"
-                          questionLabel="Your Raw Idea Brain Dump"
-                          suggestedAction="Clarify the core customer problem and current workaround in simple terms."
-                          onPark={handleParkSpecificQuestion}
-                          disabled={activeEntitlement.isVaultReadonly}
-                        />
-                        {/* Layer 2: "I'm Stuck — Help Me Break This Down" */}
-                        <button
-                          type="button"
-                          onClick={() => setShowImStuckHelper(!showImStuckHelper)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 hover:bg-slate-100"
-                        >
-                          <HelpCircle className="h-3.5 w-3.5" />
-                          I&apos;m Stuck — 3 Simple Prompts
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* "I'm Stuck" 3-Question Sub-Prompt Helper */}
-                    {showImStuckHelper && (
-                      <div className="mb-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-950">
-                        <div className="font-bold">
-                          ✨ 3 Quick Questions to Unstick You:
-                        </div>
-                        <ol className="mt-1.5 list-inside list-decimal space-y-1 text-slate-900">
-                          <li>
-                            Who is the exact person getting frustrated every week?
-                          </li>
-                          <li>
-                            What annoying manual task are they doing right now to
-                            cope?
-                          </li>
-                          <li>
-                            If your product worked like magic tomorrow, what result
-                            would they get in 10 minutes?
-                          </li>
-                        </ol>
-                      </div>
-                    )}
-
-                    <textarea
-                      id="brain-dump-textarea"
-                      rows={5}
-                      disabled={activeEntitlement.isVaultReadonly || isSavingCanvas}
-                      value={brainDumpText}
-                      onChange={(e) => setBrainDumpText(e.target.value)}
-                      placeholder="e.g. Independent plumbers waste 3 hours every Friday chasing unpaid invoices. Our WhatsApp tool sends 1-click payment links with automatic reminders..."
-                      className="min-h-[160px] w-full resize-y rounded-xl border border-slate-300 bg-white p-3.5 text-base sm:text-sm leading-relaxed text-slate-900 shadow-2xs focus:border-emerald-700 focus:outline-none disabled:opacity-60"
-                    />
-
-                    {/* Step 1 Save Bar: Keep Founder's Exact Words */}
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                      <div className="text-xs text-slate-500">
-                        💬 <strong>Your exact words are saved.</strong> We never overwrite what you write.
-                      </div>
-                      {!activeEntitlement.isVaultReadonly && (
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            disabled={isSavingCanvas}
-                            onClick={handleSaveCanvasEdits}
-                          >
-                            {isSavingCanvas ? (
-                              <>
-                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                Saving...
-                              </>
-                            ) : (
-                              <>
-                                <Save className="h-3.5 w-3.5" />
-                                Save My Raw Idea
-                              </>
-                            )}
-                          </Button>
-                          <Button
-                            type="button"
-                            size="sm"
-                            disabled={isSavingCanvas}
-                            onClick={() => {
-                              handleSaveCanvasEdits();
-                              setOpenStep(2);
-                              setTimeout(() => {
-                                const el = document.getElementById('mod-a-step-2');
-                                if (el)
-                                  el.scrollIntoView({
-                                    behavior: 'smooth',
-                                    block: 'start',
-                                  });
-                              }, 40);
-                            }}
-                            className="bg-emerald-700 text-white hover:bg-emerald-800"
-                          >
-                            Next: Concept Canvas
-                            <ArrowRight className="ml-1 h-3.5 w-3.5" />
-                          </Button>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-          {/* STEP 2: FLESH OUT YOUR IDEA (USER-TYPED 5-BLOCK CONCEPT CANVAS + AI TIDY UP) */}
-          {openStep !== 'ALL' && openStep !== 2 ? (
-            <div
-              id="mod-a-step-2"
-              onClick={() => setOpenStep(2)}
-              className="group scroll-mt-24 cursor-pointer rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition-all hover:border-emerald-300 hover:shadow-sm"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <span
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                      filledCanvasBoxesCount === 5
-                        ? 'bg-emerald-600 text-white'
-                        : 'bg-slate-900 text-white'
-                    }`}
-                  >
-                    {filledCanvasBoxesCount === 5 ? (
-                      <Check className="h-4 w-4" />
-                    ) : (
-                      '2'
-                    )}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <h2 className="truncate text-sm font-bold text-slate-900 group-hover:text-emerald-800">
-                        Step 2: Your 1-Page Concept Canvas
-                      </h2>
-                      {moduleAReadinessSteps[1]?.isComplete ? (
-                        <Badge variant="success" className="shrink-0 text-[10px]">
-                          Completed
-                        </Badge>
-                      ) : (
-                        <Badge variant="outline" className="shrink-0 text-[10px] text-slate-600">
-                          In Progress
-                        </Badge>
-                      )}
-                    </div>
-                    <p className="mt-0.5 truncate text-xs text-slate-500">
-                      {effectiveCanvas.coreProblem
-                        ? `Problem: ${effectiveCanvas.coreProblem.slice(0, 80)}...`
-                        : 'Define the problem, target customer, solution, unfair edge, and revenue model.'}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 shrink-0 ml-3">
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-8 shrink-0 px-2.5 text-xs font-medium text-emerald-700 group-hover:bg-emerald-50"
-                  >
-                    <span>
-                      {filledCanvasBoxesCount === 5 ? 'Edit Step' : 'Open Step'}
-                    </span>
-                    <ChevronDown className="ml-1 h-3.5 w-3.5" />
-                  </Button>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div
-              id="mod-a-step-2"
-              className="scroll-mt-24 rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
-            >
-              <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                        filledCanvasBoxesCount === 5
-                          ? 'bg-emerald-600 text-white'
-                          : 'bg-slate-900 text-white'
-                      }`}
-                    >
-                      {filledCanvasBoxesCount === 5 ? (
-                        <Check className="h-3.5 w-3.5" />
-                      ) : (
-                        '2'
-                      )}
-                    </span>
-                    <h2 className="text-base font-bold text-slate-900">
-                      Step 2: Your 1-Page Concept Canvas
-                    </h2>
-                    <Badge variant="outline" className="shrink-0 border-slate-200 bg-slate-50 text-[10px] text-emerald-800">
-                      {filledCanvasBoxesCount}/5 Boxes Filled
-                    </Badge>
-                  </div>
-                  <p className="mt-1 text-xs text-slate-600">
-                    Shape your raw idea into 5 everyday building blocks. Write rough notes in your own words, or use <strong className="text-emerald-800">Auto-Fill / Tidy Canvas</strong> below.
-                  </p>
-                  <div className="mt-3 flex flex-wrap items-center gap-2 pt-1">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={() => setShowStep2WhyCard((prev) => !prev)}
-                      className="h-7 border-slate-200 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
-                    >
-                      <HelpCircle className="mr-1 h-3.5 w-3.5" />
-                      Why Are We Asking This?
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={() => setShowStep2Examples((prev) => !prev)}
-                      className="h-7 border-emerald-200 text-[11px] font-medium text-emerald-800 hover:bg-emerald-50"
-                    >
-                      <Lightbulb className="mr-1 h-3.5 w-3.5" />
-                      Show Me an Example
-                    </Button>
-                    {!activeEntitlement.isVaultReadonly && (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        disabled={isSynthesizing || isSavingCanvas}
-                        onClick={handleTidyUpNotesWithAi}
-                        className="h-7 border-slate-200 bg-slate-50/80 text-[11px] font-medium text-slate-800 hover:bg-slate-100"
-                      >
-                        <SlidersHorizontal className="mr-1 h-3.5 w-3.5 text-emerald-700" />
-                        {isSynthesizing
-                          ? 'Structuring Canvas...'
-                          : 'Auto-Fill / Tidy from Brain Dump'}
-                      </Button>
-                    )}
-                  </div>
-                  {showStep2WhyCard && (
-                    <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-800">
-                      <div className="flex items-start justify-between gap-2">
-                        <p className="font-bold text-slate-900">
-                          Why a 5-box canvas instead of a 30-page document on Day 1?
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => setShowStep2WhyCard(false)}
-                          className="text-slate-400 hover:text-slate-700"
-                        >
-                          ✕
-                        </button>
-                      </div>
-                      <p className="mt-1 leading-relaxed text-slate-700">
-                        Every section of your downstream customer survey (Module C), pricing calculator (Module H), and grant/investor plan (Module L) pulls directly from these 5 plain-English building blocks so you never have to repeat yourself.
-                      </p>
-                    </div>
-                  )}
-                  {showStep2Examples && (
-                    <div className="mt-3 rounded-lg border border-emerald-100 bg-emerald-50/70 p-3.5 text-xs text-emerald-950">
-                      <div className="flex items-start justify-between gap-2">
-                        <p className="font-bold text-emerald-950">
-                          Plain-English Concept Canvas Examples
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => setShowStep2Examples(false)}
-                          className="text-emerald-700 hover:text-emerald-950"
-                        >
-                          ✕
-                        </button>
-                      </div>
-                      <ul className="mt-1.5 space-y-1.5 leading-relaxed text-emerald-950/90">
-                        <li>
-                          <strong>Food / Wholesale Maker:</strong>{' '}
-                          <em>Problem:</em> Independent cafés throw out 15–20% of fresh pastries at 4pm. <em>Solution:</em> Par-baked sourdough pastries cafés bake on demand in 8 minutes. <em>Rough Charge:</em> Weekly wholesale per-tray delivery (~{formatPlanCurrency(38, countryPack.defaultCurrency)}/tray).
-                        </li>
-                        <li>
-                          <strong>Local Service / Clinic:</strong>{' '}
-                          <em>Problem:</em> Desk workers wait 3 weeks for evening physio appointments. <em>Solution:</em> 45-minute lunchtime spinal &amp; ergonomic clinic 2 mins from commuter stations. <em>Rough Charge:</em> Per-session booking (~{formatPlanCurrency(75, countryPack.defaultCurrency)}) or 4-visit pack.
-                        </li>
-                        <li>
-                          <strong>B2B Software:</strong>{' '}
-                          <em>Problem:</em> Bookkeepers spend 4 hours chasing missing VAT receipts on WhatsApp. <em>Solution:</em> Automated SMS receipt collector synced straight into Xero. <em>Rough Charge:</em> Simple monthly fee per practice (~{formatPlanCurrency(49, countryPack.defaultCurrency)}/mo).
-                        </li>
-                      </ul>
-                    </div>
-                  )}
-                </div>
-
-                {openStep !== 'ALL' && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setOpenStep(0);
-                    }}
-                    className="h-8 shrink-0 text-xs text-slate-500 hover:text-slate-900"
-                  >
-                    <span>Collapse Step</span>
-                    <ChevronUp className="ml-1 h-3.5 w-3.5" />
-                  </Button>
-                )}
-              </div>
-
-              <div className="mt-5 space-y-5">
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                  {/* Box 1: The Core Problem */}
-                  <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-                    <div>
-                      <div className="flex items-center justify-between gap-1.5">
-                        <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
-                          1. What&apos;s broken today? (The Problem)
-                        </div>
-                        <FieldParkButton
-                          moduleCode="MOD_A_IDEATION"
-                          stepNumber={2}
-                          fieldId="canvas-box-problem"
-                          questionLabel="1. The Problem (What's broken today?)"
-                          suggestedAction="Validate the customer pain and current costly workaround with target buyers."
-                          onPark={handleParkSpecificQuestion}
-                          disabled={activeEntitlement.isVaultReadonly}
-                        />
-                      </div>
-                      <p className="mt-1 text-[11px] text-slate-500">
-                        What frustrating problem are people dealing with, and what does it cost them?
-                      </p>
-                    </div>
-                    <textarea
-                      id="canvas-box-problem"
-                      rows={4}
-                      disabled={activeEntitlement.isVaultReadonly}
-                      value={effectiveCanvas.coreProblem}
-                      onChange={(e) =>
-                        setConceptCanvas({
-                          ...effectiveCanvas,
-                          coreProblem: e.target.value,
-                        })
-                      }
-                      placeholder="e.g., Shop owners waste 3 hours every Friday checking expiry dates by hand..."
-                      className="mt-2 min-h-[110px] w-full resize-y rounded-lg border border-slate-300 bg-white p-2.5 text-base sm:text-sm leading-relaxed text-slate-800 shadow-2xs focus:border-emerald-700 focus:outline-none disabled:opacity-60"
-                    />
-                  </div>
-
-                  {/* Box 2: Target Customer / First Core Customer Group */}
-                  <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-                    <div>
-                      <div className="flex items-center justify-between gap-1.5">
-                        <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
-                          2. Your First Core Customer Group (Who buys first?)
-                        </div>
-                        <FieldParkButton
-                          moduleCode="MOD_A_IDEATION"
-                          stepNumber={2}
-                          fieldId="canvas-box-target-customer"
-                          questionLabel="2. First Core Customer Group (Who buys first?)"
-                          suggestedAction="Confirm the specific persona, role, or business type that feels the pain acutely."
-                          onPark={handleParkSpecificQuestion}
-                          disabled={activeEntitlement.isVaultReadonly}
-                        />
-                      </div>
-                      <p className="mt-1 text-[11px] text-slate-500">
-                        Who is the very first type of customer you want to help in {countryPack.countryName}? (A &ldquo;Beachhead&rdquo; simply means the very first specific group of customers you focus on winning before expanding to everyone else.)
-                      </p>
-                    </div>
-                    <textarea
-                      id="canvas-box-target-customer"
-                      rows={4}
-                      disabled={activeEntitlement.isVaultReadonly}
-                      value={effectiveCanvas.targetCustomer}
-                      onChange={(e) =>
-                        setConceptCanvas({
-                          ...effectiveCanvas,
-                          targetCustomer: e.target.value,
-                        })
-                      }
-                      placeholder={`e.g., Independent grocers and convenience store owners in ${countryPack.countryName}...`}
-                      className="mt-2 min-h-[110px] w-full resize-y rounded-lg border border-slate-300 bg-white p-2.5 text-base sm:text-sm leading-relaxed text-slate-800 shadow-2xs focus:border-emerald-700 focus:outline-none disabled:opacity-60"
-                    />
-                  </div>
-
-                  {/* Box 3: Your Solution */}
-                  <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-                    <div>
-                      <div className="flex items-center justify-between gap-1.5">
-                        <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
-                          3. How does your product fix it? (The Solution)
-                        </div>
-                        <FieldParkButton
-                          moduleCode="MOD_A_IDEATION"
-                          stepNumber={2}
-                          fieldId="canvas-box-solution"
-                          questionLabel="3. The Solution (How does your product fix it?)"
-                          suggestedAction="Test whether this solution directly removes the customer's frustration."
-                          onPark={handleParkSpecificQuestion}
-                          disabled={activeEntitlement.isVaultReadonly}
-                        />
-                      </div>
-                      <p className="mt-1 text-[11px] text-slate-500">
-                        In plain everyday words, what do you provide or do for the customer, and how does life get easier for them afterward?
-                      </p>
-                    </div>
-                    <textarea
-                      id="canvas-box-solution"
-                      rows={4}
-                      disabled={activeEntitlement.isVaultReadonly}
-                      value={effectiveCanvas.proposedSolution}
-                      onChange={(e) =>
-                        setConceptCanvas({
-                          ...effectiveCanvas,
-                          proposedSolution: e.target.value,
-                        })
-                      }
-                      placeholder="e.g., A mobile app that scans shelf barcodes and automatically alerts staff 48 hours before items expire..."
-                      className="mt-2 min-h-[110px] w-full resize-y rounded-lg border border-slate-300 bg-white p-2.5 text-base sm:text-sm leading-relaxed text-slate-800 shadow-2xs focus:border-emerald-700 focus:outline-none disabled:opacity-60"
-                    />
-                  </div>
-
-                  {/* Box 4: Why You Win (Unfair Edge) */}
-                  <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
-                    <div>
-                      <div className="flex items-center justify-between gap-1.5">
-                        <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
-                          4. Why pick you? (Your Edge)
-                        </div>
-                        <FieldParkButton
-                          moduleCode="MOD_A_IDEATION"
-                          stepNumber={2}
-                          fieldId="canvas-box-unfair-advantage"
-                          questionLabel="4. Your Edge (Why pick you?)"
-                          suggestedAction="Clarify why customers will choose your offer over doing nothing or using spreadsheets."
-                          onPark={handleParkSpecificQuestion}
-                          disabled={activeEntitlement.isVaultReadonly}
-                        />
-                      </div>
-                      <p className="mt-1 text-[11px] text-slate-500">
-                        Why will customers choose your idea over doing nothing or using spreadsheets?
-                      </p>
-                    </div>
-                    <textarea
-                      id="canvas-box-unfair-advantage"
-                      rows={4}
-                      disabled={activeEntitlement.isVaultReadonly}
-                      value={effectiveCanvas.unfairAdvantage}
-                      onChange={(e) =>
-                        setConceptCanvas({
-                          ...effectiveCanvas,
-                          unfairAdvantage: e.target.value,
-                        })
-                      }
-                      placeholder="e.g., Takes 5 minutes to set up with zero hardware and works directly with their existing pos barcodes..."
-                      className="mt-2 min-h-[110px] w-full resize-y rounded-lg border border-slate-300 bg-white p-2.5 text-base sm:text-sm leading-relaxed text-slate-800 shadow-2xs focus:border-emerald-700 focus:outline-none disabled:opacity-60"
-                    />
-                  </div>
-
-                  {/* Box 5: Rough Idea of How You Might Charge */}
-                  <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 md:col-span-2 lg:col-span-2">
-                    <div>
-                      <div className="flex items-center justify-between gap-1.5">
-                        <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
-                          5. Rough Idea of How You Might Charge (Guesswork Welcome!)
-                        </div>
-                        <FieldParkButton
-                          moduleCode="MOD_A_IDEATION"
-                          stepNumber={2}
-                          fieldId="canvas-box-monetization"
-                          questionLabel="5. Monetization (How you might charge)"
-                          suggestedAction="Validate buyer willingness to pay and preferred pricing cadence."
-                          onPark={handleParkSpecificQuestion}
-                          disabled={activeEntitlement.isVaultReadonly}
-                        />
-                      </div>
-                      <p className="mt-1 text-[11px] text-slate-500">
-                        Who pays you and roughly how (e.g. per item, per booking, wholesale box, or monthly subscription)? Don&apos;t worry about exact prices or grants yet—we&apos;ll test those later.
-                      </p>
-                    </div>
-                    <textarea
-                      id="canvas-box-monetization"
-                      rows={4}
-                      disabled={activeEntitlement.isVaultReadonly}
-                      value={effectiveCanvas.revenueAndGrantFit}
-                      onChange={(e) =>
-                        setConceptCanvas({
-                          ...effectiveCanvas,
-                          revenueAndGrantFit: e.target.value,
-                        })
-                      }
-                      placeholder={`e.g., Probably around ${formatPlanCurrency(35, countryPack.defaultCurrency)} per wholesale box or ${formatPlanCurrency(49, countryPack.defaultCurrency)}/month subscription (will test exact price in Module C & Module H)...`}
-                      className="mt-2 min-h-[110px] w-full resize-y rounded-lg border border-slate-300 bg-white p-2.5 text-base sm:text-sm leading-relaxed text-slate-800 shadow-2xs focus:border-emerald-700 focus:outline-none disabled:opacity-60"
-                    />
-                  </div>
-                </div>
-
-                {/* Step 2 Bottom Save & AI Tidy Up Bar */}
-                {!activeEntitlement.isVaultReadonly && (
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3.5">
-                    <div className="text-xs text-slate-500">
-                      💡 Save your notes directly, or let Ask Preflight AI tidy up your wording without changing your meaning.
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={isSavingCanvas || isSynthesizing}
-                        onClick={handleSaveCanvasEdits}
-                      >
-                        {isSavingCanvas ? (
-                          <>
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            Saving...
-                          </>
-                        ) : (
-                          <>
-                            <Save className="h-3.5 w-3.5" />
-                            Save My Notes
-                          </>
-                        )}
-                      </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        disabled={isSynthesizing || isSavingCanvas}
-                        onClick={handleTidyUpNotesWithAi}
-                      >
-                        {isSynthesizing ? (
-                          <>
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            Tidying Up Your Notes...
-                          </>
-                        ) : (
-                          <>
-                            <SlidersHorizontal className="h-3.5 w-3.5 text-emerald-700" />
-                            Tidy Up My Notes
-                          </>
-                        )}
-                      </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        disabled={isSavingCanvas}
-                        onClick={() => {
-                          handleSaveCanvasEdits();
-                          setOpenStep(3);
-                          setTimeout(() => {
-                            const el = document.getElementById('mod-a-step-3');
-                            if (el)
-                              el.scrollIntoView({
-                                behavior: 'smooth',
-                                block: 'start',
-                              });
-                          }, 40);
-                        }}
-                        className="bg-emerald-700 text-white hover:bg-emerald-800"
-                      >
-                        Next: Your &ldquo;Why&rdquo;
-                        <ArrowRight className="ml-1 h-3.5 w-3.5" />
-                      </Button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* STEP 3: YOUR PERSONAL "WHY" & AMBITION (FOUNDER MOTIVATION) */}
-          {openStep !== 'ALL' && openStep !== 3 ? (
-            <div
-              id="mod-a-step-3"
-              onClick={() => setOpenStep(3)}
-              className="group scroll-mt-24 cursor-pointer rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition-all hover:border-emerald-300 hover:shadow-sm"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <span
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                      moduleAReadinessSteps[2]?.isComplete
-                        ? 'bg-emerald-600 text-white'
-                        : 'bg-slate-900 text-white'
-                    }`}
-                  >
-                    {moduleAReadinessSteps[2]?.isComplete ? (
-                      <Check className="h-4 w-4" />
-                    ) : (
-                      '3'
-                    )}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <h2 className="truncate text-sm font-bold text-slate-900 group-hover:text-emerald-800">
-                        Step 3: Your Personal &ldquo;Why&rdquo; &amp; Ambition
-                      </h2>
-                      {moduleAReadinessSteps[2]?.isComplete ? (
-                        <Badge variant="success" className="shrink-0 text-[10px]">
-                          Completed
-                        </Badge>
-                      ) : (
-                        <Badge variant="outline" className="shrink-0 text-[10px] text-slate-600">
-                          In Progress
-                        </Badge>
-                      )}
-                    </div>
-                    <p className="mt-0.5 truncate text-xs text-slate-500">
-                      {moduleAReadinessSteps[2]?.summary}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 shrink-0 ml-3">
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-8 shrink-0 px-2.5 text-xs font-medium text-emerald-700 group-hover:bg-emerald-50"
-                  >
-                    <span>
-                      {moduleAReadinessSteps[2]?.isComplete
-                        ? 'Edit Step'
-                        : 'Open Step'}
-                    </span>
-                    <ChevronDown className="ml-1 h-3.5 w-3.5" />
-                  </Button>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div
-              id="mod-a-step-3"
-              className="scroll-mt-24 rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
-            >
-              <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                        moduleAReadinessSteps[2]?.isComplete
-                          ? 'bg-emerald-600 text-white'
-                          : 'bg-slate-900 text-white'
-                      }`}
-                    >
-                      {moduleAReadinessSteps[2]?.isComplete ? (
-                        <Check className="h-3.5 w-3.5" />
-                      ) : (
-                        '3'
-                      )}
-                    </span>
-                    <h2 className="text-base font-bold text-slate-900">
-                      Step 3: Your Personal &ldquo;Why&rdquo; &amp; Ambition
-                    </h2>
-                    <Badge variant="success" className="shrink-0">Personalized</Badge>
-                  </div>
-                  <p className="mt-1 text-xs text-slate-600">
-                    We adapt our coaching to match your personal goals — whether you want a steady side-income, freedom from your 9-to-5, or a fast-growing scaleup.
-                  </p>
-                </div>
-
-                {openStep !== 'ALL' && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setOpenStep(0);
-                    }}
-                    className="h-8 shrink-0 text-xs text-slate-500 hover:text-slate-900"
-                  >
-                    <span>Collapse Step</span>
-                    <ChevronUp className="ml-1 h-3.5 w-3.5" />
-                  </Button>
-                )}
-              </div>
-
-              <div className="mt-5 space-y-5">
-                {/* 1. Primary Motivation Cards */}
-                <div id="field-primary-motivation">
-                  <div className="flex items-center justify-between gap-2">
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                      1. What is driving you to build this?
-                    </label>
-                    <FieldParkButton
-                      moduleCode="MOD_A_IDEATION"
-                      stepNumber={3}
-                      fieldId="field-primary-motivation"
-                      questionLabel="1. Driving Motivation"
-                      suggestedAction="Align your business ambitions and personal lifestyle goals."
-                      onPark={handleParkSpecificQuestion}
-                      disabled={activeEntitlement.isVaultReadonly}
-                    />
-                  </div>
-                  <div className="mt-2.5 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-                    {(
-                      [
-                        {
-                          id: 'LEAVE_JOB' as FounderMotivationType,
-                          emoji: '💼',
-                          title: 'Leave My 9-to-5 & Be My Own Boss',
-                          subtitle:
-                            'Replace my current income and build a sustainable business I own.',
-                        },
-                        {
-                          id: 'SIDE_HUSTLE' as FounderMotivationType,
-                          emoji: '🌙',
-                          title: 'Build a Profitable Side Hustle',
-                          subtitle:
-                            'Keep my day job while creating an extra income stream on evenings & weekends.',
-                        },
-                        {
-                          id: 'SAVE_THE_WORLD' as FounderMotivationType,
-                          emoji: '🌍',
-                          title: 'Solve a Problem I Care About',
-                          subtitle:
-                            'Fix a broken issue in my industry or community with real impact.',
-                        },
-                        {
-                          id: 'SCALE_STARTUP' as FounderMotivationType,
-                          emoji: '🚀',
-                          title: 'Scale a High-Growth Startup',
-                          subtitle:
-                            'Build a fast-growing tech company, hire a team, and seek grants or investor funding.',
-                        },
-                        {
-                          id: 'BUILD_TO_SELL' as FounderMotivationType,
-                          emoji: '🏆',
-                          title: 'Build to Sell',
-                          subtitle:
-                            'Create a systematised, valuable asset designed to be acquired.',
-                        },
-                        {
-                          id: 'OTHER' as FounderMotivationType,
-                          emoji: '✨',
-                          title: 'Other (Custom Goal)',
-                          subtitle:
-                            'Describe your personal motivation in your own words below.',
-                        },
-                      ] as const
-                    ).map((option) => {
-                      const isSelected =
-                        founderMotivation.primaryMotivation === option.id;
-                      return (
-                        <button
-                          key={option.id}
-                          type="button"
-                          disabled={activeEntitlement.isVaultReadonly}
-                          onClick={() =>
-                            setFounderMotivation({
-                              ...founderMotivation,
-                              primaryMotivation: option.id,
-                            })
+            }}
+            isSynthesizingAi={isSynthesizing}
+            onParkQuestion={handleParkSpecificQuestion}
+            onContinueToModuleB={() => handleFocusSelectModule('MOD_B_MARKET', 0)}
+          />
+        ) : activeModule === 'MOD_B_MARKET' ? (
+          <FocusModuleBView
+            key={`focus-b-${currentPlan.id}-${cloudHydrationEpoch}`}
+            plan={{
+              ...currentPlan,
+              conceptCanvas: effectiveCanvas,
+            }}
+            selectedCountry={selectedCountry}
+            isVaultReadonly={activeEntitlement.isVaultReadonly}
+            founderName={session.user.name}
+            whiteLabelEnabled={activeEntitlement.whiteLabelExportEnabled}
+            stepIndex={currentFocusStepIndex}
+            onStepChange={(idx) => handleFocusStepChange('MOD_B_MARKET', idx)}
+            surveyTotalCount={dashboardSurveyResponsesCount}
+            validatedTypicalSpend={validatedSpendFromSurvey}
+            onSaveStep1Beachhead={(data) => handleSaveModuleBStep1(data, 25)}
+            onSaveStep2Competitors={(data) => handleSaveModuleBStep2(data, 50)}
+            onScoutCompetitorsWithAi={async (params) => {
+              const res = await handleScoutModuleBCompetitors({
+                targetCustomerDescription: params.beachheadSegment,
+                targetMarketsArray: params.targetMarkets,
+                buyerTypes: [params.buyerType],
+                existingCompetitorNames: (params.existingCompetitors || [])
+                  .map((c) => c.name)
+                  .filter(Boolean),
+              });
+              return res?.competitors || null;
+            }}
+            onSaveStep3MarketSizing={(data) => handleSaveModuleBStep3(data, 75)}
+            onEstimateMarketSizingWithAi={async (params) => {
+              const res = await handleEstimateModuleBMarketSizing({
+                targetCustomerDescription: params.beachheadSegment,
+                targetMarketsArray: params.targetMarkets,
+                buyerTypes: [params.buyerType],
+              });
+              if (!res) return null;
+              return {
+                segments: res.segments,
+                widerMarketMultiplier: res.widerMarketMultiplier,
+                sourceAndAssumptionNotes: res.sourceAndAssumptionNotes,
+              };
+            }}
+            onSaveStep4CompetitiveWedge={(data) => handleSaveModuleBStep4(data, 90)}
+            onGenerateCompetitiveEdgeWithAi={async (params) => {
+              const res = await handleGenerateModuleBCompetitiveEdge({
+                targetCustomerDescription: params.beachheadSegment,
+                targetMarketsArray:
+                  currentPlan.targetMarketsArray || [selectedCountry],
+                competitorNames: params.competitors.map((c) => c.name),
+              });
+              if (!res) return null;
+              return {
+                comparisonRows: res.comparisonRows,
+                competitiveEdgeSummary: res.competitiveEdgeSummary,
+              };
+            }}
+            onSaveStep5Complete={handleSaveModuleBStep5}
+            onParkQuestion={handleParkModuleBQuestion}
+            onOpenSurveysResults={() =>
+              handleFocusSelectModule('MOD_C_SURVEYS_FEEDBACK', 5)
+            }
+            onContinueToModuleC={() =>
+              handleFocusSelectModule('MOD_C_SURVEYS_FEEDBACK', 0)
+            }
+          />
+        ) : activeModule === 'MOD_C_SURVEYS_FEEDBACK' ? (
+          <FocusModuleCView
+            key={`focus-c-${currentPlan.id}-${cloudHydrationEpoch}`}
+            plan={{
+              ...currentPlan,
+              conceptCanvas: effectiveCanvas,
+            }}
+            selectedCountry={selectedCountry}
+            isVaultReadonly={activeEntitlement.isVaultReadonly}
+            founderName={session.user.name}
+            whiteLabelEnabled={activeEntitlement.whiteLabelExportEnabled}
+            stepIndex={currentFocusStepIndex}
+            onStepChange={(idx) =>
+              handleFocusStepChange('MOD_C_SURVEYS_FEEDBACK', idx)
+            }
+            onSaveSurvey={handleSaveModuleCSurvey}
+            onDeleteSurvey={handleDeleteModuleCSurvey}
+            onSaveInterviewLogs={handleSaveModuleCInterviewLogs}
+            onSaveModuleCBlindSpots={handleSaveModuleCBlindSpots}
+            onExtractMomTestInterviewWithAi={handleExtractMomTestInterviewWithAi}
+            onGenerateSurveyWithAi={handleGenerateModuleCSurveyWithAi}
+            onCheckMomTestQuestionWithAi={handleCheckMomTestQuestionWithAi}
+            onSuggestNextQuestionWithAi={handleSuggestNextQuestionWithAi}
+            onAnalyzeResultsWithAi={handleAnalyzeSurveyResultsWithAi}
+            onParkQuestion={handleParkModuleCQuestion}
+            onUseSpendInPricing={(spendAmount) => {
+              setValidatedSpendFromSurvey(spendAmount);
+              handleFocusSelectModule('MOD_H_REVENUE', 0);
+            }}
+            onContinueToModuleD={() =>
+              handleFocusSelectModule('MOD_D_PRODUCT_BUILD', 0)
+            }
+          />
+        ) : activeModule === 'MOD_D_PRODUCT_BUILD' ? (
+          <FocusModuleDView
+            key={`focus-d-${currentPlan.id}-${cloudHydrationEpoch}`}
+            plan={{
+              ...currentPlan,
+              conceptCanvas: effectiveCanvas,
+            }}
+            selectedCountry={selectedCountry}
+            isVaultReadonly={activeEntitlement.isVaultReadonly}
+            founderName={session.user.name}
+            whiteLabelEnabled={activeEntitlement.whiteLabelExportEnabled}
+            stepIndex={currentFocusStepIndex}
+            onStepChange={(idx) =>
+              handleFocusStepChange('MOD_D_PRODUCT_BUILD', idx)
+            }
+            onSaveStep1ProductVehicle={handleSaveModuleDStep1ProductVehicle}
+            onSaveStep2ChannelMatrix={(data) => handleSaveModuleDStep2ChannelMatrix(data)}
+            onSaveStep3ScopeFilter={(data) => handleSaveModuleDStep3ScopeFilter(data)}
+            onSaveStep4BuildVsBuy={(data) => handleSaveModuleDStep4BuildVsBuy(data)}
+            onSaveStep5WorkPackages={(data) => handleSaveModuleDStep5WorkPackages(data)}
+            onSaveStep6BlindSpotAudit={(data) => handleSaveModuleDStep6BlindSpotAudit(data)}
+            onGenerateAiScopeFilter={handleGenerateModuleDScopeFilterWithAi}
+            onGenerateAiBuildVsBuy={handleGenerateModuleDBuildVsBuyWithAi}
+            onGenerateAiWorkPackages={handleGenerateModuleDWorkPackagesWithAi}
+            onParkOpenQuestion={handleParkModuleDQuestion}
+            onOpenPricing={() => handleFocusSelectModule('MOD_H_REVENUE', 0)}
+            onContinueToModuleE={() => handleFocusSelectModule('MOD_F_COFOUNDER_TEAM', 0)}
+          />
+        ) : activeModule === 'MOD_F_COFOUNDER_TEAM' ? (
+          <FocusModuleFView
+            key={`focus-f-${currentPlan.id}-${cloudHydrationEpoch}`}
+            plan={{
+              ...currentPlan,
+              conceptCanvas: effectiveCanvas,
+            }}
+            selectedCountry={selectedCountry}
+            isVaultReadonly={activeEntitlement.isVaultReadonly}
+            founderName={session.user.name}
+            founderEmail={session.user.email}
+            stepIndex={currentFocusStepIndex}
+            onStepChange={(idx) =>
+              handleFocusStepChange('MOD_F_COFOUNDER_TEAM', idx)
+            }
+            onSaveStep1PromoterProfiles={async (step1Data, progress = 20) => {
+              return runWithAutosaveTracking(async () => {
+                setSession((prev) => {
+                  const updated: BmuLocalSession = {
+                    ...prev,
+                    plans: prev.plans.map((p) =>
+                      p.id === currentPlan.id
+                        ? {
+                            ...p,
+                            currentModuleStep: 'MOD_F_STEP_1_PROMOTERS',
+                            moduleFData: {
+                              ...(p.moduleFData || {}),
+                              promoterProfiles: step1Data,
+                              completionPercentage: Math.max(
+                                p.moduleFData?.completionPercentage || 0,
+                                progress
+                              ),
+                              lastSavedAt: new Date().toISOString(),
+                            },
                           }
-                          className={`flex flex-col justify-between rounded-xl border p-4 text-left transition-all ${
-                            isSelected
-                              ? 'border-emerald-700 bg-emerald-50/70 ring-2 ring-emerald-700/20 shadow-xs'
-                              : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60'
-                          } disabled:opacity-60`}
-                        >
-                          <div>
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="text-xl">{option.emoji}</span>
-                              {isSelected && (
-                                <span className="rounded-full bg-emerald-700 px-2 py-0.5 text-[10px] font-bold text-white">
-                                  Selected
-                                </span>
-                              )}
-                            </div>
-                            <div className="mt-2 text-sm font-semibold text-slate-900">
-                              {option.title}
-                            </div>
-                            <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                              {option.subtitle}
-                            </p>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {founderMotivation.primaryMotivation === 'OTHER' && (
-                    <div className="mt-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
-                      <label className="block text-[11px] font-bold text-slate-950">
-                        ✨ Tell us what is driving you in your own words:
-                      </label>
-                      <input
-                        type="text"
-                        disabled={activeEntitlement.isVaultReadonly}
-                        value={founderMotivation.otherMotivationText || ''}
-                        onChange={(e) =>
-                          setFounderMotivation({
-                            ...founderMotivation,
-                            otherMotivationText: e.target.value,
-                          })
-                        }
-                        placeholder="e.g. Spinning out a tool we built internally, or creating a seasonal lifestyle business..."
-                        className="mt-1.5 w-full rounded-lg border border-emerald-300 bg-white px-3 py-2 text-base sm:text-sm text-slate-800 shadow-2xs focus:border-emerald-700 focus:outline-none disabled:opacity-60"
-                      />
-                    </div>
-                  )}
-                </div>
-
-                {/* 2. Weekly Hours Available */}
-                <div id="field-weekly-hours">
-                  <div className="flex items-center justify-between gap-2">
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                      2. How much time can you realistically give this each week?
-                    </label>
-                    <FieldParkButton
-                      moduleCode="MOD_A_IDEATION"
-                      stepNumber={3}
-                      fieldId="field-weekly-hours"
-                      questionLabel="2. Weekly Hours Available"
-                      suggestedAction="Protect realistic weekly founder hours alongside work and personal commitments."
-                      onPark={handleParkSpecificQuestion}
-                      disabled={activeEntitlement.isVaultReadonly}
-                    />
-                  </div>
-                  <div className="mt-2 flex flex-wrap gap-2.5">
-                    {(
-                      [
-                        {
-                          id: '5_TO_10_HRS' as FounderWeeklyHours,
-                          label: '⏰ 5–10 hrs / week (Evenings & Weekends)',
-                        },
-                        {
-                          id: '15_TO_25_HRS' as FounderWeeklyHours,
-                          label: '⚡ 15–25 hrs / week (Part-Time Focus)',
-                        },
-                        {
-                          id: '40_PLUS_HRS' as FounderWeeklyHours,
-                          label: '🔥 40+ hrs / week (Full-Time All-In)',
-                        },
-                        {
-                          id: 'OTHER' as FounderWeeklyHours,
-                          label: '✨ Other (Custom Schedule)',
-                        },
-                      ] as const
-                    ).map((pill) => {
-                      const isSelected =
-                        founderMotivation.weeklyHoursAvailable === pill.id;
-                      return (
-                        <button
-                          key={pill.id}
-                          type="button"
-                          disabled={activeEntitlement.isVaultReadonly}
-                          onClick={() =>
-                            setFounderMotivation({
-                              ...founderMotivation,
-                              weeklyHoursAvailable: pill.id,
-                            })
+                        : p
+                    ),
+                  };
+                  saveBmuSession(updated);
+                  return updated;
+                });
+              });
+            }}
+            onSaveStep2RoleMatrix={async (step2Data, progress = 40) => {
+              return runWithAutosaveTracking(async () => {
+                setSession((prev) => {
+                  const updated: BmuLocalSession = {
+                    ...prev,
+                    plans: prev.plans.map((p) =>
+                      p.id === currentPlan.id
+                        ? {
+                            ...p,
+                            currentModuleStep: 'MOD_F_STEP_2_HATS',
+                            moduleFData: {
+                              ...(p.moduleFData || {}),
+                              step2RoleMatrixData: step2Data,
+                              completionPercentage: Math.max(
+                                p.moduleFData?.completionPercentage || 0,
+                                progress
+                              ),
+                              lastSavedAt: new Date().toISOString(),
+                            },
                           }
-                          className={`rounded-lg border px-3.5 py-2 text-xs font-semibold transition-all ${
-                            isSelected
-                              ? 'border-emerald-700 bg-emerald-700 text-white shadow-2xs'
-                              : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-slate-100'
-                          } disabled:opacity-60`}
-                        >
-                          {pill.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {founderMotivation.weeklyHoursAvailable === 'OTHER' && (
-                    <div className="mt-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
-                      <label className="block text-[11px] font-bold text-slate-950">
-                        ✨ Describe your weekly schedule or availability:
-                      </label>
-                      <input
-                        type="text"
-                        disabled={activeEntitlement.isVaultReadonly}
-                        value={founderMotivation.otherWeeklyHoursText || ''}
-                        onChange={(e) =>
-                          setFounderMotivation({
-                            ...founderMotivation,
-                            otherWeeklyHoursText: e.target.value,
-                          })
+                        : p
+                    ),
+                  };
+                  saveBmuSession(updated);
+                  return updated;
+                });
+              });
+            }}
+            onSaveStep3SurvivalBudget={async (step3Data, progress = 60) => {
+              return runWithAutosaveTracking(async () => {
+                setSession((prev) => {
+                  const updated: BmuLocalSession = {
+                    ...prev,
+                    plans: prev.plans.map((p) =>
+                      p.id === currentPlan.id
+                        ? {
+                            ...p,
+                            currentModuleStep: 'MOD_F_STEP_3_SURVIVAL',
+                            moduleFData: {
+                              ...(p.moduleFData || {}),
+                              step3SurvivalBudgetData: step3Data,
+                              completionPercentage: Math.max(
+                                p.moduleFData?.completionPercentage || 0,
+                                progress
+                              ),
+                              lastSavedAt: new Date().toISOString(),
+                            },
+                          }
+                        : p
+                    ),
+                  };
+                  saveBmuSession(updated);
+                  return updated;
+                });
+              });
+            }}
+            onSaveStep4Alignment={async (step4Data, progress = 75) => {
+              return runWithAutosaveTracking(async () => {
+                setSession((prev) => {
+                  const updated: BmuLocalSession = {
+                    ...prev,
+                    plans: prev.plans.map((p) =>
+                      p.id === currentPlan.id
+                        ? {
+                            ...p,
+                            currentModuleStep: 'MOD_F_STEP_4_ALIGNMENT',
+                            moduleFData: {
+                              ...(p.moduleFData || {}),
+                              step4AlignmentData: step4Data,
+                              completionPercentage: Math.max(
+                                p.moduleFData?.completionPercentage || 0,
+                                progress
+                              ),
+                              lastSavedAt: new Date().toISOString(),
+                            },
+                          }
+                        : p
+                    ),
+                  };
+                  saveBmuSession(updated);
+                  return updated;
+                });
+              });
+            }}
+            onSaveStep5HiringPlan={async (step5Data, progress = 90) => {
+              return runWithAutosaveTracking(async () => {
+                setSession((prev) => {
+                  const updated: BmuLocalSession = {
+                    ...prev,
+                    plans: prev.plans.map((p) =>
+                      p.id === currentPlan.id
+                        ? {
+                            ...p,
+                            currentModuleStep: 'MOD_F_STEP_5_HIRING',
+                            moduleFData: {
+                              ...(p.moduleFData || {}),
+                              step5HiringPlanData: step5Data,
+                              completionPercentage: Math.max(
+                                p.moduleFData?.completionPercentage || 0,
+                                progress
+                              ),
+                              lastSavedAt: new Date().toISOString(),
+                            },
+                          }
+                        : p
+                    ),
+                  };
+                  saveBmuSession(updated);
+                  return updated;
+                });
+              });
+            }}
+            onSaveStep6BlindSpotAudit={async (
+              step6Data,
+              thingsToConsiderList = [],
+              progress = 100
+            ) => {
+              return runWithAutosaveTracking(async () => {
+                setSession((prev) => {
+                  const updated: BmuLocalSession = {
+                    ...prev,
+                    plans: prev.plans.map((p) =>
+                      p.id === currentPlan.id
+                        ? {
+                            ...p,
+                            currentModuleStep: 'MOD_F_STEP_6_BRIEF',
+                            moduleFData: {
+                              ...(p.moduleFData || {}),
+                              step6BlindSpotAuditData: step6Data,
+                              thingsToConsider: thingsToConsiderList,
+                              completionPercentage: Math.max(
+                                p.moduleFData?.completionPercentage || 0,
+                                progress
+                              ),
+                              lastSavedAt: new Date().toISOString(),
+                            },
+                          }
+                        : p
+                    ),
+                  };
+                  saveBmuSession(updated);
+                  return updated;
+                });
+              });
+            }}
+            onParkOpenQuestion={handleParkSpecificQuestion}
+            onContinueToOperations={() =>
+              handleFocusSelectModule('MOD_E_OPERATIONS', 0)
+            }
+          />
+        ) : activeModule === 'MOD_E_OPERATIONS' ? (
+          <FocusModuleEView
+            key={`focus-e-${currentPlan.id}-${cloudHydrationEpoch}`}
+            plan={{
+              ...currentPlan,
+              conceptCanvas: effectiveCanvas,
+            }}
+            selectedCountry={selectedCountry}
+            isVaultReadonly={activeEntitlement.isVaultReadonly}
+            stepIndex={currentFocusStepIndex}
+            onStepChange={(idx) =>
+              handleFocusStepChange('MOD_E_OPERATIONS', idx)
+            }
+            onSaveStep1Blueprint={handleSaveModuleEStep1OperationsBlueprint}
+            onSaveStep2PremisesEquipment={handleSaveModuleEStep2PremisesEquipment}
+            onSaveStep3RiskRegister={handleSaveModuleEStep3RiskRegister}
+            onSaveStep4SupportReturnsQc={handleSaveModuleEStep4SupportReturnsAndQc}
+            onSaveStep5PermitsInsurance={handleSaveModuleEStep5PermitsAndInsurance}
+            onSaveStep6BlindSpotAudit={handleSaveModuleEStep6BlindSpotAudit}
+            onGenerateAiBlueprint={handleGenerateModuleEOperationsBlueprintWithAi}
+            onGenerateAiPremisesEquipment={handleGenerateModuleEPremisesEquipmentWithAi}
+            onGenerateAiRiskRegister={handleGenerateModuleERiskRegisterWithAi}
+            onGenerateAiSupportReturnsQc={handleGenerateModuleESupportReturnsAndQcWithAi}
+            onGenerateAiPermitsInsurance={handleGenerateModuleEPermitsAndInsuranceWithAi}
+            onGenerateAiBlindSpotAudit={handleGenerateModuleEBlindSpotAuditWithAi}
+            onParkOpenQuestion={handleParkSpecificQuestion}
+            onContinueToPricing={() =>
+              handleFocusSelectModule('MOD_H_REVENUE', 0)
+            }
+          />
+        ) : activeModule === 'MOD_H_REVENUE' ? (
+          <FocusModuleHView
+            key={`focus-h-${currentPlan.id}-${cloudHydrationEpoch}`}
+            plan={{
+              ...currentPlan,
+              conceptCanvas: effectiveCanvas,
+            }}
+            selectedCountry={selectedCountry}
+            isVaultReadonly={activeEntitlement.isVaultReadonly}
+            founderName={session.user.name}
+            stepIndex={currentFocusStepIndex}
+            onStepChange={(idx) => handleFocusStepChange('MOD_H_REVENUE', idx)}
+            validatedSurveySpend={validatedSpendFromSurvey}
+            moduleDChannelFeePercent={
+              currentPlan.moduleDData?.channelMatrix?.estimatedBlendedFeePercent
+            }
+            moduleDMonthlyToolCost={moduleDMonthlyToolCost}
+            moduleFMonthlyPayroll={moduleFSurvivalMonthly}
+            onSaveStep1RevenueModel={async (step1Data, progress = 20) => {
+              return runWithAutosaveTracking(async () => {
+                setSession((prev) => {
+                  const updated: BmuLocalSession = {
+                    ...prev,
+                    plans: prev.plans.map((p) =>
+                      p.id === currentPlan.id
+                        ? {
+                            ...p,
+                            currentModuleStep: 'MOD_H_STEP_1_REVENUE_MODEL',
+                            moduleHData: {
+                              ...(p.moduleHData || {}),
+                              step1RevenueModel: step1Data,
+                              completionPercentage: Math.max(
+                                p.moduleHData?.completionPercentage || 0,
+                                progress
+                              ),
+                              lastSavedAt: new Date().toISOString(),
+                            },
+                          }
+                        : p
+                    ),
+                  };
+                  saveBmuSession(updated);
+                  return updated;
+                });
+              });
+            }}
+            onSaveStep2PricingTiers={async (step2Data, progress = 40) => {
+              return runWithAutosaveTracking(async () => {
+                setSession((prev) => {
+                  const updated: BmuLocalSession = {
+                    ...prev,
+                    plans: prev.plans.map((p) =>
+                      p.id === currentPlan.id
+                        ? {
+                            ...p,
+                            currentModuleStep: 'MOD_H_STEP_2_PRICING_TIERS',
+                            moduleHData: {
+                              ...(p.moduleHData || {}),
+                              step2PricingTiers: step2Data,
+                              completionPercentage: Math.max(
+                                p.moduleHData?.completionPercentage || 0,
+                                progress
+                              ),
+                              lastSavedAt: new Date().toISOString(),
+                            },
+                          }
+                        : p
+                    ),
+                  };
+                  saveBmuSession(updated);
+                  return updated;
+                });
+              });
+            }}
+            onSaveStep3BreakevenCalculator={async (step3Data, progress = 65) => {
+              return runWithAutosaveTracking(async () => {
+                setSession((prev) => {
+                  const updated: BmuLocalSession = {
+                    ...prev,
+                    plans: prev.plans.map((p) =>
+                      p.id === currentPlan.id
+                        ? {
+                            ...p,
+                            currentModuleStep: 'MOD_H_STEP_3_BREAKEVEN_ENGINE',
+                            moduleHData: {
+                              ...(p.moduleHData || {}),
+                              step3BreakevenCalculator: step3Data,
+                              completionPercentage: Math.max(
+                                p.moduleHData?.completionPercentage || 0,
+                                progress
+                              ),
+                              lastSavedAt: new Date().toISOString(),
+                            },
+                          }
+                        : p
+                    ),
+                  };
+                  saveBmuSession(updated);
+                  return updated;
+                });
+              });
+            }}
+            onSaveStep4SalesAssumptions={async (step4Data, progress = 85) => {
+              return runWithAutosaveTracking(async () => {
+                setSession((prev) => {
+                  const updated: BmuLocalSession = {
+                    ...prev,
+                    plans: prev.plans.map((p) =>
+                      p.id === currentPlan.id
+                        ? {
+                            ...p,
+                            currentModuleStep: 'MOD_H_STEP_4_SALES_ASSUMPTIONS',
+                            moduleHData: {
+                              ...(p.moduleHData || {}),
+                              step4SalesAssumptions: step4Data,
+                              completionPercentage: Math.max(
+                                p.moduleHData?.completionPercentage || 0,
+                                progress
+                              ),
+                              lastSavedAt: new Date().toISOString(),
+                            },
+                          }
+                        : p
+                    ),
+                  };
+                  saveBmuSession(updated);
+                  return updated;
+                });
+              });
+            }}
+            onSaveStep5RevenueBrief={async (
+              step5Data,
+              thingsToConsider,
+              progress = 100
+            ) => {
+              return runWithAutosaveTracking(async () => {
+                setSession((prev) => {
+                  const updated: BmuLocalSession = {
+                    ...prev,
+                    plans: prev.plans.map((p) =>
+                      p.id === currentPlan.id
+                        ? {
+                            ...p,
+                            currentModuleStep: 'MOD_H_STEP_5_REVENUE_BRIEF',
+                            moduleHData: {
+                              ...(p.moduleHData || {}),
+                              step5RevenueBrief: step5Data,
+                              thingsToConsider:
+                                thingsToConsider ?? p.moduleHData?.thingsToConsider,
+                              completionPercentage: Math.max(
+                                p.moduleHData?.completionPercentage || 0,
+                                progress
+                              ),
+                              lastSavedAt: new Date().toISOString(),
+                            },
+                          }
+                        : p
+                    ),
+                  };
+                  saveBmuSession(updated);
+                  return updated;
+                });
+              });
+            }}
+            onParkOpenQuestion={handleParkSpecificQuestion}
+            onContinueToNextModule={() =>
+              handleFocusSelectModule('MOD_I_MARKETING', 0)
+            }
+          />
+        ) : activeModule === 'MOD_I_MARKETING' ? (
+          <FocusModuleIView
+            key={`focus-i-${currentPlan.id}-${cloudHydrationEpoch}`}
+            plan={{
+              ...currentPlan,
+              hqCountryCode: selectedCountry,
+              brainDumpText,
+              conceptCanvas: effectiveCanvas,
+              founderMotivation,
+              teamAndBudget,
+              founderRealityCheck,
+              thingsToConsider: liveThingsToConsider,
+              openQuestions,
+            }}
+            isVaultReadonly={activeEntitlement.isVaultReadonly}
+            stepIndex={currentFocusStepIndex}
+            onStepChange={(idx) =>
+              handleFocusStepChange('MOD_I_MARKETING', idx)
+            }
+            onSaveStep1Positioning={(step1Data, progress) => {
+              setSession((prev) => {
+                const updated: BmuLocalSession = {
+                  ...prev,
+                  plans: prev.plans.map((p) =>
+                    p.id === currentPlan.id
+                      ? {
+                          ...p,
+                          currentModuleStep: 'MOD_I_STEP_1_POSITIONING',
+                          moduleIData: {
+                            ...(p.moduleIData || {}),
+                            step1Positioning: step1Data,
+                            completionPercentage: Math.max(
+                              p.moduleIData?.completionPercentage || 0,
+                              progress
+                            ),
+                            lastSavedAt: new Date().toISOString(),
+                          },
                         }
-                        placeholder="e.g. 2 full days per week (Thurs/Fri), or seasonal sprints..."
-                        className="mt-1.5 w-full rounded-lg border border-emerald-300 bg-white px-3 py-2 text-base sm:text-sm text-slate-800 shadow-2xs focus:border-emerald-700 focus:outline-none disabled:opacity-60"
-                      />
-                    </div>
-                  )}
-                </div>
-
-                {/* 3. Personal 12-Month Success Vision */}
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <label htmlFor="twelve-month-success-vision" className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                      3. What does &ldquo;success&rdquo; look like 12 months from today?
-                    </label>
-                    <FieldParkButton
-                      moduleCode="MOD_A_IDEATION"
-                      stepNumber={3}
-                      fieldId="twelve-month-success-vision"
-                      questionLabel="3. 12-Month Success Vision"
-                      suggestedAction="Quantify tangible revenue and milestone targets for your first 12 months."
-                      onPark={handleParkSpecificQuestion}
-                      disabled={activeEntitlement.isVaultReadonly}
-                    />
-                  </div>
-                  <p className="mt-0.5 text-[11px] text-slate-500">
-                    Be honest with yourself — e.g., &ldquo;Making {formatPlanCurrency(4000, countryPack.defaultCurrency)}/month so I can hand in my notice&rdquo; or &ldquo;10 paying shops in {countryPack.countryName} using it weekly&rdquo;.
-                  </p>
-                  <textarea
-                    id="twelve-month-success-vision"
-                    rows={3}
-                    disabled={activeEntitlement.isVaultReadonly}
-                    value={founderMotivation.twelveMonthSuccessVision}
-                    onChange={(e) =>
-                      setFounderMotivation({
-                        ...founderMotivation,
-                        twelveMonthSuccessVision: e.target.value,
-                      })
-                    }
-                    placeholder="e.g. Hit €4,000/month recurring revenue, or help 100 paying customers..."
-                    className="mt-2 min-h-[96px] w-full resize-y rounded-lg border border-slate-300 bg-white p-2.5 text-base sm:text-sm leading-relaxed text-slate-800 shadow-2xs focus:border-emerald-700 focus:outline-none disabled:opacity-60"
-                  />
-                </div>
-
-                {/* Step 3 Bottom Save Bar */}
-                {!activeEntitlement.isVaultReadonly && (
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3.5">
-                    <div className="text-xs text-slate-500">
-                      🎯 Your ambition shapes how the AI co-pilot guides you across future modules.
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={isSavingCanvas}
-                        onClick={handleSaveCanvasEdits}
-                      >
-                        {isSavingCanvas ? (
-                          <>
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            Saving...
-                          </>
-                        ) : (
-                          <>
-                            <Save className="h-3.5 w-3.5" />
-                            Save My Motivation
-                          </>
-                        )}
-                      </Button>
-                      <Button
-                        size="sm"
-                        disabled={isSavingCanvas}
-                        onClick={() => {
-                          handleSaveCanvasEdits();
-                          setOpenStep(4);
-                          setTimeout(() => {
-                            const el = document.getElementById('mod-a-step-4');
-                            if (el)
-                              el.scrollIntoView({
-                                behavior: 'smooth',
-                                block: 'start',
-                              });
-                          }, 40);
-                        }}
-                        className="bg-emerald-700 text-white hover:bg-emerald-800"
-                      >
-                        Next: Team &amp; Budget
-                        <ArrowRight className="ml-1 h-3.5 w-3.5" />
-                      </Button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* STEP 4: YOUR TEAM & STARTING BUDGET (DAY-1 RESOURCES) */}
-          {openStep !== 'ALL' && openStep !== 4 ? (
-            <div
-              id="mod-a-step-4"
-              onClick={() => setOpenStep(4)}
-              className="group scroll-mt-24 cursor-pointer rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition-all hover:border-emerald-300 hover:shadow-sm"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <span
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                      moduleAReadinessSteps[3]?.isComplete
-                        ? 'bg-emerald-600 text-white'
-                        : 'bg-slate-900 text-white'
-                    }`}
-                  >
-                    {moduleAReadinessSteps[3]?.isComplete ? (
-                      <Check className="h-4 w-4" />
-                    ) : (
-                      '4'
-                    )}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <h2 className="truncate text-sm font-bold text-slate-900 group-hover:text-emerald-800">
-                        Step 4: Your Team &amp; Starting Budget
-                      </h2>
-                      {moduleAReadinessSteps[3]?.isComplete ? (
-                        <Badge variant="success" className="shrink-0 text-[10px]">
-                          Completed
-                        </Badge>
-                      ) : (
-                        <Badge variant="outline" className="shrink-0 text-[10px] text-slate-600">
-                          In Progress
-                        </Badge>
-                      )}
-                    </div>
-                    <p className="mt-0.5 truncate text-xs text-slate-500">
-                      {moduleAReadinessSteps[3]?.summary}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 shrink-0 ml-3">
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-8 shrink-0 px-2.5 text-xs font-medium text-emerald-700 group-hover:bg-emerald-50"
-                  >
-                    <span>
-                      {moduleAReadinessSteps[3]?.isComplete
-                        ? 'Edit Step'
-                        : 'Open Step'}
-                    </span>
-                    <ChevronDown className="ml-1 h-3.5 w-3.5" />
-                  </Button>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div
-              id="mod-a-step-4"
-              className="scroll-mt-24 rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
-            >
-              <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                        moduleAReadinessSteps[3]?.isComplete
-                          ? 'bg-emerald-600 text-white'
-                          : 'bg-slate-900 text-white'
-                      }`}
-                    >
-                      {moduleAReadinessSteps[3]?.isComplete ? (
-                        <Check className="h-3.5 w-3.5" />
-                      ) : (
-                        '4'
-                      )}
-                    </span>
-                    <h2 className="text-base font-bold text-slate-900">
-                      Step 4: Your Team &amp; Starting Budget
-                    </h2>
-                    <Badge variant="secondary" className="shrink-0">Runway Guardrails</Badge>
-                  </div>
-                  <p className="mt-1 text-xs text-slate-600">
-                    Knowing your team setup and savings helps us recommend the right MVP build scope and verify {countryPack.countryName} grant match-funding rules.
-                  </p>
-                </div>
-
-                {openStep !== 'ALL' && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setOpenStep(0);
-                    }}
-                    className="h-8 shrink-0 text-xs text-slate-500 hover:text-slate-900"
-                  >
-                    <span>Collapse Step</span>
-                    <ChevronUp className="ml-1 h-3.5 w-3.5" />
-                  </Button>
-                )}
-              </div>
-
-              <div className="mt-5 space-y-5">
-              {/* 1. Team Structure Cards */}
-              <div id="field-team-structure">
-                <div className="flex items-center justify-between gap-2">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                    1. Who is building this right now?
-                  </label>
-                  <FieldParkButton
-                    moduleCode="MOD_A_IDEATION"
-                    stepNumber={4}
-                    fieldId="field-team-structure"
-                    questionLabel="1. Team Structure"
-                    suggestedAction="Decide on co-founder search, equity vesting, or contractor arrangements."
-                    onPark={handleParkSpecificQuestion}
-                    disabled={activeEntitlement.isVaultReadonly}
-                  />
-                </div>
-                <div className="mt-2.5 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-                  {(
-                    [
-                      {
-                        id: 'SOLO_FOUNDER' as PlanTeamStructureType,
-                        emoji: '👤',
-                        title: 'Flying Solo (100% Me)',
-                        subtitle:
-                          'Building, testing, and running this on my own for now.',
-                      },
-                      {
-                        id: 'SEEKING_COFOUNDER' as PlanTeamStructureType,
-                        emoji: '🤝',
-                        title: 'Solo, Looking for Co-Founder',
-                        subtitle:
-                          'Starting alone today, but want a partner to share skills & workload.',
-                      },
-                      {
-                        id: 'COFOUNDER_TEAM' as PlanTeamStructureType,
-                        emoji: '👥',
-                        title: 'Co-Founder Team (2+ Founders)',
-                        subtitle:
-                          'Splitting ownership and building the business together.',
-                      },
-                      {
-                        id: 'SOLO_PLUS_CONTRACTORS' as PlanTeamStructureType,
-                        emoji: '🛠️',
-                        title: 'Solo + Freelancers / Agency',
-                        subtitle:
-                          'Solo owner, bringing in paid contractors or agencies for specific tasks.',
-                      },
-                      {
-                        id: 'OTHER' as PlanTeamStructureType,
-                        emoji: '✨',
-                        title: 'Other (Custom Team)',
-                        subtitle:
-                          'Family business, university spin-out, or other structure.',
-                      },
-                    ] as const
-                  ).map((option) => {
-                    const isSelected =
-                      teamAndBudget.teamStructureType === option.id;
-                    return (
-                      <button
-                        key={option.id}
-                        type="button"
-                        disabled={activeEntitlement.isVaultReadonly}
-                        onClick={() =>
-                          setTeamAndBudget({
-                            ...teamAndBudget,
-                            teamStructureType: option.id,
-                          })
+                      : p
+                  ),
+                };
+                saveBmuSession(updated);
+                return updated;
+              });
+            }}
+            onSaveStep2FourPs={(step2Data, progress) => {
+              setSession((prev) => {
+                const updated: BmuLocalSession = {
+                  ...prev,
+                  plans: prev.plans.map((p) =>
+                    p.id === currentPlan.id
+                      ? {
+                          ...p,
+                          currentModuleStep: 'MOD_I_STEP_2_FOUR_PS',
+                          moduleIData: {
+                            ...(p.moduleIData || {}),
+                            step2FourPs: step2Data,
+                            completionPercentage: Math.max(
+                              p.moduleIData?.completionPercentage || 0,
+                              progress
+                            ),
+                            lastSavedAt: new Date().toISOString(),
+                          },
                         }
-                        className={`flex flex-col justify-between rounded-xl border p-4 text-left transition-all ${
-                          isSelected
-                            ? 'border-emerald-700 bg-emerald-50/70 ring-2 ring-emerald-700/20 shadow-xs'
-                            : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60'
-                        } disabled:opacity-60`}
-                      >
-                        <div>
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-xl">{option.emoji}</span>
-                            {isSelected && (
-                              <span className="rounded-full bg-emerald-700 px-2 py-0.5 text-[10px] font-bold text-white">
-                                Selected
-                              </span>
-                            )}
-                          </div>
-                          <div className="mt-2 text-sm font-semibold text-slate-900">
-                            {option.title}
-                          </div>
-                          <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                            {option.subtitle}
-                          </p>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-                {teamAndBudget.teamStructureType === 'OTHER' && (
-                  <div className="mt-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
-                    <label className="block text-[11px] font-bold text-slate-950">
-                      ✨ Describe your team setup in your own words:
-                    </label>
-                    <input
-                      type="text"
-                      disabled={activeEntitlement.isVaultReadonly}
-                      value={teamAndBudget.otherTeamStructureText || ''}
-                      onChange={(e) =>
-                        setTeamAndBudget({
-                          ...teamAndBudget,
-                          otherTeamStructureText: e.target.value,
-                        })
-                      }
-                      placeholder="e.g. University research spin-out with 2 advisors, or part-time partnership..."
-                      className="mt-1.5 w-full rounded-lg border border-emerald-300 bg-white px-3 py-2 text-base sm:text-sm text-slate-800 shadow-2xs focus:border-emerald-700 focus:outline-none disabled:opacity-60"
-                    />
-                  </div>
-                )}
-
-                {/* Micro-Coaching: Earning Co-Founder Shares Over Time (Reverse Vesting & Cliff) */}
-                <div className="mt-2.5 rounded-xl border border-slate-100 bg-slate-50 p-3 text-xs text-slate-950">
-                  <div className="flex items-start gap-2">
-                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
-                    <div>
-                      <span className="font-semibold text-slate-900">
-                        Earning Co-Founder Shares Over Time (Protects Everyone If Someone Leaves Early)
-                      </span>{' '}
-                      — (Vesting means co-founders earn their shares month-by-month over 3–4 years (with a 12-month trial &ldquo;cliff&rdquo;) so nobody walks away after 3 months owning 50% of the company.)
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* 2. In-House Skill Coverage Check */}
-              <div id="field-skill-coverage">
-                <div className="flex items-center justify-between gap-2">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                    2. Do you have the skills in-house to build &amp; deliver Version 1?
-                  </label>
-                  <FieldParkButton
-                    moduleCode="MOD_A_IDEATION"
-                    stepNumber={4}
-                    fieldId="field-skill-coverage"
-                    questionLabel="2. In-House Skill Coverage"
-                    suggestedAction="Identify technical, marketing, or operational skill gaps needed for V1."
-                    onPark={handleParkSpecificQuestion}
-                    disabled={activeEntitlement.isVaultReadonly}
-                  />
-                </div>
-                <div className="mt-2 flex flex-wrap gap-2.5">
-                  {(
-                    [
-                      {
-                        id: 'BUILD_IN_HOUSE' as TeamSkillCoverageType,
-                        label:
-                          '✅ Yes — We can build & deliver V1 ourselves',
-                      },
-                      {
-                        id: 'PARTIAL_SKILLS' as TeamSkillCoverageType,
-                        label:
-                          '🧩 Mostly — Need help with tech or build',
-                      },
-                      {
-                        id: 'NEED_EXTERNAL_BUILDER' as TeamSkillCoverageType,
-                        label:
-                          '🚨 No — Need a technical partner or agency',
-                      },
-                      {
-                        id: 'OTHER' as TeamSkillCoverageType,
-                        label: '✨ Other (Custom Skill Setup)',
-                      },
-                    ] as const
-                  ).map((pill) => {
-                    const isSelected =
-                      teamAndBudget.skillCoverage === pill.id;
-                    return (
-                      <button
-                        key={pill.id}
-                        type="button"
-                        disabled={activeEntitlement.isVaultReadonly}
-                        onClick={() =>
-                          setTeamAndBudget({
-                            ...teamAndBudget,
-                            skillCoverage: pill.id,
-                          })
+                      : p
+                  ),
+                };
+                saveBmuSession(updated);
+                return updated;
+              });
+            }}
+            onSaveStep3First10={(step3Data, progress) => {
+              setSession((prev) => {
+                const updated: BmuLocalSession = {
+                  ...prev,
+                  plans: prev.plans.map((p) =>
+                    p.id === currentPlan.id
+                      ? {
+                          ...p,
+                          currentModuleStep: 'MOD_I_STEP_3_FIRST_10',
+                          moduleIData: {
+                            ...(p.moduleIData || {}),
+                            step3First10: step3Data,
+                            completionPercentage: Math.max(
+                              p.moduleIData?.completionPercentage || 0,
+                              progress
+                            ),
+                            lastSavedAt: new Date().toISOString(),
+                          },
                         }
-                        className={`rounded-lg border px-3.5 py-2 text-xs font-semibold transition-all ${
-                          isSelected
-                            ? 'border-emerald-700 bg-emerald-700 text-white shadow-2xs'
-                            : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-slate-100'
-                        } disabled:opacity-60`}
-                      >
-                        {pill.label}
-                      </button>
-                    );
-                  })}
-                </div>
-                {teamAndBudget.skillCoverage === 'OTHER' && (
-                  <div className="mt-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
-                    <label className="block text-[11px] font-bold text-slate-950">
-                      ✨ Describe your skill coverage or build arrangement:
-                    </label>
-                    <input
-                      type="text"
-                      disabled={activeEntitlement.isVaultReadonly}
-                      value={teamAndBudget.otherSkillCoverageText || ''}
-                      onChange={(e) =>
-                        setTeamAndBudget({
-                          ...teamAndBudget,
-                          otherSkillCoverageText: e.target.value,
-                        })
-                      }
-                      placeholder="e.g. Using no-code tools + our own consulting team, or partnering with a manufacturer..."
-                      className="mt-1.5 w-full rounded-lg border border-emerald-300 bg-white px-3 py-2 text-base sm:text-sm text-slate-800 shadow-2xs focus:border-emerald-700 focus:outline-none disabled:opacity-60"
-                    />
-                  </div>
-                )}
-              </div>
-
-              {/* 3. Starting Capital / Investment Buckets */}
-              <div id="field-starting-budget">
-                <div className="flex items-center justify-between gap-2">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                    3. How much starting money or savings do you have allocated? ({countryPack.defaultCurrency})
-                  </label>
-                  <FieldParkButton
-                    moduleCode="MOD_A_IDEATION"
-                    stepNumber={4}
-                    fieldId="field-starting-budget"
-                    questionLabel="3. Starting Budget Bracket"
-                    suggestedAction="Ring-fence starting savings and check grant match-funding requirements."
-                    onPark={handleParkSpecificQuestion}
-                    disabled={activeEntitlement.isVaultReadonly}
-                  />
-                </div>
-                <p className="mt-0.5 text-[11px] text-slate-500">
-                  Pick the range that feels realistic for your savings — we use this to protect your cashflow and check grant match-funding rules.
-                </p>
-                <div className="mt-2.5 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-                  {(
-                    [
-                      {
-                        id: 'ZERO_SWEAT_EQUITY' as StartingBudgetBracket,
-                        emoji: '🌱',
-                        amountLabel: `${formatPlanCurrency(0, countryPack.defaultCurrency)} (Sweat Equity)`,
-                        subtitle:
-                          'Bootstrapping with time, free tools, and customer pre-sales.',
-                      },
-                      {
-                        id: 'UNDER_1K' as StartingBudgetBracket,
-                        emoji: '☕',
-                        amountLabel: `Under ${formatPlanCurrency(1000, countryPack.defaultCurrency)}`,
-                        subtitle:
-                          'Micro-budget for domain, no-code tools, and initial tests.',
-                      },
-                      {
-                        id: '1K_TO_5K' as StartingBudgetBracket,
-                        emoji: '🧱',
-                        amountLabel: `${formatPlanCurrency(1000, countryPack.defaultCurrency)} – ${formatPlanCurrency(5000, countryPack.defaultCurrency)}`,
-                        subtitle:
-                          'Lean prototype, company registration, and initial customer outreach.',
-                      },
-                      {
-                        id: '5K_TO_25K' as StartingBudgetBracket,
-                        emoji: '🚀',
-                        amountLabel: `${formatPlanCurrency(5000, countryPack.defaultCurrency)} – ${formatPlanCurrency(25000, countryPack.defaultCurrency)}`,
-                        subtitle:
-                          'Fund MVP build, equipment, or upfront grant match-funding.',
-                      },
-                      {
-                        id: 'OVER_25K' as StartingBudgetBracket,
-                        emoji: '🏦',
-                        amountLabel: `${formatPlanCurrency(25000, countryPack.defaultCurrency)}+`,
-                        subtitle:
-                          'Well capitalized with personal savings or early backing ready to deploy.',
-                      },
-                      {
-                        id: 'OTHER' as StartingBudgetBracket,
-                        emoji: '✨',
-                        amountLabel: 'Other (Custom Budget)',
-                        subtitle:
-                          'Grant voucher, cashflow from existing business, or other setup.',
-                      },
-                    ] as const
-                  ).map((bucket) => {
-                    const isSelected =
-                      teamAndBudget.startingBudgetBracket === bucket.id;
-                    return (
-                      <button
-                        key={bucket.id}
-                        type="button"
-                        disabled={activeEntitlement.isVaultReadonly}
-                        onClick={() =>
-                          setTeamAndBudget({
-                            ...teamAndBudget,
-                            startingBudgetBracket: bucket.id,
-                          })
+                      : p
+                  ),
+                };
+                saveBmuSession(updated);
+                return updated;
+              });
+            }}
+            onSaveStep4Budget={(step4Data, progress) => {
+              setSession((prev) => {
+                const updated: BmuLocalSession = {
+                  ...prev,
+                  plans: prev.plans.map((p) =>
+                    p.id === currentPlan.id
+                      ? {
+                          ...p,
+                          currentModuleStep: 'MOD_I_STEP_4_BUDGET',
+                          moduleIData: {
+                            ...(p.moduleIData || {}),
+                            step4Budget: step4Data,
+                            completionPercentage: Math.max(
+                              p.moduleIData?.completionPercentage || 0,
+                              progress
+                            ),
+                            lastSavedAt: new Date().toISOString(),
+                          },
                         }
-                        className={`flex flex-col justify-between rounded-xl border p-4 text-left transition-all ${
-                          isSelected
-                            ? 'border-emerald-600 bg-emerald-50/70 ring-2 ring-emerald-600/20 shadow-xs'
-                            : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60'
-                        } disabled:opacity-60`}
-                      >
-                        <div>
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-xl">{bucket.emoji}</span>
-                            {isSelected && (
-                              <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white">
-                                Selected
-                              </span>
-                            )}
-                          </div>
-                          <div className="mt-2 text-sm font-semibold text-slate-900">
-                            {bucket.amountLabel}
-                          </div>
-                          <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                            {bucket.subtitle}
-                          </p>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-                {teamAndBudget.startingBudgetBracket === 'OTHER' && (
-                  <div className="mt-2.5 rounded-xl border border-emerald-200 bg-emerald-50/40 p-3">
-                    <label className="block text-[11px] font-bold text-emerald-950">
-                      ✨ Describe your starting budget or funding arrangement ({countryPack.defaultCurrency}):
-                    </label>
-                    <input
-                      type="text"
-                      disabled={activeEntitlement.isVaultReadonly}
-                      value={teamAndBudget.otherBudgetText || ''}
-                      onChange={(e) =>
-                        setTeamAndBudget({
-                          ...teamAndBudget,
-                          otherBudgetText: e.target.value,
-                        })
-                      }
-                      placeholder={`e.g. Funded out of cashflow from existing consultancy, or ${formatPlanCurrency(10000, countryPack.defaultCurrency)} voucher...`}
-                      className="mt-1.5 w-full rounded-lg border border-emerald-300 bg-white px-3 py-2 text-base sm:text-sm text-slate-800 shadow-2xs focus:border-emerald-600 focus:outline-none disabled:opacity-60"
-                    />
-                  </div>
-                )}
-              </div>
-
-              {/* 4. Deeper Team & Funding Notes */}
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <label htmlFor="field-team-funding-notes" className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                    4. Extra Team &amp; Funding Notes (Optional)
-                  </label>
-                  <FieldParkButton
-                    moduleCode="MOD_A_IDEATION"
-                    stepNumber={4}
-                    fieldId="field-team-funding-notes"
-                    questionLabel="4. Team & Funding Notes"
-                    suggestedAction="Detail key advisor commitments, agency quotes, or match-funding sources."
-                    onPark={handleParkSpecificQuestion}
-                    disabled={activeEntitlement.isVaultReadonly}
-                  />
-                </div>
-                <p className="mt-0.5 text-[11px] text-slate-500">
-                  e.g., &ldquo;I have 8 years in retail operations, looking for a technical co-founder&rdquo; or &ldquo;Putting in {formatPlanCurrency(3000, countryPack.defaultCurrency)} from savings and hoping to apply for {countryGrants[0]?.grantName || 'local grants'}&rdquo;.
-                </p>
-                <textarea
-                  id="field-team-funding-notes"
-                  rows={3}
-                  disabled={activeEntitlement.isVaultReadonly}
-                  value={teamAndBudget.teamAndFundingNotes}
-                  onChange={(e) =>
-                    setTeamAndBudget({
-                      ...teamAndBudget,
-                      teamAndFundingNotes: e.target.value,
-                    })
-                  }
-                  placeholder="Write any extra details about who is involved, what skills you need, or your budget plans..."
-                  className="mt-2 min-h-[96px] w-full resize-y rounded-lg border border-slate-300 bg-white p-2.5 text-base sm:text-sm leading-relaxed text-slate-800 shadow-2xs focus:border-emerald-700 focus:outline-none disabled:opacity-60"
-                />
-              </div>
-
-              {/* Step 4 Bottom Save Bar */}
-              {!activeEntitlement.isVaultReadonly && (
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3.5">
-                  <div className="text-xs text-slate-500">
-                    🛡️ Your team setup and starting budget automatically update your blind-spot review below.
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={isSavingCanvas}
-                      onClick={handleSaveCanvasEdits}
-                    >
-                      {isSavingCanvas ? (
-                        <>
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          Saving...
-                        </>
-                      ) : (
-                        <>
-                          <Save className="h-3.5 w-3.5" />
-                          Save Team &amp; Budget
-                        </>
-                      )}
-                    </Button>
-                    <Button
-                      size="sm"
-                      disabled={isSavingCanvas}
-                      onClick={() => {
-                        handleSaveCanvasEdits();
-                        setOpenStep(5);
-                        setTimeout(() => {
-                          const el = document.getElementById('mod-a-step-5');
-                          if (el)
-                            el.scrollIntoView({
-                              behavior: 'smooth',
-                              block: 'start',
-                            });
-                        }, 40);
-                      }}
-                      className="bg-emerald-700 text-white hover:bg-emerald-800"
-                    >
-                      Next: Reality Check
-                      <ArrowRight className="ml-1 h-3.5 w-3.5" />
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-          )}
-
-          {/* STEP 5: FOUNDER FIT, DEALBREAKERS & REALITY CHECK */}
-          {openStep !== 'ALL' && openStep !== 5 ? (
-            <div
-              id="mod-a-step-5"
-              onClick={() => setOpenStep(5)}
-              className="group scroll-mt-24 cursor-pointer rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition-all hover:border-emerald-300 hover:shadow-sm"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <span
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                      moduleAReadinessSteps[4]?.isComplete
-                        ? 'bg-emerald-600 text-white'
-                        : 'bg-slate-900 text-white'
-                    }`}
-                  >
-                    {moduleAReadinessSteps[4]?.isComplete ? (
-                      <Check className="h-4 w-4" />
-                    ) : (
-                      '5'
-                    )}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <h2 className="truncate text-sm font-bold text-slate-900 group-hover:text-emerald-800">
-                        Step 5: Founder Fit &amp; Reality Check
-                      </h2>
-                      {moduleAReadinessSteps[4]?.isComplete ? (
-                        <Badge variant="success" className="shrink-0 text-[10px]">
-                          Completed
-                        </Badge>
-                      ) : (
-                        <Badge variant="outline" className="shrink-0 text-[10px] text-slate-600">
-                          In Progress
-                        </Badge>
-                      )}
-                    </div>
-                    <p className="mt-0.5 truncate text-xs text-slate-500">
-                      {moduleAReadinessSteps[4]?.summary}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 shrink-0 ml-3">
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-8 shrink-0 px-2.5 text-xs font-medium text-emerald-700 group-hover:bg-emerald-50"
-                  >
-                    <span>
-                      {moduleAReadinessSteps[4]?.isComplete
-                        ? 'Edit Step'
-                        : 'Open Step'}
-                    </span>
-                    <ChevronDown className="ml-1 h-3.5 w-3.5" />
-                  </Button>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div
-              id="mod-a-step-5"
-              className="scroll-mt-24 rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
-            >
-              <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                        moduleAReadinessSteps[4]?.isComplete
-                          ? 'bg-emerald-600 text-white'
-                          : 'bg-slate-900 text-white'
-                      }`}
-                    >
-                      {moduleAReadinessSteps[4]?.isComplete ? (
-                        <Check className="h-3.5 w-3.5" />
-                      ) : (
-                        '5'
-                      )}
-                    </span>
-                    <h2 className="text-base font-bold text-slate-900">
-                      Step 5: Founder Fit &amp; Reality Check
-                    </h2>
-                    <Badge variant="secondary" className="shrink-0">Protect Your Sanity</Badge>
-                  </div>
-                  <p className="mt-1 text-xs text-slate-600">
-                    Let&apos;s make sure this business fits your real life — your warm network, personal income timeline, and lifestyle boundaries.
-                  </p>
-                </div>
-
-                {openStep !== 'ALL' && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setOpenStep(0);
-                    }}
-                    className="h-8 shrink-0 text-xs text-slate-500 hover:text-slate-900"
-                  >
-                    <span>Collapse Step</span>
-                    <ChevronUp className="ml-1 h-3.5 w-3.5" />
-                  </Button>
-                )}
-              </div>
-
-              <div className="mt-5 space-y-5">
-              {/* 1. Insider Advantage & Warm Contacts ("The Monday Morning Test") */}
-              <div id="field-industry-connection">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                    1. The Monday Morning Test: How well do you know this industry?
-                  </label>
-                  <FieldParkButton
-                    planId={currentPlan.id}
-                    moduleCode="MOD_A_IDEATION"
-                    stepNumber={5}
-                    fieldId="field-industry-connection"
-                    questionLabel="Industry Connection & Warm Contacts"
-                    suggestedAction="Interview 3–5 industry contacts to confirm day-to-day pain points and terminology."
-                    onParked={handleParkSpecificQuestion}
-                    disabled={activeEntitlement.isVaultReadonly}
-                  />
-                </div>
-                <div className="mt-2.5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                  {(
-                    [
-                      {
-                        id: 'LIVED_IT_INSIDER' as IndustryConnectionLevel,
-                        emoji: '🔑',
-                        title: 'Industry Insider',
-                        subtitle:
-                          'I worked in this space or lived this exact problem — I know the jargon and buyers.',
-                      },
-                      {
-                        id: 'WARM_CONNECTIONS' as IndustryConnectionLevel,
-                        emoji: '🤝',
-                        title: 'Warm Network',
-                        subtitle:
-                          'I can message 3–5 potential buyers on LinkedIn/WhatsApp for honest feedback.',
-                      },
-                      {
-                        id: 'STARTING_COLD' as IndustryConnectionLevel,
-                        emoji: '🧭',
-                        title: 'Starting Cold',
-                        subtitle:
-                          'Spotted this opportunity from the outside; building my network from scratch.',
-                      },
-                      {
-                        id: 'OTHER' as IndustryConnectionLevel,
-                        emoji: '✨',
-                        title: 'Other (Custom Access)',
-                        subtitle:
-                          'Trade body, partner network, co-founder network, or another setup.',
-                      },
-                    ] as const
-                  ).map((option) => {
-                    const isSelected =
-                      founderRealityCheck.industryConnection === option.id;
-                    return (
-                      <button
-                        key={option.id}
-                        type="button"
-                        disabled={activeEntitlement.isVaultReadonly}
-                        onClick={() =>
-                          setFounderRealityCheck({
-                            ...founderRealityCheck,
-                            industryConnection: option.id,
-                          })
+                      : p
+                  ),
+                };
+                saveBmuSession(updated);
+                return updated;
+              });
+            }}
+            onSaveStep5Brief={(step5Data, progress) => {
+              setSession((prev) => {
+                const updated: BmuLocalSession = {
+                  ...prev,
+                  plans: prev.plans.map((p) =>
+                    p.id === currentPlan.id
+                      ? {
+                          ...p,
+                          currentModuleStep: 'MOD_I_STEP_5_BRIEF',
+                          moduleIData: {
+                            ...(p.moduleIData || {}),
+                            step5MarketingBrief: step5Data,
+                            completionPercentage: Math.max(
+                              p.moduleIData?.completionPercentage || 0,
+                              progress
+                            ),
+                            lastSavedAt: new Date().toISOString(),
+                          },
                         }
-                        className={`flex flex-col justify-between rounded-xl border p-4 text-left transition-all ${
-                          isSelected
-                            ? 'border-emerald-700 bg-emerald-50/70 ring-2 ring-emerald-700/20 shadow-xs'
-                            : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60'
-                        } disabled:opacity-60`}
-                      >
-                        <div>
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-xl">{option.emoji}</span>
-                            {isSelected && (
-                              <span className="rounded-full bg-emerald-700 px-2 py-0.5 text-[10px] font-bold text-white">
-                                Selected
-                              </span>
-                            )}
-                          </div>
-                          <div className="mt-2 text-sm font-semibold text-slate-900">
-                            {option.title}
-                          </div>
-                          <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                            {option.subtitle}
-                          </p>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-                {founderRealityCheck.industryConnection === 'OTHER' && (
-                  <div className="mt-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
-                    <label className="block text-[11px] font-bold text-slate-950">
-                      ✨ Describe your connection to this industry or target buyers:
-                    </label>
-                    <input
-                      type="text"
-                      disabled={activeEntitlement.isVaultReadonly}
-                      value={
-                        founderRealityCheck.otherIndustryConnectionText || ''
-                      }
-                      onChange={(e) =>
-                        setFounderRealityCheck({
-                          ...founderRealityCheck,
-                          otherIndustryConnectionText: e.target.value,
-                        })
-                      }
-                      placeholder="e.g. My advisor runs a trade body, or we already serve an adjacent market..."
-                      className="mt-1.5 w-full rounded-lg border border-emerald-300 bg-white px-3 py-2 text-base sm:text-sm text-slate-800 shadow-2xs focus:border-emerald-700 focus:outline-none disabled:opacity-60"
-                    />
-                  </div>
-                )}
-              </div>
-
-              {/* 2. Personal Income Urgency */}
-              <div id="field-personal-income-urgency">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                    2. How soon do you need this business to pay you an income?
-                  </label>
-                  <FieldParkButton
-                    planId={currentPlan.id}
-                    moduleCode="MOD_A_IDEATION"
-                    stepNumber={5}
-                    fieldId="field-personal-income-urgency"
-                    questionLabel="Personal Income Timeline"
-                    suggestedAction="Calculate personal monthly runway and stress-test the income timeline against sales cycle length."
-                    onParked={handleParkSpecificQuestion}
-                    disabled={activeEntitlement.isVaultReadonly}
-                  />
-                </div>
-                <div className="mt-2 flex flex-wrap gap-2.5">
-                  {(
-                    [
-                      {
-                        id: 'NO_RUSH_12M_PLUS' as PersonalIncomeUrgency,
-                        label:
-                          '🛡️ No Rush (12+ Months) — Covered by day job or savings',
-                      },
-                      {
-                        id: 'MEDIUM_6_TO_12M' as PersonalIncomeUrgency,
-                        label:
-                          '⏳ Within 6–12 Months — Need steady progress to replace income',
-                      },
-                      {
-                        id: 'URGENT_1_TO_3M' as PersonalIncomeUrgency,
-                        label:
-                          '⚡ Urgent (Within 1–3 Months) — Need fast customer cashflow now',
-                      },
-                      {
-                        id: 'OTHER' as PersonalIncomeUrgency,
-                        label: '✨ Other (Custom Timeline)',
-                      },
-                    ] as const
-                  ).map((pill) => {
-                    const isSelected =
-                      founderRealityCheck.personalIncomeUrgency === pill.id;
-                    return (
-                      <button
-                        key={pill.id}
-                        type="button"
-                        disabled={activeEntitlement.isVaultReadonly}
-                        onClick={() =>
-                          setFounderRealityCheck({
-                            ...founderRealityCheck,
-                            personalIncomeUrgency: pill.id,
-                          })
-                        }
-                        className={`rounded-lg border px-3.5 py-2 text-xs font-semibold transition-all ${
-                          isSelected
-                            ? 'border-emerald-700 bg-emerald-700 text-white shadow-2xs'
-                            : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-slate-100'
-                        } disabled:opacity-60`}
-                      >
-                        {pill.label}
-                      </button>
-                    );
-                  })}
-                </div>
-                {founderRealityCheck.personalIncomeUrgency === 'OTHER' && (
-                  <div className="mt-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
-                    <label className="block text-[11px] font-bold text-slate-950">
-                      ✨ Describe your personal income timeline:
-                    </label>
-                    <input
-                      type="text"
-                      disabled={activeEntitlement.isVaultReadonly}
-                      value={founderRealityCheck.otherIncomeUrgencyText || ''}
-                      onChange={(e) =>
-                        setFounderRealityCheck({
-                          ...founderRealityCheck,
-                          otherIncomeUrgencyText: e.target.value,
-                        })
-                      }
-                      placeholder="e.g. On Enterprise Allowance for 12 months, or reinvesting all profits for 2 years..."
-                      className="mt-1.5 w-full rounded-lg border border-emerald-300 bg-white px-3 py-2 text-base sm:text-sm text-slate-800 shadow-2xs focus:border-emerald-700 focus:outline-none disabled:opacity-60"
-                    />
-                  </div>
-                )}
-              </div>
-
-              {/* 3. Lifestyle Dealbreakers / Anti-Goals (Multi-Select) */}
-              <div id="field-dealbreakers">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                    3. Your Dealbreakers: What do you REFUSE to do? (Select all that apply)
-                  </label>
-                  <FieldParkButton
-                    planId={currentPlan.id}
-                    moduleCode="MOD_A_IDEATION"
-                    stepNumber={5}
-                    fieldId="field-dealbreakers"
-                    questionLabel="Lifestyle Dealbreakers & Anti-Goals"
-                    suggestedAction="Ensure the chosen business model does not clash with personal lifestyle boundaries or anti-goals."
-                    onParked={handleParkSpecificQuestion}
-                    disabled={activeEntitlement.isVaultReadonly}
-                  />
-                </div>
-                <p className="mt-0.5 text-[11px] text-slate-500">
-                  Set your boundaries now so our AI never nudges you into a business model you hate running.
-                </p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {(
-                    [
-                      {
-                        id: 'NO_BIG_TEAM' as FounderDealbreakerType,
-                        label: '🚫 No big staff management',
-                      },
-                      {
-                        id: 'NO_PHYSICAL_PREMISES' as FounderDealbreakerType,
-                        label: '🚫 No physical shop / lease',
-                      },
-                      {
-                        id: 'NO_COLD_SALES' as FounderDealbreakerType,
-                        label: '🚫 No cold outbound calling',
-                      },
-                      {
-                        id: 'NO_OUTSIDE_INVESTORS' as FounderDealbreakerType,
-                        label: '🚫 No outside VC investors',
-                      },
-                      {
-                        id: 'NO_WEEKEND_SUPPORT' as FounderDealbreakerType,
-                        label: '🚫 No weekend 24/7 emergencies (Promised Delivery & Reply Speed)',
-                      },
-                      {
-                        id: 'OTHER' as FounderDealbreakerType,
-                        label: '✨ Other (Custom Boundary)',
-                      },
-                    ] as const
-                  ).map((item) => {
-                    const currentDealbreakers = Array.isArray(founderRealityCheck.dealbreakers)
-                      ? founderRealityCheck.dealbreakers
-                      : [];
-                    const isChecked = currentDealbreakers.includes(item.id);
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        disabled={activeEntitlement.isVaultReadonly}
-                        onClick={() => {
-                          const exists = currentDealbreakers.includes(item.id);
-                          const next = exists
-                            ? currentDealbreakers.filter((d) => d !== item.id)
-                            : [...currentDealbreakers, item.id];
-                          setFounderRealityCheck({
-                            ...founderRealityCheck,
-                            dealbreakers: next,
-                          });
-                        }}
-                        className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-all ${
-                          isChecked
-                            ? 'border-rose-600 bg-rose-50 font-semibold text-rose-900 ring-1 ring-rose-600/20'
-                            : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'
-                        } disabled:opacity-60`}
-                      >
-                        {isChecked && (
-                          <Check className="h-3.5 w-3.5 text-rose-600" />
-                        )}
-                        {item.label}
-                      </button>
-                    );
-                  })}
-                </div>
-                {(founderRealityCheck.dealbreakers || []).includes('OTHER') && (
-                  <div className="mt-2.5 rounded-xl border border-rose-200 bg-rose-50/40 p-3">
-                    <label className="block text-[11px] font-bold text-rose-950">
-                      ✨ Write any other boundaries or things you refuse to do:
-                    </label>
-                    <input
-                      type="text"
-                      disabled={activeEntitlement.isVaultReadonly}
-                      value={founderRealityCheck.otherDealbreakerText || ''}
-                      onChange={(e) =>
-                        setFounderRealityCheck({
-                          ...founderRealityCheck,
-                          otherDealbreakerText: e.target.value,
-                        })
-                      }
-                      placeholder="e.g. No international travel away from family, or no perishable inventory..."
-                      className="mt-1.5 w-full rounded-lg border border-rose-300 bg-white px-3 py-2 text-base sm:text-sm text-slate-800 shadow-2xs focus:border-rose-600 focus:outline-none disabled:opacity-60"
-                    />
-                  </div>
-                )}
-              </div>
-
-              {/* 4. Ownership, Grants & Control Trade-Off */}
-              <div id="field-growth-tradeoff">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                      4. Ownership &amp; Funding Philosophy
-                    </label>
-                    <JargonTooltip term="VESTING_CLIFF" label="What is 4-Year Vesting?" />
-                  </div>
-                  <FieldParkButton
-                    planId={currentPlan.id}
-                    moduleCode="MOD_A_IDEATION"
-                    stepNumber={5}
-                    fieldId="field-growth-tradeoff"
-                    questionLabel="Ownership & Funding Strategy"
-                    suggestedAction="Decide between bootstrapping, non-dilutive grants, or investor backing before committing build spend."
-                    onParked={handleParkSpecificQuestion}
-                    disabled={activeEntitlement.isVaultReadonly}
-                  />
-                </div>
-                <div className="mt-2.5 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-                  {(
-                    [
-                      {
-                        id: 'BOOTSTRAP_100_CONTROL' as GrowthTradeoffPreference,
-                        emoji: '👑',
-                        title: '100% Bootstrap',
-                        subtitle:
-                          'Grow using customer revenue — keep full ownership and total freedom.',
-                      },
-                      {
-                        id: 'NON_DILUTIVE_GRANTS' as GrowthTradeoffPreference,
-                        emoji: '🏛️',
-                        title: 'Customer Sales + Grants',
-                        subtitle: `Keep equity while leveraging ${countryPack.countryName} state grants (${countryGrants[0]?.grantName || 'local enterprise support'}).`,
-                      },
-                      {
-                        id: 'SHARE_EQUITY_COFOUNDER' as GrowthTradeoffPreference,
-                        emoji: '🤝',
-                        title: 'Co-Founder Partnership',
-                        subtitle:
-                          'Share equity with the right partner so I don’t carry the whole load alone (with standard 4-year vesting protection).',
-                      },
-                      {
-                        id: 'RAISE_INVESTMENT' as GrowthTradeoffPreference,
-                        emoji: '📈',
-                        title: 'Open to Investors',
-                        subtitle:
-                          'Willing to trade equity for capital and mentorship to grow much faster.',
-                      },
-                      {
-                        id: 'OTHER' as GrowthTradeoffPreference,
-                        emoji: '✨',
-                        title: 'Other (Custom View)',
-                        subtitle:
-                          'Revenue-share, community-owned, or still deciding.',
-                      },
-                    ] as const
-                  ).map((option) => {
-                    const isSelected =
-                      founderRealityCheck.growthTradeoff === option.id;
-                    return (
-                      <button
-                        key={option.id}
-                        type="button"
-                        disabled={activeEntitlement.isVaultReadonly}
-                        onClick={() =>
-                          setFounderRealityCheck({
-                            ...founderRealityCheck,
-                            growthTradeoff: option.id,
-                          })
-                        }
-                        className={`flex flex-col justify-between rounded-xl border p-4 text-left transition-all ${
-                          isSelected
-                            ? 'border-emerald-700 bg-emerald-50/70 ring-2 ring-emerald-700/20 shadow-xs'
-                            : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60'
-                        } disabled:opacity-60`}
-                      >
-                        <div>
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-xl">{option.emoji}</span>
-                            {isSelected && (
-                              <span className="rounded-full bg-emerald-700 px-2 py-0.5 text-[10px] font-bold text-white">
-                                Selected
-                              </span>
-                            )}
-                          </div>
-                          <div className="mt-2 text-sm font-semibold text-slate-900">
-                            {option.title}
-                          </div>
-                          <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                            {option.subtitle}
-                          </p>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-                {founderRealityCheck.growthTradeoff === 'OTHER' && (
-                  <div className="mt-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3">
-                    <label className="block text-[11px] font-bold text-slate-950">
-                      ✨ Describe your ownership or funding preference:
-                    </label>
-                    <input
-                      type="text"
-                      disabled={activeEntitlement.isVaultReadonly}
-                      value={founderRealityCheck.otherGrowthTradeoffText || ''}
-                      onChange={(e) =>
-                        setFounderRealityCheck({
-                          ...founderRealityCheck,
-                          otherGrowthTradeoffText: e.target.value,
-                        })
-                      }
-                      placeholder="e.g. Open to strategic industry partner taking a minority stake, or revenue-based financing..."
-                      className="mt-1.5 w-full rounded-lg border border-emerald-300 bg-white px-3 py-2 text-base sm:text-sm text-slate-800 shadow-2xs focus:border-emerald-700 focus:outline-none disabled:opacity-60"
-                    />
-                  </div>
-                )}
-              </div>
-
-              {/* 5. Your #1 Secret Worry (Honest Gut-Check) */}
-              <div id="field-biggest-worry">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                    5. Honest Gut-Check: What is your #1 worry right now?
-                  </label>
-                  <FieldParkButton
-                    planId={currentPlan.id}
-                    moduleCode="MOD_A_IDEATION"
-                    stepNumber={5}
-                    fieldId="field-biggest-worry"
-                    questionLabel="Honest Gut-Check: #1 Founder Worry"
-                    suggestedAction={
-                      founderRealityCheck.biggestWorryNotes.trim()
-                        ? `Resolve #1 Founder Worry: ${founderRealityCheck.biggestWorryNotes.trim()}`
-                        : `Validate and de-risk our #1 worry (${founderRealityCheck.biggestWorryPreset}) with real customer conversations.`
-                    }
-                    onParked={handleParkSpecificQuestion}
-                    disabled={activeEntitlement.isVaultReadonly}
-                  />
-                </div>
-                <p className="mt-0.5 text-[11px] text-slate-500">
-                  Every founder has a worry. Naming it now lets us turn it into your #1 validation test in Module B.
-                </p>
-                <div className="mt-2.5 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-                  {(
-                    [
-                      {
-                        id: 'WILL_THEY_PAY' as BiggestWorryPreset,
-                        emoji: '💳',
-                        title: 'Will Anyone Actually Pay?',
-                        subtitle:
-                          'Will people buy or stick to free hacks & spreadsheets?',
-                      },
-                      {
-                        id: 'FINDING_FIRST_10' as BiggestWorryPreset,
-                        emoji: '📣',
-                        title: 'Finding First 10 Customers',
-                        subtitle:
-                          'How to reach target buyers without burning cash on ads.',
-                      },
-                      {
-                        id: 'HOW_TO_BUILD' as BiggestWorryPreset,
-                        emoji: '🛠️',
-                        title: 'How to Actually Build It',
-                        subtitle:
-                          'Worried the tech or build will cost too much.',
-                      },
-                      {
-                        id: 'COMPETITION_OR_AI' as BiggestWorryPreset,
-                        emoji: '🦈',
-                        title: 'Big Competitors / AI Copycats',
-                        subtitle:
-                          'What stops existing tools or AI from copying this?',
-                      },
-                      {
-                        id: 'TIME_AND_ENERGY' as BiggestWorryPreset,
-                        emoji: '🔋',
-                        title: 'Running Out of Time & Energy',
-                        subtitle:
-                          'Balancing this with work/life without burning out.',
-                      },
-                      {
-                        id: 'OTHER' as BiggestWorryPreset,
-                        emoji: '✨',
-                        title: 'Other (Write Your Own Worry)',
-                        subtitle:
-                          'Something else is on my mind — write it below.',
-                      },
-                    ] as const
-                  ).map((worry) => {
-                    const isSelected =
-                      founderRealityCheck.biggestWorryPreset === worry.id;
-                    return (
-                      <button
-                        key={worry.id}
-                        type="button"
-                        disabled={activeEntitlement.isVaultReadonly}
-                        onClick={() =>
-                          setFounderRealityCheck({
-                            ...founderRealityCheck,
-                            biggestWorryPreset: worry.id,
-                          })
-                        }
-                        className={`flex flex-col justify-between rounded-xl border p-4 text-left transition-all ${
-                          isSelected
-                            ? 'border-amber-600 bg-amber-50/70 ring-2 ring-amber-600/20 shadow-xs'
-                            : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60'
-                        } disabled:opacity-60`}
-                      >
-                        <div>
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-lg">{worry.emoji}</span>
-                            {isSelected && (
-                              <span className="rounded-full bg-amber-600 px-2 py-0.5 text-[10px] font-bold text-white">
-                                #1 Worry
-                              </span>
-                            )}
-                          </div>
-                          <div className="mt-1.5 text-sm font-semibold text-slate-900">
-                            {worry.title}
-                          </div>
-                          <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                            {worry.subtitle}
-                          </p>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <textarea
-                  rows={3}
-                  disabled={activeEntitlement.isVaultReadonly}
-                  value={founderRealityCheck.biggestWorryNotes}
-                  onChange={(e) =>
-                    setFounderRealityCheck({
-                      ...founderRealityCheck,
-                      biggestWorryNotes: e.target.value,
-                    })
-                  }
-                  placeholder="Optional: Tell us what worries you most or where you feel least confident..."
-                  className="mt-2.5 min-h-[96px] w-full resize-y rounded-lg border border-slate-300 bg-white p-2.5 text-base sm:text-sm leading-relaxed text-slate-800 shadow-2xs focus:border-emerald-700 focus:outline-none disabled:opacity-60"
-                />
-              </div>
-
-              {/* Step 5 Bottom Save Bar */}
-              {!activeEntitlement.isVaultReadonly && (
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3.5">
-                  <div className="text-xs text-slate-500">
-                    🧭 Your dealbreakers, income timeline, and #1 worry directly shape your Step 6 blind-spot review below.
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={isSavingCanvas}
-                      onClick={handleSaveCanvasEdits}
-                    >
-                      {isSavingCanvas ? (
-                        <>
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          Saving...
-                        </>
-                      ) : (
-                        <>
-                          <Save className="h-3.5 w-3.5" />
-                          Save Reality Check
-                        </>
-                      )}
-                    </Button>
-                    <Button
-                      size="sm"
-                      disabled={isSavingCanvas}
-                      onClick={() => {
-                        handleSaveCanvasEdits();
-                        setOpenStep(6);
-                        setTimeout(() => {
-                          const el = document.getElementById('mod-a-step-6');
-                          if (el)
-                            el.scrollIntoView({
-                              behavior: 'smooth',
-                              block: 'start',
-                            });
-                        }, 40);
-                      }}
-                      className="bg-emerald-700 text-white hover:bg-emerald-800"
-                    >
-                      {isGrantCheckerSupported
-                        ? 'Next: Check Grant Eligibility'
-                        : 'Next: Blind Spots'}
-                      <ArrowRight className="ml-1 h-3.5 w-3.5" />
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-          )}
-
-          {/* ========================================================= */}
-          {/* STEP 6 (IE/GB): INSTANT GRANT & FUNDING ELIGIBILITY CHECK */}
-          {/* ========================================================= */}
-          {isGrantCheckerSupported && (
-            <ModuleAGrantCheckerStep
-              stepNumber={6}
-              nextStepLabel="Next: Step 7 — Blind-Spot Review"
-              isOpen={openStep === 'ALL' || openStep === 6}
-              isAllExpanded={openStep === 'ALL'}
-              onExpandStep={() => setOpenStep(6)}
-              onCollapseStep={() => setOpenStep(5)}
-              hqCountryCode={selectedCountry}
-              planTitle={currentPlan.title}
-              industryCategory={currentPlan.industryCategory}
-              exportPotential={currentPlan.exportPotential}
-              brainDumpText={brainDumpText}
-              conceptCanvas={effectiveCanvas}
-              founderMotivation={founderMotivation}
-              teamAndBudget={teamAndBudget}
-              founderRealityCheck={founderRealityCheck}
-              grantCheck={grantEligibilityCheck}
-              onChangeGrantCheck={(next) => setGrantEligibilityCheck(next)}
-              onSaveGrantCheck={handleSaveCanvasEdits}
-              isSaving={isSavingCanvas}
-              onRunAiGrantPositioning={handleRunAiGrantPositioning}
-              isRunningAiAdvisor={isRunningGrantAdvisor}
-              onParkOpenQuestion={handleParkSpecificQuestion}
-              onContinueToBrief={() => {
-                setOpenStep(7);
-                setTimeout(() => {
-                  const el = document.getElementById('mod-a-step-7');
-                  if (el) {
-                    el.scrollIntoView({
-                      behavior: 'smooth',
-                      block: 'start',
-                    });
-                  }
-                }, 40);
-              }}
-              onContinueToModuleB={() => {
-                const modBAccess = canAccessModule(
-                  activeEntitlement,
-                  'MOD_B_MARKET'
-                );
-                if (!modBAccess.allowed) {
-                  setPendingModuleAfterUnlock('MOD_B_MARKET');
-                  setPaywallModalFeature(
-                    `Module B: Market Sizing, Competitor Scout & Buyer Persona (${modBAccess.reason})`
-                  );
-                  return;
-                }
-                navigateToModuleWithHistory('MOD_B_MARKET');
-              }}
-              onOpenModuleJGrantsHub={() => {
-                const modKAccess = canAccessModule(
-                  activeEntitlement,
-                  'MOD_K_GRANTS_FUNDING'
-                );
-                if (!modKAccess.allowed) {
-                  setPendingModuleAfterUnlock('MOD_K_GRANTS_FUNDING');
-                  setPaywallModalFeature(
-                    `Module K: Full Non-Dilutive Grants, Loans & Tax Relief Hub (${modKAccess.reason})`
-                  );
-                  return;
-                }
-                setActiveModule('MOD_K_GRANTS_FUNDING');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              isVaultReadonly={activeEntitlement.isVaultReadonly}
-            />
-          )}
-
-          {/* CONSTRUCTIVE "THINGS TO CONSIDER" BLIND-SPOT CARD (Step 7 for IE/GB, Step 6 otherwise) */}
-          {openStep !== 'ALL' && openStep !== blindSpotStepNumber ? (
-            <div
-              id={blindSpotStepId}
-              onClick={() => setOpenStep(blindSpotStepNumber)}
-              className="group scroll-mt-24 cursor-pointer rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition-all hover:border-emerald-400 hover:shadow-sm"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <span
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                      (liveThingsToConsider?.length ?? 0) >= 6 && filledCanvasBoxesCount === 5
-                        ? 'bg-emerald-600 text-white'
-                        : 'bg-slate-900 text-white'
-                    }`}
-                  >
-                    {(liveThingsToConsider?.length ?? 0) >= 6 && filledCanvasBoxesCount === 5 ? (
-                      <Check className="h-4 w-4" />
-                    ) : (
-                      blindSpotStepNumber
-                    )}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <h2 className="truncate text-sm font-bold text-slate-900 group-hover:text-emerald-800">
-                        Step {blindSpotStepNumber}: Blind-Spot Review (&ldquo;Things to Consider&rdquo;)
-                      </h2>
-                      {(liveThingsToConsider?.length ?? 0) >= 6 && filledCanvasBoxesCount === 5 ? (
-                        <Badge variant="success" className="shrink-0 text-[10px]">
-                          Completed
-                        </Badge>
-                      ) : (
-                        <Badge variant="outline" className="shrink-0 text-[10px] text-slate-600">
-                          In Progress
-                        </Badge>
-                      )}
-                    </div>
-                    <p className="mt-0.5 truncate text-xs text-slate-500">
-                      {filledCanvasBoxesCount === 5
-                        ? `${liveThingsToConsider?.length ?? 0} tailored blind-spot cards reviewed`
-                        : `${liveThingsToConsider?.length ?? 0} live cards adapting as you answer earlier steps`}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 shrink-0 ml-3">
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-8 shrink-0 px-2.5 text-xs font-medium text-emerald-700 group-hover:bg-emerald-50"
-                  >
-                    <span>
-                      {(liveThingsToConsider?.length ?? 0) >= 6 && filledCanvasBoxesCount === 5
-                        ? 'Edit Step'
-                        : 'Open Step'}
-                    </span>
-                    <ChevronDown className="ml-1 h-3.5 w-3.5" />
-                  </Button>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div
-              id={blindSpotStepId}
-              className="scroll-mt-24 rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
-            >
-              <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                        (liveThingsToConsider?.length ?? 0) >= 6 && filledCanvasBoxesCount === 5
-                          ? 'bg-emerald-600 text-white'
-                          : 'bg-slate-900 text-white'
-                      }`}
-                    >
-                      {(liveThingsToConsider?.length ?? 0) >= 6 && filledCanvasBoxesCount === 5 ? (
-                        <Check className="h-3.5 w-3.5" />
-                      ) : (
-                        blindSpotStepNumber
-                      )}
-                    </span>
-                    <h2 className="text-base font-bold text-slate-900">
-                      Step {blindSpotStepNumber}: Blind-Spot Review (&ldquo;Things to Consider&rdquo;)
-                    </h2>
-                    <Badge variant="default" className="shrink-0">Co-Founder Perspective</Badge>
-                  </div>
-                  <p className="mt-1 text-xs text-slate-600">
-                    Live co-founder check combining your idea, budget, grant fit, and #1 worry into constructive advice.
-                  </p>
-                </div>
-
-                {openStep !== 'ALL' && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setOpenStep(0);
-                    }}
-                    className="h-8 shrink-0 text-xs text-slate-500 hover:text-slate-900"
-                  >
-                    <span>Collapse Step</span>
-                    <ChevronUp className="ml-1 h-3.5 w-3.5" />
-                  </Button>
-                )}
-              </div>
-
-              <div className="mt-5 space-y-5">
-                {liveThingsToConsider.map((item, idx) => (
-                  <div
-                    key={item.id || idx}
-                    id={`blindspot-card-${idx}`}
-                    className={`flex flex-col justify-between rounded-xl border p-4 shadow-2xs transition-all ${
-                      item.severity === 'WARNING'
-                        ? 'border-amber-300 bg-amber-50/40'
-                        : 'border-slate-200/90 bg-white'
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span
-                          className={`inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
-                            item.severity === 'WARNING'
-                              ? 'bg-amber-100 text-amber-900'
-                              : 'bg-emerald-50 text-emerald-900'
-                          }`}
-                        >
-                          {item.severity === 'WARNING'
-                            ? '⚠️ Priority Blind Spot'
-                            : '💡 Co-Founder Check'}
-                        </span>
-                        <FieldParkButton
-                          planId={currentPlan.id}
-                          moduleCode="MOD_A_IDEATION"
-                          stepNumber={blindSpotStepNumber}
-                          fieldId={`blindspot-card-${idx}`}
-                          questionLabel={`Blind Spot: ${item.title}`}
-                          suggestedAction={item.suggestedAction || item.explanation || 'Validate and de-risk this blind spot with target customers.'}
-                          onParked={handleParkSpecificQuestion}
-                          disabled={activeEntitlement.isVaultReadonly}
-                        />
-                      </div>
-                      <div className="mt-2 text-xs font-bold text-slate-900">
-                        {item.title}
-                      </div>
-                      <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-                        {item.explanation}
-                      </p>
-                      {item.suggestedAction && (
-                        <div className="mt-2.5 rounded-lg bg-slate-50 p-2 text-[11px] text-slate-900 ring-1 ring-slate-200/70">
-                          <strong>Action Step:</strong> {item.suggestedAction}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Blind-Spot Bottom Save & Tidy Bar */}
-              {!activeEntitlement.isVaultReadonly && (
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 bg-white/90 px-4 py-3">
-                  <div className="text-xs text-slate-600">
-                    Change any option or add notes above and watch these cards adapt immediately.
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={isSynthesizing}
-                      onClick={handleTidyUpNotesWithAi}
-                    >
-                      {isSynthesizing ? (
-                        <>
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          Tidying...
-                        </>
-                      ) : (
-                        <>
-                          <SlidersHorizontal className="h-3.5 w-3.5 text-emerald-700" />
-                          Tidy Up All Notes
-                        </>
-                      )}
-                    </Button>
-                    <Button
-                      size="sm"
-                      disabled={isSavingCanvas}
-                      onClick={handleSaveCanvasEdits}
-                      className="bg-emerald-700 text-white hover:bg-emerald-800"
-                    >
-                      {isSavingCanvas ? (
-                        <>
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          Saving Module A...
-                        </>
-                      ) : (
-                        <>
-                          <Save className="h-3.5 w-3.5" />
-                          Save All Module A Progress
-                        </>
-                      )}
-                    </Button>
-                    <Button
-                      size="sm"
-                      onClick={() => {
-                        setOpenStep(briefStepNumber);
-                        setTimeout(() => {
-                          const el = document.getElementById(briefStepId);
-                          if (el)
-                            el.scrollIntoView({
-                              behavior: 'smooth',
-                              block: 'start',
-                            });
-                        }, 40);
-                      }}
-                      className="bg-emerald-600 text-white hover:bg-emerald-700"
-                    >
-                      View Startup Overview &amp; Summary
-                      <ArrowRight className="ml-1 h-3.5 w-3.5" />
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* ========================================================= */}
-          {/* STARTUP OVERVIEW & SUMMARY BRIEF (LIVE DOCUMENT)          */}
-          {/* ========================================================= */}
-          {openStep !== 'ALL' && openStep !== briefStepNumber ? (
-            <div
-              id={briefStepId}
-              onClick={() => setOpenStep(briefStepNumber)}
-              className="group scroll-mt-24 cursor-pointer rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition-all hover:border-emerald-300 hover:shadow-sm"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <span
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                      completedReadinessCount === totalReadinessStepsCount
-                        ? 'bg-emerald-600 text-white'
-                        : 'bg-slate-900 text-white'
-                    }`}
-                  >
-                    <FileText className="h-3.5 w-3.5" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="truncate text-sm font-bold text-slate-900 group-hover:text-emerald-800">
-                        Startup Overview &amp; Summary Brief
-                      </h2>
-                      {completedReadinessCount === totalReadinessStepsCount ? (
-                        <Badge variant="success" className="shrink-0 text-[10px]">
-                          Ready to Export
-                        </Badge>
-                      ) : (
-                        <Badge variant="outline" className="shrink-0 text-[10px] text-slate-600">
-                          {completedReadinessCount}/{totalReadinessStepsCount} Sections Ready
-                        </Badge>
-                      )}
-                      {isGrantCheckerSupported && liveGrantEvaluation && (
-                        <Badge variant="success" className="shrink-0 text-[10px]">
-                          Includes {liveGrantEvaluation.qualifiesNowGrants.length} Qualified Grants ({liveGrantEvaluation.immediateQualifiedPoolFormatted})
-                        </Badge>
-                      )}
-                    </div>
-                    <p className="mt-0.5 truncate text-xs text-slate-500">
-                      Your complete Module A startup summary &amp; grant eligibility brief — ready to view, print to PDF, or share before starting Module B.
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 shrink-0 ml-3">
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-8 shrink-0 px-2.5 text-xs font-medium text-emerald-700 group-hover:bg-emerald-50"
-                  >
-                    <span>Open Overview</span>
-                    <ChevronDown className="ml-1 h-3.5 w-3.5" />
-                  </Button>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div
-              id={briefStepId}
-              className="scroll-mt-24 rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
-            >
-              <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                        completedReadinessCount === totalReadinessStepsCount
-                          ? 'bg-emerald-600 text-white'
-                          : 'bg-slate-900 text-white'
-                      }`}
-                    >
-                      <FileText className="h-3.5 w-3.5" />
-                    </span>
-                    <h2 className="text-base font-bold text-slate-900">
-                      Startup Overview &amp; Summary Brief
-                    </h2>
-                    <Badge
-                      variant={
-                        completedReadinessCount === totalReadinessStepsCount
-                          ? 'success'
-                          : 'secondary'
-                      }
-                      className="shrink-0 text-[10px]"
-                    >
-                      {completedReadinessCount}/{totalReadinessStepsCount} Sections Ready
-                    </Badge>
-                  </div>
-                  <p className="mt-1 text-xs text-slate-600">
-                    A live 1-page summary of your startup concept, founder profile, blind-spot review, and qualified grants — ready to download, print to PDF, or share with an advisor or co-founder.
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setShowBriefPreview(!showBriefPreview)}
-                    className="h-8 shrink-0 border-slate-200 text-xs text-emerald-800 hover:bg-emerald-50"
-                  >
-                    <Eye className="mr-1.5 h-3.5 w-3.5" />
-                    {showBriefPreview
-                      ? 'Hide Document Preview'
-                      : 'Show Document Preview'}
-                  </Button>
-                  {openStep !== 'ALL' && (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setOpenStep(0);
-                      }}
-                      className="h-8 shrink-0 text-xs text-slate-500 hover:text-slate-900"
-                    >
-                      <span>Collapse Overview</span>
-                      <ChevronUp className="ml-1 h-3.5 w-3.5" />
-                    </Button>
-                  )}
-                </div>
-              </div>
-
-              <div className="mt-5 space-y-5">
-              {/* OPTION C: MODULE A READINESS CHECKLIST */}
-              <div className="rounded-xl border border-slate-100 bg-white p-4 shadow-2xs">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                    Module A Readiness Checklist (Steps 1–{totalReadinessStepsCount} Included in Your Brief)
-                  </div>
-                  <span className="text-xs font-semibold text-emerald-800">
-                    Live-Synced with Your Answers Above
-                  </span>
-                </div>
-
-                <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                  {moduleAReadinessSteps.map((step) => (
-                    <div
-                      key={step.stepNumber}
-                      className={`flex items-start gap-2.5 rounded-xl border p-3 text-xs transition-all ${
-                        step.isComplete
-                          ? 'border-emerald-200 bg-emerald-50/40'
-                          : 'border-amber-200 bg-amber-50/40'
-                      }`}
-                    >
-                      <CheckCircle2
-                        className={`mt-0.5 h-4 w-4 shrink-0 ${
-                          step.isComplete
-                            ? 'text-emerald-600'
-                            : 'text-amber-500'
-                        }`}
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="font-bold text-slate-900">
-                          Step {step.stepNumber}: {step.label}
-                        </div>
-                        <p className="mt-0.5 truncate text-[11px] text-slate-600">
-                          {step.summary}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* OPTION A: LIVE EXECUTIVE BRIEF DOCUMENT PREVIEW */}
-              {showBriefPreview && (
-                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                  {/* Document Header Banner */}
-                  <div className="border-b border-slate-200 bg-slate-900 px-6 py-5 text-white">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[11px] font-bold uppercase tracking-widest text-slate-300">
-                        {activeEntitlement.whiteLabelExportEnabled
-                          ? 'Startup Concept & Readiness Brief'
-                          : 'Startup Preflight • Startup Concept & Readiness Brief'}
-                      </span>
-                      <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-slate-200">
-                        {countryPack.countryName} ({countryPack.defaultCurrency})
-                        • {currentPlan.industryCategory}
-                      </span>
-                    </div>
-                    <h2 className="mt-1.5 text-lg font-bold text-white">
-                      {currentPlan.title}
-                    </h2>
-                    <p className="mt-0.5 text-xs text-slate-300">
-                      Prepared by {session.user.name} • {briefGeneratedDate}
-                    </p>
-                  </div>
-
-                  {/* Document Body Sections */}
-                  <div className="divide-y divide-slate-100 p-6 text-xs">
-                    {/* Section 1: Raw Idea & 1-Page Concept Canvas */}
-                    <div className="pb-5">
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
-                        1. Core Concept &amp; 1-Page Canvas (Steps 1 &amp; 2)
-                      </div>
-                      <div className="mt-2.5 rounded-xl bg-slate-50 p-3.5 text-slate-700 ring-1 ring-slate-200/70">
-                        <span className="font-semibold text-slate-900">
-                          Founder&apos;s Raw Idea:{' '}
-                        </span>
-                        &ldquo;{brainDumpText}&rdquo;
-                      </div>
-
-                      <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
-                        <div className="rounded-xl border border-slate-200 p-3">
-                          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                            Problem Worth Solving
-                          </div>
-                          <p className="mt-1 leading-relaxed text-slate-800">
-                            {effectiveCanvas.coreProblem}
-                          </p>
-                        </div>
-                        <div className="rounded-xl border border-slate-200 p-3">
-                          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                            Target Customer Segment
-                          </div>
-                          <p className="mt-1 leading-relaxed text-slate-800">
-                            {effectiveCanvas.targetCustomer}
-                          </p>
-                        </div>
-                        <div className="rounded-xl border border-slate-200 p-3">
-                          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                            Proposed Solution &amp; MVP
-                          </div>
-                          <p className="mt-1 leading-relaxed text-slate-800">
-                            {effectiveCanvas.proposedSolution}
-                          </p>
-                        </div>
-                        <div className="rounded-xl border border-slate-200 p-3">
-                          <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                            Unfair Advantage &amp; Revenue/Grant Fit
-                          </div>
-                          <p className="mt-1 leading-relaxed text-slate-800">
-                            {effectiveCanvas.unfairAdvantage}
-                            {effectiveCanvas.revenueAndGrantFit
-                              ? ` • ${effectiveCanvas.revenueAndGrantFit}`
-                              : ''}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Section 2: Founder Ambition, Team & Starting Budget */}
-                    <div className="py-5">
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
-                        2. Founder Ambition, Team &amp; Starting Budget (Steps 3
-                        &amp; 4)
-                      </div>
-                      <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                        <div className="rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200/70">
-                          <div className="text-[10px] font-bold uppercase text-slate-400">
-                            Primary Motivation
-                          </div>
-                          <div className="mt-1 font-semibold text-slate-900">
-                            {founderMotivation.primaryMotivation === 'OTHER' &&
-                            founderMotivation.otherMotivationText?.trim()
-                              ? `✨ Other: ${founderMotivation.otherMotivationText.trim()}`
-                              : MOTIVATION_LABELS[
-                                  founderMotivation.primaryMotivation
-                                ]}
-                          </div>
-                        </div>
-                        <div className="rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200/70">
-                          <div className="text-[10px] font-bold uppercase text-slate-400">
-                            Weekly Bandwidth
-                          </div>
-                          <div className="mt-1 font-semibold text-slate-900">
-                            {founderMotivation.weeklyHoursAvailable ===
-                              'OTHER' &&
-                            founderMotivation.otherWeeklyHoursText?.trim()
-                              ? `✨ Other: ${founderMotivation.otherWeeklyHoursText.trim()}`
-                              : WEEKLY_HOURS_LABELS[
-                                  founderMotivation.weeklyHoursAvailable
-                                ]}
-                          </div>
-                        </div>
-                        <div className="rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200/70">
-                          <div className="text-[10px] font-bold uppercase text-slate-400">
-                            Team &amp; Version 1 Skills
-                          </div>
-                          <div className="mt-1 font-semibold text-slate-900">
-                            {teamAndBudget.teamStructureType === 'OTHER' &&
-                            teamAndBudget.otherTeamStructureText?.trim()
-                              ? `✨ Other: ${teamAndBudget.otherTeamStructureText.trim()}`
-                              : TEAM_STRUCTURE_LABELS[
-                                  teamAndBudget.teamStructureType
-                                ]}
-                          </div>
-                          <div className="mt-0.5 text-[11px] text-slate-600">
-                            {teamAndBudget.skillCoverage === 'OTHER' &&
-                            teamAndBudget.otherSkillCoverageText?.trim()
-                              ? `✨ Other: ${teamAndBudget.otherSkillCoverageText.trim()}`
-                              : SKILL_COVERAGE_LABELS[
-                                  teamAndBudget.skillCoverage
-                                ]}
-                          </div>
-                        </div>
-                        <div className="rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200/70">
-                          <div className="text-[10px] font-bold uppercase text-slate-400">
-                            Starting Cash Budget
-                          </div>
-                          <div className="mt-1 font-semibold text-emerald-800">
-                            {formatStartingBudgetBracket(
-                              teamAndBudget.startingBudgetBracket,
-                              countryPack.defaultCurrency,
-                              teamAndBudget.otherBudgetText
-                            )}
-                          </div>
-                        </div>
-                      </div>
-
-                      {(founderMotivation.twelveMonthSuccessVision.trim() ||
-                        teamAndBudget.teamAndFundingNotes.trim()) && (
-                        <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
-                          {founderMotivation.twelveMonthSuccessVision.trim() && (
-                            <div className="rounded-xl border border-slate-200 p-3">
-                              <span className="font-semibold text-slate-900">
-                                12-Month Success Vision:{' '}
-                              </span>
-                              <span className="text-slate-700">
-                                {founderMotivation.twelveMonthSuccessVision}
-                              </span>
-                            </div>
-                          )}
-                          {teamAndBudget.teamAndFundingNotes.trim() && (
-                            <div className="rounded-xl border border-slate-200 p-3">
-                              <span className="font-semibold text-slate-900">
-                                Team &amp; Budget Notes:{' '}
-                              </span>
-                              <span className="text-slate-700">
-                                {teamAndBudget.teamAndFundingNotes}
-                              </span>
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Section 3: Reality Check & Non-Negotiables */}
-                    <div className="py-5">
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
-                        3. Founder Fit, Dealbreakers &amp; Reality Check (Step
-                        5)
-                      </div>
-                      <div className="mt-2.5 grid grid-cols-1 gap-3 md:grid-cols-3">
-                        <div className="rounded-xl border border-slate-200 p-3">
-                          <div className="text-[10px] font-bold uppercase text-slate-400">
-                            Industry Access
-                          </div>
-                          <div className="mt-1 font-medium text-slate-800">
-                            {founderRealityCheck.industryConnection ===
-                              'OTHER' &&
-                            founderRealityCheck.otherIndustryConnectionText?.trim()
-                              ? `✨ Other: ${founderRealityCheck.otherIndustryConnectionText.trim()}`
-                              : INDUSTRY_CONNECTION_LABELS[
-                                  founderRealityCheck.industryConnection
-                                ]}
-                          </div>
-                        </div>
-                        <div className="rounded-xl border border-slate-200 p-3">
-                          <div className="text-[10px] font-bold uppercase text-slate-400">
-                            Personal Income Timeline
-                          </div>
-                          <div className="mt-1 font-medium text-slate-800">
-                            {founderRealityCheck.personalIncomeUrgency ===
-                              'OTHER' &&
-                            founderRealityCheck.otherIncomeUrgencyText?.trim()
-                              ? `✨ Other: ${founderRealityCheck.otherIncomeUrgencyText.trim()}`
-                              : INCOME_URGENCY_LABELS[
-                                  founderRealityCheck.personalIncomeUrgency
-                                ]}
-                          </div>
-                        </div>
-                        <div className="rounded-xl border border-slate-200 p-3">
-                          <div className="text-[10px] font-bold uppercase text-slate-400">
-                            Control vs. Speed Trade-Off
-                          </div>
-                          <div className="mt-1 font-medium text-slate-800">
-                            {founderRealityCheck.growthTradeoff === 'OTHER' &&
-                            founderRealityCheck.otherGrowthTradeoffText?.trim()
-                              ? `✨ Other: ${founderRealityCheck.otherGrowthTradeoffText.trim()}`
-                              : GROWTH_TRADEOFF_LABELS[
-                                  founderRealityCheck.growthTradeoff
-                                ]}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="mt-3 flex flex-wrap items-center gap-2">
-                        <span className="text-[11px] font-semibold text-slate-700">
-                          Protected Non-Negotiables:
-                        </span>
-                        {(founderRealityCheck.dealbreakers || []).map((db) => (
-                          <span
-                            key={db}
-                            className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-slate-900 ring-1 ring-emerald-200"
-                          >
-                            {db === 'OTHER' &&
-                            founderRealityCheck.otherDealbreakerText?.trim()
-                              ? `✨ Other: ${founderRealityCheck.otherDealbreakerText.trim()}`
-                              : DEALBREAKER_LABELS[db]}
-                          </span>
-                        ))}
-                      </div>
-
-                      <div className="mt-2.5 rounded-xl bg-amber-50/70 p-3 text-amber-950 ring-1 ring-amber-200/80">
-                        <span className="font-semibold">
-                          #1 Worry on Your Mind:{' '}
-                        </span>
-                        {
-                          BIGGEST_WORRY_LABELS[
-                            founderRealityCheck.biggestWorryPreset
-                          ]
-                        }
-                        {founderRealityCheck.biggestWorryNotes.trim() && (
-                          <span>
-                            {' '}
-                            — &ldquo;{founderRealityCheck.biggestWorryNotes}
-                            &rdquo;
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Section 4: Top Co-Founder Blind-Spot Takeaways & Open Questions */}
-                    <div className="py-5">
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
-                        4. Co-Founder Blind-Spot Review &amp; Next Validation
-                        Steps (Step 6)
-                      </div>
-                      <div className="mt-2.5 grid grid-cols-1 gap-2.5 md:grid-cols-2">
-                        {liveThingsToConsider.map((item, idx) => (
-                          <div
-                            key={idx}
-                            className="rounded-xl border border-slate-200 bg-slate-50/60 p-3"
-                          >
-                            <div className="font-bold text-slate-900">
-                              {item.title}
-                            </div>
-                            <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
-                              {item.suggestedAction || item.explanation}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Section 5: Grants & Non-Dilutive Funding You Qualify For Right Now (Step 7 — IE & GB) */}
-                    {isGrantCheckerSupported && liveGrantEvaluation && (
-                      <div className="pt-5">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
-                            5. Grants &amp; Non-Dilutive Funding You Qualify For Right Now (Step 7)
-                          </div>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-900">
-                              🟢 Qualified Now Pool: {liveGrantEvaluation.immediateQualifiedPoolFormatted}
-                            </span>
-                            <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-900">
-                              🟡 Phase 2 Unlockable: {liveGrantEvaluation.unlockableScalePoolFormatted}
-                            </span>
-                          </div>
-                        </div>
-
-                        {!grantEligibilityCheck?.lastCheckedAt && (
-                          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-xs text-amber-950">
-                            <span>
-                              💡 <strong>Tip:</strong> Want to lock in your exact legal entity, PAYE tax history, and regional match rate? Run the 4-question pop-out check in Step 7.
-                            </span>
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="outline"
-                              onClick={() => {
-                                setOpenStep(7);
-                                setTimeout(() => {
-                                  const el = document.getElementById('mod-a-step-7');
-                                  if (el) {
-                                    el.scrollIntoView({
-                                      behavior: 'smooth',
-                                      block: 'start',
-                                    });
-                                  }
-                                }, 40);
-                              }}
-                              className="h-7 border-amber-300 bg-white text-[11px] font-semibold text-amber-900 hover:bg-amber-100"
-                            >
-                              Open Step 7 Grant Checker
-                            </Button>
-                          </div>
-                        )}
-
-                        <div className="mt-3">
-                          <div className="text-xs font-bold text-emerald-900">
-                            🟢 Grants &amp; Supports You Qualify For Right Now ({liveGrantEvaluation.qualifiesNowGrants.length} Schemes)
-                          </div>
-                          <div className="mt-2 grid grid-cols-1 gap-2.5 md:grid-cols-2">
-                            {liveGrantEvaluation.qualifiesNowGrants.map((grant) => (
-                              <div
-                                key={grant.slug}
-                                className="flex flex-col justify-between rounded-xl border border-emerald-200 bg-emerald-50/35 p-3.5"
-                              >
-                                <div>
-                                  <div className="flex flex-wrap items-center gap-1.5">
-                                    <span className="rounded-md bg-emerald-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                                      Qualifies Now
-                                    </span>
-                                    <span className="rounded-md border border-emerald-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-emerald-900">
-                                      {grant.fundingTypeBadge}
-                                    </span>
-                                  </div>
-                                  <div className="mt-1.5 text-sm font-bold leading-snug text-slate-900">
-                                    {grant.grantName}
-                                  </div>
-                                  <div className="mt-0.5 text-[11px] font-medium text-slate-500">
-                                    {grant.providerAgency}
-                                  </div>
-                                  <div className="mt-2 rounded-lg border border-emerald-200/90 bg-emerald-100/75 px-2.5 py-1.5 text-[11px] font-extrabold leading-snug text-emerald-950 break-words">
-                                    💰 {grant.potentialValueFormatted}
-                                  </div>
-                                  <p className="mt-2 text-[11px] leading-relaxed text-slate-700">
-                                    <strong className="text-slate-900">Why you qualify: </strong>
-                                    {grant.whyYouMatchOrMiss}
-                                  </p>
-                                </div>
-                                <p className="mt-2 border-t border-emerald-200/60 pt-1.5 text-[11px] leading-relaxed text-emerald-900">
-                                  <strong>Match / Co-Funding Rule: </strong>
-                                  {grant.coFundingOrMatchRequirement}
-                                </p>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-
-                        {liveGrantEvaluation.unlockableNextGrants.length > 0 && (
-                          <div className="mt-3.5">
-                            <div className="text-xs font-bold text-amber-900">
-                              🟡 Phase 2 Scale Schemes (Unlockable Next — Up to {liveGrantEvaluation.unlockableScalePoolFormatted})
-                            </div>
-                            <div className="mt-2 grid grid-cols-1 gap-2.5 md:grid-cols-2">
-                              {liveGrantEvaluation.unlockableNextGrants.map((grant) => (
-                                <div
-                                  key={grant.slug}
-                                  className="flex flex-col justify-between rounded-xl border border-amber-200/80 bg-amber-50/30 p-3"
-                                >
-                                  <div>
-                                    <div className="flex flex-wrap items-center gap-1.5">
-                                      <span className="rounded-md bg-amber-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                                        Phase 2 Unlockable
-                                      </span>
-                                      <span className="rounded-md border border-amber-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-amber-900">
-                                        {grant.fundingTypeBadge}
-                                      </span>
-                                    </div>
-                                    <div className="mt-1.5 text-sm font-bold leading-snug text-slate-900">
-                                      {grant.grantName}
-                                    </div>
-                                    <div className="mt-0.5 text-[11px] font-medium text-slate-500">
-                                      {grant.providerAgency}
-                                    </div>
-                                    <div className="mt-2 rounded-lg border border-amber-200/90 bg-amber-100/75 px-2.5 py-1.5 text-[11px] font-bold leading-snug text-amber-950 break-words">
-                                      🎯 {grant.potentialValueFormatted}
-                                    </div>
-                                  </div>
-                                  {grant.unlockRequirement && (
-                                    <p className="mt-2 border-t border-amber-200/60 pt-1.5 text-[11px] leading-relaxed text-amber-950">
-                                      <strong>🔑 Unlock Milestone: </strong>
-                                      {grant.unlockRequirement}
-                                    </p>
-                                  )}
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                        {((grantEligibilityCheck?.aiGrantPositioningAdvice &&
-                          grantEligibilityCheck.aiGrantPositioningAdvice.length > 0) ||
-                          liveGrantEvaluation.strategicPositioningTips.length > 0) && (
-                          <div className="mt-3.5 rounded-xl border border-slate-100 bg-slate-50 p-3">
-                            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-900">
-                              ✨ Grant Positioning Strategy for Evaluators
-                            </div>
-                            <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[11px] text-slate-700">
-                              {(grantEligibilityCheck?.aiGrantPositioningAdvice &&
-                              grantEligibilityCheck.aiGrantPositioningAdvice.length > 0
-                                ? grantEligibilityCheck.aiGrantPositioningAdvice
-                                : liveGrantEvaluation.strategicPositioningTips
-                              ).map((tip, idx) => (
-                                <li key={idx}>{tip}</li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* STEP 8 BOTTOM ACTION BAR: DOWNLOAD, PRINT TO PDF, OR COPY BRIEF */}
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3.5 shadow-2xs">
-                <div className="text-xs text-slate-600">
-                  📥 <strong>Take your Concept &amp; Grant Readiness Brief with you:</strong>{' '}
-                  Download a standalone file, print/save as PDF, or copy for your
-                  notes.
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={handleCopyBriefMarkdown}
-                  >
-                    {briefCopied ? (
-                      <>
-                        <Check className="h-3.5 w-3.5 text-emerald-600" />
-                        Copied to Clipboard!
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5 text-slate-600" />
-                        Copy Summary
-                      </>
-                    )}
-                  </Button>
-
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={handleDownloadBriefHtml}
-                  >
-                    <Download className="h-3.5 w-3.5 text-emerald-700" />
-                    Download Brief (.html)
-                  </Button>
-
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={handlePrintBriefPdf}
-                    className="bg-emerald-700 text-white hover:bg-emerald-800"
-                  >
-                    <Printer className="h-3.5 w-3.5" />
-                    Print / Save as PDF
-                  </Button>
-                </div>
-              </div>
-
-              {/* Conversion Hook CTA into Module B */}
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-900 px-4 py-3.5 text-white">
-                <div className="text-xs">
-                  <span className="font-semibold text-slate-300">
-                    Ready to validate {currentPlan.title} in the real world?
-                  </span>{' '}
-                  Continue to <strong>Module B</strong> to map your Target
-                  Customer Persona, run the AI Competitor Scout, calculate
-                  Bottom-Up Market Sizing (TAM/SAM/SOM), and unlock{' '}
-                  <strong>Module C</strong> (<code>/v/{currentPlan.moduleCData?.surveys?.[0]?.publicSlug || 'my-startup'}</code>{' '}
-                  Surveys &amp; 1-on-1 Interviews).
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={() => {
-                      const modBAccess = canAccessModule(
-                        activeEntitlement,
-                        'MOD_B_MARKET'
-                      );
-                      if (!modBAccess.allowed) {
-                        setPendingModuleAfterUnlock('MOD_B_MARKET');
-                        setPaywallModalFeature(
-                          `Module B: Market Sizing, Competitor Scout & Buyer Persona (${modBAccess.reason})`
-                        );
-                        return;
-                      }
-                      navigateToModuleWithHistory('MOD_B_MARKET');
-                    }}
-                    className="bg-emerald-700 text-white hover:bg-emerald-600"
-                  >
-                    Continue to Module B
-                    <ArrowRight className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-            </div>
-          </div>
-          )}
-          </>
-          )}
-        </main>
-      </div>
-
-      {/* Clean Production Footer */}
-      <footer className="mt-12 border-t border-slate-200 bg-white text-slate-500 no-print print:hidden">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-5 text-xs">
-          <div className="flex items-center gap-2">
-            <PreflightMark size={16} />
-            <span className="font-semibold text-slate-800">
-              Startup Preflight
-            </span>
-            <span>© {new Date().getFullYear()} All rights reserved.</span>
-          </div>
-          <div className="flex items-center gap-4">
-            <Link href="/redeem" className="hover:text-slate-900">
-              Redeem Code
-            </Link>
-          </div>
-        </div>
-      </footer>
+                      : p
+                  ),
+                };
+                saveBmuSession(updated);
+                return updated;
+              });
+            }}
+            onParkOpenQuestion={handleParkSpecificQuestion}
+            onContinueToFinance={() =>
+              handleFocusSelectModule('MOD_J_FINANCE', 0)
+            }
+          />
+        ) : activeModule === 'MOD_J_FINANCE' ? (
+          <FocusModuleJView
+            key={`focus-j-${currentPlan.id}-${cloudHydrationEpoch}`}
+            plan={{
+              ...currentPlan,
+              hqCountryCode: selectedCountry,
+              brainDumpText,
+              conceptCanvas: effectiveCanvas,
+              founderMotivation,
+              teamAndBudget,
+              founderRealityCheck,
+              thingsToConsider: liveThingsToConsider,
+              openQuestions,
+            }}
+            founderName={session.user.name}
+            founderEmail={session.user.email}
+            isVaultReadonly={activeEntitlement.isVaultReadonly}
+            stepIndex={currentFocusStepIndex}
+            onStepChange={(idx) =>
+              handleFocusStepChange('MOD_J_FINANCE', idx)
+            }
+            onSaveStep1OverheadsTax={async (step1Data, progress = 25) => {
+              return runWithAutosaveTracking(async () => {
+                setSession((prev) => {
+                  const updated: BmuLocalSession = {
+                    ...prev,
+                    plans: prev.plans.map((p) =>
+                      p.id === currentPlan.id
+                        ? {
+                            ...p,
+                            currentModuleStep: 'MOD_J_STEP_1_OVERHEADS_TAX',
+                            moduleJData: {
+                              ...(p.moduleJData || {}),
+                              step1OverheadsTax: step1Data,
+                              completionPercentage: Math.max(
+                                p.moduleJData?.completionPercentage || 0,
+                                progress
+                              ),
+                              lastSavedAt: new Date().toISOString(),
+                            },
+                          }
+                        : p
+                    ),
+                  };
+                  saveBmuSession(updated);
+                  return updated;
+                });
+                await saveModuleJStep1OverheadsTaxAction({
+                  planId: currentPlan.id,
+                  step1OverheadsTax: step1Data,
+                  completionPercentage: progress,
+                });
+              });
+            }}
+            onSaveStep2WorkingCapital={async (step2Data, progress = 50) => {
+              return runWithAutosaveTracking(async () => {
+                setSession((prev) => {
+                  const updated: BmuLocalSession = {
+                    ...prev,
+                    plans: prev.plans.map((p) =>
+                      p.id === currentPlan.id
+                        ? {
+                            ...p,
+                            currentModuleStep: 'MOD_J_STEP_2_WORKING_CAPITAL',
+                            moduleJData: {
+                              ...(p.moduleJData || {}),
+                              step2WorkingCapital: step2Data,
+                              completionPercentage: Math.max(
+                                p.moduleJData?.completionPercentage || 0,
+                                progress
+                              ),
+                              lastSavedAt: new Date().toISOString(),
+                            },
+                          }
+                        : p
+                    ),
+                  };
+                  saveBmuSession(updated);
+                  return updated;
+                });
+                await saveModuleJStep2WorkingCapitalAction({
+                  planId: currentPlan.id,
+                  step2WorkingCapital: step2Data,
+                  completionPercentage: progress,
+                });
+              });
+            }}
+            onSaveStep3CashflowGap={async (step3Data, progress = 75) => {
+              return runWithAutosaveTracking(async () => {
+                setSession((prev) => {
+                  const updated: BmuLocalSession = {
+                    ...prev,
+                    plans: prev.plans.map((p) =>
+                      p.id === currentPlan.id
+                        ? {
+                            ...p,
+                            currentModuleStep: 'MOD_J_STEP_3_CASHFLOW_TROUGH',
+                            moduleJData: {
+                              ...(p.moduleJData || {}),
+                              step3CashflowGap: step3Data,
+                              completionPercentage: Math.max(
+                                p.moduleJData?.completionPercentage || 0,
+                                progress
+                              ),
+                              lastSavedAt: new Date().toISOString(),
+                            },
+                          }
+                        : p
+                    ),
+                  };
+                  saveBmuSession(updated);
+                  return updated;
+                });
+                await saveModuleJStep3CashflowGapAction({
+                  planId: currentPlan.id,
+                  step3CashflowGap: step3Data,
+                  completionPercentage: progress,
+                });
+              });
+            }}
+            onSaveStep4Statements={async (step4Data, progress = 85) => {
+              return runWithAutosaveTracking(async () => {
+                setSession((prev) => {
+                  const updated: BmuLocalSession = {
+                    ...prev,
+                    plans: prev.plans.map((p) =>
+                      p.id === currentPlan.id
+                        ? {
+                            ...p,
+                            currentModuleStep: 'MOD_J_STEP_4_STATEMENTS_STRESS',
+                            moduleJData: {
+                              ...(p.moduleJData || {}),
+                              step4Statements: step4Data,
+                              completionPercentage: Math.max(
+                                p.moduleJData?.completionPercentage || 0,
+                                progress
+                              ),
+                              lastSavedAt: new Date().toISOString(),
+                            },
+                          }
+                        : p
+                    ),
+                  };
+                  saveBmuSession(updated);
+                  return updated;
+                });
+                await saveModuleJStep4StatementsAction({
+                  planId: currentPlan.id,
+                  step4Statements: step4Data,
+                  completionPercentage: progress,
+                });
+              });
+            }}
+            onSaveStep5Brief={async (step5Data, progress = 100) => {
+              return runWithAutosaveTracking(async () => {
+                setSession((prev) => {
+                  const updated: BmuLocalSession = {
+                    ...prev,
+                    plans: prev.plans.map((p) =>
+                      p.id === currentPlan.id
+                        ? {
+                            ...p,
+                            currentModuleStep: 'MOD_J_STEP_5_FINANCE_BRIEF',
+                            moduleJData: {
+                              ...(p.moduleJData || {}),
+                              step5FinanceBrief: step5Data,
+                              completionPercentage: Math.max(
+                                p.moduleJData?.completionPercentage || 0,
+                                progress
+                              ),
+                              lastSavedAt: new Date().toISOString(),
+                            },
+                          }
+                        : p
+                    ),
+                  };
+                  saveBmuSession(updated);
+                  return updated;
+                });
+                await saveModuleJStep5BriefAction({
+                  planId: currentPlan.id,
+                  step5FinanceBrief: step5Data,
+                  completionPercentage: progress,
+                });
+              });
+            }}
+            onParkOpenQuestion={handleParkSpecificQuestion}
+            onContinueToGrants={() =>
+              handleFocusSelectModule('MOD_K_GRANTS_FUNDING', 0)
+            }
+          />
+        ) : activeModule === 'MOD_K_GRANTS_FUNDING' ? (
+          <FocusModuleKView
+            key={`focus-k-${currentPlan.id}-${cloudHydrationEpoch}`}
+            plan={{
+              ...currentPlan,
+              hqCountryCode: selectedCountry,
+              brainDumpText,
+              conceptCanvas: effectiveCanvas,
+              founderMotivation,
+              teamAndBudget,
+              founderRealityCheck,
+              thingsToConsider: liveThingsToConsider,
+              openQuestions,
+            }}
+            founderName={session.user.name}
+            founderEmail={session.user.email}
+            isVaultReadonly={activeEntitlement.isVaultReadonly}
+            stepIndex={currentFocusStepIndex}
+            onStepChange={(idx) =>
+              handleFocusStepChange('MOD_K_GRANTS_FUNDING', idx)
+            }
+            onSaveStep1Audit={async (step1Data, progress = 25) => {
+              return runWithAutosaveTracking(async () => {
+                setSession((prev) => {
+                  const updated: BmuLocalSession = {
+                    ...prev,
+                    plans: prev.plans.map((p) =>
+                      p.id === currentPlan.id
+                        ? {
+                            ...p,
+                            currentModuleStep: 'MOD_K_STEP_1_AUDIT',
+                            moduleKData: {
+                              ...(p.moduleKData || {}),
+                              step1Audit: step1Data,
+                              completionPercentage: Math.max(
+                                p.moduleKData?.completionPercentage || 0,
+                                progress
+                              ),
+                              lastSavedAt: new Date().toISOString(),
+                            },
+                          }
+                        : p
+                    ),
+                  };
+                  saveBmuSession(updated);
+                  return updated;
+                });
+                await saveModuleKStep1AuditAction({
+                  planId: currentPlan.id,
+                  step1Audit: step1Data,
+                  completionPercentage: progress,
+                });
+              });
+            }}
+            onSaveStep2CapitalStack={async (step2Data, progress = 50) => {
+              return runWithAutosaveTracking(async () => {
+                setSession((prev) => {
+                  const updated: BmuLocalSession = {
+                    ...prev,
+                    plans: prev.plans.map((p) =>
+                      p.id === currentPlan.id
+                        ? {
+                            ...p,
+                            currentModuleStep: 'MOD_K_STEP_2_CAPITAL_STACK',
+                            moduleKData: {
+                              ...(p.moduleKData || {}),
+                              step2CapitalStack: step2Data,
+                              completionPercentage: Math.max(
+                                p.moduleKData?.completionPercentage || 0,
+                                progress
+                              ),
+                              lastSavedAt: new Date().toISOString(),
+                            },
+                          }
+                        : p
+                    ),
+                  };
+                  saveBmuSession(updated);
+                  return updated;
+                });
+                await saveModuleKStep2CapitalStackAction({
+                  planId: currentPlan.id,
+                  step2CapitalStack: step2Data,
+                  completionPercentage: progress,
+                });
+              });
+            }}
+            onSaveStep3Bridge={async (step3Data, progress = 70) => {
+              return runWithAutosaveTracking(async () => {
+                setSession((prev) => {
+                  const updated: BmuLocalSession = {
+                    ...prev,
+                    plans: prev.plans.map((p) =>
+                      p.id === currentPlan.id
+                        ? {
+                            ...p,
+                            currentModuleStep: 'MOD_K_STEP_3_BRIDGE',
+                            moduleKData: {
+                              ...(p.moduleKData || {}),
+                              step3ReimbursementBridge: step3Data,
+                              completionPercentage: Math.max(
+                                p.moduleKData?.completionPercentage || 0,
+                                progress
+                              ),
+                              lastSavedAt: new Date().toISOString(),
+                            },
+                          }
+                        : p
+                    ),
+                  };
+                  saveBmuSession(updated);
+                  return updated;
+                });
+                await saveModuleKStep3ReimbursementBridgeAction({
+                  planId: currentPlan.id,
+                  step3Bridge: step3Data,
+                  completionPercentage: progress,
+                });
+              });
+            }}
+            onSaveStep4TaxRelief={async (step4Data, progress = 85) => {
+              return runWithAutosaveTracking(async () => {
+                setSession((prev) => {
+                  const updated: BmuLocalSession = {
+                    ...prev,
+                    plans: prev.plans.map((p) =>
+                      p.id === currentPlan.id
+                        ? {
+                            ...p,
+                            currentModuleStep: 'MOD_K_STEP_4_TAX_RELIEF',
+                            moduleKData: {
+                              ...(p.moduleKData || {}),
+                              step4TaxRelief: step4Data,
+                              completionPercentage: Math.max(
+                                p.moduleKData?.completionPercentage || 0,
+                                progress
+                              ),
+                              lastSavedAt: new Date().toISOString(),
+                            },
+                          }
+                        : p
+                    ),
+                  };
+                  saveBmuSession(updated);
+                  return updated;
+                });
+                await saveModuleKStep4TaxReliefAction({
+                  planId: currentPlan.id,
+                  step4TaxRelief: step4Data,
+                  completionPercentage: progress,
+                });
+              });
+            }}
+            onSaveStep5Brief={async (step5Data, progress = 100) => {
+              return runWithAutosaveTracking(async () => {
+                setSession((prev) => {
+                  const updated: BmuLocalSession = {
+                    ...prev,
+                    plans: prev.plans.map((p) =>
+                      p.id === currentPlan.id
+                        ? {
+                            ...p,
+                            currentModuleStep: 'MOD_K_STEP_5_FUNDING_BRIEF',
+                            moduleKData: {
+                              ...(p.moduleKData || {}),
+                              step5FundingBrief: step5Data,
+                              completionPercentage: Math.max(
+                                p.moduleKData?.completionPercentage || 0,
+                                progress
+                              ),
+                              lastSavedAt: new Date().toISOString(),
+                            },
+                          }
+                        : p
+                    ),
+                  };
+                  saveBmuSession(updated);
+                  return updated;
+                });
+                await saveModuleKStep5FundingBriefAction({
+                  planId: currentPlan.id,
+                  step5FundingBrief: step5Data,
+                  completionPercentage: progress,
+                });
+              });
+            }}
+            onSyncGrantsToFinanceStack={async (updatedFundingSources) => {
+              return runWithAutosaveTracking(async () => {
+                const existingStep3 = currentPlan.moduleJData?.step3CashflowGap;
+                const mergedStep3 = {
+                  startingCashBalanceDay1:
+                    existingStep3?.startingCashBalanceDay1 ?? 5000,
+                  safetyBufferPercent:
+                    existingStep3?.safetyBufferPercent ?? 20,
+                  fundingSources: updatedFundingSources,
+                  loanInterestRatePercent:
+                    existingStep3?.loanInterestRatePercent ?? 6,
+                  loanTermMonths: existingStep3?.loanTermMonths ?? 36,
+                  fundingGapNarrative:
+                    existingStep3?.fundingGapNarrative ||
+                    'Synced from Module K Grants & Loans Roadmap.',
+                  ...existingStep3,
+                };
+                mergedStep3.fundingSources = updatedFundingSources;
+                setSession((prev) => {
+                  const updated: BmuLocalSession = {
+                    ...prev,
+                    plans: prev.plans.map((p) =>
+                      p.id === currentPlan.id
+                        ? {
+                            ...p,
+                            moduleJData: {
+                              ...(p.moduleJData || {}),
+                              step3CashflowGap: mergedStep3,
+                              lastSavedAt: new Date().toISOString(),
+                            },
+                          }
+                        : p
+                    ),
+                  };
+                  saveBmuSession(updated);
+                  return updated;
+                });
+                await saveModuleJStep3CashflowGapAction({
+                  planId: currentPlan.id,
+                  step3CashflowGap: mergedStep3,
+                  completionPercentage:
+                    currentPlan.moduleJData?.completionPercentage || 75,
+                });
+              });
+            }}
+            onOpenGrantCenter={
+              isGrantCheckerSupportedForCountry(selectedCountry)
+                ? (slug) => openGrantCenterWithHistory(slug)
+                : undefined
+            }
+            onContinueToSetUp={() =>
+              handleFocusSelectModule('MOD_G_LAUNCHPAD', 0)
+            }
+            onParkOpenQuestion={handleParkSpecificQuestion}
+          />
+        ) : activeModule === 'MOD_G_LAUNCHPAD' ? (
+          <FocusModuleGView
+            key={`focus-g-${currentPlan.id}-${cloudHydrationEpoch}`}
+            plan={{
+              ...currentPlan,
+              hqCountryCode: selectedCountry,
+              brainDumpText,
+              conceptCanvas: effectiveCanvas,
+              founderMotivation,
+              teamAndBudget,
+              founderRealityCheck,
+              thingsToConsider: liveThingsToConsider,
+              openQuestions,
+            }}
+            isVaultReadonly={activeEntitlement.isVaultReadonly}
+            stepIndex={currentFocusStepIndex}
+            onStepChange={(idx) =>
+              handleFocusStepChange('MOD_G_LAUNCHPAD', idx)
+            }
+            onSaveData={async (moduleGPayload, progress = 50) => {
+              return runWithAutosaveTracking(async () => {
+                setSession((prev) => {
+                  const updated: BmuLocalSession = {
+                    ...prev,
+                    plans: prev.plans.map((p) =>
+                      p.id === currentPlan.id
+                        ? {
+                            ...p,
+                            currentModuleStep: 'MOD_G_LAUNCHPAD',
+                            moduleGData: {
+                              ...moduleGPayload,
+                              completionPercentage: Math.max(
+                                p.moduleGData?.completionPercentage || 0,
+                                progress
+                              ),
+                              lastSavedAt: new Date().toISOString(),
+                            },
+                          }
+                        : p
+                    ),
+                  };
+                  saveBmuSession(updated);
+                  return updated;
+                });
+                await saveModuleGLaunchpadDataAction({
+                  planId: currentPlan.id,
+                  data: moduleGPayload,
+                  completionPercentage: progress,
+                });
+              });
+            }}
+            onParkOpenQuestion={handleParkSpecificQuestion}
+            onContinueToBusinessPlan={() =>
+              openBusinessPlanStudioWithHistory()
+            }
+          />
+        ) : activeModule === 'MOD_L_BUSINESS_PLAN' ? (
+          <FocusModuleLView
+            key={`focus-l-${currentPlan.id}-${cloudHydrationEpoch}`}
+            plan={{
+              ...currentPlan,
+              hqCountryCode: selectedCountry,
+              brainDumpText,
+              conceptCanvas: effectiveCanvas,
+              founderMotivation,
+              teamAndBudget,
+              founderRealityCheck,
+              thingsToConsider: liveThingsToConsider,
+              openQuestions,
+            }}
+            selectedCountry={selectedCountry}
+            founderName={session.user.name}
+            founderEmail={session.user.email}
+            whiteLabelEnabled={activeEntitlement.whiteLabelExportEnabled}
+            isVaultReadonly={activeEntitlement.isVaultReadonly}
+            stepIndex={currentFocusStepIndex}
+            onStepChange={(idx) =>
+              handleFocusStepChange('MOD_L_BUSINESS_PLAN', idx)
+            }
+            onSaveStep1Mode={async (step1Data, progress = 25) => {
+              return runWithAutosaveTracking(async () => {
+                setSession((prev) => {
+                  const updated: BmuLocalSession = {
+                    ...prev,
+                    plans: prev.plans.map((p) =>
+                      p.id === currentPlan.id
+                        ? {
+                            ...p,
+                            currentModuleStep: 'MOD_L_STEP_1_MODE',
+                            moduleLData: {
+                              ...(p.moduleLData || {}),
+                              step1Mode: step1Data,
+                              completionPercentage: Math.max(
+                                p.moduleLData?.completionPercentage || 0,
+                                progress
+                              ),
+                              lastSavedAt: new Date().toISOString(),
+                            },
+                          }
+                        : p
+                    ),
+                  };
+                  saveBmuSession(updated);
+                  return updated;
+                });
+                await saveModuleLStep1ModeAction({
+                  planId: currentPlan.id,
+                  step1Mode: step1Data,
+                  completionPercentage: progress,
+                });
+              });
+            }}
+            onSaveStep2Audit={async (step2Data, progress = 50) => {
+              return runWithAutosaveTracking(async () => {
+                setSession((prev) => {
+                  const updated: BmuLocalSession = {
+                    ...prev,
+                    plans: prev.plans.map((p) =>
+                      p.id === currentPlan.id
+                        ? {
+                            ...p,
+                            currentModuleStep: 'MOD_L_STEP_2_AUDIT',
+                            moduleLData: {
+                              ...(p.moduleLData || {}),
+                              step2Audit: step2Data,
+                              completionPercentage: Math.max(
+                                p.moduleLData?.completionPercentage || 0,
+                                progress
+                              ),
+                              lastSavedAt: new Date().toISOString(),
+                            },
+                          }
+                        : p
+                    ),
+                  };
+                  saveBmuSession(updated);
+                  return updated;
+                });
+                await saveModuleLPartialDataAction({
+                  planId: currentPlan.id,
+                  stepKey: 'step2Audit',
+                  payload: step2Data,
+                  completionPercentage: progress,
+                });
+              });
+            }}
+            onSaveStep3Compiler={async (step3Data, progress = 65) => {
+              return runWithAutosaveTracking(async () => {
+                setSession((prev) => {
+                  const updated: BmuLocalSession = {
+                    ...prev,
+                    plans: prev.plans.map((p) =>
+                      p.id === currentPlan.id
+                        ? {
+                            ...p,
+                            currentModuleStep: 'MOD_L_STEP_3_COMPILER',
+                            moduleLData: {
+                              ...(p.moduleLData || {}),
+                              step3Compiler: step3Data,
+                              completionPercentage: Math.max(
+                                p.moduleLData?.completionPercentage || 0,
+                                progress
+                              ),
+                              lastSavedAt: new Date().toISOString(),
+                            },
+                          }
+                        : p
+                    ),
+                  };
+                  saveBmuSession(updated);
+                  return updated;
+                });
+                await saveModuleLPartialDataAction({
+                  planId: currentPlan.id,
+                  stepKey: 'step3Compiler',
+                  payload: step3Data,
+                  completionPercentage: progress,
+                });
+              });
+            }}
+            onSaveStep4Appendices={async (step4Data, progress = 85) => {
+              return runWithAutosaveTracking(async () => {
+                setSession((prev) => {
+                  const updated: BmuLocalSession = {
+                    ...prev,
+                    plans: prev.plans.map((p) =>
+                      p.id === currentPlan.id
+                        ? {
+                            ...p,
+                            currentModuleStep: 'MOD_L_STEP_4_APPENDICES',
+                            moduleLData: {
+                              ...(p.moduleLData || {}),
+                              step4Appendices: step4Data,
+                              completionPercentage: Math.max(
+                                p.moduleLData?.completionPercentage || 0,
+                                progress
+                              ),
+                              lastSavedAt: new Date().toISOString(),
+                            },
+                          }
+                        : p
+                    ),
+                  };
+                  saveBmuSession(updated);
+                  return updated;
+                });
+                await saveModuleLPartialDataAction({
+                  planId: currentPlan.id,
+                  stepKey: 'step4Appendices',
+                  payload: step4Data,
+                  completionPercentage: progress,
+                });
+              });
+            }}
+            onSaveStep5Brief={async (step5Data, progress = 100) => {
+              return runWithAutosaveTracking(async () => {
+                setSession((prev) => {
+                  const updated: BmuLocalSession = {
+                    ...prev,
+                    plans: prev.plans.map((p) =>
+                      p.id === currentPlan.id
+                        ? {
+                            ...p,
+                            currentModuleStep: 'MOD_L_STEP_5_BRIEF',
+                            moduleLData: {
+                              ...(p.moduleLData || {}),
+                              step5DossierBrief: step5Data,
+                              completionPercentage: Math.max(
+                                p.moduleLData?.completionPercentage || 0,
+                                progress
+                              ),
+                              lastSavedAt: new Date().toISOString(),
+                            },
+                          }
+                        : p
+                    ),
+                  };
+                  saveBmuSession(updated);
+                  return updated;
+                });
+                await saveModuleLPartialDataAction({
+                  planId: currentPlan.id,
+                  stepKey: 'step5DossierBrief',
+                  payload: step5Data,
+                  completionPercentage: progress,
+                });
+              });
+            }}
+            onNavigateToModule={(mod, step) =>
+              handleFocusSelectModule(mod, step ? Math.max(0, step - 1) : 0)
+            }
+            onOpenMasterDocument={openMasterDocumentWithHistory}
+            onOpenBusinessPlanStudio={openBusinessPlanStudioWithHistory}
+            onOpenGrantCenter={
+              isGrantCheckerSupportedForCountry(selectedCountry)
+                ? () => openGrantCenterWithHistory()
+                : undefined
+            }
+            onOpenAskSidekick={(prompt) => {
+              if (prompt) {
+                setAskSidekickQuery(prompt);
+                setAskUnicornOpen(true);
+                void handleAskPreflightSidekick(prompt);
+              } else {
+                setAskUnicornOpen(true);
+              }
+            }}
+            onParkQuestionInSession={handleParkSpecificQuestion}
+          />
+        ) : (
+          <FocusBlankModuleView
+            moduleCode={activeModule}
+            onBackToDashboard={openProjectDashboardWithHistory}
+            onSelectModule={(mod) => handleFocusSelectModule(mod, 0)}
+          />
+        )}
+      </FocusShell>
 
       {/* ========================================================= */}
-      {/* LAYER 2: LIVE SLIDE-OUT "ASK PREFLIGHT AI" SIDEKICK       */}
+      {/* FOCUS CANVAS WORKSPACE MODALS (SETTINGS, PAYWALL, DELETE) */}
       {/* ========================================================= */}
-      {askUnicornOpen && (() => {
-        const activeModInfo = MODULES_LIST.find((m) => m.code === activeModule);
-        const activeModDisplay = activeModInfo
-          ? `${activeModInfo.short}: ${activeModInfo.title}`
-          : activeModule;
+      <FocusPlanSettingsModal
+        isOpen={isPlanSettingsOpen}
+        planTitle={currentPlan.title}
+        isVaultReadonly={activeEntitlement.isVaultReadonly}
+        isSaving={isSavingPlanSettings}
+        errorMessage={planSettingsError}
+        settingsTitle={settingsTitle}
+        onChangeTitle={setSettingsTitle}
+        settingsSummary={settingsSummary}
+        onChangeSummary={setSettingsSummary}
+        settingsCountry={settingsCountry}
+        onChangeCountry={setSettingsCountry}
+        settingsIndustry={settingsIndustry}
+        onChangeIndustry={setSettingsIndustry}
+        settingsTrackMode={settingsTrackMode}
+        onChangeTrackMode={setSettingsTrackMode}
+        onSubmit={handleSavePlanSettingsInPlace}
+        onClose={() => setIsPlanSettingsOpen(false)}
+        onRequestDeleteCurrentPlan={() => {
+          setDeletePlanError(null);
+          setPlanToDelete({ id: currentPlan.id, title: currentPlan.title });
+        }}
+      />
 
-        return (
-          <div className="fixed bottom-16 left-3 right-3 z-40 flex max-h-[82vh] flex-col rounded-2xl border border-slate-200 bg-white shadow-2xl sm:bottom-5 sm:left-auto sm:right-5 sm:w-96 no-print print:hidden">
-            <div className="flex items-center justify-between rounded-t-2xl border-b border-slate-800 bg-slate-950 px-4 py-3 text-white">
-              <div className="flex items-center gap-2 min-w-0">
-                <Bot className="h-5 w-5 shrink-0 text-emerald-400" />
-                <div className="min-w-0">
-                  <div className="truncate text-xs font-bold">
-                    Ask Preflight Co-Pilot
-                  </div>
-                  <div className="truncate text-[10px] text-slate-300">
-                    Viewing: {activeModDisplay} • {selectedCountry}
-                  </div>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setAskUnicornOpen(false)}
-                className="rounded-lg p-1 text-slate-300 hover:bg-white/10 hover:text-white"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+      <FocusPaywallModal
+        requestedFeature={paywallModalFeature}
+        currency={countryPack.defaultCurrency}
+        entitlement={activeEntitlement}
+        isRedirecting={isRedirectingToStripe}
+        checkoutError={stripeCheckoutError}
+        onStartCheckout={(tier) => void handleStartModalCheckout(tier)}
+        onClose={() => {
+          setPaywallModalFeature(null);
+          setStripeCheckoutError(null);
+        }}
+      />
 
-            <div className="flex-1 space-y-3 overflow-y-auto p-4 text-xs">
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-slate-700">
-                <p className="font-semibold text-slate-900">
-                  Working on {currentPlan.title} ({countryPack.countryName} • {countryPack.defaultCurrency})
-                </p>
-                <p className="mt-1 leading-relaxed text-slate-600">
-                  Type any question about <strong>{activeModDisplay}</strong>, your numbers, or local grant rules—or pick a quick helper below.
-                </p>
-              </div>
-
-              {sidekickError && (
-                <div className="rounded-lg border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-800">
-                  {sidekickError}
-                </div>
-              )}
-
-              {sidekickAnswer && (
-                <div className="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50/50 p-3 text-slate-800">
-                  <div className="text-[11px] font-bold text-emerald-950">
-                    Q: {sidekickAnswer.question}
-                  </div>
-                  <div className="whitespace-pre-wrap text-xs leading-relaxed text-slate-800">
-                    {sidekickAnswer.answerMarkdown}
-                  </div>
-                  {sidekickAnswer.suggestedFollowUps.length > 0 && (
-                    <div className="flex flex-wrap gap-1 pt-1">
-                      {sidekickAnswer.suggestedFollowUps.slice(0, 2).map((fu) => (
-                        <button
-                          key={fu}
-                          type="button"
-                          onClick={() => handleAskPreflightSidekick(fu)}
-                          className="rounded-md border border-emerald-200 bg-white px-2 py-1 text-[10px] font-medium text-emerald-900 hover:bg-emerald-50"
-                        >
-                          {fu}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  handleAskPreflightSidekick();
-                }}
-                className="flex items-center gap-1.5"
-              >
-                <input
-                  type="text"
-                  value={askSidekickQuery}
-                  onChange={(e) => setAskSidekickQuery(e.target.value)}
-                  placeholder="Ask a question in plain English..."
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none sm:text-xs"
-                />
-                <Button
-                  type="submit"
-                  size="sm"
-                  disabled={isSidekickAsking || !askSidekickQuery.trim()}
-                  className="h-8 shrink-0 bg-emerald-700 px-2.5 text-xs font-semibold text-white hover:bg-emerald-800"
-                >
-                  {isSidekickAsking ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Send className="h-3.5 w-3.5" />
-                  )}
-                </Button>
-              </form>
-
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                <button
-                  type="button"
-                  disabled={isSidekickAsking}
-                  onClick={() =>
-                    handleAskPreflightSidekick(
-                      `Help me answer ${activeModDisplay} in plain English for a ${currentPlan.industryCategory || 'startup'} in ${countryPack.countryName}.`
-                    )
-                  }
-                  className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-medium text-slate-800 hover:bg-slate-100"
-                >
-                  Help me answer this step in plain English
-                </button>
-                <button
-                  type="button"
-                  disabled={isSidekickAsking}
-                  onClick={() =>
-                    handleAskPreflightSidekick(
-                      'What are our biggest blind spots or missing assumptions right now?'
-                    )
-                  }
-                  className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-medium text-slate-800 hover:bg-slate-100"
-                >
-                  Check our current blind spots
-                </button>
-                <ParkOpenQuestionPopover
-                  planId={currentPlan.id}
-                  moduleCode={activeModule as OpenQuestionModuleCode}
-                  suggestedQuestion={`Follow up on ${activeModInfo?.short || 'current module'} assumption with a mentor or target customer in ${countryPack.countryName}.`}
-                  onParked={handleParkSpecificQuestion}
-                  disabled={activeEntitlement.isVaultReadonly}
-                />
-              </div>
-            </div>
-          </div>
-        );
-      })()}
-
-      {/* ========================================================= */}
-      {/* IN-PLACE EDIT PLAN SETTINGS MODAL                         */}
-      {/* ========================================================= */}
-      {isPlanSettingsOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs no-print print:hidden">
-          <div className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
-            <div className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-100 pb-4">
-              <div>
-                <h3 className="text-base font-bold text-slate-950">
-                  Plan Settings — {currentPlan.title}
-                </h3>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  Update settings for <strong>{currentPlan.title}</strong> — changing your HQ Country or Planning Track immediately updates localized tax rates (Module J) and grant rules (Modules A, E, K &amp; L) without losing any saved answers.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsPlanSettingsOpen(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSavePlanSettingsInPlace} className="mt-4 flex flex-1 flex-col overflow-hidden">
-              <div className="flex-1 space-y-4 overflow-y-auto pr-1">
-              {planSettingsError && (
-                <div className="rounded-lg border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-800">
-                  {planSettingsError}
-                </div>
-              )}
-
-              <div>
-                <label className="block text-xs font-bold text-slate-800">
-                  Startup / Project Name
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={settingsTitle}
-                  onChange={(e) => setSettingsTitle(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 focus:border-emerald-700 focus:outline-none sm:text-xs"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-800">
-                  One-Line Summary (Optional)
-                </label>
-                <input
-                  type="text"
-                  value={settingsSummary}
-                  onChange={(e) => setSettingsSummary(e.target.value)}
-                  placeholder="Plain-English 1-sentence description of your business..."
-                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 focus:border-emerald-700 focus:outline-none sm:text-xs"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="block text-xs font-bold text-slate-800">
-                    HQ Country &amp; Base Currency
-                  </label>
-                  <select
-                    value={settingsCountry}
-                    onChange={(e) =>
-                      setSettingsCountry(e.target.value as SupportedCountryCode)
-                    }
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 focus:border-emerald-700 focus:outline-none sm:text-xs"
-                  >
-                    {DEFAULT_COUNTRY_RULES.map((rule) => (
-                      <option key={rule.countryCode} value={rule.countryCode}>
-                        {rule.countryName} ({rule.defaultCurrency})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-800">
-                    Industry / Business Type
-                  </label>
-                  <input
-                    type="text"
-                    value={settingsIndustry}
-                    onChange={(e) => setSettingsIndustry(e.target.value)}
-                    placeholder="e.g. Specialty Food & Wholesale, Local Clinic, B2B Software..."
-                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 focus:border-emerald-700 focus:outline-none sm:text-xs"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-slate-800">
-                  Planning Track Mode
-                </label>
-                <div className="mt-1.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  <button
-                    type="button"
-                    onClick={() => setSettingsTrackMode('GRANT_AND_INVESTOR')}
-                    className={`rounded-xl border p-3 text-left text-xs transition ${
-                      settingsTrackMode === 'GRANT_AND_INVESTOR'
-                        ? 'border-emerald-600 bg-emerald-50/70 text-slate-950 ring-1 ring-emerald-600'
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                    }`}
-                  >
-                    <div className="font-bold">Grants, Loans &amp; Investors</div>
-                    <div className="mt-0.5 text-[11px] text-slate-600">
-                      Includes grant eligibility checks, 3-quote rules &amp; investor tax relief.
-                    </div>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSettingsTrackMode('COMMERCIAL_ONLY')}
-                    className={`rounded-xl border p-3 text-left text-xs transition ${
-                      settingsTrackMode === 'COMMERCIAL_ONLY'
-                        ? 'border-emerald-600 bg-emerald-50/70 text-slate-950 ring-1 ring-emerald-600'
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                    }`}
-                  >
-                    <div className="font-bold">Bootstrapped / Commercial Only</div>
-                    <div className="mt-0.5 text-[11px] text-slate-600">
-                      Focuses purely on customers, pricing, cashflow &amp; bank-ready plan.
-                    </div>
-                  </button>
-                </div>
-              </div>
-              </div>
-
-              <div className="mt-4 flex shrink-0 items-center justify-end gap-2 border-t border-slate-100 pt-4">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setIsPlanSettingsOpen(false)}
-                  className="text-xs text-slate-600"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  size="sm"
-                  disabled={isSavingPlanSettings || activeEntitlement.isVaultReadonly}
-                  className="bg-emerald-700 text-xs font-semibold text-white hover:bg-emerald-800"
-                >
-                  {isSavingPlanSettings ? 'Saving Settings...' : 'Save Plan Settings'}
-                </Button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================= */}
-      {/* PAYWALL / UPGRADE MODAL (WHEN CLICKING LOCKED FEATURES)   */}
-      {/* ========================================================= */}
-      {paywallModalFeature && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs no-print print:hidden">
-          <div className="flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
-            <div className="flex shrink-0 items-start justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
-                  <Lock className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-slate-900">
-                    Unlock Full Founder Workspace
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    Module A is 100% free. Upgrade to unlock Modules B–L &amp;
-                    Multi-Plan.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setPaywallModalFeature(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="mt-4 flex-1 overflow-y-auto pr-1">
-            <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-xs text-amber-950">
-              <strong>Feature Requested:</strong> {paywallModalFeature}
-            </div>
-
-            {stripeCheckoutError && (
-              <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
-                {stripeCheckoutError}
-              </div>
-            )}
-
-            <div className="mt-4 space-y-2.5 text-xs">
-              <div className="rounded-xl border-2 border-emerald-600 bg-emerald-50/80 p-3.5 shadow-xs">
-                <div className="flex items-center justify-between font-bold text-slate-950">
-                  <span className="text-sm">6-Month Co-Founder Pass</span>
-                  <span className="rounded-md bg-emerald-700 px-2 py-0.5 text-xs font-semibold text-white">
-                    {countryPack.defaultCurrency === 'GBP' ? '£109' : '€129'}
-                  </span>
-                </div>
-                <p className="mt-1 text-slate-900/90 text-[11px] leading-relaxed">
-                  3 Startup Plans • 3 Co-Founder Seats • Full Modules A–L • Module F Awkward Questions Alignment • 500 AI Credits/mo.
-                </p>
-                <div className="mt-3">
-                  <Button
-                    size="sm"
-                    className="w-full bg-emerald-700 font-semibold text-white hover:bg-emerald-800"
-                    disabled={isRedirectingToStripe}
-                    onClick={async () => {
-                      setIsRedirectingToStripe(true);
-                      setStripeCheckoutError(null);
-                      const res = await createStripeCheckoutSessionAction({
-                        planType: 'SIX_MONTH_COFOUNDER',
-                        currency: (countryPack.defaultCurrency as any) || 'EUR',
-                        planId: currentPlan?.id,
-                      });
-                      if (res.success && res.url) {
-                        window.location.href = res.url;
-                      } else if (res.redirectToRegister) {
-                        window.location.href = res.redirectToRegister;
-                      } else {
-                        setIsRedirectingToStripe(false);
-                        setStripeCheckoutError(
-                          res.error || 'Failed to initialize Stripe checkout.'
-                        );
-                      }
-                    }}
-                  >
-                    {isRedirectingToStripe ? (
-                      <>
-                        <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-                        Connecting to Stripe...
-                      </>
-                    ) : (
-                      <>
-                        Purchase Co-Founder Pass
-                        <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
-                      </>
-                    )}
-                  </Button>
-                </div>
-              </div>
-
-              <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
-                <div className="flex items-center justify-between font-bold text-slate-900">
-                  <span>6-Month Solo Pass</span>
-                  <span className="text-xs font-semibold text-slate-700">
-                    {countryPack.defaultCurrency === 'GBP' ? '£69' : '€79'}
-                  </span>
-                </div>
-                <p className="mt-1 text-slate-600 text-[11px]">
-                  1 Active Startup Plan • 1 Seat • Full Modules A–L • 250 AI Credits/mo.
-                </p>
-                <div className="mt-2.5">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="w-full text-xs font-medium"
-                    disabled={isRedirectingToStripe}
-                    onClick={async () => {
-                      setIsRedirectingToStripe(true);
-                      setStripeCheckoutError(null);
-                      const res = await createStripeCheckoutSessionAction({
-                        planType: 'SIX_MONTH_SOLO',
-                        currency: (countryPack.defaultCurrency as any) || 'EUR',
-                        planId: currentPlan?.id,
-                      });
-                      if (res.success && res.url) {
-                        window.location.href = res.url;
-                      } else if (res.redirectToRegister) {
-                        window.location.href = res.redirectToRegister;
-                      } else {
-                        setIsRedirectingToStripe(false);
-                        setStripeCheckoutError(
-                          res.error || 'Failed to initialize Stripe checkout.'
-                        );
-                      }
-                    }}
-                  >
-                    Purchase Solo Pass
-                  </Button>
-                </div>
-              </div>
-
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                <div className="flex items-center justify-between font-bold text-slate-900">
-                  <span>
-                    {activeEntitlement.planType === 'APPSUMO_LTD'
-                      ? 'Stack Another AppSumo Voucher?'
-                      : 'Have a Cohort or Partner Voucher?'}
-                  </span>
-                  <Ticket className="h-4 w-4 text-amber-600" />
-                </div>
-                <p className="mt-1 text-slate-600 text-[11px]">
-                  {activeEntitlement.planType === 'APPSUMO_LTD'
-                    ? 'Stack an additional AppSumo code to unlock more Startup Plans, team seats, and AI credits.'
-                    : 'Already have a university, accelerator, or partner voucher code?'}
-                </p>
-                <div className="mt-2 flex items-center gap-2">
-                  <Link href="/redeem" className="flex-1">
-                    <Button variant="ghost" size="sm" className="w-full text-xs text-emerald-700 hover:bg-emerald-50">
-                      Redeem Voucher Code →
-                    </Button>
-                  </Link>
-                </div>
-              </div>
-            </div>
-            </div>
-
-            <div className="mt-4 flex shrink-0 items-center justify-between border-t border-slate-100 pt-3">
-              <span className="text-[10px] text-slate-400">
-                Encrypted via Stripe 256-bit SSL
-              </span>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setPaywallModalFeature(null)}
-                className="text-xs text-slate-500"
-              >
-                Close
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================= */}
-      {/* DELETE PLAN CONFIRMATION MODAL                            */}
-      {/* ========================================================= */}
-      {planToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs no-print print:hidden">
-          <div className="flex max-h-[85vh] w-full max-w-md flex-col overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-600">
-                  <Trash2 className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-slate-900">
-                    Delete Startup Plan?
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    This action will permanently remove this plan and its module data.
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                disabled={isDeletingPlan}
-                onClick={() => {
-                  setPlanToDelete(null);
-                  setDeletePlanError(null);
-                }}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 disabled:opacity-50"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="mt-4 rounded-xl border border-red-100 bg-red-50/70 p-3.5 text-xs text-red-950">
-              <p className="font-semibold text-red-900">
-                Are you sure you want to delete &ldquo;{planToDelete.title}&rdquo;?
-              </p>
-              <p className="mt-1 text-[11px] text-red-700">
-                All associated ideation canvas, customer surveys, financial models, and research in this plan will be permanently deleted.
-              </p>
-            </div>
-
-            {deletePlanError && (
-              <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
-                {deletePlanError}
-              </div>
-            )}
-
-            <div className="mt-5 flex items-center justify-end gap-2.5 border-t border-slate-100 pt-3">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={isDeletingPlan}
-                onClick={() => {
-                  setPlanToDelete(null);
-                  setDeletePlanError(null);
-                }}
-                className="text-xs"
-              >
-                Cancel
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                disabled={isDeletingPlan}
-                onClick={handleConfirmDeletePlan}
-                className="bg-red-600 text-xs font-semibold text-white hover:bg-red-700 shadow-xs"
-              >
-                {isDeletingPlan ? (
-                  <>
-                    <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
-                    Deleting...
-                  </>
-                ) : (
-                  <>
-                    <Trash2 className="mr-1.5 h-3.5 w-3.5" />
-                    Delete Plan
-                  </>
-                )}
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+      <FocusDeletePlanModal
+        planToDelete={planToDelete}
+        totalPlansCount={session.plans.length}
+        isDeleting={isDeletingPlan}
+        errorMessage={deletePlanError}
+        onConfirmDelete={() => void handleConfirmDeletePlan()}
+        onClose={() => {
+          setPlanToDelete(null);
+          setDeletePlanError(null);
+        }}
+      />
 
       {/* ========================================================= */}
       {/* FLOATING PARK QUESTION TOAST NOTIFICATION                 */}
@@ -13600,14 +9305,6 @@ export default function WorkspacePage() {
           </button>
         </aside>
       )}
-
-      {/* ========================================================= */}
-      {/* HOW TO USE / PREFLIGHT FIELD GUIDE MODAL                  */}
-      {/* ========================================================= */}
-      <PreflightGuideModal
-        isOpen={isGuideOpen}
-        onClose={() => setIsGuideOpen(false)}
-      />
     </div>
   );
 }

@@ -1,0 +1,1163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grant Application Center — 5 Simplified Focus Canvas Options</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: '#F6F7F6',
+            line: '#E8EAE8',
+            emerald: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              200: '#A7F3D0',
+              500: '#10B981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065F46',
+              900: '#064E3B',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background: #F6F7F6; color: #0F172A; }
+    .num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .doc { font-family: 'Newsreader', Georgia, serif; }
+    @keyframes fcRise {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
+    }
+    .q { animation: fcRise 0.2s ease-out; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Top Mockup Switcher (Demo Harness Only) -->
+  <header class="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3">
+        <span class="text-xs font-semibold text-slate-900">Simplified Focus Canvas — Grant Center</span>
+        <div class="inline-flex rounded-xl border border-line bg-surface p-0.5 text-xs">
+          <button id="btn-ie" type="button" class="rounded-lg px-2.5 py-1 font-semibold bg-white text-slate-900 shadow-sm">🇮🇪 Ireland</button>
+          <button id="btn-gb" type="button" class="rounded-lg px-2.5 py-1 font-medium text-slate-500 hover:text-slate-900">🇬🇧 UK</button>
+        </div>
+        <span id="toast-pill" class="hidden rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800"></span>
+      </div>
+
+      <div id="option-tabs" class="flex flex-wrap gap-1.5">
+        <button data-opt="1" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-slate-900 text-white">
+          1 · Question-by-Question Wizard
+        </button>
+        <button data-opt="2" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          2 · Calm Accordion Sheet
+        </button>
+        <button data-opt="3" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          3 · Split Canvas + Readiness Ring
+        </button>
+        <button data-opt="4" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          4 · Clean Grant Cards → 3-Tab Focus
+        </button>
+        <button data-opt="5" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          5 · Prompt-First Co-Pilot + Drawer
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- One-line description of active mockup -->
+  <div class="mx-auto max-w-[1380px] px-4 pt-3 sm:px-6">
+    <div class="flex items-center justify-between px-1 text-xs text-slate-500">
+      <div>
+        <strong id="opt-title" class="font-semibold text-slate-800"></strong>
+        <span id="opt-desc" class="ml-1.5"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Authentic Focus Canvas Shell Frame -->
+  <main class="mx-auto max-w-[1380px] px-4 py-3 pb-14 sm:px-6">
+    <div class="flex min-h-[780px] overflow-hidden rounded-3xl border border-line bg-white shadow-sm">
+      <!-- 82px Icon + 1-Word Left Rail -->
+      <aside class="hidden w-[82px] shrink-0 flex-col items-center border-r border-line bg-white py-4 md:flex">
+        <div class="mb-4 flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-xs font-semibold text-white">
+          SP
+        </div>
+        <div class="flex flex-col items-center gap-2 text-[11px] text-slate-400">
+          <span class="py-1.5 text-slate-600">Idea</span>
+          <span class="py-1.5 text-slate-600">Market</span>
+          <span class="py-1.5 text-slate-600">Surveys</span>
+          <span class="py-1.5 text-slate-600">Product</span>
+          <div class="my-1 h-px w-8 bg-line"></div>
+          <span class="rounded-xl bg-emerald-50 px-3 py-2 font-semibold text-emerald-900">Grants</span>
+          <span class="py-1.5 text-slate-600">Plan</span>
+        </div>
+      </aside>
+
+      <!-- Main Shell Column -->
+      <div class="flex min-w-0 flex-1 flex-col">
+        <!-- Dynamic Topbar (Matches FocusShell) -->
+        <div id="shell-topbar" class="flex h-16 shrink-0 items-center justify-between border-b border-line bg-white px-6 sm:px-8"></div>
+
+        <!-- Dynamic Canvas Content -->
+        <div id="canvas-root" class="flex-1 overflow-y-auto"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const OPTION_META = {
+      1: {
+        title: 'Option 1 · Question-by-Question Wizard (Same rhythm as Modules A–D)',
+        desc: 'Top step pills + one calm centered task per screen + Back / Continue footer. Zero clutter.',
+      },
+      2: {
+        title: 'Option 2 · Calm Single-Column Accordion Sheet',
+        desc: 'Highlights your single next action at the top, with 4 clean expandable rows underneath — only one open at a time.',
+      },
+      3: {
+        title: 'Option 3 · Focus Split Canvas + 144px Readiness Ring',
+        desc: 'Left side walks through plain-English steps with generous whitespace; right side pins a calm SVG Readiness Ring & portal button.',
+      },
+      4: {
+        title: 'Option 4 · Minimalist Grant Cards → Clean 3-Tab Sheet',
+        desc: 'Starts with airy grant cards showing only name, amount, and ring; clicking one opens a quiet 3-tab sheet (Ready · Apply · Ask AI).',
+      },
+      5: {
+        title: 'Option 5 · Prompt-First Grant Co-Pilot (Matches Ask My Startup)',
+        desc: 'Centered around pasting any portal question or 1-click actions (Write advisor email, Check missing items) with a collapsible checklist drawer.',
+      },
+    };
+
+    const LEO_LIST = [
+      { id: 'dublin', name: 'LEO Dublin City', match: '50% match', email: 'info@leo.dublincity.ie', phone: '01 222 5611' },
+      { id: 'galway', name: 'LEO Galway', match: '60% BMW match', email: 'info@leo.galwaycoco.ie', phone: '091 509 090' },
+      { id: 'cork', name: 'LEO Cork City', match: '50% match', email: 'info@leo.corkcity.ie', phone: '021 496 1828' },
+    ];
+
+    const DATA = {
+      IE: [
+        {
+          slug: 'feasibility',
+          name: 'LEO Feasibility Grant',
+          short: 'Feasibility',
+          amount: 'Up to €15,000',
+          sub: 'Covers 50%–60% of prototype, research & specialist consultancy',
+          pct: 86,
+          done: 6,
+          total: 7,
+          status: 'Advisor call booked',
+          rule: 'Wait for your signed Letter of Offer before paying any supplier or signing a lease — spend before approval cannot be claimed back.',
+          portalName: 'Local Enterprise Portal',
+          missing: [
+            { title: 'Add 2 more written supplier quotes (spend over €1,000)', where: 'Operations', cta: 'Open Operations →' },
+          ],
+          readyItems: [
+            'Export & non-displacement case ready',
+            '18 customer surveys & 6 interviews logged',
+            '3 prototype work packages defined (€24.5k)',
+            'Founder 150-word bio & full-time commitment saved',
+            '36-month cashflow & grant timing bridge modeled',
+            'Tax clearance (eTC) check completed',
+          ],
+          files: [
+            { name: 'Grant Business Plan PDF', ready: true, action: 'Download from Studio' },
+            { name: '3-Year Cashflow Model', ready: true, action: 'Open Finance' },
+            { name: '3 Written Supplier Quotes', ready: false, note: '1 of 3 ready', action: 'Add in Operations' },
+            { name: 'Tax Clearance (eTC)', ready: true, action: 'View in Set Up' },
+          ],
+          qa: [
+            {
+              q: 'How will this business grow exports without displacing local firms?',
+              a: 'Startup Sidekick is built from day one as an internationally traded B2B SaaS platform serving founders and accelerators across Ireland, the UK, and Europe. Over 72% of Year 2–3 projected revenue (€184,000) comes from export markets rather than local retail substitution, creating +2.5 new FTE roles by Year 3.',
+            },
+          ],
+        },
+        {
+          slug: 'priming',
+          name: 'LEO Priming Grant',
+          short: 'Priming',
+          amount: 'Up to €150,000',
+          sub: 'Salary & capital grant for internationally traded startups (0–18 months)',
+          pct: 71,
+          done: 5,
+          total: 7,
+          status: 'Preparing plan',
+          rule: 'Requires an incorporated Irish LTD and Irish PAYE job creation before grant tranches are paid out.',
+          portalName: 'Local Enterprise Portal',
+          missing: [
+            { title: 'Confirm Irish LTD incorporation status', where: 'Set up', cta: 'Open Set up →' },
+            { title: 'Upload 3 quotes for capital items ≥ €1,000', where: 'Operations', cta: 'Open Operations →' },
+          ],
+          readyItems: [
+            'Internationally traded software sector verified',
+            '3-year hiring plan (1.0 → 3.5 FTE) modeled',
+            'Customer validation & pricing tiers saved',
+            '36-month P&L and cashflow projections ready',
+            'Promoter profile & equity split saved',
+          ],
+          files: [
+            { name: 'Grant Business Plan PDF', ready: true, action: 'Download from Studio' },
+            { name: '3-Year Cashflow Model', ready: true, action: 'Open Finance' },
+            { name: 'CRO Certificate & Bank Account', ready: false, note: 'Pending', action: 'Open Set Up' },
+            { name: '3 Written Supplier Quotes', ready: false, note: '1 of 3 ready', action: 'Add in Operations' },
+          ],
+          qa: [],
+        },
+        {
+          slug: 'new-frontiers',
+          name: 'EI New Frontiers',
+          short: 'New Frontiers',
+          amount: '€15,000 stipend',
+          sub: 'Tax-free 6-month founder support + TU campus desk & mentoring (0% equity)',
+          pct: 100,
+          done: 6,
+          total: 6,
+          status: 'Ready to apply',
+          rule: 'Phase 2 requires full-time commitment on the programme for 6 months.',
+          portalName: 'NewFrontiers.ie',
+          missing: [],
+          readyItems: [
+            'Personal survival budget (€2,650/mo) balanced',
+            'Export market sizing (€14.2M SAM) complete',
+            '18 customer surveys & 41 waitlist signups',
+            'V1 product scope & roadmap defined',
+            'Founder background & capability statement ready',
+            'Executive summary compiled',
+          ],
+          files: [
+            { name: '2-Page Executive Summary PDF', ready: true, action: 'Download from Studio' },
+            { name: 'Customer Validation Summary', ready: true, action: 'Open Surveys' },
+          ],
+          qa: [],
+        },
+      ],
+      GB: [
+        {
+          slug: 'startup-loan',
+          name: 'Start Up Loan',
+          short: 'Start Up Loan',
+          amount: 'Up to £25,000',
+          sub: 'Government-backed personal loan per founder at 6% fixed + 12m mentoring',
+          pct: 86,
+          done: 6,
+          total: 7,
+          status: 'Preparing plan',
+          rule: 'Underwriters check your Personal Survival Budget directly against your bank statements — keep household costs realistic.',
+          portalName: 'StartUpLoans.co.uk',
+          missing: [
+            { title: 'Confirm UK business bank account setup', where: 'Set up', cta: 'Open Set up →' },
+          ],
+          readyItems: [
+            'Personal Survival Budget (£2,250/mo) balanced',
+            '36-month cashflow covers £483/mo repayment at 2.4x',
+            'Customer willingness-to-pay validated',
+            'V1 product scope & launch costs costed',
+            'Founder CV & background saved',
+            '4-part loan workbook drafted in Studio',
+          ],
+          files: [
+            { name: 'Start Up Loans Business Plan', ready: true, action: 'Download from Studio' },
+            { name: 'Personal Survival Budget & Cashflow', ready: true, action: 'Open Finance' },
+            { name: 'UK Business Bank Details', ready: false, note: 'Pending', action: 'Open Set Up' },
+          ],
+          qa: [
+            {
+              q: 'How will the £25,000 loan be spent and repaid safely?',
+              a: '£14,000 funds V1 specialist build, £2,500 covers insurance and legal setup, and £8,500 provides a 6-month working capital buffer. Monthly repayments of £483 represent under 11% of Month 6 net contribution margin.',
+            },
+          ],
+        },
+        {
+          slug: 'innovate-uk',
+          name: 'Innovate UK Smart Grant',
+          short: 'Innovate UK',
+          amount: '£100k – £500k',
+          sub: '70% non-dilutive R&D funding for game-changing UK innovation',
+          pct: 75,
+          done: 6,
+          total: 8,
+          status: 'Not started',
+          rule: 'Every IFS answer cuts off strictly at 400 words, and 30% private match funding must be shown.',
+          portalName: 'UKRI IFS Portal',
+          missing: [
+            { title: 'Confirm 30% match funding source (£30k)', where: 'Grants', cta: 'Open Grants →' },
+            { title: 'Trim Q5 Work Packages under 400 words', where: 'Studio', cta: 'Open Studio →' },
+          ],
+          readyItems: [
+            'Technical step-change & novelty defined',
+            'Work packages (WP1–WP3) & milestones ready',
+            '4-category project risk register saved',
+            'UK economic & job creation plan modeled',
+            ' Freedom-to-operate & IP check saved',
+            'Subcontractor rationale documented',
+          ],
+          files: [
+            { name: '9-Question IFS Draft Pack', ready: true, action: 'Open Studio' },
+            { name: '2-Page Technical Appendix PDF', ready: true, action: 'Open Product' },
+          ],
+          qa: [],
+        },
+      ],
+    };
+
+    const STATUS_CHOICES = [
+      'Not started',
+      'Preparing plan',
+      'Advisor call booked',
+      'Submitted',
+      'Approved',
+    ];
+
+    let state = {
+      option: 1,
+      country: 'IE',
+      grantSlug: 'feasibility',
+      leoId: 'dublin',
+      wizStep: 1,         // Option 1: 1..5
+      openAcc: 'gaps',    // Option 2: 'gaps' | 'advisor' | 'qa' | 'files'
+      showDoneChecks: false,
+      opt4Picked: false,  // Option 4: false = card gallery, true = focused sheet
+      opt4Tab: 'ready',   // 'ready' | 'apply' | 'ai'
+      opt5Drawer: true,
+      qInput: '',
+      showWhy: false,
+    };
+
+    function toast(msg) {
+      const el = document.getElementById('toast-pill');
+      el.textContent = '✓ ' + msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function grants() {
+      return DATA[state.country];
+    }
+
+    function curGrant() {
+      const list = grants();
+      return list.find((g) => g.slug === state.grantSlug) || list[0];
+    }
+
+    function curLeo() {
+      return LEO_LIST.find((l) => l.id === state.leoId) || LEO_LIST[0];
+    }
+
+    function svgRing(pct, size = 44, stroke = 3.5) {
+      const r = 20;
+      const c = 2 * Math.PI * r;
+      const off = c * (1 - pct / 100);
+      return `
+        <div class="relative shrink-0 flex items-center justify-center" style="width:${size}px;height:${size}px">
+          <svg viewBox="0 0 48 48" width="${size}" height="${size}" class="absolute inset-0 -rotate-90">
+            <circle cx="24" cy="24" r="${r}" fill="none" stroke="#E8EAE8" stroke-width="${stroke}" />
+            <circle cx="24" cy="24" r="${r}" fill="none" stroke="#047857" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}" />
+          </svg>
+          <span class="num text-slate-900 font-semibold" style="font-size:${size > 90 ? '26px' : '11px'}">${pct}%</span>
+        </div>
+      `;
+    }
+
+    function advisorEmailText(g) {
+      const leo = curLeo();
+      if (state.country === 'GB') {
+        return `Hi ${g.portalName} team,\n\nI'd like to check the next submission window for ${g.name} (${g.amount}) for Startup Sidekick.\n\nWe've completed our business plan, customer validation (18 surveys), and 36-month cashflow forecast, and are ready to begin our application.\n\nBest regards,\nThomas Walsh`;
+      }
+      return `Hi ${leo.name} team,\n\nCould I book a short 20-minute advisor call regarding the ${g.name} (${g.amount}) for Startup Sidekick?\n\nWe're building an internationally traded B2B SaaS platform in ${leo.name.replace('LEO ', '')}, and have our commercial plan, export market sizing, and 3-year cashflow ready to share.\n\nBest regards,\nThomas Walsh`;
+    }
+
+    function generateQuestionAnswer() {
+      const g = curGrant();
+      const q = (state.qInput || 'Why is grant support needed for this project now?').trim();
+      g.qa.unshift({
+        q,
+        a: `Startup Sidekick has validated demand across 18 customer surveys and 41 waitlist leads, with Year 1 net revenue modeled at €68,400. Support through ${g.name} lets us complete specialist V1 milestones and launch into UK and EU export markets 6 months earlier without premature dilution.`,
+      });
+      state.qInput = '';
+      toast('Drafted from your saved plan');
+      render();
+    }
+
+    function renderSimpleQaBox(g) {
+      return `
+        <div class="space-y-4">
+          <div class="rounded-2xl border border-line bg-surface/60 p-4 focus-within:border-emerald-700 focus-within:bg-white transition">
+            <textarea rows="3" oninput="state.qInput=this.value" placeholder="Paste any question from the ${g.portalName} form..." class="w-full bg-transparent text-[15px] text-slate-900 placeholder:text-slate-400 focus:outline-none">${state.qInput}</textarea>
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+              <div class="flex flex-wrap gap-1.5 text-xs">
+                <button type="button" onclick="state.qInput='How will this project create exports and new jobs over 3 years?';render();" class="rounded-full border border-line bg-white px-3 py-1 text-slate-600 hover:text-slate-900">Try: Exports &amp; jobs</button>
+                <button type="button" onclick="state.qInput='What is innovative about your product compared to existing options?';render();" class="rounded-full border border-line bg-white px-3 py-1 text-slate-600 hover:text-slate-900">Try: Innovation</button>
+              </div>
+              <button type="button" onclick="generateQuestionAnswer()" class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800">
+                Draft answer →
+              </button>
+            </div>
+          </div>
+
+          ${g.qa
+            .map(
+              (item) => `
+            <div class="rounded-2xl border border-line bg-white p-5 space-y-3">
+              <div class="flex items-start justify-between gap-4">
+                <div class="text-sm font-medium text-slate-900">${item.q}</div>
+                <button type="button" onclick="navigator.clipboard?.writeText(${JSON.stringify(item.a).replace(/"/g, '&quot;')});toast('Answer copied')" class="shrink-0 rounded-lg border border-line px-3 py-1 text-xs font-medium text-slate-700 hover:bg-surface">
+                  Copy
+                </button>
+              </div>
+              <p class="doc text-[16px] leading-relaxed text-slate-700">${item.a}</p>
+            </div>
+          `
+            )
+            .join('')}
+        </div>
+      `;
+    }
+
+    function renderTopbar() {
+      const g = curGrant();
+      if (state.option === 1) {
+        const steps = ['1. Grant', '2. Readiness', '3. Advisor & Portal', '4. Form Q&A', '5. Files'];
+        return `
+          <div class="flex items-center gap-3">
+            <span class="text-sm font-semibold text-slate-900">Grant Center</span>
+            <div class="hidden sm:flex items-center gap-1 ml-2">
+              ${steps
+                .map((lbl, idx) => {
+                  const n = idx + 1;
+                  const cur = state.wizStep === n;
+                  return `<button type="button" onclick="state.wizStep=${n};render();" class="rounded-full px-3 py-1 text-xs transition ${
+                    cur ? 'bg-slate-900 font-semibold text-white' : 'text-slate-500 hover:bg-surface hover:text-slate-900'
+                  }">${lbl}</button>`;
+                })
+                .join('')}
+            </div>
+          </div>
+          <span class="num text-xs text-slate-500">${g.short} · ${g.pct}% ready</span>
+        `;
+      }
+
+      return `
+        <div class="flex items-center gap-3">
+          ${
+            state.option === 4 && state.opt4Picked
+              ? `<button type="button" onclick="state.opt4Picked=false;render();" class="rounded-xl border border-line px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-surface">← All grants</button>`
+              : `<span class="rounded-xl border border-line px-2.5 py-1 text-xs font-medium text-slate-700">← Home</span>`
+          }
+          <span class="text-[15px] font-semibold text-slate-900">Grant Center</span>
+        </div>
+        <div class="flex items-center gap-3 text-xs">
+          <select onchange="curGrant().status=this.value;toast('Status saved');render();" class="rounded-xl border border-line bg-surface px-3 py-1.5 font-medium text-slate-700 focus:outline-none">
+            ${STATUS_CHOICES.map((s) => `<option ${g.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+          <a href="#portal" onclick="event.preventDefault();toast('Opening ${g.portalName}')" class="rounded-xl bg-slate-900 px-3.5 py-1.5 font-semibold text-white hover:bg-emerald-800">
+            Open portal ↗
+          </a>
+        </div>
+      `;
+    }
+
+    /* ===================================================================== */
+    /* OPTION 1: QUESTION-BY-QUESTION WIZARD (IDENTICAL TO MODULES A–D)      */
+    /* ===================================================================== */
+    function renderOption1() {
+      const list = grants();
+      const g = curGrant();
+      const leo = curLeo();
+
+      let body = '';
+      if (state.wizStep === 1) {
+        body = `
+          <h2 class="text-[28px] font-semibold tracking-tight text-slate-900">Which grant are you applying for?</h2>
+          <p class="mt-2 text-[15px] text-slate-500">Pick one to focus on. We'll check your plan against its rules and prepare everything you need.</p>
+
+          <div class="mt-8 space-y-3">
+            ${list
+              .map((item) => {
+                const active = item.slug === g.slug;
+                return `
+                  <button type="button" onclick="state.grantSlug='${item.slug}';render();" class="flex w-full items-center justify-between gap-4 rounded-2xl border p-5 text-left transition ${
+                    active ? 'border-emerald-700 bg-emerald-50/40 ring-1 ring-emerald-700' : 'border-line bg-white hover:bg-surface/60'
+                  }">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2.5">
+                        <span class="text-base font-semibold text-slate-900">${item.name}</span>
+                        <span class="num text-sm font-semibold text-emerald-800">${item.amount}</span>
+                      </div>
+                      <p class="mt-1 text-sm text-slate-500">${item.sub}</p>
+                    </div>
+                    ${svgRing(item.pct, 46, 3.5)}
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+        `;
+      } else if (state.wizStep === 2) {
+        body = `
+          <h2 class="text-[28px] font-semibold tracking-tight text-slate-900">
+            ${g.missing.length === 0 ? `You're 100% ready for ${g.short}.` : `Almost there — ${g.missing.length} ${g.missing.length === 1 ? 'thing' : 'things'} left.`}
+          </h2>
+          <p class="mt-2 text-[15px] text-slate-500">${g.rule}</p>
+
+          ${
+            g.missing.length > 0
+              ? `
+            <div class="mt-8 space-y-3">
+              ${g.missing
+                .map(
+                  (m) => `
+                <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/50 p-5">
+                  <div>
+                    <div class="text-sm font-semibold text-slate-900">${m.title}</div>
+                    <div class="mt-0.5 text-xs text-slate-500">From ${m.where}</div>
+                  </div>
+                  <button type="button" onclick="toast('Opening ${m.where}')" class="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800">${m.cta}</button>
+                </div>
+              `
+                )
+                .join('')}
+            </div>
+          `
+              : ''
+          }
+
+          <div class="mt-6 rounded-2xl border border-line bg-white divide-y divide-line">
+            ${g.readyItems
+              .map(
+                (txt) => `
+              <div class="flex items-center gap-3 px-5 py-3.5 text-sm text-slate-700">
+                <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-[11px] text-white">✓</span>
+                <span>${txt}</span>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+        `;
+      } else if (state.wizStep === 3) {
+        body = `
+          <h2 class="text-[28px] font-semibold tracking-tight text-slate-900">Book your local advisor call first.</h2>
+          <p class="mt-2 text-[15px] text-slate-500">A quick 20-minute chat unlocks the application form and puts you on the next committee agenda.</p>
+
+          ${
+            state.country === 'IE'
+              ? `
+            <div class="mt-7 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface/60 px-5 py-4">
+              <div>
+                <div class="text-xs text-slate-500">Your Local Enterprise Office</div>
+                <select onchange="state.leoId=this.value;render();" class="mt-0.5 bg-transparent text-sm font-semibold text-slate-900 focus:outline-none">
+                  ${LEO_LIST.map((l) => `<option value="${l.id}" ${l.id === state.leoId ? 'selected' : ''}>${l.name} (${l.match})</option>`).join('')}
+                </select>
+              </div>
+              <div class="text-xs text-slate-500">${leo.phone} · ${leo.email}</div>
+            </div>
+          `
+              : ''
+          }
+
+          <div class="mt-4 rounded-2xl border border-line bg-white p-5">
+            <div class="flex items-center justify-between pb-3 border-b border-line">
+              <span class="text-xs font-medium text-slate-500">Ready-to-send intro email</span>
+              <button type="button" onclick="navigator.clipboard?.writeText(document.getElementById('wiz-email').innerText);toast('Email copied')" class="rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100">Copy email</button>
+            </div>
+            <pre id="wiz-email" class="mt-3 whitespace-pre-wrap font-sans text-sm leading-relaxed text-slate-800">${advisorEmailText(g)}</pre>
+          </div>
+
+          <div class="mt-4">
+            <a href="#portal" onclick="event.preventDefault();toast('Opening ${g.portalName}')" class="inline-flex items-center gap-2 text-sm font-semibold text-emerald-800 hover:underline">
+              Already spoke to an advisor? Open ${g.portalName} ↗
+            </a>
+          </div>
+        `;
+      } else if (state.wizStep === 4) {
+        body = `
+          <h2 class="text-[28px] font-semibold tracking-tight text-slate-900">Paste any question from the form.</h2>
+          <p class="mt-2 text-[15px] text-slate-500">We'll write a clean, factual answer using only the numbers you've saved in your plan.</p>
+          <div class="mt-8">${renderSimpleQaBox(g)}</div>
+        `;
+      } else {
+        body = `
+          <h2 class="text-[28px] font-semibold tracking-tight text-slate-900">Your supporting files.</h2>
+          <p class="mt-2 text-[15px] text-slate-500">Portals ask for these uploads right at the end of the application.</p>
+
+          <div class="mt-8 divide-y divide-line rounded-2xl border border-line bg-white">
+            ${g.files
+              .map(
+                (f) => `
+              <div class="flex items-center justify-between gap-4 px-5 py-4">
+                <div class="flex items-center gap-3">
+                  <span class="h-2.5 w-2.5 rounded-full ${f.ready ? 'bg-emerald-600' : 'bg-amber-400'}"></span>
+                  <div>
+                    <div class="text-sm font-medium text-slate-900">${f.name}</div>
+                    ${f.note ? `<div class="text-xs text-amber-700">${f.note}</div>` : ''}
+                  </div>
+                </div>
+                <button type="button" onclick="toast('${f.action}')" class="text-xs font-semibold text-emerald-800 hover:underline">${f.action} →</button>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="q mx-auto flex min-h-full max-w-[680px] flex-col justify-between px-6 py-10 sm:py-14">
+          <div>${body}</div>
+
+          <div class="mt-10 flex items-center justify-between border-t border-line pt-6">
+            <button type="button" ${state.wizStep === 1 ? 'disabled' : ''} onclick="state.wizStep--;render();" class="rounded-xl border border-line px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-surface disabled:opacity-30">
+              ← Back
+            </button>
+            <button type="button" onclick="if(state.wizStep<5){state.wizStep++;render();}else{toast('Opening ${g.portalName}');}" class="rounded-xl bg-slate-900 px-6 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800">
+              ${state.wizStep < 5 ? 'Continue →' : `Launch ${g.portalName} ↗`}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ===================================================================== */
+    /* OPTION 2: CALM SINGLE-COLUMN ACCORDION SHEET                          */
+    /* ===================================================================== */
+    function renderOption2() {
+      const list = grants();
+      const g = curGrant();
+      const leo = curLeo();
+
+      const rows = [
+        {
+          id: 'gaps',
+          title: 'Readiness check',
+          right: `${g.done} of ${g.total} ready`,
+          content: `
+            <div class="space-y-2.5 pt-2">
+              ${g.missing
+                .map(
+                  (m) => `
+                <div class="flex items-center justify-between rounded-xl bg-amber-50/70 px-4 py-3 text-sm">
+                  <span class="font-medium text-amber-950">${m.title}</span>
+                  <button type="button" onclick="toast('${m.cta}')" class="text-xs font-semibold text-amber-900 underline">${m.cta}</button>
+                </div>
+              `
+                )
+                .join('')}
+              ${g.readyItems
+                .map(
+                  (r) => `
+                <div class="flex items-center gap-2.5 px-1 py-1 text-sm text-slate-600">
+                  <span class="text-emerald-700 font-bold">✓</span>
+                  <span>${r}</span>
+                </div>
+              `
+                )
+                .join('')}
+            </div>
+          `,
+        },
+        {
+          id: 'advisor',
+          title: state.country === 'IE' ? `Book advisor call (${leo.name})` : 'Contact & portal guidance',
+          right: state.country === 'IE' ? leo.match : g.portalName,
+          content: `
+            <div class="space-y-3 pt-2">
+              ${
+                state.country === 'IE'
+                  ? `<select onchange="state.leoId=this.value;render();" class="w-full rounded-xl border border-line bg-surface px-3.5 py-2 text-sm text-slate-900">
+                      ${LEO_LIST.map((l) => `<option value="${l.id}" ${l.id === state.leoId ? 'selected' : ''}>${l.name} · ${l.match} · ${l.email}</option>`).join('')}
+                    </select>`
+                  : ''
+              }
+              <div class="rounded-xl border border-line bg-surface/50 p-4">
+                <pre id="acc-email" class="whitespace-pre-wrap font-sans text-sm leading-relaxed text-slate-700">${advisorEmailText(g)}</pre>
+                <button type="button" onclick="navigator.clipboard?.writeText(document.getElementById('acc-email').innerText);toast('Copied email')" class="mt-3 rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800">Copy email</button>
+              </div>
+            </div>
+          `,
+        },
+        {
+          id: 'qa',
+          title: 'Answer a portal question with AI',
+          right: `${g.qa.length} drafted`,
+          content: `<div class="pt-2">${renderSimpleQaBox(g)}</div>`,
+        },
+        {
+          id: 'files',
+          title: 'Files to attach at the end',
+          right: `${g.files.filter((f) => f.ready).length}/${g.files.length} ready`,
+          content: `
+            <div class="divide-y divide-line pt-1">
+              ${g.files
+                .map(
+                  (f) => `
+                <div class="flex items-center justify-between py-3 text-sm">
+                  <span class="flex items-center gap-2.5 text-slate-800">
+                    <span class="h-2 w-2 rounded-full ${f.ready ? 'bg-emerald-600' : 'bg-amber-400'}"></span>
+                    ${f.name}
+                  </span>
+                  <button type="button" onclick="toast('${f.action}')" class="text-xs font-semibold text-emerald-800 hover:underline">${f.action} →</button>
+                </div>
+              `
+                )
+                .join('')}
+            </div>
+          `,
+        },
+      ];
+
+      return `
+        <div class="q min-h-full bg-surface px-4 py-8 sm:px-8">
+          <div class="mx-auto max-w-[720px] space-y-5">
+            <!-- Simple Pill Switcher -->
+            <div class="flex flex-wrap gap-2">
+              ${list
+                .map(
+                  (item) => `
+                <button type="button" onclick="state.grantSlug='${item.slug}';render();" class="rounded-full px-4 py-2 text-xs font-semibold transition ${
+                  item.slug === g.slug
+                    ? 'bg-slate-900 text-white'
+                    : 'bg-white border border-line text-slate-600 hover:text-slate-900'
+                }">
+                  ${item.short} · <span class="num">${item.amount.replace('Up to ', '')}</span>
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+
+            <!-- Calm Hero Card: Next Single Action -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6 rounded-2xl border border-line bg-white p-6 sm:p-7">
+              <div class="space-y-1.5">
+                <div class="text-xs font-medium text-emerald-800">${g.name} · ${g.amount}</div>
+                <h2 class="text-2xl font-semibold tracking-tight text-slate-900">
+                  ${g.missing.length > 0 ? g.missing[0].title : 'Everything is ready to submit'}
+                </h2>
+                <p class="text-sm text-slate-500">${g.rule}</p>
+                ${
+                  g.missing.length > 0
+                    ? `<div class="pt-2"><button type="button" onclick="toast('${g.missing[0].cta}')" class="rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800">${g.missing[0].cta}</button></div>`
+                    : ''
+                }
+              </div>
+              ${svgRing(g.pct, 96, 4)}
+            </div>
+
+            <!-- Clean 4-Row Accordion Sheet -->
+            <div class="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
+              ${rows
+                .map((r) => {
+                  const open = state.openAcc === r.id;
+                  return `
+                    <div class="p-5">
+                      <button type="button" onclick="state.openAcc=state.openAcc==='${r.id}'?'':'${r.id}';render();" class="flex w-full items-center justify-between text-left">
+                        <span class="text-[15px] font-semibold text-slate-900">${r.title}</span>
+                        <span class="flex items-center gap-3 text-xs text-slate-500">
+                          <span class="num">${r.right}</span>
+                          <span class="text-slate-400">${open ? '−' : '+'}</span>
+                        </span>
+                      </button>
+                      ${open ? `<div class="mt-3">${r.content}</div>` : ''}
+                    </div>
+                  `;
+                })
+                .join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ===================================================================== */
+    /* OPTION 3: FOCUS SPLIT CANVAS + STICKY 144PX READINESS RING            */
+    /* ===================================================================== */
+    function renderOption3() {
+      const list = grants();
+      const g = curGrant();
+
+      return `
+        <div class="q mx-auto grid max-w-[1040px] grid-cols-1 gap-10 px-6 py-10 lg:grid-cols-[1fr_300px]">
+          <!-- Left: Clean Airy Conversational Column -->
+          <div class="space-y-10">
+            <!-- Grant Pills -->
+            <div class="flex flex-wrap gap-2">
+              ${list
+                .map(
+                  (item) => `
+                <button type="button" onclick="state.grantSlug='${item.slug}';render();" class="rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
+                  item.slug === g.slug
+                    ? 'border-emerald-700 bg-emerald-50 font-semibold text-emerald-900'
+                    : 'border-line bg-white text-slate-600 hover:bg-surface'
+                }">${item.name}</button>
+              `
+                )
+                .join('')}
+            </div>
+
+            <div>
+              <h1 class="text-[30px] font-semibold leading-tight tracking-tight text-slate-900">${g.name}</h1>
+              <p class="mt-2 text-[15px] leading-relaxed text-slate-500">${g.sub}. ${g.rule}</p>
+            </div>
+
+            <!-- Section 1: What needs attention -->
+            <section class="space-y-3 border-t border-line pt-7">
+              <div class="flex items-baseline justify-between">
+                <h3 class="text-base font-semibold text-slate-900">Before you apply</h3>
+                <button type="button" onclick="state.showDoneChecks=!state.showDoneChecks;render();" class="text-xs font-medium text-emerald-800 hover:underline">
+                  ${state.showDoneChecks ? 'Hide completed' : `Show ${g.done} completed ✓`}
+                </button>
+              </div>
+
+              ${
+                g.missing.length === 0
+                  ? `<p class="text-sm text-emerald-800 font-medium">✓ All ${g.total} requirements are complete in your plan.</p>`
+                  : g.missing
+                      .map(
+                        (m) => `
+                    <div class="flex items-center justify-between rounded-2xl border border-amber-200 bg-amber-50/40 px-4 py-3.5 text-sm">
+                      <span class="font-medium text-slate-900">${m.title}</span>
+                      <button type="button" onclick="toast('${m.cta}')" class="shrink-0 text-xs font-semibold text-emerald-800 hover:underline">${m.cta}</button>
+                    </div>
+                  `
+                      )
+                      .join('')
+              }
+
+              ${
+                state.showDoneChecks
+                  ? `<div class="space-y-1.5 pt-2 text-sm text-slate-500">
+                      ${g.readyItems.map((r) => `<div>✓ ${r}</div>`).join('')}
+                    </div>`
+                  : ''
+              }
+            </section>
+
+            <!-- Section 2: Answer any question -->
+            <section class="space-y-3 border-t border-line pt-7">
+              <h3 class="text-base font-semibold text-slate-900">Paste a portal question</h3>
+              <p class="text-sm text-slate-500">Copy any field from the ${g.portalName} form and get a grounded answer from your plan.</p>
+              ${renderSimpleQaBox(g)}
+            </section>
+
+            <!-- Section 3: Advisor note -->
+            <section class="space-y-3 border-t border-line pt-7">
+              <div class="flex items-center justify-between">
+                <h3 class="text-base font-semibold text-slate-900">Advisor intro note</h3>
+                <button type="button" onclick="navigator.clipboard?.writeText(document.getElementById('split-email').innerText);toast('Copied')" class="text-xs font-semibold text-emerald-800 hover:underline">Copy note</button>
+              </div>
+              <pre id="split-email" class="whitespace-pre-wrap rounded-2xl bg-surface p-4 font-sans text-sm leading-relaxed text-slate-700">${advisorEmailText(g)}</pre>
+            </section>
+          </div>
+
+          <!-- Right: Calm Sticky Summary Card -->
+          <aside class="lg:sticky lg:top-8 h-fit rounded-2xl border border-line bg-surface/50 p-6 space-y-5">
+            <div class="flex flex-col items-center text-center pt-2">
+              ${svgRing(g.pct, 132, 4.5)}
+              <div class="mt-3 num text-lg font-semibold text-slate-900">${g.amount}</div>
+              <div class="text-xs text-slate-500">${g.done} of ${g.total} checks ready</div>
+            </div>
+
+            <div class="space-y-2 border-t border-line pt-4 text-xs">
+              <div class="text-slate-400">Files to attach</div>
+              ${g.files
+                .map(
+                  (f) => `
+                <button type="button" onclick="toast('${f.action}')" class="flex w-full items-center justify-between py-1 text-left text-slate-700 hover:text-emerald-800">
+                  <span class="truncate">${f.name}</span>
+                  <span>${f.ready ? '✓' : '•'}</span>
+                </button>
+              `
+                )
+                .join('')}
+            </div>
+
+            <a href="#portal" onclick="event.preventDefault();toast('Opening ${g.portalName}')" class="block w-full rounded-xl bg-slate-900 py-3 text-center text-xs font-semibold text-white hover:bg-emerald-800">
+              Open ${g.portalName} ↗
+            </a>
+          </aside>
+        </div>
+      `;
+    }
+
+    /* ===================================================================== */
+    /* OPTION 4: MINIMALIST GRANT CARDS → CLEAN 3-TAB SHEET                  */
+    /* ===================================================================== */
+    function renderOption4() {
+      const list = grants();
+      const g = curGrant();
+
+      if (!state.opt4Picked) {
+        return `
+          <div class="q min-h-full bg-surface px-6 py-12">
+            <div class="mx-auto max-w-[880px]">
+              <h1 class="text-[28px] font-semibold tracking-tight text-slate-900">Grants you match for</h1>
+              <p class="mt-1.5 text-[15px] text-slate-500">Select a programme to check what's left, message your advisor, or draft form answers.</p>
+
+              <div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                ${list
+                  .map(
+                    (item) => `
+                  <button type="button" onclick="state.grantSlug='${item.slug}';state.opt4Picked=true;render();" class="group flex flex-col justify-between rounded-2xl border border-line bg-white p-6 text-left transition hover:border-emerald-600 hover:shadow-sm">
+                    <div class="flex items-start justify-between gap-4">
+                      <div>
+                        <div class="num text-sm font-semibold text-emerald-800">${item.amount}</div>
+                        <h2 class="mt-1 text-lg font-semibold text-slate-900 group-hover:text-emerald-900">${item.name}</h2>
+                        <p class="mt-1.5 text-sm leading-relaxed text-slate-500">${item.sub}</p>
+                      </div>
+                      ${svgRing(item.pct, 48, 3.5)}
+                    </div>
+                    <div class="mt-6 flex items-center justify-between border-t border-line pt-3.5 text-xs text-slate-500">
+                      <span>${item.missing.length === 0 ? 'Ready to apply' : `${item.missing.length} step left`}</span>
+                      <span class="font-semibold text-slate-900 group-hover:text-emerald-800">Open →</span>
+                    </div>
+                  </button>
+                `
+                  )
+                  .join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="q min-h-full bg-surface px-6 py-10">
+          <div class="mx-auto max-w-[740px] space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <div class="num text-xs font-semibold text-emerald-800">${g.amount} · ${g.pct}% ready</div>
+                <h1 class="mt-0.5 text-2xl font-semibold text-slate-900">${g.name}</h1>
+              </div>
+
+              <!-- Clean 3-Tab Pill Switch -->
+              <div class="inline-flex rounded-xl border border-line bg-white p-1 text-xs">
+                <button type="button" onclick="state.opt4Tab='ready';render();" class="rounded-lg px-3.5 py-1.5 font-semibold ${state.opt4Tab === 'ready' ? 'bg-slate-900 text-white' : 'text-slate-600'}">1. Readiness</button>
+                <button type="button" onclick="state.opt4Tab='apply';render();" class="rounded-lg px-3.5 py-1.5 font-semibold ${state.opt4Tab === 'apply' ? 'bg-slate-900 text-white' : 'text-slate-600'}">2. Book &amp; Files</button>
+                <button type="button" onclick="state.opt4Tab='ai';render();" class="rounded-lg px-3.5 py-1.5 font-semibold ${state.opt4Tab === 'ai' ? 'bg-slate-900 text-white' : 'text-slate-600'}">3. Form Q&amp;A</button>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-line bg-white p-6 sm:p-8">
+              ${
+                state.opt4Tab === 'ready'
+                  ? `
+                  <p class="text-sm text-slate-600 pb-5 border-b border-line">${g.rule}</p>
+                  <div class="mt-5 space-y-3">
+                    ${g.missing
+                      .map(
+                        (m) => `
+                      <div class="flex items-center justify-between rounded-xl bg-amber-50/70 px-4 py-3 text-sm">
+                        <span class="font-medium text-slate-900">${m.title}</span>
+                        <button type="button" onclick="toast('${m.cta}')" class="text-xs font-semibold text-emerald-800 underline">${m.cta}</button>
+                      </div>
+                    `
+                      )
+                      .join('')}
+                    ${g.readyItems
+                      .map(
+                        (r) => `
+                      <div class="flex items-center gap-3 py-1.5 text-sm text-slate-700">
+                        <span class="text-emerald-700 font-bold">✓</span>
+                        <span>${r}</span>
+                      </div>
+                    `
+                      )
+                      .join('')}
+                  </div>
+                `
+                  : state.opt4Tab === 'apply'
+                    ? `
+                  <div class="space-y-6">
+                    <div>
+                      <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-semibold text-slate-900">Advisor intro email</span>
+                        <button type="button" onclick="navigator.clipboard?.writeText(document.getElementById('opt4-email').innerText);toast('Email copied')" class="text-xs font-semibold text-emerald-800 hover:underline">Copy email</button>
+                      </div>
+                      <pre id="opt4-email" class="whitespace-pre-wrap rounded-xl bg-surface p-4 font-sans text-sm leading-relaxed text-slate-700">${advisorEmailText(g)}</pre>
+                    </div>
+                    <div class="border-t border-line pt-5">
+                      <div class="text-sm font-semibold text-slate-900 mb-3">Supporting uploads</div>
+                      <div class="divide-y divide-line">
+                        ${g.files
+                          .map(
+                            (f) => `
+                          <div class="flex items-center justify-between py-2.5 text-sm">
+                            <span class="text-slate-700">${f.ready ? '✓' : '•'} ${f.name}</span>
+                            <button type="button" onclick="toast('${f.action}')" class="text-xs font-semibold text-emerald-800 hover:underline">${f.action} →</button>
+                          </div>
+                        `
+                          )
+                          .join('')}
+                      </div>
+                    </div>
+                  </div>
+                `
+                    : renderSimpleQaBox(g)
+              }
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ===================================================================== */
+    /* OPTION 5: PROMPT-FIRST CO-PILOT + SLIM READINESS DRAWER               */
+    /* ===================================================================== */
+    function renderOption5() {
+      const list = grants();
+      const g = curGrant();
+
+      return `
+        <div class="q flex min-h-full">
+          <!-- Center Prompt-First Canvas -->
+          <div class="flex-1 px-6 py-10">
+            <div class="mx-auto max-w-[660px] space-y-7">
+              <div class="flex items-center justify-between">
+                <div class="flex flex-wrap gap-1.5">
+                  ${list
+                    .map(
+                      (item) => `
+                    <button type="button" onclick="state.grantSlug='${item.slug}';render();" class="rounded-full px-3 py-1 text-xs font-semibold transition ${
+                      item.slug === g.slug ? 'bg-emerald-50 text-emerald-900 border border-emerald-300' : 'text-slate-500 hover:bg-surface'
+                    }">${item.short}</button>
+                  `
+                    )
+                    .join('')}
+                </div>
+                <button type="button" onclick="state.opt5Drawer=!state.opt5Drawer;render();" class="rounded-xl border border-line px-3 py-1 text-xs font-medium text-slate-600 hover:bg-surface">
+                  ${state.opt5Drawer ? 'Hide checklist' : `Checklist (${g.done}/${g.total})`}
+                </button>
+              </div>
+
+              <div>
+                <h1 class="text-[28px] font-semibold tracking-tight text-slate-900">How can we help with ${g.name}?</h1>
+                <p class="mt-1.5 text-[15px] text-slate-500">Paste any question from the ${g.portalName} form, or pick a quick action.</p>
+              </div>
+
+              <!-- Quick One-Tap Chips -->
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="navigator.clipboard?.writeText(${JSON.stringify(advisorEmailText(g)).replace(/"/g, '&quot;')});toast('Advisor intro email copied')" class="rounded-full border border-line bg-surface px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-white hover:border-slate-300">
+                  Copy advisor intro email
+                </button>
+                <button type="button" onclick="state.qInput='Demonstrate export potential and why this does not displace local competitors.';generateQuestionAnswer();" class="rounded-full border border-line bg-surface px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-white hover:border-slate-300">
+                  Draft export &amp; non-displacement answer
+                </button>
+                <button type="button" onclick="toast('Opening Business Plan Studio')" class="rounded-full border border-line bg-surface px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-white hover:border-slate-300">
+                  Download Grant Plan PDF
+                </button>
+              </div>
+
+              ${renderSimpleQaBox(g)}
+            </div>
+          </div>
+
+          <!-- Right Collapsible Checklist Drawer -->
+          ${
+            state.opt5Drawer
+              ? `
+            <aside class="hidden w-[310px] shrink-0 border-l border-line bg-surface/50 p-6 lg:block space-y-5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-xs text-slate-500">${g.short}</div>
+                  <div class="num text-base font-semibold text-slate-900">${g.amount}</div>
+                </div>
+                ${svgRing(g.pct, 44, 3.5)}
+              </div>
+
+              <p class="rounded-xl bg-white p-3.5 text-xs leading-relaxed text-slate-600 border border-line">${g.rule}</p>
+
+              <div class="space-y-2 text-xs">
+                <div class="font-semibold text-slate-900">Checklist (${g.done}/${g.total})</div>
+                ${g.missing
+                  .map(
+                    (m) => `
+                  <button type="button" onclick="toast('${m.cta}')" class="block w-full rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-left text-amber-950 font-medium hover:bg-amber-100/60">
+                    ! ${m.title}
+                  </button>
+                `
+                  )
+                  .join('')}
+                ${g.readyItems
+                  .map(
+                    (r) => `
+                  <div class="flex items-start gap-2 py-1 text-slate-600">
+                    <span class="text-emerald-700 font-bold">✓</span>
+                    <span>${r}</span>
+                  </div>
+                `
+                  )
+                  .join('')}
+              </div>
+            </aside>
+          `
+              : ''
+          }
+        </div>
+      `;
+    }
+
+    function render() {
+      const meta = OPTION_META[state.option];
+      document.getElementById('opt-title').textContent = meta.title;
+      document.getElementById('opt-desc').textContent = '— ' + meta.desc;
+
+      document.querySelectorAll('.opt-tab').forEach((btn) => {
+        const active = Number(btn.dataset.opt) === state.option;
+        btn.className =
+          'opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition ' +
+          (active ? 'bg-slate-900 text-white' : 'bg-surface text-slate-600 hover:text-slate-900');
+      });
+
+      document.getElementById('btn-ie').className =
+        'rounded-lg px-2.5 py-1 transition ' +
+        (state.country === 'IE' ? 'bg-white font-semibold text-slate-900 shadow-sm' : 'font-medium text-slate-500 hover:text-slate-900');
+      document.getElementById('btn-gb').className =
+        'rounded-lg px-2.5 py-1 transition ' +
+        (state.country === 'GB' ? 'bg-white font-semibold text-slate-900 shadow-sm' : 'font-medium text-slate-500 hover:text-slate-900');
+
+      document.getElementById('shell-topbar').innerHTML = renderTopbar();
+
+      const root = document.getElementById('canvas-root');
+      if (state.option === 1) root.innerHTML = renderOption1();
+      else if (state.option === 2) root.innerHTML = renderOption2();
+      else if (state.option === 3) root.innerHTML = renderOption3();
+      else if (state.option === 4) root.innerHTML = renderOption4();
+      else root.innerHTML = renderOption5();
+    }
+
+    document.querySelectorAll('.opt-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.option = Number(btn.dataset.opt);
+        state.opt4Picked = false;
+        render();
+      });
+    });
+
+    document.getElementById('btn-ie').addEventListener('click', () => {
+      state.country = 'IE';
+      state.grantSlug = DATA.IE[0].slug;
+      state.opt4Picked = false;
+      render();
+    });
+
+    document.getElementById('btn-gb').addEventListener('click', () => {
+      state.country = 'GB';
+      state.grantSlug = DATA.GB[0].slug;
+      state.opt4Picked = false;
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

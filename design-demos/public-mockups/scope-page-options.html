@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Startup Preflight — 5 Scope Page Options (Focus Canvas)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="shared.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="shared.css" />
+</head>
+<body class="h-screen overflow-hidden bg-surface text-slate-900 flex flex-col">
+
+<!-- Top Mockup Option Selector Bar -->
+<div class="shrink-0 border-b border-line bg-slate-950 px-5 py-2.5 text-white">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5">
+      <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700 text-xs font-bold text-white">D</div>
+      <div class="text-sm font-semibold leading-tight">Product · Scope Page — 5 Design Options</div>
+    </div>
+
+    <!-- 5 Layout Option Tabs -->
+    <div id="optTabs" class="flex flex-wrap items-center gap-1 rounded-xl bg-white/10 p-1"></div>
+
+    <!-- Sample Business Switcher -->
+    <div class="flex items-center gap-2">
+      <span class="text-xs text-slate-400">Example:</span>
+      <div id="bizTabs" class="flex items-center gap-1 rounded-xl bg-white/10 p-1 text-xs"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Option Rationale Strip -->
+<div id="descStrip" class="shrink-0 flex flex-wrap items-center justify-between gap-4 border-b border-line bg-white px-6 py-2 text-sm"></div>
+
+<!-- Live Focus Canvas Frame -->
+<div class="relative flex min-h-0 flex-1 overflow-hidden bg-white">
+  <!-- Left 82px Icon + Word Rail -->
+  <nav class="hidden h-full w-[82px] shrink-0 flex-col items-center border-r border-line bg-white py-3 md:flex">
+    <div class="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-xs font-bold text-white">SP</div>
+    <div class="flex flex-1 flex-col items-center gap-1 text-[11px] font-medium text-slate-500">
+      <div class="flex w-16 flex-col items-center gap-1 rounded-xl py-2"><i data-lucide="lightbulb" class="h-4 w-4"></i><span>Idea</span></div>
+      <div class="flex w-16 flex-col items-center gap-1 rounded-xl py-2"><i data-lucide="compass" class="h-4 w-4"></i><span>Market</span></div>
+      <div class="flex w-16 flex-col items-center gap-1 rounded-xl py-2"><i data-lucide="message-square" class="h-4 w-4"></i><span>Surveys</span></div>
+      <div class="flex w-16 flex-col items-center gap-1 rounded-xl bg-emerald-50 py-2 font-semibold text-emerald-900"><i data-lucide="package" class="h-4 w-4 text-emerald-700"></i><span>Product</span></div>
+      <div class="flex w-16 flex-col items-center gap-1 rounded-xl py-2"><i data-lucide="tag" class="h-4 w-4"></i><span>Pricing</span></div>
+    </div>
+  </nav>
+
+  <!-- Main Workspace Column -->
+  <div class="flex min-w-0 flex-1 flex-col">
+    <!-- Module D Topbar -->
+    <header class="flex h-16 shrink-0 items-center justify-between gap-4 border-b border-line bg-white px-6">
+      <div class="flex min-w-0 items-center gap-4">
+        <span class="shrink-0 text-[15px] font-semibold">Product</span>
+        <span id="planPill" class="hidden rounded-full bg-surface px-2.5 py-1 text-xs font-medium text-slate-600 lg:inline-flex"></span>
+        <div class="flex items-center gap-1 rounded-xl bg-surface p-1 text-sm">
+          <span class="rounded-lg px-2.5 py-1.5 text-slate-500"><span class="num text-xs text-emerald-700">✓</span> Format</span>
+          <span class="rounded-lg px-2.5 py-1.5 text-slate-500"><span class="num text-xs text-emerald-700">✓</span> Channels</span>
+          <span class="rounded-lg bg-white px-3 py-1.5 font-medium text-slate-900 shadow-sm"><span class="num text-xs text-emerald-700">3</span> Scope</span>
+          <span class="rounded-lg px-2.5 py-1.5 text-slate-500"><span class="num text-xs text-slate-300">4</span> Make or buy</span>
+          <span class="rounded-lg px-2.5 py-1.5 text-slate-500"><span class="num text-xs text-slate-300">5</span> Work plan</span>
+        </div>
+      </div>
+      <div class="flex shrink-0 items-center gap-3 text-sm text-slate-500">
+        <span class="hidden items-center gap-1.5 sm:flex"><i data-lucide="check" class="h-4 w-4 text-emerald-700"></i> Saved</span>
+      </div>
+    </header>
+
+    <!-- Active Scope Option Viewport -->
+    <main id="scopeViewport" class="min-h-0 flex-1 overflow-y-auto bg-white scroll-thin"></main>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toastBox" class="fixed bottom-8 left-1/2 z-50 hidden -translate-x-1/2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm text-white shadow-lg"></div>
+
+<script>
+const BIZ_PRESETS = {
+  SAAS: {
+    label: 'SaaS App',
+    planName: 'ClinicFlow SaaS · IE ▾',
+    items: [
+      { id: '1', title: 'Patient intake & booking workflow', phase: 'P1', effort: 'Med' },
+      { id: '2', title: 'Online card checkout & automated receipts', phase: 'P1', effort: 'Low' },
+      { id: '3', title: 'Practitioner calendar & SMS reminders', phase: 'P1', effort: 'Med' },
+      { id: '4', title: 'Companion iOS / Android therapist app', phase: 'P2', effort: 'High' },
+      { id: '5', title: 'Browser extension for quick clinical notes', phase: 'P2', effort: 'Med' },
+      { id: '6', title: 'Multi-clinic analytics & reporting pack', phase: 'P2', effort: 'Med' },
+      { id: '7', title: 'Enterprise SSO & custom hospital API', phase: 'LATER', effort: 'High' },
+      { id: '8', title: 'Multi-language localization (FR / DE)', phase: 'LATER', effort: 'Med' },
+    ],
+    suggestions: ['CSV / PDF patient export', 'Team role permissions', 'Automated recall emails'],
+  },
+  BOARDS: {
+    label: 'Chopping Boards',
+    planName: 'Éire Oak Boards · IE ▾',
+    items: [
+      { id: 'b1', title: 'Flagship end-grain oak chopping board (2 sizes)', phase: 'P1', effort: 'Med' },
+      { id: 'b2', title: 'Food-safe beeswax care tin & branded gift box', phase: 'P1', effort: 'Low' },
+      { id: 'b3', title: 'Online store with custom laser engraving', phase: 'P1', effort: 'Low' },
+      { id: 'b4', title: '3-piece chef board + magnetic knife block bundle', phase: 'P2', effort: 'Med' },
+      { id: 'b5', title: 'Corporate & wedding bespoke gifting range', phase: 'P2', effort: 'Med' },
+      { id: 'b6', title: 'Retail display stand for boutique stockists', phase: 'P2', effort: 'Low' },
+      { id: 'b7', title: 'Full 12-SKU kitchenware & utensil line', phase: 'LATER', effort: 'High' },
+    ],
+    suggestions: ['Quarterly board-oil refill subscription', 'Pastry & charcuterie paddle', 'Trade restaurant line'],
+  },
+};
+
+const OPTIONS = [
+  {
+    id: 1,
+    name: '1 · 3-Column Board',
+    tag: 'Kanban roadmap',
+    summary: 'See your whole product across 3 crisp columns (Phase 1 Launch · Phase 2 Full Product · Year 2+ Backlog) — edit, add, delete, or shift items in 1 click.',
+    why: 'Clearest big-picture view · Zero hidden flashcards',
+  },
+  {
+    id: 2,
+    name: '2 · Single Table + Toggle',
+    tag: 'Linear-style list',
+    summary: 'One calm checklist on the left with a 3-way pill [ Phase 1 | Phase 2 | Later ] on every row, paired with a live Rollout Summary card on the right.',
+    why: 'Fastest to scan & edit · Handles 15+ features effortlessly',
+  },
+  {
+    id: 3,
+    name: '3 · Two-Step Capture → Star',
+    tag: 'Pure Option 2 flow',
+    summary: 'Step A: Brain-dump everything in your full product. Step B: Simply star the 3–5 essentials to launch first — everything else becomes Phase 2 automatically.',
+    why: 'Matches how founders naturally think · Zero 3-bucket friction',
+  },
+  {
+    id: 4,
+    name: '4 · Now · Next · Later Lanes',
+    tag: 'Horizontal swimlanes',
+    summary: 'Three stacked horizontal roadmap bands that read like an investor / grant slide, with inline “+ Add” inside each phase.',
+    why: 'Reads like a presentation roadmap · Very compact',
+  },
+  {
+    id: 5,
+    name: '5 · Split Spec + Effort Meter',
+    tag: 'Builder + live spec card',
+    summary: 'Left side manages features with effort tags (Low / Med / High); Right side previews “Day-1 Launch” vs “Completed Product” and build workload.',
+    why: 'Shows time/cost impact of over-stuffing Phase 1 immediately',
+  },
+];
+
+let activeOpt = 1;
+let activeBiz = 'SAAS';
+let opt3SubStep = 1; // 1 = Capture Full Product, 2 = Star Phase 1
+let items = JSON.parse(JSON.stringify(BIZ_PRESETS.SAAS.items));
+
+function showToast(msg) {
+  const el = document.getElementById('toastBox');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(window.__t);
+  window.__t = setTimeout(() => el.classList.add('hidden'), 1800);
+}
+
+function switchBiz(key) {
+  activeBiz = key;
+  items = JSON.parse(JSON.stringify(BIZ_PRESETS[key].items));
+  renderAll();
+}
+
+function setPhase(id, phase) {
+  items = items.map((x) => (x.id === id ? { ...x, phase } : x));
+  renderViewport();
+}
+
+function cycleEffort(id) {
+  const order = ['Low', 'Med', 'High'];
+  items = items.map((x) => {
+    if (x.id !== id) return x;
+    const next = order[(order.indexOf(x.effort || 'Med') + 1) % order.length];
+    return { ...x, effort: next };
+  });
+  renderViewport();
+}
+
+function removeItem(id) {
+  items = items.filter((x) => x.id !== id);
+  renderViewport();
+}
+
+function addItem(phase = 'P1', inputId = 'newScopeInput') {
+  const inp = document.getElementById(inputId);
+  if (!inp || !inp.value.trim()) return;
+  items.push({
+    id: 'id-' + Date.now(),
+    title: inp.value.trim(),
+    phase,
+    effort: 'Med',
+  });
+  inp.value = '';
+  renderViewport();
+}
+
+function addSuggested(title, phase = 'P2') {
+  if (items.some((i) => i.title === title)) return;
+  items.push({ id: 'id-' + Date.now(), title, phase, effort: 'Med' });
+  showToast('Added to product scope');
+  renderViewport();
+}
+
+function updateTitle(id, val) {
+  items = items.map((x) => (x.id === id ? { ...x, title: val } : x));
+}
+
+function getCounts() {
+  const p1 = items.filter((i) => i.phase === 'P1');
+  const p2 = items.filter((i) => i.phase === 'P2');
+  const later = items.filter((i) => i.phase === 'LATER');
+  return { p1, p2, later };
+}
+
+function renderTopBars() {
+  document.getElementById('planPill').textContent = BIZ_PRESETS[activeBiz].planName;
+
+  document.getElementById('optTabs').innerHTML = OPTIONS.map((o) => {
+    const on = o.id === activeOpt;
+    return `<button onclick="activeOpt=${o.id}; renderAll()" class="rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+      on ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-300 hover:bg-white/10 hover:text-white'
+    }">${o.name}</button>`;
+  }).join('');
+
+  document.getElementById('bizTabs').innerHTML = Object.entries(BIZ_PRESETS).map(([k, v]) => {
+    const on = k === activeBiz;
+    return `<button onclick="switchBiz('${k}')" class="rounded-lg px-2.5 py-1 font-medium transition ${
+      on ? 'bg-white text-slate-900' : 'text-slate-300 hover:text-white'
+    }">${v.label}</button>`;
+  }).join('');
+
+  const meta = OPTIONS.find((o) => o.id === activeOpt);
+  document.getElementById('descStrip').innerHTML = `
+    <div class="flex flex-wrap items-center gap-2.5">
+      <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">${meta.tag}</span>
+      <span class="text-slate-700">${meta.summary}</span>
+    </div>
+    <div class="text-xs font-medium text-emerald-800">${meta.why}</div>
+  `;
+}
+
+/* =========================================================
+   OPTION 1: 3-COLUMN KANBAN BOARD
+   ========================================================= */
+function renderOpt1() {
+  const { p1, p2, later } = getCounts();
+  const cols = [
+    { key: 'P1', title: 'Phase 1 · Launch', sub: 'Ships first to start trading', list: p1, accent: 'border-emerald-200 bg-emerald-50/50', badge: 'bg-emerald-700 text-white' },
+    { key: 'P2', title: 'Phase 2 · Full product', sub: 'Completes your commercial product', list: p2, accent: 'border-line bg-surface', badge: 'bg-slate-800 text-white' },
+    { key: 'LATER', title: 'Future · Year 2+', sub: 'Expansion ideas parked for later', list: later, accent: 'border-line bg-surface/50', badge: 'bg-slate-200 text-slate-700' },
+  ];
+
+  return `
+    <div class="h-full bg-surface/40 px-6 pb-20 pt-8 sm:px-10">
+      <div class="mx-auto max-w-6xl">
+        <!-- Header + Quick Add Bar -->
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <div class="text-sm text-slate-500">Features &amp; product rollout</div>
+            <h1 class="mt-1 text-[28px] font-semibold tracking-tight text-slate-900">
+              Map your full product across phases
+            </h1>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="showToast('AI suggests features tailored to your plan')" class="flex items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 py-2.5 text-xs font-medium text-emerald-800 hover:bg-emerald-50">
+              <i data-lucide="sliders-horizontal" class="h-3.5 w-3.5"></i> Suggest features with AI
+            </button>
+            <button onclick="showToast('Saved → Moving to Make or Buy')" class="flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800">
+              Next: Make or buy <i data-lucide="arrow-right" class="h-4 w-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Add Bar + Quick Suggestion Chips -->
+        <div class="mt-5 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-white p-2.5 pl-4">
+          <i data-lucide="plus" class="h-4 w-4 text-slate-400"></i>
+          <input id="newScopeInput" onkeydown="if(event.key==='Enter') addItem('P1')" type="text" placeholder="Add a feature, product SKU, or service component…" class="min-w-[220px] flex-1 bg-transparent text-sm outline-none" />
+          <button onclick="addItem('P1')" class="rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-slate-800">+ Phase 1</button>
+          <button onclick="addItem('P2')" class="rounded-xl border border-line bg-surface px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-200/60">+ Phase 2</button>
+        </div>
+
+        <!-- 3 Columns -->
+        <div class="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+          ${cols.map((col, cIdx) => `
+            <div class="flex flex-col rounded-2xl border ${col.accent} p-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-sm font-semibold text-slate-900">${col.title}</div>
+                  <div class="text-xs text-slate-500">${col.sub}</div>
+                </div>
+                <span class="num rounded-full px-2.5 py-0.5 text-xs font-semibold ${col.badge}">${col.list.length}</span>
+              </div>
+
+              <div class="mt-4 flex-1 space-y-2.5">
+                ${col.list.map((item) => `
+                  <div class="group rounded-xl border border-line bg-white p-3.5 shadow-2xs transition hover:border-emerald-300">
+                    <div class="flex items-start justify-between gap-2">
+                      <input type="text" value="${item.title}" onchange="updateTitle('${item.id}', this.value)" class="w-full bg-transparent text-sm font-medium text-slate-900 outline-none focus:underline" />
+                      <button onclick="removeItem('${item.id}')" title="Remove" class="text-slate-300 opacity-0 transition hover:text-rose-600 group-hover:opacity-100">
+                        <i data-lucide="x" class="h-3.5 w-3.5"></i>
+                      </button>
+                    </div>
+                    <div class="mt-2.5 flex items-center justify-between border-t border-slate-100 pt-2 text-[11px] text-slate-400">
+                      <span>Move to:</span>
+                      <div class="flex items-center gap-1">
+                        ${cIdx > 0 ? `<button onclick="setPhase('${item.id}', '${cols[cIdx-1].key}')" class="rounded-md bg-surface px-2 py-0.5 font-medium text-slate-600 hover:bg-emerald-50 hover:text-emerald-800">← ${cols[cIdx-1].key === 'P1' ? 'Phase 1' : 'Phase 2'}</button>` : ''}
+                        ${cIdx < 2 ? `<button onclick="setPhase('${item.id}', '${cols[cIdx+1].key}')" class="rounded-md bg-surface px-2 py-0.5 font-medium text-slate-600 hover:bg-emerald-50 hover:text-emerald-800">${cols[cIdx+1].key === 'P2' ? 'Phase 2' : 'Later'} →</button>` : ''}
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   OPTION 2: SINGLE CHECKLIST TABLE + SEGMENTED PILLS (50/50 Split)
+   ========================================================= */
+function renderOpt2() {
+  const { p1, p2, later } = getCounts();
+  const suggestions = BIZ_PRESETS[activeBiz].suggestions.filter(
+    (s) => !items.some((i) => i.title === s)
+  );
+
+  return `
+    <div class="grid h-full grid-cols-1 lg:grid-cols-[1fr_380px]">
+      <!-- Left: Crisp Single List with [Phase 1 | Phase 2 | Later] Toggle -->
+      <div class="overflow-y-auto bg-white px-6 pb-24 pt-9 sm:px-12 scroll-thin">
+        <div class="text-sm text-slate-500">Scope &amp; rollout</div>
+        <h1 class="mt-1 text-[28px] font-semibold tracking-tight text-slate-900">
+          What’s in your product — and what ships first?
+        </h1>
+        <p class="mt-1.5 text-[15px] text-slate-500">
+          List every part of your full commercial product, then tag each item’s rollout phase.
+        </p>
+
+        <!-- Add Input -->
+        <div class="mt-6 flex gap-2">
+          <input id="newScopeInput" onkeydown="if(event.key==='Enter') addItem('P1')" type="text" placeholder="Add a feature, SKU, or deliverable…" class="flex-1 rounded-xl border border-line bg-white px-4 py-2.5 text-sm outline-none focus:border-emerald-700" />
+          <button onclick="addItem('P1')" class="flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-800">
+            <i data-lucide="plus" class="h-4 w-4"></i> Add
+          </button>
+        </div>
+
+        ${suggestions.length ? `
+          <div class="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
+            <span class="text-slate-400">Quick add:</span>
+            ${suggestions.map((s) => `
+              <button onclick="addSuggested('${s}', 'P2')" class="rounded-full border border-dashed border-line px-2.5 py-1 text-slate-600 hover:border-emerald-600 hover:bg-emerald-50 hover:text-emerald-900">+ ${s}</button>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        <!-- Single Unified Table -->
+        <div class="mt-6 divide-y divide-line rounded-2xl border border-line bg-white">
+          ${items.map((item) => `
+            <div class="group flex flex-wrap items-center justify-between gap-3 px-4 py-3 transition hover:bg-surface/40">
+              <div class="flex min-w-0 flex-1 items-center gap-3">
+                <span class="h-2 w-2 shrink-0 rounded-full ${
+                  item.phase === 'P1' ? 'bg-emerald-600' : item.phase === 'P2' ? 'bg-slate-700' : 'bg-slate-300'
+                }"></span>
+                <input type="text" value="${item.title}" onchange="updateTitle('${item.id}', this.value)" class="w-full truncate bg-transparent text-[15px] font-medium text-slate-900 outline-none focus:underline" />
+              </div>
+
+              <div class="flex shrink-0 items-center gap-2">
+                <div class="flex rounded-xl bg-surface p-0.5 text-xs">
+                  ${[
+                    ['P1', 'Phase 1'],
+                    ['P2', 'Phase 2'],
+                    ['LATER', 'Later'],
+                  ].map(([k, lbl]) => `
+                    <button onclick="setPhase('${item.id}', '${k}')" class="rounded-lg px-2.5 py-1 font-medium transition ${
+                      item.phase === k
+                        ? k === 'P1'
+                          ? 'bg-emerald-700 text-white shadow-2xs'
+                          : 'bg-white text-slate-900 shadow-2xs'
+                        : 'text-slate-500 hover:text-slate-800'
+                    }">${lbl}</button>
+                  `).join('')}
+                </div>
+                <button onclick="removeItem('${item.id}')" class="rounded-lg p-1 text-slate-300 hover:bg-rose-50 hover:text-rose-600">
+                  <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- Right: Calm Executive Rollout Summary -->
+      <aside class="overflow-y-auto border-l border-line bg-surface px-6 pb-20 pt-9 sm:px-8 scroll-thin">
+        <div class="text-sm text-slate-500">Full commercial product</div>
+        <div class="num mt-1 text-4xl font-semibold tracking-tight text-slate-900">${p1.length + p2.length} core parts</div>
+        <p class="mt-1 text-xs text-slate-500">Delivered across a disciplined 2-phase rollout.</p>
+
+        <div class="mt-6 divide-y divide-line rounded-2xl bg-white">
+          <div class="p-5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-emerald-800">Phase 1 · Initial launch</span>
+              <span class="num rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">${p1.length}</span>
+            </div>
+            <ul class="mt-2.5 space-y-1.5 text-xs text-slate-700">
+              ${p1.map((x) => `<li class="flex gap-2"><span class="text-emerald-600">✓</span><span class="truncate">${x.title}</span></li>`).join('')}
+            </ul>
+          </div>
+
+          <div class="p-5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-600">Phase 2 · Full product</span>
+              <span class="num rounded-full bg-surface px-2.5 py-0.5 text-xs font-semibold text-slate-700">${p2.length}</span>
+            </div>
+            <ul class="mt-2.5 space-y-1.5 text-xs text-slate-600">
+              ${p2.map((x) => `<li class="flex gap-2"><span class="text-slate-400">•</span><span class="truncate">${x.title}</span></li>`).join('')}
+            </ul>
+          </div>
+
+          <div class="flex items-center justify-between px-5 py-3.5 text-xs text-slate-500">
+            <span>Parked for Year 2+</span>
+            <span class="num font-medium text-slate-700">${later.length} items</span>
+          </div>
+        </div>
+
+        ${p1.length > 5 ? `
+          <div class="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
+            <b>Heads up:</b> ${p1.length} items in Phase 1 is ambitious. Consider shifting 1–2 items to Phase 2 so you start trading sooner.
+          </div>
+        ` : ''}
+
+        <button onclick="showToast('Saved → Moving to Make or Buy')" class="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 py-3.5 text-sm font-semibold text-white hover:bg-emerald-800">
+          Next: Make or buy <i data-lucide="arrow-right" class="h-4 w-4"></i>
+        </button>
+      </aside>
+    </div>
+  `;
+}
+
+/* =========================================================
+   OPTION 3: TWO-STEP GUIDED FLOW (1. Capture Full Product -> 2. Star Phase 1)
+   ========================================================= */
+function renderOpt3() {
+  const inProduct = items.filter((i) => i.phase !== 'LATER');
+  const p1 = inProduct.filter((i) => i.phase === 'P1');
+  const p2 = inProduct.filter((i) => i.phase === 'P2');
+
+  return `
+    <div class="grid h-full grid-cols-1 lg:grid-cols-[1fr_400px]">
+      <div class="flex flex-col overflow-y-auto bg-white px-6 pb-24 pt-10 sm:px-14 scroll-thin">
+        <div class="mb-6 flex items-center justify-between">
+          <span class="text-sm text-slate-500">Scope · <span class="num">${opt3SubStep}</span> of <span class="num">2</span></span>
+          <div class="flex rounded-lg bg-surface p-0.5 text-xs">
+            <button onclick="opt3SubStep=1; renderViewport()" class="rounded-md px-3 py-1 font-medium ${opt3SubStep===1 ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'}">1 · Full product</button>
+            <button onclick="opt3SubStep=2; renderViewport()" class="rounded-md px-3 py-1 font-medium ${opt3SubStep===2 ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'}">2 · First launch</button>
+          </div>
+        </div>
+
+        ${opt3SubStep === 1 ? `
+          <h1 class="text-[28px] font-semibold leading-tight tracking-tight text-slate-900 sm:text-[32px]">
+            What is included in your completed product?
+          </h1>
+          <p class="mt-2 text-[15px] text-slate-500">
+            Tick or add everything your finished commercial offering includes — don’t worry about phases yet.
+          </p>
+
+          <div class="mt-6 flex gap-2">
+            <input id="newScopeInput" onkeydown="if(event.key==='Enter') addItem('P2')" type="text" placeholder="Add your own feature or product item…" class="flex-1 rounded-xl border border-line px-4 py-2.5 text-sm outline-none focus:border-emerald-700" />
+            <button onclick="addItem('P2')" class="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white">Add</button>
+          </div>
+
+          <div class="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            ${items.map((item) => {
+              const included = item.phase !== 'LATER';
+              return `
+                <button onclick="setPhase('${item.id}', '${included ? 'LATER' : 'P2'}')" class="flex items-center gap-3 rounded-2xl border p-4 text-left transition ${
+                  included ? 'border-emerald-700 bg-emerald-50/60 text-slate-900' : 'border-line bg-white text-slate-500 hover:bg-surface'
+                }">
+                  <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
+                    included ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-slate-300'
+                  }">${included ? '✓' : ''}</span>
+                  <span class="text-sm font-medium">${item.title}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="mt-8 flex justify-end">
+            <button onclick="opt3SubStep=2; renderViewport()" class="flex items-center gap-2 rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-800">
+              Next: Pick what launches first <i data-lucide="arrow-right" class="h-4 w-4"></i>
+            </button>
+          </div>
+        ` : `
+          <h1 class="text-[28px] font-semibold leading-tight tracking-tight text-slate-900 sm:text-[32px]">
+            Which 3–5 parts launch on Day 1?
+          </h1>
+          <p class="mt-2 text-[15px] text-slate-500">
+            Tap to star your <b>Phase 1 launch</b> essentials. Everything else stays safe in <b>Phase 2 (Full product)</b>.
+          </p>
+
+          <div class="mt-6 space-y-2">
+            ${inProduct.map((item) => {
+              const isDay1 = item.phase === 'P1';
+              return `
+                <button onclick="setPhase('${item.id}', '${isDay1 ? 'P2' : 'P1'}')" class="flex w-full items-center justify-between gap-3 rounded-2xl border p-4 text-left transition ${
+                  isDay1 ? 'border-emerald-700 bg-emerald-50/70' : 'border-line bg-white hover:bg-surface'
+                }">
+                  <span class="text-[15px] font-medium text-slate-900">${item.title}</span>
+                  <span class="rounded-full px-3 py-1 text-xs font-semibold ${
+                    isDay1 ? 'bg-emerald-700 text-white' : 'bg-surface text-slate-600'
+                  }">${isDay1 ? '★ Phase 1 · Day 1' : 'Phase 2 · Next'}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="mt-8 flex items-center justify-between">
+            <button onclick="opt3SubStep=1; renderViewport()" class="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-surface">
+              ← Back to full list
+            </button>
+            <button onclick="showToast('Saved → Moving to Make or Buy')" class="flex items-center gap-2 rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-800">
+              Next: Make or buy <i data-lucide="arrow-right" class="h-4 w-4"></i>
+            </button>
+          </div>
+        `}
+      </div>
+
+      <!-- Right: Two-Stage Story -->
+      <aside class="overflow-y-auto border-l border-line bg-surface px-6 pb-20 pt-10 sm:px-9 scroll-thin">
+        <div class="text-sm text-slate-500">Your grant &amp; launch story</div>
+        <div class="mt-1 text-2xl font-semibold text-slate-900">Full vision, phased risk</div>
+
+        <div class="mt-6 rounded-2xl bg-white p-5">
+          <div class="flex items-center justify-between text-xs font-semibold text-emerald-800">
+            <span>PHASE 1 · FIRST LAUNCH</span>
+            <span class="num">${p1.length}</span>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-1.5">
+            ${p1.length ? p1.map((x) => `<span class="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-900">${x.title}</span>`).join('') : '<span class="text-xs text-slate-400">Star 3–5 items in Step 2</span>'}
+          </div>
+        </div>
+
+        <div class="mt-3 rounded-2xl bg-white p-5">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-600">
+            <span>PHASE 2 · COMPLETES FULL PRODUCT</span>
+            <span class="num">${p2.length}</span>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-1.5">
+            ${p2.map((x) => `<span class="rounded-lg bg-surface px-2.5 py-1 text-xs text-slate-700">${x.title}</span>`).join('')}
+          </div>
+        </div>
+      </aside>
+    </div>
+  `;
+}
+
+/* =========================================================
+   OPTION 4: HORIZONTAL NOW · NEXT · LATER SWIMLANES
+   ========================================================= */
+function renderOpt4() {
+  const { p1, p2, later } = getCounts();
+  const lanes = [
+    { key: 'P1', tag: 'NOW · PHASE 1', title: 'Initial Commercial Launch', desc: 'Gets your product in paying customers’ hands fast', list: p1, border: 'border-emerald-300 bg-white', pill: 'bg-emerald-50 text-emerald-900 border-emerald-200', nextKey: 'P2', nextLbl: 'Move to Phase 2 ↓' },
+    { key: 'P2', tag: 'NEXT · PHASE 2', title: 'Full Product Offering', desc: 'Completes the full vision pitched to grants & investors', list: p2, border: 'border-line bg-white', pill: 'bg-surface text-slate-800 border-line', nextKey: 'LATER', prevKey: 'P1' },
+    { key: 'LATER', tag: 'LATER · YEAR 2+', title: 'Future Expansion Backlog', desc: 'Good ideas intentionally parked until post-launch', list: later, border: 'border-line bg-surface/50', pill: 'bg-white text-slate-500 border-line', prevKey: 'P2' },
+  ];
+
+  return `
+    <div class="h-full overflow-y-auto bg-surface/50 px-6 pb-24 pt-8 sm:px-12 scroll-thin">
+      <div class="mx-auto max-w-5xl">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <div class="text-sm text-slate-500">Product roadmap</div>
+            <h1 class="mt-1 text-[28px] font-semibold tracking-tight text-slate-900">Now, Next &amp; Later</h1>
+          </div>
+          <button onclick="showToast('Saved → Moving to Make or Buy')" class="flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800">
+            Next: Make or buy <i data-lucide="arrow-right" class="h-4 w-4"></i>
+          </button>
+        </div>
+
+        <div class="mt-6 space-y-4">
+          ${lanes.map((ln) => `
+            <div class="rounded-2xl border ${ln.border} p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-bold tracking-wider text-emerald-800">${ln.tag}</span>
+                  <h2 class="text-lg font-semibold text-slate-900">${ln.title} <span class="num text-sm font-normal text-slate-400">(${ln.list.length})</span></h2>
+                  <p class="text-xs text-slate-500">${ln.desc}</p>
+                </div>
+                <div class="flex gap-2">
+                  <input id="inp-${ln.key}" onkeydown="if(event.key==='Enter') addItem('${ln.key}', 'inp-${ln.key}')" type="text" placeholder="+ Add to ${ln.key === 'P1' ? 'Phase 1' : ln.key === 'P2' ? 'Phase 2' : 'Later'}…" class="w-52 rounded-xl border border-line bg-surface/60 px-3 py-1.5 text-xs outline-none focus:border-emerald-700 focus:bg-white" />
+                  <button onclick="addItem('${ln.key}', 'inp-${ln.key}')" class="rounded-xl border border-line bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-surface">Add</button>
+                </div>
+              </div>
+
+              <div class="mt-4 flex flex-wrap gap-2">
+                ${ln.list.map((item) => `
+                  <div class="group inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-sm ${ln.pill}">
+                    <span class="font-medium">${item.title}</span>
+                    <span class="flex items-center gap-1 opacity-60 group-hover:opacity-100">
+                      ${ln.prevKey ? `<button onclick="setPhase('${item.id}', '${ln.prevKey}')" title="Promote phase" class="rounded px-1 text-xs hover:bg-black/5">↑</button>` : ''}
+                      ${ln.nextKey ? `<button onclick="setPhase('${item.id}', '${ln.nextKey}')" title="Defer phase" class="rounded px-1 text-xs hover:bg-black/5">↓</button>` : ''}
+                      <button onclick="removeItem('${item.id}')" title="Delete" class="rounded px-1 text-xs hover:text-rose-600">×</button>
+                    </span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* =========================================================
+   OPTION 5: SPLIT BUILDER + EFFORT METER & SPEC PREVIEW
+   ========================================================= */
+function renderOpt5() {
+  const { p1, p2, later } = getCounts();
+  const effortScore = p1.reduce(
+    (s, x) => s + (x.effort === 'High' ? 4 : x.effort === 'Low' ? 1 : 2),
+    0
+  );
+  const estWeeks = Math.max(2, effortScore * 2);
+
+  return `
+    <div class="grid h-full grid-cols-1 lg:grid-cols-[1fr_420px]">
+      <!-- Left: Feature Composer with Effort + Phase -->
+      <div class="overflow-y-auto bg-white px-6 pb-24 pt-9 sm:px-12 scroll-thin">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-sm text-slate-500">Product scope &amp; build effort</div>
+            <h1 class="mt-1 text-[28px] font-semibold tracking-tight text-slate-900">Build your product spec</h1>
+          </div>
+          <button onclick="showToast('AI drafted tailored product items')" class="rounded-xl border border-line px-3 py-2 text-xs font-medium text-emerald-800 hover:bg-emerald-50">
+            + AI suggest
+          </button>
+        </div>
+
+        <div class="mt-6 flex gap-2">
+          <input id="newScopeInput" onkeydown="if(event.key==='Enter') addItem('P1')" type="text" placeholder="Add a capability, module, or SKU…" class="flex-1 rounded-xl border border-line px-4 py-2.5 text-sm outline-none focus:border-emerald-700" />
+          <button onclick="addItem('P1')" class="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-medium text-white">Add</button>
+        </div>
+
+        <div class="mt-5 space-y-2">
+          ${items.map((item) => `
+            <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-white p-3.5">
+              <input type="text" value="${item.title}" onchange="updateTitle('${item.id}', this.value)" class="min-w-[180px] flex-1 bg-transparent text-sm font-medium text-slate-900 outline-none" />
+              <div class="flex items-center gap-2">
+                <button onclick="cycleEffort('${item.id}')" title="Click to change build effort" class="rounded-lg border border-line px-2 py-1 text-[11px] font-medium ${
+                  item.effort === 'High' ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-surface text-slate-600'
+                }">${item.effort || 'Med'} effort</button>
+
+                <select onchange="setPhase('${item.id}', this.value)" class="rounded-lg border border-line bg-surface px-2.5 py-1 text-xs font-medium text-slate-800 outline-none">
+                  <option value="P1" ${item.phase==='P1' ? 'selected' : ''}>Phase 1 · Launch</option>
+                  <option value="P2" ${item.phase==='P2' ? 'selected' : ''}>Phase 2 · Full</option>
+                  <option value="LATER" ${item.phase==='LATER' ? 'selected' : ''}>Year 2+ Backlog</option>
+                </select>
+                <button onclick="removeItem('${item.id}')" class="text-slate-300 hover:text-rose-600"><i data-lucide="x" class="h-4 w-4"></i></button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- Right: Live Workload Gauge + Two-Card Product Spec -->
+      <aside class="overflow-y-auto border-l border-line bg-surface px-6 pb-20 pt-9 sm:px-8 scroll-thin">
+        <div class="flex items-baseline justify-between">
+          <div>
+            <div class="text-sm text-slate-500">Phase 1 build workload</div>
+            <div class="num mt-1 text-4xl font-semibold text-slate-900">~${estWeeks} weeks</div>
+          </div>
+          <span class="rounded-full px-2.5 py-1 text-xs font-semibold ${
+            effortScore <= 8 ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'
+          }">${effortScore <= 8 ? 'Lean & achievable' : 'Heavy Phase 1'}</span>
+        </div>
+
+        <div class="mt-3 flex h-2 overflow-hidden rounded-full bg-slate-200">
+          <div class="${effortScore <= 8 ? 'bg-emerald-700' : 'bg-amber-500'} transition-all" style="width:${Math.min(100, (effortScore / 14) * 100)}%"></div>
+        </div>
+
+        <!-- Spec Card 1: Day 1 -->
+        <div class="mt-6 rounded-2xl border border-emerald-200 bg-white p-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-emerald-800">1 · First commercial launch (${p1.length})</div>
+          <div class="mt-3 space-y-2 text-xs text-slate-800">
+            ${p1.map((x) => `<div class="flex items-center justify-between gap-2"><span class="truncate">✓ ${x.title}</span><span class="num text-[10px] text-slate-400">${x.effort || 'Med'}</span></div>`).join('')}
+          </div>
+        </div>
+
+        <!-- Spec Card 2: Full Completed Product -->
+        <div class="mt-3 rounded-2xl border border-line bg-white p-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">2 · Added for full product (${p2.length})</div>
+          <div class="mt-3 space-y-2 text-xs text-slate-600">
+            ${p2.map((x) => `<div class="flex items-center justify-between gap-2"><span class="truncate">+ ${x.title}</span><span class="num text-[10px] text-slate-400">${x.effort || 'Med'}</span></div>`).join('')}
+          </div>
+        </div>
+
+        <button onclick="showToast('Saved → Moving to Make or Buy')" class="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 py-3.5 text-sm font-semibold text-white hover:bg-emerald-800">
+          Next: Make or buy <i data-lucide="arrow-right" class="h-4 w-4"></i>
+        </button>
+      </aside>
+    </div>
+  `;
+}
+
+function renderViewport() {
+  const html =
+    activeOpt === 1 ? renderOpt1() :
+    activeOpt === 2 ? renderOpt2() :
+    activeOpt === 3 ? renderOpt3() :
+    activeOpt === 4 ? renderOpt4() :
+    renderOpt5();
+  document.getElementById('scopeViewport').innerHTML = html;
+  if (window.lucide) lucide.createIcons();
+}
+
+function renderAll() {
+  renderTopBars();
+  renderViewport();
+}
+
+renderAll();
+</script>
+</body>
+</html>

@@ -55,6 +55,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.7,
     },
     {
+      url: `${BASE_URL}/media-kit`,
+      lastModified: now,
+      changeFrequency: 'monthly',
+      priority: 0.65,
+    },
+    {
       url: `${BASE_URL}/cohorts`,
       lastModified: now,
       changeFrequency: 'weekly',
@@ -68,12 +74,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${BASE_URL}/redeem`,
-      lastModified: now,
-      changeFrequency: 'monthly',
-      priority: 0.6,
-    },
-    {
-      url: `${BASE_URL}/appsumo`,
       lastModified: now,
       changeFrequency: 'monthly',
       priority: 0.6,
@@ -132,7 +132,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  const allGrants = Array.from(grantMap.values());
+  const allGrants = Array.from(grantMap.values()).filter((g) => {
+    const cc = g.countryCode.toLowerCase();
+    return cc === 'ie' || cc === 'uk' || cc === 'gb';
+  });
 
   const grantRoutes: MetadataRoute.Sitemap = allGrants.flatMap((grant) => {
     const countrySegment = grant.countryCode.toLowerCase();

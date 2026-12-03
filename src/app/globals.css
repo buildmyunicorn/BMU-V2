@@ -1,14 +1,27 @@
 @import "tailwindcss";
 
+@theme {
+  --color-surface: #f6f7f6;
+  --color-line: #e8eae8;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-serif: var(--font-source-serif), Georgia, Cambria, serif;
+}
+
 :root {
-  --background: #f8fafc;
+  --background: #f6f7f6;
   --foreground: #0f172a;
+  --font-inter: "Inter";
+  --font-jetbrains-mono: "JetBrains Mono";
+  --font-source-serif: "Source Serif 4";
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
+  -webkit-font-smoothing: antialiased;
   font-family:
+    var(--font-inter),
     ui-sans-serif,
     system-ui,
     -apple-system,
@@ -18,6 +31,129 @@ body {
     "Helvetica Neue",
     Arial,
     sans-serif;
+}
+
+/* Focus Canvas — Shared Design System Classes */
+.num,
+.fc-num {
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.doc,
+.fc-doc {
+  font-family: var(--font-source-serif), Georgia, serif;
+}
+
+.fc-chip {
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.82em;
+  font-weight: 500;
+  background-color: #ecfdf5;
+  color: #065f46;
+  border-radius: 6px;
+  padding: 1px 6px;
+  white-space: nowrap;
+}
+
+.fc-float-frame {
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 24px 48px -24px rgba(15, 23, 42, 0.18);
+}
+
+input[type="range"].fc-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: #e8eae8;
+  outline: none;
+}
+
+input[type="range"].fc-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #047857;
+  border: 4px solid #ffffff;
+  box-shadow: 0 0 0 1px #047857;
+  cursor: pointer;
+}
+
+input[type="range"].fc-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #047857;
+  border: 4px solid #ffffff;
+  box-shadow: 0 0 0 1px #047857;
+  cursor: pointer;
+}
+
+.q {
+  animation: fcRise 0.22s ease-out;
+}
+
+@keyframes fcRise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.tip {
+  position: relative;
+}
+
+.tip:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 52px;
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 8px;
+  border-radius: 6px;
+  z-index: 60;
+  pointer-events: none;
+}
+
+/* Inline evidence chip used in the business plan document */
+.chip {
+  font-family: var(--font-inter), sans-serif;
+  font-size: 0.82em;
+  font-weight: 500;
+  background: #ecfdf5;
+  color: #065f46;
+  border-radius: 6px;
+  padding: 1px 6px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: #d1fae5;
+}
+
+.scroll-thin::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: #e2e8f0;
+  border-radius: 8px;
 }
 
 /* Prevent iOS Safari automatic page zoom when focusing form inputs on mobile (<640px) */
@@ -67,9 +203,10 @@ body {
 /* PRINT OPTIMIZATION & DOCUMENT ISOLATION                                  */
 /* ========================================================================= */
 @media print {
+  /* Zero @page margins suppresses native browser timestamp, title, and URL running headers & footers */
   @page {
     size: A4 portrait;
-    margin: 14mm 16mm 14mm 16mm;
+    margin: 0mm !important;
   }
 
   :root {
@@ -81,15 +218,26 @@ body {
     background: #ffffff !important;
     background-color: #ffffff !important;
     color: #0f172a !important;
+    font-family:
+      var(--font-inter),
+      ui-sans-serif,
+      system-ui,
+      -apple-system,
+      sans-serif !important;
     font-size: 10.5pt !important;
     line-height: 1.5 !important;
     margin: 0 !important;
     padding: 0 !important;
     width: 100% !important;
+    height: auto !important;
     min-height: 0 !important;
     overflow: visible !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+  }
+
+  body {
+    padding: 14mm 16mm !important;
   }
 
   /* Force pure white background on page wrappers during print so no grey tint covers the paper sheet */
@@ -100,6 +248,18 @@ body {
   [data-print-container="true"] {
     background: #ffffff !important;
     background-color: #ffffff !important;
+  }
+
+  /* Prevent fixed-height or scrollable app shell wrappers from clipping multi-page documents */
+  .h-screen,
+  .overflow-y-auto,
+  .overflow-x-auto,
+  .overflow-hidden {
+    overflow: visible !important;
+  }
+
+  .h-screen {
+    height: auto !important;
   }
 
   /* Universal hide for non-printable UI chrome */
@@ -129,18 +289,23 @@ body {
     page-break-after: avoid !important;
   }
 
-  /* Keep tables, data schedules, and figures intact on a single page */
-  table,
+  /* Keep individual rows, headers, figures, and cards intact without clipping tall multi-row tables */
+  thead {
+    display: table-header-group;
+  }
+
+  tr,
+  thead,
   figure,
-  .table-container,
   [data-break-inside="avoid"],
   .avoid-break-inside {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
 
-  /* Allow prose sections to flow across pages naturally */
-  section {
+  /* Allow prose sections and tall tables to flow across pages naturally */
+  section,
+  table {
     break-inside: auto;
     page-break-inside: auto;
   }
@@ -149,11 +314,6 @@ body {
   table {
     width: 100% !important;
     border-collapse: collapse !important;
-  }
-
-  .overflow-x-auto,
-  .overflow-hidden {
-    overflow: visible !important;
   }
 }
 

@@ -5,7 +5,7 @@ import { CohortsPageClient } from '@/components/marketing/cohorts-page-client';
 export const metadata: Metadata = {
   title: 'Preflight for Accelerators & Cohorts | Batch Management & Business Plan OS',
   description:
-    'The institutional operating system for startup accelerators, university incubators, and enterprise agencies. Standardize 20+ startups on a 12-module blueprint, monitor cohort health in real-time, and pre-screen Ireland & UK grant applications. Starting at €1,475 for 25 seats.',
+    'The institutional operating system for startup accelerators, university incubators, and enterprise agencies. Standardize your batch on a 12-module blueprint, run live Team Lab workshops, and pre-screen Ireland & UK grant applications.',
   keywords: [
     'accelerator software',
     'incubator portfolio management',
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Preflight for Accelerators & Cohorts — Batch Management & Underwriting OS',
     description:
-      'The operating system for startup accelerators, incubators, and enterprise agencies. Standardize business plans across your batch, catch team disputes before Demo Day, and pre-screen grant compliance. Starting at €1,475 for 25 seats.',
+      'The operating system for startup accelerators, incubators, and enterprise agencies. Standardize business plans across your batch, run live Team Lab workshops, and pre-screen grant compliance.',
     url: 'https://startuppreflight.com/cohorts',
     siteName: 'Startup Preflight',
     locale: 'en_IE',
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Preflight for Accelerators & Cohorts — Batch Management & Underwriting OS',
     description:
-      'The structured operating system for accelerator cohorts, university incubators, and enterprise agencies. Track batch progress, validation proof, and grant readiness. Starting at €1,475 for 25 seats.',
+      'The structured operating system for accelerator cohorts, university incubators, and enterprise agencies. Track batch progress, run live Team Lab workshops, and pre-screen grant readiness.',
     images: ['https://startuppreflight.com/og-image.png'],
   },
   robots: {
@@ -93,32 +93,6 @@ const softwareApplicationJsonLd = {
   url: 'https://startuppreflight.com/cohorts',
   description:
     'A standardized cohort operating system and portfolio management platform for startup accelerators, university incubators, and enterprise development agencies across Ireland and the UK.',
-  offers: [
-    {
-      '@type': 'Offer',
-      name: 'Standard Cohort Batch (25 Founder Seats)',
-      price: '1475.00',
-      priceCurrency: 'EUR',
-      description: 'Complete 25-founder accelerator batch license: all 12 modules for each startup, real-time Director Command Center, and batch grant audit.',
-      availability: 'https://schema.org/InStock',
-    },
-    {
-      '@type': 'Offer',
-      name: 'Scale Cohort Batch (50 Founder Seats)',
-      price: '2650.00',
-      priceCurrency: 'EUR',
-      description: '50-founder dual-track batch license with live mentor calibration workshop and consolidated funder reporting.',
-      availability: 'https://schema.org/InStock',
-    },
-    {
-      '@type': 'Offer',
-      name: 'Annual Multi-Batch Portfolio License',
-      price: '4500.00',
-      priceCurrency: 'EUR',
-      description: 'Unlimited rolling cohorts across the academic/program year with customized grant rubrics and dedicated partner support.',
-      availability: 'https://schema.org/InStock',
-    },
-  ],
   provider: {
     '@type': 'Organization',
     name: 'Startup Preflight',
@@ -136,18 +110,18 @@ const faqPageJsonLd = {
   mainEntity: [
     {
       '@type': 'Question',
-      name: 'How much does cohort licensing cost and how does procurement work?',
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: 'Cohort licensing starts at €1,475 (£1,275 / $1,595) for a full 25-founder batch, which includes all 12 modules for every startup, the real-time Director Command Center, and batch grant audits. Because the investment is under €2,000, it readily qualifies for fast-track departmental credit card or single-signoff purchase order approval without lengthy public tender delays.',
-      },
-    },
-    {
-      '@type': 'Question',
       name: 'How do our founders access Startup Preflight?',
       acceptedAnswer: {
         '@type': 'Answer',
         text: 'We issue a single, branded institutional voucher code (e.g. UCD-SUMMER27 or LEO-DUBLIN-BATCH). Founders simply visit startuppreflight.com/redeem, enter the code, and immediately unlock all 12 modules without needing to enter credit card details.',
+      },
+    },
+    {
+      '@type': 'Question',
+      name: 'Do founders need an account to join Team Lab live workshops?',
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: 'No. Mentors launch Idea Shootout and the 9-Block Team Canvas directly from the cohort portal and share a room QR code. Founders scan the QR code, pick a seat colour, and start pitching ideas or adding sticky notes right away.',
       },
     },
     {

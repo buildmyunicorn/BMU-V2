@@ -3,7 +3,7 @@ import {
   getFaqsForEdition,
   type FaqItem,
 } from '@/components/marketing/landing-faqs';
-import type { LandingEdition } from '@/components/marketing/platform-ui-previews';
+import type { LandingEdition } from '@/components/marketing/editorial-kit';
 
 function safeJsonLdStringify(data: unknown): string {
   return JSON.stringify(data)
@@ -21,8 +21,6 @@ export function LandingSeoJsonLd({ edition }: { edition: LandingEdition }) {
     edition === 'IE' ? '79.00' : edition === 'UK' ? '69.00' : '89.00';
   const cofounderPrice =
     edition === 'IE' ? '129.00' : edition === 'UK' ? '109.00' : '139.00';
-  const cohortPrice =
-    edition === 'IE' ? '1475.00' : edition === 'UK' ? '1275.00' : '1595.00';
   const pageUrl =
     edition === 'IE'
       ? 'https://startuppreflight.com/ie'
@@ -69,13 +67,6 @@ export function LandingSeoJsonLd({ edition }: { edition: LandingEdition }) {
         price: cofounderPrice,
         priceCurrency: currency,
         description: 'Multi-seat 6-month program for co-founder teams: 12 awkward questions blind alignment survey, clone/pivot engine, and shared workspace.',
-      },
-      {
-        '@type': 'Offer',
-        name: 'Accelerator & Cohort Batch Program (25 Founder Seats)',
-        price: cohortPrice,
-        priceCurrency: currency,
-        description: 'Institutional batch program for accelerators and incubators: 25 all-access founder seats, real-time Director Command Center, and batch grant audit.',
       },
     ],
   };

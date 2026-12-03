@@ -552,7 +552,12 @@ async function buildSessionFromDbUser(
                       const memberEmail = (matchedMember?.email || '')
                         .trim()
                         .toLowerCase();
+                      const submittedByUserId = (
+                        resp as { submittedByUserId?: string }
+                      ).submittedByUserId;
                       const isOtherVerifiedParticipant =
+                        (Boolean(submittedByUserId) &&
+                          submittedByUserId !== dbUser.id) ||
                         (Boolean(memberEmail) && memberEmail !== callerEmail) ||
                         (plan.ownerUserId !== dbUser.id &&
                           (!memberEmail || memberEmail !== callerEmail));
@@ -1477,11 +1482,21 @@ export async function completeOnboardingAction(input: {
         .where(eq(startupPlans.ownerUserId, dbUser.id));
 
       const maxAllowed = lockedEntRow?.maxStartupPlans ?? 1;
+      const existingProfile = (dbUser.founderProfileJson || {}) as Record<
+        string,
+        unknown
+      >;
+      const hasCompletedOnboardingBefore = Boolean(
+        existingProfile.founderStage
+      );
       let targetPlanId: string;
 
-      if (existingPlans.length >= maxAllowed) {
-        // User already has an existing plan (e.g. auto-provisioned or created earlier).
-        // Update that plan with the onboarding details rather than ignoring the user's input.
+      if (
+        existingPlans.length >= maxAllowed ||
+        (!hasCompletedOnboardingBefore && existingPlans.length === 1)
+      ) {
+        // Either user is at their plan limit OR this is first-time onboarding
+        // updating the shell plan auto-provisioned at registration time.
         targetPlanId = existingPlans[0].id;
 
         await tx

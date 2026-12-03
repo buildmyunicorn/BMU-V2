@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>In-Module AI Co-Pilot — 5 Simplified Focus Canvas Options</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: '#F6F7F6',
+            paper: '#FAF9F6',
+            line: '#E8EAE8',
+            emerald: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              200: '#A7F3D0',
+              500: '#10B981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065F46',
+              900: '#064E3B',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background: #F6F7F6; color: #0F172A; }
+    .num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .doc { font-family: 'Newsreader', Georgia, serif; }
+    @keyframes fcIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
+    }
+    .fc-in { animation: fcIn 0.18s ease-out; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <!-- Top Mockup Switcher (Demo Harness) -->
+  <header class="sticky top-0 z-50 border-b border-line bg-white/95 backdrop-blur">
+    <div class="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3">
+        <span class="text-xs font-semibold text-slate-900">Simplified Focus Canvas — In-Module AI Co-Pilot</span>
+        <span id="toast-pill" class="hidden rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800"></span>
+      </div>
+
+      <div id="option-tabs" class="flex flex-wrap gap-1.5">
+        <button data-opt="1" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-slate-900 text-white">
+          1 · Right Edge Drawer
+        </button>
+        <button data-opt="2" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          2 · Light Floating Card
+        </button>
+        <button data-opt="3" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          3 · Docked Side Split
+        </button>
+        <button data-opt="4" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          4 · Spotlight Sheet
+        </button>
+        <button data-opt="5" class="opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition bg-surface text-slate-600 hover:text-slate-900">
+          5 · Expandable Bottom Pill
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- One-line Option Description -->
+  <div class="mx-auto max-w-[1380px] px-4 pt-3 sm:px-6">
+    <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-500">
+      <div>
+        <strong id="opt-title" class="font-semibold text-slate-800"></strong>
+        <span id="opt-desc" class="ml-1.5"></span>
+      </div>
+      <button type="button" onclick="state.isOpen=!state.isOpen;render();" class="rounded-lg border border-line bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-surface">
+        Toggle Open / Closed
+      </button>
+    </div>
+  </div>
+
+  <!-- Simulated Live Focus Canvas Module Screen + Co-Pilot -->
+  <main class="mx-auto max-w-[1380px] px-4 py-3 pb-14 sm:px-6">
+    <div id="shell-frame" class="relative flex h-[760px] overflow-hidden rounded-3xl border border-line bg-white shadow-sm"></div>
+  </main>
+
+  <script>
+    const OPTION_META = {
+      1: {
+        title: 'Option 1 · Full-Height Right Drawer (Matches Parked Questions Drawer)',
+        desc: 'Slides in cleanly on the right edge without covering your centered module question.',
+      },
+      2: {
+        title: 'Option 2 · Calm Floating Corner Card',
+        desc: 'Featherlight warm-stone card in the bottom-right corner — replaces the old dark-header chatbot box.',
+      },
+      3: {
+        title: 'Option 3 · Docked Side-by-Side Split (Zero Overlay)',
+        desc: 'Docks beside your form with zero backdrop dimming so you can read advice and type answers at the same time.',
+      },
+      4: {
+        title: 'Option 4 · Centered Spotlight Command Sheet',
+        desc: 'Calm upper-center sheet for quick plain-English breakdowns, examples, or parking a question.',
+      },
+      5: {
+        title: 'Option 5 · Quiet Bottom Pill → Compact Sheet',
+        desc: 'Stays tucked away as a minimal pill until clicked, expanding into a crisp 1-answer helper.',
+      },
+    };
+
+    const PRESET_REPLIES = {
+      explain: {
+        q: 'Explain this step simply',
+        a: 'Assessors only want a believable bottom-up count: roughly how many target customers exist in Ireland & the UK (SAM), and how many you realistically aim to win in Years 1–2 (SOM). Even 80–150 paying B2B customers at €99/mo is a strong early business.',
+      },
+      example: {
+        q: 'Give me an example for Startup Sidekick',
+        a: 'For Startup Sidekick in IE & UK: ~42,000 early-stage founders actively apply for grants or startup loans each year (SAM). Winning 350 founders + 6 accelerator cohorts in Years 1–2 gives a realistic SOM of ~€68,400 Year 1 net turnover.',
+      },
+      blindspot: {
+        q: 'Spot any blind spots here',
+        a: 'Watch out for top-down "% of global software market" claims — LEO and Innovate UK assessors push back on those immediately. Tie your Year 1 customer goal directly to the €99 price you set in Pricing.',
+      },
+    };
+
+    let state = {
+      option: 1,
+      isOpen: true,
+      draft: '',
+      messages: [
+        {
+          q: 'Give me an example for Startup Sidekick',
+          a: PRESET_REPLIES.example.a,
+        },
+      ],
+    };
+
+    function toast(msg) {
+      const el = document.getElementById('toast-pill');
+      el.textContent = '✓ ' + msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function sendPrompt(keyOrCustom) {
+      if (PRESET_REPLIES[keyOrCustom]) {
+        state.messages = [PRESET_REPLIES[keyOrCustom], ...state.messages.slice(0, 2)];
+        state.draft = '';
+        state.isOpen = true;
+        render();
+        return;
+      }
+      const q = (state.draft || '').trim();
+      if (!q) return;
+      state.messages = [
+        {
+          q,
+          a: `Based on Startup Sidekick's saved plan (IE · EUR, 18 survey responses), keep this grounded in reachable founder & accelerator accounts in Ireland and the UK rather than broad global estimates.`,
+        },
+        ...state.messages.slice(0, 2),
+      ];
+      state.draft = '';
+      render();
+    }
+
+    function renderChips() {
+      return `
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="sendPrompt('explain')" class="rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-slate-300 hover:bg-surface">
+            Explain simply
+          </button>
+          <button type="button" onclick="sendPrompt('example')" class="rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-slate-300 hover:bg-surface">
+            Tailored example
+          </button>
+          <button type="button" onclick="sendPrompt('blindspot')" class="rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-slate-300 hover:bg-surface">
+            Check blind spots
+          </button>
+        </div>
+      `;
+    }
+
+    function renderLatestThread(compact = false) {
+      const latest = state.messages[0];
+      if (!latest) return '';
+      return `
+        <div class="space-y-3">
+          ${(compact ? [latest] : state.messages)
+            .map(
+              (m) => `
+            <div class="rounded-2xl border border-line bg-surface/60 p-4 space-y-2.5">
+              <div class="text-xs font-medium text-slate-500">${m.q}</div>
+              <p class="text-[13.5px] leading-relaxed text-slate-800">${m.a}</p>
+              <div class="flex items-center justify-between pt-1 text-[11px] text-slate-400">
+                <div class="flex items-center gap-3">
+                  <button type="button" onclick="navigator.clipboard?.writeText(${JSON.stringify(m.a).replace(/"/g, '&quot;')});toast('Copied answer')" class="font-medium text-slate-600 hover:text-slate-900">Copy</button>
+                  <button type="button" onclick="toast('Saved to Parked Questions')" class="font-medium text-slate-600 hover:text-emerald-800">Park follow-up</button>
+                </div>
+                <button type="button" onclick="toast('Opening full Ask My Startup view')" class="font-medium text-emerald-800 hover:underline">Full chat ↗</button>
+              </div>
+            </div>
+          `
+            )
+            .join('')}
+        </div>
+      `;
+    }
+
+    function renderPromptInput(placeholder = 'Ask anything about this step...') {
+      return `
+        <form onsubmit="event.preventDefault();sendPrompt();" class="flex items-center gap-2 rounded-2xl border border-line bg-surface/70 px-3.5 py-2 focus-within:border-emerald-700 focus-within:bg-white transition">
+          <input type="text" value="${state.draft}" oninput="state.draft=this.value" placeholder="${placeholder}" class="flex-1 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none" />
+          <button type="submit" class="rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800">
+            Ask
+          </button>
+        </form>
+      `;
+    }
+
+    function renderBackgroundModule(narrow = false) {
+      return `
+        <div class="mx-auto ${narrow ? 'max-w-[540px]' : 'max-w-[640px]'} px-6 py-12">
+          <div class="text-xs font-medium text-emerald-800">Market · Step 4 of 7</div>
+          <h2 class="mt-2 text-[28px] font-semibold leading-tight tracking-tight text-slate-900">
+            How many reachable customers are in your target market?
+          </h2>
+          <p class="mt-2.5 text-[15px] leading-relaxed text-slate-500">
+            Plain-English bottom-up estimate — no complex analyst reports needed.
+          </p>
+
+          <div class="mt-8 space-y-4">
+            <div>
+              <label class="mb-1.5 block text-xs font-medium text-slate-600">Reachable customers in IE &amp; GB (SAM)</label>
+              <input type="text" value="42,000" readonly class="num w-full rounded-2xl border border-line bg-surface/50 px-4 py-3 text-base font-medium text-slate-900 focus:outline-none" />
+            </div>
+            <div>
+              <label class="mb-1.5 block text-xs font-medium text-slate-600">Realistic Year 1–2 customer goal (SOM)</label>
+              <input type="text" value="350" readonly class="num w-full rounded-2xl border border-line bg-surface/50 px-4 py-3 text-base font-medium text-slate-900 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="mt-7 flex flex-wrap items-center gap-2 text-xs">
+            <span class="rounded-full border border-line px-3 py-1.5 text-slate-600">Why?</span>
+            <span class="rounded-full border border-line px-3 py-1.5 text-slate-600">Example</span>
+            <button type="button" onclick="state.isOpen=true;render();" class="rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 font-semibold text-emerald-800 hover:bg-emerald-100">
+              I'm stuck — Ask Co-Pilot
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const meta = OPTION_META[state.option];
+      document.getElementById('opt-title').textContent = meta.title;
+      document.getElementById('opt-desc').textContent = '— ' + meta.desc;
+
+      document.querySelectorAll('.opt-tab').forEach((btn) => {
+        const active = Number(btn.dataset.opt) === state.option;
+        btn.className =
+          'opt-tab rounded-xl px-3 py-1.5 text-xs font-semibold transition ' +
+          (active ? 'bg-slate-900 text-white' : 'bg-surface text-slate-600 hover:text-slate-900');
+      });
+
+      let copilotOverlay = '';
+      if (state.isOpen) {
+        if (state.option === 1) {
+          copilotOverlay = `
+            <div class="fc-in absolute inset-y-0 right-0 z-30 flex w-full max-w-[400px] flex-col border-l border-line bg-white shadow-[-12px_0_32px_rgba(15,23,42,0.06)]">
+              <div class="flex items-center justify-between border-b border-line px-6 py-4">
+                <div>
+                  <h3 class="text-sm font-semibold text-slate-900">Co-Pilot</h3>
+                  <p class="text-xs text-slate-500">Market · Step 4 · Startup Sidekick</p>
+                </div>
+                <button type="button" onclick="state.isOpen=false;render();" class="rounded-lg p-1.5 text-slate-400 hover:bg-surface hover:text-slate-700">✕</button>
+              </div>
+              <div class="flex-1 space-y-4 overflow-y-auto p-6">
+                ${renderChips()}
+                ${renderLatestThread(false)}
+              </div>
+              <div class="border-t border-line p-4">
+                ${renderPromptInput()}
+              </div>
+            </div>
+          `;
+        } else if (state.option === 2) {
+          copilotOverlay = `
+            <div class="fc-in absolute bottom-5 right-5 z-30 flex max-h-[540px] w-[380px] flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-[0_20px_50px_rgba(15,23,42,0.12)]">
+              <div class="flex items-center justify-between border-b border-line bg-paper px-4 py-3">
+                <div class="flex items-center gap-2">
+                  <span class="h-2 w-2 rounded-full bg-emerald-600"></span>
+                  <span class="text-xs font-semibold text-slate-900">Co-Pilot · Market Step 4</span>
+                </div>
+                <button type="button" onclick="state.isOpen=false;render();" class="rounded-lg px-1.5 py-0.5 text-xs text-slate-400 hover:bg-white hover:text-slate-700">✕</button>
+              </div>
+              <div class="flex-1 space-y-3.5 overflow-y-auto p-4">
+                ${renderChips()}
+                ${renderLatestThread(true)}
+              </div>
+              <div class="border-t border-line p-3 bg-white">
+                ${renderPromptInput('Ask in plain English...')}
+              </div>
+            </div>
+          `;
+        } else if (state.option === 4) {
+          copilotOverlay = `
+            <div onclick="state.isOpen=false;render();" class="fc-in absolute inset-0 z-30 flex items-start justify-center bg-slate-900/20 p-4 pt-20 backdrop-blur-[1px]">
+              <div onclick="event.stopPropagation()" class="w-full max-w-[540px] overflow-hidden rounded-2xl border border-line bg-white shadow-2xl">
+                <div class="border-b border-line p-3.5">
+                  ${renderPromptInput('Ask anything about Market · Step 4...')}
+                </div>
+                <div class="space-y-4 p-5">
+                  ${renderChips()}
+                  ${renderLatestThread(true)}
+                </div>
+                <div class="flex items-center justify-between border-t border-line bg-paper px-5 py-2.5 text-[11px] text-slate-400">
+                  <span>Context: Startup Sidekick (IE · EUR)</span>
+                  <button type="button" onclick="state.isOpen=false;render();" class="font-medium text-slate-600 hover:text-slate-900">Close (ESC)</button>
+                </div>
+              </div>
+            </div>
+          `;
+        } else if (state.option === 5) {
+          copilotOverlay = `
+            <div class="fc-in absolute bottom-5 right-5 z-30 w-[390px] overflow-hidden rounded-2xl border border-line bg-white shadow-xl">
+              <div class="p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-medium text-slate-500">Market · Step 4 helper</span>
+                  <button type="button" onclick="state.isOpen=false;render();" class="text-xs font-medium text-slate-400 hover:text-slate-700">Minimize −</button>
+                </div>
+                ${renderLatestThread(true)}
+                ${renderChips()}
+                ${renderPromptInput('Quick question...')}
+              </div>
+            </div>
+          `;
+        }
+      } else if (state.option === 5) {
+        copilotOverlay = `
+          <button type="button" onclick="state.isOpen=true;render();" class="absolute bottom-5 right-5 z-30 flex items-center gap-2 rounded-full border border-line bg-white px-4 py-2.5 text-xs font-semibold text-slate-800 shadow-md transition hover:border-emerald-600">
+            <span class="h-2 w-2 rounded-full bg-emerald-600"></span>
+            <span>Ask about this step…</span>
+          </button>
+        `;
+      }
+
+      const isDockedSplit = state.option === 3 && state.isOpen;
+
+      document.getElementById('shell-frame').innerHTML = `
+        <!-- 82px Focus Canvas Rail -->
+        <aside class="hidden w-[82px] shrink-0 flex-col items-center border-r border-line bg-white py-4 md:flex">
+          <div class="mb-4 flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-xs font-semibold text-white">SP</div>
+          <div class="flex flex-col items-center gap-2 text-[11px] text-slate-400">
+            <span class="py-1.5 text-slate-600">Idea</span>
+            <span class="rounded-xl bg-emerald-50 px-3 py-2 font-semibold text-emerald-900">Market</span>
+            <span class="py-1.5 text-slate-600">Surveys</span>
+            <span class="py-1.5 text-slate-600">Product</span>
+            <span class="py-1.5 text-slate-600">Pricing</span>
+          </div>
+        </aside>
+
+        <!-- Main Column -->
+        <div class="relative flex min-w-0 flex-1 flex-col">
+          <!-- Topbar with Ask Trigger -->
+          <div class="flex h-16 shrink-0 items-center justify-between border-b border-line bg-white px-6">
+            <div class="flex items-center gap-3">
+              <span class="text-[15px] font-semibold text-slate-900">Market</span>
+              <div class="hidden sm:flex items-center gap-1 text-xs text-slate-400">
+                <span class="px-2">1. Customer</span>
+                <span class="px-2">2. Competitors</span>
+                <span class="px-2">3. SWOT</span>
+                <span class="rounded-full bg-slate-900 px-3 py-1 font-semibold text-white">4. Market size</span>
+              </div>
+            </div>
+            <button type="button" onclick="state.isOpen=!state.isOpen;render();" class="flex items-center gap-2 rounded-xl border ${
+              state.isOpen ? 'border-emerald-700 bg-emerald-50 text-emerald-900 font-semibold' : 'border-line bg-white text-slate-700 hover:bg-surface'
+            } px-3.5 py-2 text-xs transition">
+              <span>Ask</span>
+            </button>
+          </div>
+
+          <!-- Content Row (Supports Docked Split for Option 3) -->
+          <div class="flex min-h-0 flex-1 overflow-hidden">
+            <div class="flex-1 overflow-y-auto">
+              ${renderBackgroundModule(isDockedSplit)}
+            </div>
+
+            ${
+              isDockedSplit
+                ? `
+              <aside class="fc-in flex w-[360px] shrink-0 flex-col border-l border-line bg-surface/40">
+                <div class="flex items-center justify-between border-b border-line bg-white px-5 py-3.5">
+                  <div>
+                    <div class="text-xs font-semibold text-slate-900">Step Co-Pilot</div>
+                    <div class="text-[11px] text-slate-500">Side-by-side — keep typing on the left</div>
+                  </div>
+                  <button type="button" onclick="state.isOpen=false;render();" class="rounded-lg p-1 text-slate-400 hover:bg-surface hover:text-slate-700">✕</button>
+                </div>
+                <div class="flex-1 space-y-4 overflow-y-auto p-5">
+                  ${renderChips()}
+                  ${renderLatestThread(false)}
+                </div>
+                <div class="border-t border-line bg-white p-3.5">
+                  ${renderPromptInput()}
+                </div>
+              </aside>
+            `
+                : ''
+            }
+          </div>
+
+          ${copilotOverlay}
+        </div>
+      `;
+    }
+
+    document.querySelectorAll('.opt-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.option = Number(btn.dataset.opt);
+        state.isOpen = true;
+        render();
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>

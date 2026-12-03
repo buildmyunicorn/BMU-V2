@@ -1,0 +1,2547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Startup Preflight — Marketing (Module I) Interactive Mockup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: '#f6f7f6',
+            line: '#e8eae8',
+          },
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+      background: #f6f7f6;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    .num {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"].fc-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #e8eae8;
+      outline: none;
+    }
+    input[type="range"].fc-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #047857;
+      border: 4px solid #ffffff;
+      box-shadow: 0 0 0 1px #047857;
+      cursor: pointer;
+    }
+    @media (max-width: 639px) {
+      input[type="text"], input[type="number"], textarea, select {
+        font-size: 16px !important;
+      }
+    }
+    .scroll-thin::-webkit-scrollbar { width: 7px; height: 7px; }
+    .scroll-thin::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 8px; }
+    @keyframes fcRise {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
+    }
+    .q-anim { animation: fcRise 0.2s ease-out; }
+    @media print {
+      @page { size: A4 portrait; margin: 14mm 16mm; }
+      body { background: #ffffff !important; }
+      .no-print { display: none !important; }
+      .print-only-full {
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+      }
+      article {
+        max-width: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="h-screen overflow-hidden flex flex-col bg-white text-slate-900 print-only-full">
+
+  <!-- TOP MODULE BAR (Hidden in Print) -->
+  <header class="no-print flex h-16 shrink-0 items-center justify-between gap-3 border-b border-line bg-white px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-900 text-xs font-bold text-white">
+        SP
+      </div>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-semibold text-slate-900 truncate">Marketing &amp; Go-to-Market</span>
+          <span class="hidden xl:inline-flex shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800">
+            1-Question Focus Mockup
+          </span>
+        </div>
+        <div class="text-[11px] text-slate-400 truncate">Startup Sidekick · Ireland (EUR) · Linked to Surveys, Pricing &amp; Finance</div>
+      </div>
+    </div>
+
+    <!-- Step Navigation Strip (Shown at lg+ so mid-width tablets never overlap) -->
+    <nav id="top-steps" class="hidden lg:flex shrink-0 items-center gap-1 rounded-full border border-line bg-surface p-1 text-xs"></nav>
+
+    <div class="hidden xl:flex shrink-0 items-center gap-2 text-xs text-slate-500">
+      <span class="inline-flex items-center gap-1 text-emerald-700 font-medium">
+        <span>✓</span> Interactive Preview
+      </span>
+    </div>
+  </header>
+
+  <!-- Mobile & Tablet Step Bar (< lg) -->
+  <div id="mobile-steps" class="no-print flex lg:hidden items-center gap-1 overflow-x-auto border-b border-line bg-surface px-4 py-2 text-xs"></div>
+
+  <!-- MAIN WORKSPACE BODY -->
+  <main id="app-root" class="min-h-0 flex-1 overflow-hidden print-only-full"></main>
+
+  <!-- MOBILE LIVE PREVIEW DRAWER (< lg) -->
+  <div id="mobile-preview-drawer" class="no-print fixed inset-0 z-50 hidden lg:hidden">
+    <div class="absolute inset-0 bg-slate-950/40" onclick="toggleMobilePreview(false)"></div>
+    <div class="absolute inset-x-0 bottom-0 max-h-[82vh] flex flex-col rounded-t-2xl border-t border-line bg-surface shadow-xl">
+      <div class="flex items-center justify-between border-b border-line bg-white px-5 py-3.5 rounded-t-2xl">
+        <span id="mobile-drawer-title" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Live Preview</span>
+        <button type="button" onclick="toggleMobilePreview(false)" class="rounded-lg border border-line px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-surface">
+          Close ✕
+        </button>
+      </div>
+      <div id="mobile-drawer-body" class="overflow-y-auto p-5 scroll-thin"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ======================================================================
+       STATE — Pre-populated with realistic "Startup Sidekick" upstream data
+       ====================================================================== */
+    const STEPS = [
+      { id: 0, label: 'Positioning', qCount: 3 },
+      { id: 1, label: '4Ps & Channels', qCount: 4 },
+      { id: 2, label: 'First 10', qCount: 4 },
+      { id: 3, label: 'Budget & CAC', qCount: 4 },
+      { id: 4, label: 'Blind spots', qCount: 1 },
+      { id: 5, label: 'Brief', qCount: 1 },
+    ];
+
+    const UPSTREAM = {
+      planTitle: 'Startup Sidekick',
+      currency: '€',
+      country: 'IE',
+      headlinePrice: '€79 Solo / €129 Co-Founder',
+      blendedNetPrice: 95,
+      unitFeesAndDelivery: 11, // payment fees (Pricing/Product) + delivery/support buffer (Ops)
+      pocketProfitPerCustomer: 84, // blendedNetPrice - unitFeesAndDelivery
+      y1BreakevenCustomers: 18,
+      y2ScaleCustomers: 45,
+      y3ScaleCustomers: 110,
+      defaultConversionPct: 10,
+      founderWeeklyCapHours: 40, // from Team (Module F)
+      waitlistTotalCount: 38, // from Surveys (Module C)
+      waitlistWillingToPayPct: 68, // from Surveys (Module C)
+      surveyResponseCount: 54,
+      surveyLeads: [
+        { companyOrPersona: 'Aoife Murphy (Dublin Food Co.)', decisionMakerTitle: 'Solo Founder', triggerEventOrAngle: 'Joined waitlist from Module C survey — applying for LEO Priming', status: 'MEETING_SET', source: 'MODULE_C_WAITLIST' },
+        { companyOrPersona: 'Cian Byrne (Celtic Robotics)', decisionMakerTitle: 'Co-Founder / CTO', triggerEventOrAngle: 'Strong pain score (5/5) in 1-on-1 interview — needs co-founder alignment', status: 'PILOT_AGREED', source: 'MODULE_C_INTERVIEW' },
+        { companyOrPersona: 'Niamh Gallagher (West Coast Skincare)', decisionMakerTitle: 'Founder', triggerEventOrAngle: 'Waitlist lead — asked about LEO Digital & 3-quote checklist', status: 'TO_CONTACT', source: 'MODULE_C_WAITLIST' },
+        { companyOrPersona: 'Galway New Frontiers Cohort', decisionMakerTitle: 'Programme Manager', triggerEventOrAngle: 'Interview referral — 14 founders starting Q2 cohort', status: 'CONTACTED', source: 'MODULE_C_INTERVIEW' },
+      ],
+    };
+
+    const INDUSTRY_BENCHMARKS = {
+      B2B_SAAS: {
+        label: 'B2B SaaS / Web App',
+        visitorToLeadPct: 5,
+        leadToCustomerPct: 10,
+        cpc: 1.5,
+        paidTrafficSharePct: 10,
+        ltvModel: 'RECURRING_SUBSCRIPTION',
+        retentionMonths: 8,
+        note: 'Typical IE/UK SaaS self-serve funnel: ~4–6% free hook signup, ~8–12% upgrade to paid, €1.40–€2.80 search CPC.',
+      },
+      D2C_ECOM: {
+        label: 'D2C E-Commerce / Physical',
+        visitorToLeadPct: 6,
+        leadToCustomerPct: 30,
+        cpc: 0.9,
+        paidTrafficSharePct: 35,
+        ltvModel: 'REPEAT_PURCHASE_ORDERS',
+        retentionMonths: 3,
+        note: 'Typical D2C shop: ~6% add-to-cart / email capture, ~30% checkout (~1.8% overall), €0.75–€1.15 Meta/Shopping CPC, 2.5–3 orders/yr.',
+      },
+      B2B_SERVICE: {
+        label: 'B2B Service / Consultancy',
+        visitorToLeadPct: 10,
+        leadToCustomerPct: 25,
+        cpc: 2.4,
+        paidTrafficSharePct: 0,
+        ltvModel: 'RECURRING_SUBSCRIPTION',
+        retentionMonths: 6,
+        note: 'Targeted B2B outbound/referrals: ~8–12% reply-to-call rate, ~20–30% proposal close, usually 100% organic early on.',
+      },
+      LOCAL_RETAIL: {
+        label: 'Local / Food & Retail',
+        visitorToLeadPct: 8,
+        leadToCustomerPct: 40,
+        cpc: 0.65,
+        paidTrafficSharePct: 20,
+        ltvModel: 'REPEAT_PURCHASE_ORDERS',
+        retentionMonths: 6,
+        note: 'Local discovery & markets: ~8% enquiry/footfall action, ~40% first purchase, €0.50–€0.80 local social CPC, high repeat habit.',
+      },
+    };
+
+    const state = {
+      stepIndex: 0,
+      qIndex: 0,
+      showWhy: false,
+      showExample: false,
+      mobilePreviewOpen: false,
+      copiedToast: false,
+      harvestedSurveys: false,
+      parkedQuestions: {}, // key: "stepIndex-qIndex" -> label
+      activeBenchmarkKey: 'B2B_SAAS',
+
+      // Step 0: Positioning
+      elevatorHook140: 'Startup Sidekick turns messy early-stage ideas into grant-ready, lender-ready business plans in plain English.',
+      formulaTarget: 'first-time Irish & UK founders',
+      formulaProblem: 'blank business plan templates and confusing grant rules',
+      formulaCategory: 'guided startup planning workspace',
+      formulaBenefit: 'builds validated, grant-ready plans one question at a time',
+      formulaWedge: 'unlike generic AI chat tools, we check real LEO, EI & Innovate UK rules automatically',
+      toneOfVoice: 'APPROACHABLE_FRIENDLY',
+      otherToneText: '',
+      weAre: 'Supportive, plain-English, practical, and honest about numbers',
+      weAreNever: 'Jargon-heavy, hyped-up, or lecturing',
+      pillars: [
+        'One plain-English question at a time — never a blank spreadsheet',
+        'Built-in Irish LEO, Enterprise Ireland & UK Innovate UK checks',
+        'Every answer flows live into Pricing, Cashflow & your Business Plan',
+      ],
+
+      // Step 1: 4Ps & Channels
+      packagingType: 'DIGITAL_SAAS_CLOUD',
+      otherPackagingText: '',
+      pricingStance: 'TIERED_FLAT_SUBSCRIPTION',
+      otherPricingText: '',
+      headlinePricePoint: UPSTREAM.headlinePrice,
+      priceJustification: 'Costs less than 1 hour with a consultant while saving 40+ hours of grant and financial prep.',
+      primaryChannel: 'DIRECT_WEB_SELF_SERVE',
+      selectedChannels: ['DIRECT_WEB_SELF_SERVE', 'PARTNER_RESELLER_NETWORK'],
+      otherChannelText: '',
+      frictionPoint: 'Founders hesitate to pay before seeing if the tool fits their specific business type.',
+      frictionFix: 'Module A (Idea & Fit Score) is 100% free with zero credit card required.',
+      primaryEngine: 'FOUNDER_LED_ORGANIC',
+      otherEngineText: '',
+      primarySocialHub: 'LinkedIn & Local Enterprise communities',
+      campaignHook: 'Free 5-minute Irish & UK Grant Eligibility & Idea Fit check',
+      exportCustomerSharePct: 55, // Year 2 export customer share (Non-displacement proof for IE LEO / EI)
+      exportRouteStrategy: 'UK-specific Start Up Loans & Innovate UK templates distributed via UK regional growth hubs and accelerator partners.',
+      checklist: {
+        hasLandingPage: true,
+        hasDomainEmail: true,
+        hasAnalyticsTracking: false,
+        hasSocialProofOrWaitlist: true,
+      },
+      showLaunchPerks: false,
+
+      // Step 2: First 10
+      acquisitionArchetype: 'EXCLUSIVE_FOUNDING_COHORT',
+      otherArchetypeText: '',
+      pilotStructure: '6-month full access at €49 Founding Member rate (normally €79)',
+      quidProQuo: 'One 20-minute feedback call + permission to quote results if satisfied',
+      riskReversal: '14-day no-questions-asked refund if you do not finish your brief',
+      pipeline: [
+        { id: 'p1', companyOrPersona: 'Sarah Kelly (Kerry Craft Studio)', decisionMakerTitle: 'Founder', triggerEventOrAngle: 'Met at local LEO workshop — preparing Priming application', status: 'CONTACTED', source: 'MANUAL' },
+        { id: 'p2', companyOrPersona: 'David O’Connor (Cork Logistics AI)', decisionMakerTitle: 'Co-Founder', triggerEventOrAngle: 'Asked on LinkedIn for a financial model template', status: 'TO_CONTACT', source: 'MANUAL' },
+      ],
+      activeScriptTab: 'ADVISORY',
+      scripts: {
+        ADVISORY: 'Hi [Name] — saw you’re getting [Company] ready for a LEO application. I’m building a plain-English tool that walks founders through the exact numbers and grant rules one question at a time. Could I get 10 minutes of your blunt feedback on the draft?',
+        SNIPER: 'Hi [Name] — noticed you just launched [Company]. Most founders we speak with lose 3 weeks wrangling spreadsheets for LEO/bank forms. We built a 1-question-at-a-time workspace that outputs the full brief automatically. Open to a 5-min walkthrough?',
+        COHORT: 'Hi [Name] — I’m opening 10 Founding Member spots for Irish & UK founders building their plan this month (€49 for 6 months instead of €79, plus a 1-on-1 review). Want me to hold one of the 10 spots for [Company]?',
+      },
+      cadence: {
+        day1: 'Short, personal note referencing their exact trigger event (no pitch deck attached).',
+        day4: 'Quick reply bump: "Any thoughts on this? Happy to send a 60-sec Loom if easier."',
+        day8: 'Share one useful resource (e.g. IE LEO 3-quote checklist) with zero ask.',
+        day14: 'Polite close: "Totally understand timing is busy — I’ll leave this with you and check back next quarter."',
+      },
+      objections: [
+        { title: '“Can’t I just use ChatGPT for free?”', rebuttal: 'ChatGPT invents numbers and misses local grant rules (like the LEO laptop ban or 3-quote rule). Startup Sidekick links your real prices, team payroll, and local tax rules into one consistent financial model.' },
+        { title: '“I don’t have time to fill out a long plan”', rebuttal: 'That’s why we ask one plain-English question at a time — most founders finish their first usable brief in 15 minutes and pick up where they left off.' },
+        { title: '“What if I’m not ready to apply for grants yet?”', rebuttal: 'You still get a clear pricing breakeven, customer survey link, and 1-page briefs you can share with co-founders, mentors, or banks today.' },
+      ],
+      proofMode: 'B2B_PILOT_LOI', // 'B2B_PILOT_LOI' | 'RETAIL_STOCKIST_TRIAL' | 'B2C_WAITLIST_PROOF' | 'OTHER'
+      otherProofModeText: '',
+      proofStatus: 'SENT_TO_BUYER', // 'DRAFT' | 'SENT_TO_BUYER' | 'SIGNED_ATTACHED'
+      proofSignedFileName: 'Galway-New-Frontiers-Pilot-LOI-Signed.pdf',
+      loi: {
+        targetCompany: 'Galway New Frontiers Cohort',
+        targetContact: 'Programme Manager',
+        pilotWeeks: 8,
+        pilotPrice: '€1,500 cohort pilot (14 founders)',
+        successKpi: 'At least 10 of 14 founders complete a grant-ready Business Plan & Financial Model',
+      },
+      retailTrial: {
+        storeName: 'Kilkenny Design / Independent Stockist',
+        buyerRole: 'Category Buyer',
+        trialUnits: 36,
+        trialWeeks: 6,
+        wholesaleTerms: '€14.50 wholesale unit price (RRP €29) · sale-or-return on first case',
+        reorderTrigger: 'Sell-through of 24+ units within 6 weeks triggers standard 30-day wholesale account',
+      },
+      b2cProof: {
+        preOrderOffer: '€49 Early-Bird Pass / First-Batch Priority Reservation',
+        preOrdersCollected: 12,
+        keyCustomerQuote: '“I spent two weekends stuck on a LEO cashflow spreadsheet — I would pay €79 immediately for a guided version.”',
+      },
+      otherProofSummary: '',
+
+      // Step 3: Budget & CAC
+      goalPreset: 'MOD_H_Y1_BREAKEVEN',
+      otherGoalText: '',
+      targetMonthlyCustomers: UPSTREAM.y1BreakevenCustomers,
+      deductWarmLeads: true,
+      salesCycleLag: 'WEEKS_2_4', // 'SAME_WEEK' | 'WEEKS_2_4' | 'MONTHS_1_3' | 'MONTHS_3_6' | 'OTHER'
+      otherSalesCycleText: '',
+      leadToCustomerPct: 10,
+      visitorToLeadPct: 5,
+      paidTrafficSharePct: 10, // 10% of 3,200 visitors = 320 clicks -> at €0.80–€1.50 syncs cleanly!
+      cpc: 1.5,
+      autoSyncPaidBudget: true, // keeps Step 4 Paid Ads line honest with Step 2 click math by default
+      contentHoursPerWeek: 6, // inbound content/community hours/week
+      minsPerOutboundProspect: 6, // 1-on-1 outbound mins per prospect
+      paidAdsOptedOut: false,
+      ltvModel: 'RECURRING_SUBSCRIPTION',
+      otherLtvText: '',
+      retentionMonths: 6,
+      retentionHabit: '6-month living plan + automated Grant Radar email alerts when new IE/UK funding rounds open.',
+      referralTrigger: 'Founders share clean 1-page briefs with mentors, accountants & cohort peers (built-in referral badge).',
+      budgetItems: [
+        { id: 'b1', bucket: 'PAID_MEDIA_ADS', otherBucketText: '', name: 'LinkedIn / Google Search Ads', monthlySpend: 480 },
+        { id: 'b2', bucket: 'GROWTH_STACK_TOOLS', otherBucketText: '', name: 'Email, Analytics & CRM setup (Brevo / Plausible)', monthlySpend: 65 },
+        { id: 'b3', bucket: 'EXPORT_MARKET_ENTRY', otherBucketText: '', name: 'UK & EU export partner webinars / trade showcase', monthlySpend: 120 },
+      ],
+      scaleBudgetWithGrowth: true, // projects Y2 & Y3 marketing budgets into Module J so sales don't 6x on flat spend
+      syncToFinance: true,
+      excludePaidAdsFromFinance: false,
+
+      // Step 4: Blind Spots
+      bsDecisions: {},
+      readinessPosture: 'SCALABLE_HYBRID_FUNNEL',
+      otherReadinessText: '',
+    };
+
+    /* ======================================================================
+       LIVE CALCULATIONS (Reconciled Funnel, Realistic Founder Hours & 3-Yr Sync)
+       ====================================================================== */
+    function isOutboundMotion() {
+      return state.primaryEngine === 'OUTBOUND_ACCOUNT_BASED';
+    }
+
+    function syncPaidAdItemIfEnabled(impliedPaidSpend) {
+      if (!state.autoSyncPaidBudget || state.paidAdsOptedOut) return;
+      const adItem = state.budgetItems.find(i => i.bucket === 'PAID_MEDIA_ADS');
+      if (adItem) {
+        adItem.monthlySpend = impliedPaidSpend;
+      } else if (impliedPaidSpend > 0) {
+        state.budgetItems.unshift({
+          id: 'b-paid-auto',
+          bucket: 'PAID_MEDIA_ADS',
+          otherBucketText: '',
+          name: 'Search / Social Paid Ads (auto-synced to funnel)',
+          monthlySpend: impliedPaidSpend,
+        });
+      }
+    }
+
+    function computeMetrics() {
+      const target = Math.max(1, Number(state.targetMonthlyCustomers) || 1);
+      const warmCount = state.pipeline.length;
+      const warmCredit = state.deductWarmLeads ? Math.min(target - 1, Math.max(1, Math.round(warmCount * 0.3))) : 0;
+      const netCold = Math.max(1, target - warmCredit);
+      const leadConv = Math.max(1, Number(state.leadToCustomerPct) || 5);
+      const visConv = Math.max(0.5, Number(state.visitorToLeadPct) || 3);
+      const reqLeads = Math.ceil(netCold / (leadConv / 100));
+      const reqTouches = Math.ceil(reqLeads / (visConv / 100));
+
+      const effectivePaidShare = state.paidAdsOptedOut ? 0 : Math.max(0, Math.min(100, Number(state.paidTrafficSharePct) || 0));
+      const paidTouches = Math.ceil(reqTouches * (effectivePaidShare / 100));
+      const organicTouches = Math.max(0, reqTouches - paidTouches);
+      const cpcVal = Math.max(0.1, Number(state.cpc) || 0);
+      const impliedPaidSpend = state.paidAdsOptedOut ? 0 : Math.round(paidTouches * cpcVal);
+
+      syncPaidAdItemIfEnabled(impliedPaidSpend);
+
+      const activeItems = state.budgetItems.filter(it => !(state.paidAdsOptedOut && it.bucket === 'PAID_MEDIA_ADS'));
+      const paidBucket = activeItems.filter(i => i.bucket === 'PAID_MEDIA_ADS').reduce((s, i) => s + (Number(i.monthlySpend) || 0), 0);
+      const exportBucket = activeItems.filter(i => i.bucket === 'EXPORT_MARKET_ENTRY').reduce((s, i) => s + (Number(i.monthlySpend) || 0), 0);
+      const toolsBucket = activeItems.filter(i => i.bucket === 'GROWTH_STACK_TOOLS').reduce((s, i) => s + (Number(i.monthlySpend) || 0), 0);
+      const domesticContentBucket = activeItems.filter(i => i.bucket === 'CONTENT_EVENTS_PR' || i.bucket === 'OTHER').reduce((s, i) => s + (Number(i.monthlySpend) || 0), 0);
+
+      const totalSpend = paidBucket + exportBucket + toolsBucket + domesticContentBucket;
+      const grantEligibleSpend = exportBucket + toolsBucket; // Export (LEO TAME/EI) + Digital adoption (Grow Digital)
+      const loanOrTradingSpend = paidBucket + domesticContentBucket;
+      const nonPaidSpend = exportBucket + toolsBucket + domesticContentBucket;
+      const financeSyncedSpend = !state.syncToFinance ? 0 : (state.excludePaidAdsFromFinance || state.paidAdsOptedOut ? nonPaidSpend : totalSpend);
+
+      // Check if manual Paid Ads budget is underfunded compared to Step 2 funnel clicks
+      const adSpendGap = (!state.paidAdsOptedOut && impliedPaidSpend > paidBucket + 15) ? (impliedPaidSpend - paidBucket) : 0;
+      const affordableClicks = cpcVal > 0 ? Math.floor(paidBucket / cpcVal) : 0;
+      const affordablePaidCustomers = Math.round(affordableClicks * (visConv / 100) * (leadConv / 100) * 10) / 10;
+
+      // Realistic Founder Hours: Outbound = per-prospect research/DM + lead calls; Inbound = weekly content block + lead follow-ups
+      let weeklyFounderHours = 0;
+      if (isOutboundMotion()) {
+        const monthlyProspectHrs = (organicTouches * (Number(state.minsPerOutboundProspect) || 6)) / 60;
+        const monthlyDemoHrs = (reqLeads * 15) / 60;
+        weeklyFounderHours = Math.round(((monthlyProspectHrs + monthlyDemoHrs) / 4.33) * 10) / 10;
+      } else {
+        const baseContentHrsWk = Math.max(1, Number(state.contentHoursPerWeek) || 6);
+        const leadFollowUpHrsWk = ((reqLeads * 5) / 60) / 4.33;
+        weeklyFounderHours = Math.round((baseContentHrsWk + leadFollowUpHrsWk) * 10) / 10;
+      }
+
+      const cashCac = Math.round(totalSpend / target);
+      const trueImpliedCac = Math.round((nonPaidSpend + impliedPaidSpend) / target);
+      const cpl = Math.round(totalSpend / Math.max(1, reqLeads));
+      const mult = state.ltvModel === 'SINGLE_ONE_TIME_PURCHASE' ? 1 : Math.max(1, Number(state.retentionMonths) || 1);
+      const ltv = Math.round(UPSTREAM.pocketProfitPerCustomer * mult);
+      const ltvToCac = cashCac > 0 ? (ltv / cashCac).toFixed(1) : '∞';
+      const paybackMonths = cashCac > 0 ? (cashCac / UPSTREAM.pocketProfitPerCustomer).toFixed(1) : '0.0';
+      const firstOrderNet = UPSTREAM.pocketProfitPerCustomer - cashCac;
+
+      // 3-Year Budget Projection for Module J (prevents 6x customer growth on flat Y1 spend)
+      const y1BaseSpend = financeSyncedSpend;
+      const y2Ratio = UPSTREAM.y2ScaleCustomers / Math.max(1, UPSTREAM.y1BreakevenCustomers);
+      const y3Ratio = UPSTREAM.y3ScaleCustomers / Math.max(1, UPSTREAM.y1BreakevenCustomers);
+      const y2MonthlySpend = state.scaleBudgetWithGrowth
+        ? Math.round(y1BaseSpend * (1 + (y2Ratio - 1) * 0.7))
+        : y1BaseSpend;
+      const y3MonthlySpend = state.scaleBudgetWithGrowth
+        ? Math.round(y1BaseSpend * (1 + (y3Ratio - 1) * 0.6))
+        : y1BaseSpend;
+
+      // CRO +1.5% savings
+      const improvedVisConv = visConv + 1.5;
+      const improvedTouches = Math.ceil(reqLeads / (improvedVisConv / 100));
+      const improvedPaidTouches = Math.ceil(improvedTouches * (effectivePaidShare / 100));
+      const croMonthlySavings = Math.max(0, Math.round((paidTouches - improvedPaidTouches) * cpcVal));
+
+      const isUnderwater =
+        (state.ltvModel === 'SINGLE_ONE_TIME_PURCHASE' && firstOrderNet < 0) ||
+        (state.ltvModel !== 'SINGLE_ONE_TIME_PURCHASE' && cashCac > 0 && Number(ltvToCac) < 1.5);
+
+      return {
+        target, warmCount, warmCredit, netCold, reqLeads, reqTouches,
+        effectivePaidShare, paidTouches, organicTouches, impliedPaidSpend,
+        paidBucket, exportBucket, toolsBucket, domesticContentBucket,
+        totalSpend, grantEligibleSpend, loanOrTradingSpend, nonPaidSpend, financeSyncedSpend,
+        adSpendGap, affordableClicks, affordablePaidCustomers, trueImpliedCac,
+        weeklyFounderHours, cashCac, cpl, ltv, ltvToCac, paybackMonths,
+        y1BaseSpend, y2MonthlySpend, y3MonthlySpend,
+        firstOrderNet, croMonthlySavings, isUnderwater,
+      };
+    }
+
+    /* ======================================================================
+       HELPERS & ACTIONS
+       ====================================================================== */
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function money(n) {
+      return UPSTREAM.currency + Number(n || 0).toLocaleString('en-IE');
+    }
+
+    function srcPill(label, tone = 'emerald') {
+      const cls =
+        tone === 'slate'
+          ? 'border-slate-200 bg-slate-100 text-slate-700'
+          : 'border-emerald-200 bg-emerald-50 text-emerald-800';
+      return `<span class="inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-medium ${cls}">↳ ${label}</span>`;
+    }
+
+    function salesCycleLabel() {
+      const map = {
+        SAME_WEEK: 'Same week (1–7 days)',
+        WEEKS_2_4: '2–4 weeks (SMB / self-serve)',
+        MONTHS_1_3: '1–3 months (B2B / cohorts)',
+        MONTHS_3_6: '3–6+ months (Enterprise)',
+        OTHER: state.otherSalesCycleText || 'Custom sales cycle',
+      };
+      return map[state.salesCycleLag] || map.WEEKS_2_4;
+    }
+
+    function bucketGrantMeta(bucket) {
+      if (bucket === 'EXPORT_MARKET_ENTRY') {
+        return { label: 'Export grant eligible (IE LEO TAME / EI)', cls: 'bg-emerald-50 text-emerald-800 border border-emerald-200' };
+      }
+      if (bucket === 'GROWTH_STACK_TOOLS') {
+        return { label: 'Digital voucher eligible (bounded setup)', cls: 'bg-emerald-50/70 text-emerald-900 border border-emerald-200' };
+      }
+      if (bucket === 'PAID_MEDIA_ADS') {
+        return { label: 'Grant-ineligible · Loan / trading funds OK', cls: 'bg-amber-50 text-amber-900 border border-amber-200' };
+      }
+      return { label: 'Trading revenue / loan working capital', cls: 'bg-slate-100 text-slate-700 border border-slate-200' };
+    }
+
+    function applyBenchmark(key) {
+      const b = INDUSTRY_BENCHMARKS[key];
+      if (!b) return;
+      state.activeBenchmarkKey = key;
+      state.visitorToLeadPct = b.visitorToLeadPct;
+      state.leadToCustomerPct = b.leadToCustomerPct;
+      state.cpc = b.cpc;
+      if (b.paidTrafficSharePct === 0) {
+        state.paidAdsOptedOut = true;
+      } else {
+        state.paidAdsOptedOut = false;
+        state.paidTrafficSharePct = b.paidTrafficSharePct;
+      }
+      state.ltvModel = b.ltvModel;
+      state.retentionMonths = b.retentionMonths;
+      render();
+    }
+
+    function fitFunnelToAdBudgetCap() {
+      const m = computeMetrics();
+      const cpcVal = Math.max(0.1, Number(state.cpc) || 1);
+      const maxClicks = Math.floor(m.paidBucket / cpcVal);
+      const newShare = Math.max(0, Math.min(100, Math.floor((maxClicks / Math.max(1, m.reqTouches)) * 100)));
+      state.paidTrafficSharePct = newShare;
+      state.autoSyncPaidBudget = false;
+      render();
+    }
+
+    function matchAdBudgetToFunnel() {
+      state.autoSyncPaidBudget = true;
+      render();
+    }
+
+    function toggleParkCurrentQuestion(questionTitle) {
+      const key = `${state.stepIndex}-${state.qIndex}`;
+      if (state.parkedQuestions[key]) {
+        delete state.parkedQuestions[key];
+      } else {
+        state.parkedQuestions[key] = {
+          stepIdx: state.stepIndex,
+          qIdx: state.qIndex,
+          stepLabel: STEPS[state.stepIndex].label,
+          title: questionTitle,
+        };
+      }
+      render();
+    }
+
+    function toggleMobilePreview(open) {
+      state.mobilePreviewOpen = open;
+      const drawer = document.getElementById('mobile-preview-drawer');
+      if (!drawer) return;
+      if (open) {
+        updateMobileDrawerContent();
+        drawer.classList.remove('hidden');
+      } else {
+        drawer.classList.add('hidden');
+      }
+    }
+
+    function updateMobileDrawerContent() {
+      const body = document.getElementById('mobile-drawer-body');
+      const title = document.getElementById('mobile-drawer-title');
+      if (!body || !title) return;
+      if (state.stepIndex === 0) {
+        title.textContent = 'Live brand positioning card';
+        body.innerHTML = buildPositioningRightHtml(false);
+      } else if (state.stepIndex === 1) {
+        title.textContent = 'Live 4Ps & export matrix';
+        body.innerHTML = buildFourPsRightHtml(false);
+      } else if (state.stepIndex === 2) {
+        title.textContent = state.qIndex === 3 ? 'Live commercial proof preview' : 'First 10 pipeline tracker';
+        body.innerHTML = buildFirst10RightHtml(false);
+      } else if (state.stepIndex === 3) {
+        title.textContent = 'Live funnel & unit economics';
+        body.innerHTML = buildBudgetRightHtml(computeMetrics(), false);
+      }
+    }
+
+    function setStep(stepIdx, qIdx = 0) {
+      state.stepIndex = stepIdx;
+      state.qIndex = qIdx;
+      state.showWhy = false;
+      state.showExample = false;
+      toggleMobilePreview(false);
+      render();
+    }
+
+    function nextQuestion() {
+      const step = STEPS[state.stepIndex];
+      if (state.qIndex < step.qCount - 1) {
+        state.qIndex++;
+        state.showWhy = false;
+        state.showExample = false;
+      } else if (state.stepIndex < STEPS.length - 1) {
+        state.stepIndex++;
+        state.qIndex = 0;
+        state.showWhy = false;
+        state.showExample = false;
+      }
+      render();
+    }
+
+    function prevQuestion() {
+      if (state.qIndex > 0) {
+        state.qIndex--;
+        state.showWhy = false;
+        state.showExample = false;
+      } else if (state.stepIndex > 0) {
+        state.stepIndex--;
+        state.qIndex = STEPS[state.stepIndex].qCount - 1;
+        state.showWhy = false;
+        state.showExample = false;
+      }
+      render();
+    }
+
+    function renderHelpChips(whyText, exText, questionTitle = '') {
+      const parkKey = `${state.stepIndex}-${state.qIndex}`;
+      const isParked = Boolean(state.parkedQuestions[parkKey]);
+      const safeTitle = esc(questionTitle || `${STEPS[state.stepIndex].label} Q${state.qIndex + 1}`).replace(/'/g, '&#39;');
+      return `
+        <div class="mt-6">
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <button type="button" onclick="state.showWhy = !state.showWhy; state.showExample = false; render();"
+              class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 transition ${state.showWhy ? 'border-emerald-700 bg-emerald-50 text-emerald-900 font-medium' : 'border-line text-slate-600 hover:bg-surface'}">
+              <span>?</span> Why are we asking?
+            </button>
+            ${exText ? `
+              <button type="button" onclick="state.showExample = !state.showExample; state.showWhy = false; render();"
+                class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 transition ${state.showExample ? 'border-emerald-700 bg-emerald-50 text-emerald-900 font-medium' : 'border-line text-slate-600 hover:bg-surface'}">
+                <span>☀</span> Show example
+              </button>
+            ` : ''}
+            <button type="button" onclick="toggleParkCurrentQuestion('${safeTitle}')"
+              class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 transition ${isParked ? 'border-amber-400 bg-amber-50 text-amber-900 font-medium' : 'border-line text-slate-500 hover:bg-surface'}">
+              <span>${isParked ? '✓' : '⚑'}</span> ${isParked ? 'Parked in Open Questions' : 'Park for later'}
+            </button>
+          </div>
+          ${state.showWhy ? `<div class="mt-3 rounded-xl border border-slate-200 bg-surface p-4 text-xs leading-relaxed text-slate-700">${whyText}</div>` : ''}
+          ${state.showExample && exText ? `<div class="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/80 p-4 text-xs leading-relaxed text-emerald-950">${exText}</div>` : ''}
+        </div>
+      `;
+    }
+
+    function buildMobileLiveSummaryText() {
+      if (state.stepIndex === 0) return 'Live brand positioning card';
+      if (state.stepIndex === 1) return `4Ps matrix · ${state.exportCustomerSharePct}% export share`;
+      if (state.stepIndex === 2) {
+        return state.qIndex === 3
+          ? `Commercial proof (${state.proofStatus === 'SIGNED_ATTACHED' ? 'Signed ✓' : 'Live preview'})`
+          : `First 10 pipeline: ${state.pipeline.length}/10 leads`;
+      }
+      if (state.stepIndex === 3) {
+        const m = computeMetrics();
+        return `CAC ${money(m.cashCac)} · LTV:CAC ${m.ltvToCac}× · ${money(m.financeSyncedSpend)}/mo`;
+      }
+      return 'Live summary';
+    }
+
+    function renderSplitLayout({ stepLabel, qIdx, totalQ, leftHtml, rightTitle, rightHtml, nextLabel }) {
+      const canBack = !(state.stepIndex === 0 && qIdx === 0);
+      return `
+        <div class="grid h-full grid-cols-1 lg:grid-cols-2">
+          <!-- LEFT: Single Question Focus Column -->
+          <div class="flex h-full flex-col bg-white overflow-hidden">
+            <div class="flex-1 overflow-y-auto px-5 pb-20 pt-8 sm:px-14 scroll-thin">
+              <div class="mx-auto max-w-[560px] q-anim">
+                <div class="text-xs font-medium text-slate-400">
+                  ${stepLabel} &bull; ${qIdx + 1} of ${totalQ}
+                </div>
+                ${leftHtml}
+              </div>
+            </div>
+
+            <!-- Mobile Live Summary Strip (< lg) so mobile users always see live CAC / Card -->
+            <div class="flex lg:hidden items-center justify-between gap-2 border-t border-line bg-surface px-5 py-2.5 text-xs">
+              <span id="mobile-bar-summary" class="num truncate font-medium text-slate-700">${esc(buildMobileLiveSummaryText())}</span>
+              <button type="button" onclick="toggleMobilePreview(true)"
+                class="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-semibold text-emerald-800">
+                View live card ▴
+              </button>
+            </div>
+
+            <!-- Sticky Bottom Nav Bar -->
+            <div class="shrink-0 border-t border-line bg-white px-5 py-3.5 sm:px-14 sm:py-4">
+              <div class="mx-auto flex max-w-[560px] items-center justify-between gap-3">
+                <button type="button" ${canBack ? 'onclick="prevQuestion()"' : 'disabled'}
+                  class="inline-flex items-center gap-1.5 rounded-xl border border-line px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-surface disabled:opacity-40">
+                  ← Back
+                </button>
+                <div class="flex items-center gap-1.5">
+                  ${Array.from({ length: totalQ }).map((_, i) => `
+                    <button type="button" onclick="state.qIndex=${i}; state.showWhy=false; state.showExample=false; render();"
+                      class="h-1.5 rounded-full transition-all ${i === qIdx ? 'w-6 bg-emerald-700' : i < qIdx ? 'w-2 bg-emerald-300' : 'w-2 bg-slate-200'}"></button>
+                  `).join('')}
+                </div>
+                <button type="button" onclick="nextQuestion()"
+                  class="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 sm:px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800">
+                  ${nextLabel} →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: Live Preview / Calculator Column -->
+          <aside class="hidden lg:block h-full overflow-y-auto border-l border-line bg-surface px-8 pb-24 pt-9 xl:px-12 scroll-thin">
+            <div class="mx-auto max-w-[520px]">
+              <div class="mb-4 text-xs font-medium uppercase tracking-wider text-slate-400">${rightTitle}</div>
+              ${rightHtml}
+            </div>
+          </aside>
+        </div>
+      `;
+    }
+
+    /* ======================================================================
+       STEP 0: POSITIONING
+       ====================================================================== */
+    function renderStep0Positioning() {
+      const q = state.qIndex;
+      let leftHtml = '';
+
+      if (q === 0) {
+        leftHtml = `
+          <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px] leading-snug">
+            How do you explain your startup in one sentence?
+          </h1>
+          <p class="mt-2 text-sm text-slate-500">
+            Start with a 3-second hook, then sharpen your 5-part positioning line. Pre-filled from Idea &amp; Market.
+          </p>
+
+          <div class="mt-7">
+            <div class="flex items-center justify-between text-xs font-medium text-slate-600">
+              <span>3-second elevator hook</span>
+              <span id="hook-counter" class="num ${state.elevatorHook140.length > 140 ? 'text-rose-600' : 'text-slate-400'}">${state.elevatorHook140.length}/140</span>
+            </div>
+            <textarea rows="2" maxlength="140"
+              oninput="state.elevatorHook140 = this.value; const hc=document.getElementById('hook-counter'); if(hc) hc.textContent=this.value.length+'/140'; updateRightOnly();"
+              class="mt-2 w-full rounded-xl border border-line bg-white px-4 py-3 text-sm text-slate-900 outline-none focus:border-emerald-700">${esc(state.elevatorHook140)}</textarea>
+          </div>
+
+          <div class="mt-6 space-y-3 rounded-2xl border border-line bg-surface/60 p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-semibold text-slate-700">5-part positioning formula</div>
+              ${srcPill('Pre-filled from Idea &amp; Market')}
+            </div>
+            <div class="grid grid-cols-1 gap-2.5 text-xs">
+              <label class="block">
+                <span class="text-slate-500">For (target customer)</span>
+                <input type="text" value="${esc(state.formulaTarget)}" oninput="state.formulaTarget=this.value; updateRightOnly();"
+                  class="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-700" />
+              </label>
+              <label class="block">
+                <span class="text-slate-500">Who struggle with (core problem)</span>
+                <input type="text" value="${esc(state.formulaProblem)}" oninput="state.formulaProblem=this.value; updateRightOnly();"
+                  class="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-700" />
+              </label>
+              <label class="block">
+                <span class="text-slate-500">${esc(UPSTREAM.planTitle)} is a (category)</span>
+                <input type="text" value="${esc(state.formulaCategory)}" oninput="state.formulaCategory=this.value; updateRightOnly();"
+                  class="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-700" />
+              </label>
+              <label class="block">
+                <span class="text-slate-500">That (primary benefit)</span>
+                <input type="text" value="${esc(state.formulaBenefit)}" oninput="state.formulaBenefit=this.value; updateRightOnly();"
+                  class="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-700" />
+              </label>
+              <label class="block">
+                <span class="text-slate-500">Unlike alternatives, we (competitive wedge)</span>
+                <input type="text" value="${esc(state.formulaWedge)}" oninput="state.formulaWedge=this.value; updateRightOnly();"
+                  class="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-700" />
+              </label>
+            </div>
+          </div>
+
+          ${renderHelpChips(
+            'If a stranger — or a grant assessor reading 30 applications in an afternoon — cannot repeat what you sell after 3 seconds, paid ads and outreach will burn cash.',
+            '“For first-time Irish & UK founders who struggle with blank business plan templates, Startup Sidekick is a guided workspace that builds grant-ready plans one question at a time.”',
+            '1-sentence positioning hook'
+          )}
+        `;
+      } else if (q === 1) {
+        const tones = [
+          ['AUTHORITATIVE_TRUSTED', 'Authoritative & trusted', 'Calm, expert, institutional confidence'],
+          ['APPROACHABLE_FRIENDLY', 'Approachable & friendly', 'Warm, plain-English, supportive partner'],
+          ['PLAYFUL_BOLD', 'Bold & direct', 'Punchy, opinionated, cuts through noise'],
+          ['TECHNICAL_TRANSPARENT', 'Technical & transparent', 'Precise, data-first, zero fluff'],
+          ['PREMIUM_CURATED', 'Premium & curated', 'Refined, understated, high-craft'],
+          ['OTHER', 'Other', 'Describe your custom brand voice'],
+        ];
+        leftHtml = `
+          <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px] leading-snug">
+            What should your brand sound like?
+          </h1>
+          <p class="mt-2 text-sm text-slate-500">
+            Pick one tone so your website, outreach emails, and grant pitch all feel like the same company.
+          </p>
+
+          <div class="mt-7 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            ${tones.map(([val, lbl, sub]) => {
+              const on = state.toneOfVoice === val;
+              return `
+                <button type="button" onclick="state.toneOfVoice='${val}'; render();"
+                  class="rounded-2xl border p-4 text-left transition ${on ? 'border-emerald-700 bg-emerald-50' : 'border-line bg-white hover:bg-surface'}">
+                  <div class="text-sm font-semibold text-slate-900">${lbl}</div>
+                  <div class="mt-0.5 text-xs text-slate-500">${sub}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${state.toneOfVoice === 'OTHER' ? `
+            <input type="text" value="${esc(state.otherToneText)}" oninput="state.otherToneText=this.value; updateRightOnly();"
+              placeholder="Describe your custom brand voice..."
+              class="mt-3 w-full rounded-xl border border-line bg-white px-4 py-3 text-sm outline-none focus:border-emerald-700" />
+          ` : ''}
+
+          <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label class="block rounded-xl border border-line bg-surface/60 p-3.5 text-xs">
+              <span class="font-semibold text-emerald-800">We always sound…</span>
+              <input type="text" value="${esc(state.weAre)}" oninput="state.weAre=this.value; updateRightOnly();"
+                class="mt-1.5 w-full rounded-lg border border-line bg-white px-2.5 py-2 text-xs text-slate-800 outline-none focus:border-emerald-700" />
+            </label>
+            <label class="block rounded-xl border border-line bg-surface/60 p-3.5 text-xs">
+              <span class="font-semibold text-slate-700">We never sound…</span>
+              <input type="text" value="${esc(state.weAreNever)}" oninput="state.weAreNever=this.value; updateRightOnly();"
+                class="mt-1.5 w-full rounded-lg border border-line bg-white px-2.5 py-2 text-xs text-slate-800 outline-none focus:border-emerald-700" />
+            </label>
+          </div>
+
+          ${renderHelpChips(
+            'Clear “we always / we never” boundaries stop your outreach emails, landing page, and Business Plan narrative from sounding like generic AI copy.',
+            '<strong>B2B Compliance SaaS:</strong> Always calm, cited, and audit-ready · Never alarmist or full of buzzwords.<br/><strong>Artisan Food Brand:</strong> Always warm, traceable to the farm, and proud of ingredients · Never preachy or clinical.',
+            'Brand tone of voice'
+          )}
+        `;
+      } else {
+        leftHtml = `
+          <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px] leading-snug">
+            What are the 3 core promises you stand on?
+          </h1>
+          <p class="mt-2 text-sm text-slate-500">
+            These 3 pillars become your homepage bullets, ad headlines, and grant pitch takeaways.
+          </p>
+
+          <div class="mt-7 space-y-3">
+            ${state.pillars.map((p, i) => `
+              <label class="block rounded-2xl border border-line bg-white p-4 focus-within:border-emerald-700">
+                <div class="text-xs font-medium text-slate-400">Promise ${i + 1}</div>
+                <input type="text" data-pillar-idx="${i}" value="${esc(p)}"
+                  oninput="state.pillars[${i}] = this.value; updateRightOnly();"
+                  placeholder="Enter a clear, concrete promise..."
+                  class="mt-1.5 w-full bg-transparent text-sm font-medium text-slate-900 outline-none" />
+              </label>
+            `).join('')}
+          </div>
+
+          ${renderHelpChips(
+            'Three concrete promises beat ten vague features. Tie each one to a real customer pain from your Module C Surveys.',
+            '<div class="space-y-1.5"><div><strong>SaaS / Software:</strong> (1) Finish a usable brief in 15 minutes — zero blank spreadsheets; (2) Built-in Irish LEO &amp; UK Innovate UK rule checks; (3) Every number updates Pricing &amp; Finance automatically.</div><div><strong>Physical Product / Food:</strong> (1) Baked fresh daily using 100% Irish oats; (2) Next-day nationwide delivery in compostable packs; (3) Full allergen traceability on every batch.</div><div><strong>Service / Agency:</strong> (1) Fixed monthly fee with zero surprise bills; (2) Dedicated senior lead — never handed off to juniors; (3) First live campaign launched within 14 days.</div></div>',
+            '3 core value promises'
+          )}
+        `;
+      }
+
+      return renderSplitLayout({
+        stepLabel: 'Positioning',
+        qIdx: q,
+        totalQ: 3,
+        leftHtml,
+        rightTitle: 'Live brand positioning card',
+        rightHtml: buildPositioningRightHtml(true),
+        nextLabel: q < 2 ? 'Next' : 'Next: 4Ps & Channels',
+      });
+    }
+
+    function buildPositioningRightHtml(withId = true) {
+      const toneMap = {
+        AUTHORITATIVE_TRUSTED: 'Authoritative & trusted',
+        APPROACHABLE_FRIENDLY: 'Approachable & friendly',
+        PLAYFUL_BOLD: 'Bold & direct',
+        TECHNICAL_TRANSPARENT: 'Technical & transparent',
+        PREMIUM_CURATED: 'Premium & curated',
+        OTHER: state.otherToneText || 'Custom voice',
+      };
+      return `
+        <div ${withId ? 'id="right-live-slot"' : ''} class="space-y-4">
+          <div class="rounded-2xl border border-line bg-white p-6">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-medium text-slate-400">3-second hook</span>
+              <span class="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800">
+                ${esc(toneMap[state.toneOfVoice])}
+              </span>
+            </div>
+            <p class="mt-3 text-base font-semibold leading-snug text-slate-900">
+              “${esc(state.elevatorHook140 || 'Add your 1-sentence hook…')}”
+            </p>
+            <div class="mt-4 border-t border-slate-100 pt-4 text-xs leading-relaxed text-slate-600">
+              For <strong class="text-slate-900">${esc(state.formulaTarget)}</strong> who struggle with
+              <strong class="text-slate-900">${esc(state.formulaProblem)}</strong>,
+              <strong class="text-slate-900">${esc(UPSTREAM.planTitle)}</strong> is a
+              <strong class="text-slate-900">${esc(state.formulaCategory)}</strong> that
+              <strong class="text-slate-900">${esc(state.formulaBenefit)}</strong> —
+              ${esc(state.formulaWedge)}.
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-line bg-white p-5">
+            <div class="text-xs font-semibold text-slate-900">Your 3 core promises</div>
+            <ul class="mt-3 space-y-2 text-xs text-slate-700">
+              ${state.pillars.map((p, i) => `
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-[11px] font-semibold text-emerald-800">${i + 1}</span>
+                  <span>${esc(p || '—')}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+
+          <div class="rounded-2xl border border-line bg-white p-4 text-xs">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <div class="font-semibold text-emerald-800">Always</div>
+                <div class="mt-1 text-slate-600">${esc(state.weAre)}</div>
+              </div>
+              <div>
+                <div class="font-semibold text-slate-700">Never</div>
+                <div class="mt-1 text-slate-500">${esc(state.weAreNever)}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ======================================================================
+       STEP 1: 4Ps & CHANNELS (+ Export / Non-Displacement Split & Launch Perks)
+       ====================================================================== */
+    function renderStep1FourPs() {
+      const q = state.qIndex;
+      let leftHtml = '';
+
+      if (q === 0) {
+        const packs = [
+          ['DIGITAL_SAAS_CLOUD', 'Software / web app'],
+          ['PHYSICAL_D2C_PRODUCT', 'Physical product'],
+          ['HIGH_TOUCH_SERVICE', 'Done-for-you service'],
+          ['MARKETPLACE_PLATFORM', 'Marketplace / platform'],
+          ['HYBRID_HARDWARE_SOFTWARE', 'Hardware + software'],
+          ['OTHER', 'Other'],
+        ];
+        const stances = [
+          ['VALUE_BASED_PREMIUM', 'Value-based premium'],
+          ['TIERED_FLAT_SUBSCRIPTION', 'Tiered flat pass / subscription'],
+          ['USAGE_BASED_METERED', 'Pay-as-you-go / usage'],
+          ['FREEMIUM_EXPAND', 'Free hook → paid upgrade'],
+          ['COMPETITIVE_PARITY', 'Match market average'],
+          ['PENETRATION_LOSS_LEADER', 'Low intro price to win share'],
+          ['OTHER', 'Other'],
+        ];
+        leftHtml = `
+          <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px] leading-snug">
+            How is your offer packaged and priced?
+          </h1>
+          <p class="mt-2 text-sm text-slate-500">
+            Auto-synced from Product &amp; Pricing (${esc(UPSTREAM.headlinePrice)}). Confirm how buyers see your price in the market.
+          </p>
+
+          <div class="mt-6">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-700">Product format</span>
+              ${srcPill('From Product')}
+            </div>
+            <div class="mt-2 flex flex-wrap gap-2">
+              ${packs.map(([v, l]) => `
+                <button type="button" onclick="state.packagingType='${v}'; render();"
+                  class="rounded-full border px-3.5 py-2 text-xs font-medium transition ${state.packagingType === v ? 'border-emerald-700 bg-emerald-50 text-emerald-900' : 'border-line bg-white text-slate-700 hover:bg-surface'}">
+                  ${l}
+                </button>
+              `).join('')}
+            </div>
+            ${state.packagingType === 'OTHER' ? `<input type="text" value="${esc(state.otherPackagingText)}" oninput="state.otherPackagingText=this.value; updateRightOnly();" placeholder="Describe your product packaging..." class="mt-2.5 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm outline-none focus:border-emerald-700" />` : ''}
+          </div>
+
+          <div class="mt-6">
+            <div class="text-xs font-semibold text-slate-700">Pricing stance</div>
+            <div class="mt-2 flex flex-wrap gap-2">
+              ${stances.map(([v, l]) => `
+                <button type="button" onclick="state.pricingStance='${v}'; render();"
+                  class="rounded-full border px-3.5 py-2 text-xs font-medium transition ${state.pricingStance === v ? 'border-emerald-700 bg-emerald-50 text-emerald-900' : 'border-line bg-white text-slate-700 hover:bg-surface'}">
+                  ${l}
+                </button>
+              `).join('')}
+            </div>
+            ${state.pricingStance === 'OTHER' ? `<input type="text" value="${esc(state.otherPricingText)}" oninput="state.otherPricingText=this.value; updateRightOnly();" placeholder="Describe your pricing stance..." class="mt-2.5 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm outline-none focus:border-emerald-700" />` : ''}
+          </div>
+
+          <div class="mt-6 space-y-3">
+            <label class="block text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-medium text-slate-600">Headline price</span>
+                ${srcPill('From Pricing')}
+              </div>
+              <input type="text" value="${esc(state.headlinePricePoint)}" oninput="state.headlinePricePoint=this.value; updateRightOnly();"
+                class="mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-700" />
+            </label>
+            <label class="block text-xs">
+              <span class="font-medium text-slate-600">Why is it worth that price to a buyer?</span>
+              <textarea rows="2" oninput="state.priceJustification=this.value; updateRightOnly();"
+                class="mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-emerald-700">${esc(state.priceJustification)}</textarea>
+            </label>
+          </div>
+
+          ${renderHelpChips(
+            'Grant & loan underwriters check that your price matches your brand story — e.g. claiming “high-touch enterprise quality” while charging rock-bottom bargain prices raises margin doubts.',
+            '“€79 for 6 months costs less than 1 hour with a grant consultant while saving ~40 hours of spreadsheet and form prep.”',
+            'Offer packaging & pricing stance'
+          )}
+        `;
+      } else if (q === 1) {
+        const channels = [
+          ['DIRECT_WEB_SELF_SERVE', 'Direct website', 'Customers sign up or buy online'],
+          ['OUTBOUND_DIRECT_SALES', 'Direct B2B sales', 'Founders pitch & invoice directly'],
+          ['MARKETPLACE_APPSTORE', 'Marketplace / App Store', 'Amazon, Shopify, Apple, AppSumo'],
+          ['PARTNER_RESELLER_NETWORK', 'Partners & cohorts', 'Accelerators, LEOs, or resellers'],
+          ['EVENTS_RETAIL_COMMUNITY', 'Events, retail or pop-ups', 'In-person workshops or stockists'],
+          ['OTHER', 'Other', 'Custom distribution channel'],
+        ];
+        const overExtended = state.selectedChannels.length > 2;
+        leftHtml = `
+          <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px] leading-snug">
+            Where do customers actually buy from you?
+          </h1>
+          <p class="mt-2 text-sm text-slate-500">
+            Select your active sales channels (1–2 is ideal in Year 1), then name the #1 hesitation that stops someone from buying.
+          </p>
+
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-semibold text-slate-700">Active sales channels (multi-select)</span>
+            ${srcPill('Pre-selected from Product &amp; Pricing')}
+          </div>
+          <div class="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            ${channels.map(([v, l, sub]) => {
+              const on = state.selectedChannels.includes(v);
+              return `
+                <button type="button" onclick="toggleChannel('${v}')"
+                  class="flex items-start justify-between gap-2 rounded-2xl border p-4 text-left transition ${on ? 'border-emerald-700 bg-emerald-50' : 'border-line bg-white hover:bg-surface'}">
+                  <div>
+                    <div class="text-sm font-semibold text-slate-900">${l}</div>
+                    <div class="mt-0.5 text-xs text-slate-500">${sub}</div>
+                  </div>
+                  <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] font-bold ${on ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-slate-300 bg-white text-transparent'}">✓</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+          ${state.selectedChannels.includes('OTHER') ? `<input type="text" value="${esc(state.otherChannelText)}" oninput="state.otherChannelText=this.value; updateRightOnly();" placeholder="Describe your custom sales channel..." class="mt-3 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm outline-none focus:border-emerald-700" />` : ''}
+
+          ${overExtended ? `
+            <div class="mt-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950">
+              <strong>Focus check (${state.selectedChannels.length} channels selected):</strong> Early teams rarely have bandwidth to manage ${state.selectedChannels.length} checkout/sales channels at once. Consider keeping your top 1–2 for Year 1.
+            </div>
+          ` : ''}
+
+          <div class="mt-6 space-y-3">
+            <label class="block text-xs">
+              <span class="font-medium text-slate-600">Biggest buying hesitation</span>
+              <input type="text" value="${esc(state.frictionPoint)}" oninput="state.frictionPoint=this.value; updateRightOnly();"
+                class="mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm outline-none focus:border-emerald-700" />
+            </label>
+            <label class="block text-xs">
+              <span class="font-medium text-slate-600">How you remove that friction</span>
+              <input type="text" value="${esc(state.frictionFix)}" oninput="state.frictionFix=this.value; updateRightOnly();"
+                class="mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm outline-none focus:border-emerald-700" />
+            </label>
+          </div>
+
+          ${renderHelpChips(
+            'Remember: marketplaces & retail stockists take 15%–50% margin, whereas selling direct on your own website keeps ~97% after Stripe fees (synced with Pricing).',
+            '<strong>Hesitation:</strong> “Will my team actually use another tool?” → <strong>Fix:</strong> “Free 1-module guided test with zero credit card + 14-day refund.”',
+            'Sales channels & buying hesitation'
+          )}
+        `;
+      } else if (q === 2) {
+        const engines = [
+          ['FOUNDER_LED_ORGANIC', 'Founder-led content & network', 'LinkedIn, posts, warm intros'],
+          ['OUTBOUND_ACCOUNT_BASED', 'Targeted B2B outbound', 'Direct email / LinkedIn to ideal buyers'],
+          ['SEARCH_INTENT_SEO', 'Google search & SEO', 'Guides & pages people search for'],
+          ['COMMUNITY_PARTNERSHIP', 'Communities & partners', 'LEOs, cohorts, newsletters, affiliates'],
+          ['PAID_PERFORMANCE_ADS', 'Paid ads', 'Google, Meta, or LinkedIn ads'],
+          ['OTHER', 'Other', 'Custom acquisition channel'],
+        ];
+        const lowExportForIe = UPSTREAM.country === 'IE' && state.exportCustomerSharePct < 20;
+        leftHtml = `
+          <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px] leading-snug">
+            How do local &amp; international buyers discover you?
+          </h1>
+          <p class="mt-2 text-sm text-slate-500">
+            Pick your #1 repeatable discovery channel, then show how you reach customers beyond your local area.
+          </p>
+
+          <div class="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            ${engines.map(([v, l, sub]) => `
+              <button type="button" onclick="state.primaryEngine='${v}'; render();"
+                class="rounded-2xl border p-4 text-left transition ${state.primaryEngine === v ? 'border-emerald-700 bg-emerald-50' : 'border-line bg-white hover:bg-surface'}">
+                <div class="text-sm font-semibold text-slate-900">${l}</div>
+                <div class="mt-0.5 text-xs text-slate-500">${sub}</div>
+              </button>
+            `).join('')}
+          </div>
+          ${state.primaryEngine === 'OTHER' ? `<input type="text" value="${esc(state.otherEngineText)}" oninput="state.otherEngineText=this.value; updateRightOnly();" placeholder="Describe your custom acquisition channel..." class="mt-3 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm outline-none focus:border-emerald-700" />` : ''}
+
+          <div class="mt-5 space-y-3">
+            <label class="block text-xs">
+              <span class="font-medium text-slate-600">Primary social or community hub</span>
+              <input type="text" value="${esc(state.primarySocialHub)}" oninput="state.primarySocialHub=this.value; updateRightOnly();"
+                class="mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm outline-none focus:border-emerald-700" />
+            </label>
+            <label class="block text-xs">
+              <span class="font-medium text-slate-600">Lead magnet or first campaign hook</span>
+              <input type="text" value="${esc(state.campaignHook)}" oninput="state.campaignHook=this.value; updateRightOnly();"
+                class="mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm outline-none focus:border-emerald-700" />
+            </label>
+          </div>
+
+          <!-- Export & Non-Displacement Block (Critical for IE LEO / EI) -->
+          <div class="mt-5 rounded-2xl border border-line bg-surface/70 p-4 text-xs space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-semibold text-slate-800">Export &amp; non-displacement customer mix (Year 2)</span>
+              ${srcPill('Required by IE LEO &amp; EI')}
+            </div>
+            <div>
+              <div class="flex justify-between text-xs">
+                <span class="text-slate-600">Domestic: <strong class="num text-slate-900">${100 - state.exportCustomerSharePct}%</strong></span>
+                <span class="text-emerald-800">Export (UK / EU / Global): <strong id="export-pct-lbl" class="num">${state.exportCustomerSharePct}%</strong></span>
+              </div>
+              <input type="range" min="0" max="100" step="5" value="${state.exportCustomerSharePct}"
+                oninput="state.exportCustomerSharePct=Number(this.value); render();"
+                class="fc-range mt-2" />
+            </div>
+            <label class="block">
+              <span class="text-slate-500">How international customers find &amp; trust you without a local office</span>
+              <input type="text" value="${esc(state.exportRouteStrategy)}" oninput="state.exportRouteStrategy=this.value; updateRightOnly();"
+                placeholder="e.g. UK partner cohorts, country-specific SEO pages, international trade shows..."
+                class="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-700" />
+            </label>
+            ${lowExportForIe ? `
+              <div class="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-[11px] text-amber-950">
+                <strong>Irish Grant Note:</strong> Below 20% export share, LEO Feasibility/Priming &amp; Enterprise Ireland may flag local displacement (though LEO Grow Digital &amp; Microfinance Ireland loans remain open).
+              </div>
+            ` : ''}
+          </div>
+
+          ${renderHelpChips(
+            'Irish grant agencies (LEO Priming & Enterprise Ireland) legally cannot fund businesses that just take local customers from an existing Irish shop (“displacement”). Showing a clear route to UK, EU, or global buyers unlocks non-dilutive grant support.',
+            '“Validate with 10 Irish founders in Months 1–3, then win 55% of Year 2 sales in the UK via localized Start Up Loans & Innovate UK templates.”',
+            'Discovery engine & export route'
+          )}
+        `;
+      } else {
+        const items = [
+          ['hasLandingPage', 'Landing page is live', 'Clear headline, offer & call-to-action'],
+          ['hasDomainEmail', 'Official @company email', 'Avoids spam folders & looks credible to grants'],
+          ['hasAnalyticsTracking', 'Website analytics installed', 'Tracks visitors, signups & conversion rate'],
+          ['hasSocialProofOrWaitlist', 'Waitlist or early social proof', 'Survey quotes, testimonials, or signup counter'],
+        ];
+        const missingBasics = !state.checklist.hasLandingPage || !state.checklist.hasDomainEmail || !state.checklist.hasAnalyticsTracking;
+        leftHtml = `
+          <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px] leading-snug">
+            Which launch basics are already live?
+          </h1>
+          <p class="mt-2 text-sm text-slate-500">
+            Tick what you already have in place — anything unchecked becomes a clear action item in your brief.
+          </p>
+
+          <div class="mt-6 divide-y divide-line rounded-2xl border border-line bg-white">
+            ${items.map(([k, l, sub]) => {
+              const on = state.checklist[k];
+              return `
+                <button type="button" onclick="state.checklist.${k} = !state.checklist.${k}; render();"
+                  class="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition hover:bg-surface">
+                  <div>
+                    <div class="text-sm font-semibold text-slate-900">${l}</div>
+                    <div class="mt-0.5 text-xs text-slate-500">${sub}</div>
+                  </div>
+                  <span class="shrink-0 rounded-full border px-3 py-1 text-xs font-medium ${on ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-line bg-surface text-slate-500'}">
+                    ${on ? '✓ Ready' : 'To do'}
+                  </span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${missingBasics ? `
+            <div class="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="font-semibold text-emerald-950">Need help setting up unchecked basics?</span>
+                  <span class="ml-1 text-emerald-800">(Synced with Launchpad)</span>
+                </div>
+                <button type="button" onclick="state.showLaunchPerks=!state.showLaunchPerks; render();"
+                  class="shrink-0 rounded-lg border border-emerald-300 bg-white px-2.5 py-1 font-medium text-emerald-900 hover:bg-emerald-50">
+                  ${state.showLaunchPerks ? 'Hide tools' : 'View vetted tools'}
+                </button>
+              </div>
+              ${state.showLaunchPerks ? `
+                <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  <div class="rounded-xl border border-emerald-200 bg-white p-3">
+                    <div class="font-semibold text-slate-900">Plausible / PostHog</div>
+                    <div class="mt-0.5 text-[11px] text-slate-500">GDPR cookie-free EU web analytics (5-min setup).</div>
+                  </div>
+                  <div class="rounded-xl border border-emerald-200 bg-white p-3">
+                    <div class="font-semibold text-slate-900">.ie / .co.uk + Workspace</div>
+                    <div class="mt-0.5 text-[11px] text-slate-500">Official @company domain email for grant credibility.</div>
+                  </div>
+                  <div class="rounded-xl border border-emerald-200 bg-white p-3">
+                    <div class="font-semibold text-slate-900">Framer / Carrd / Shopify</div>
+                    <div class="mt-0.5 text-[11px] text-slate-500">Launch a clean V1 page in 1 afternoon without agencies.</div>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+
+          ${renderHelpChips(
+            'Grant assessors and bank underwriters routinely click your website link and check whether you email from a real @company domain (rather than @gmail.com) before approving applications.',
+            'Even pre-launch, a 1-page site with your 3-second hook, official founder@company.ie email, and Module C waitlist link passes assessor checks.',
+            'Launch readiness checklist'
+          )}
+        `;
+      }
+
+      return renderSplitLayout({
+        stepLabel: '4Ps & Channels',
+        qIdx: q,
+        totalQ: 4,
+        leftHtml,
+        rightTitle: 'Live 4Ps & export matrix',
+        rightHtml: buildFourPsRightHtml(true),
+        nextLabel: q < 3 ? 'Next' : 'Next: First 10',
+      });
+    }
+
+    function buildFourPsRightHtml(withId = true) {
+      const doneCount = Object.values(state.checklist).filter(Boolean).length;
+      const labels = {
+        DIGITAL_SAAS_CLOUD: 'Software / web app',
+        PHYSICAL_D2C_PRODUCT: 'Physical product',
+        HIGH_TOUCH_SERVICE: 'Done-for-you service',
+        MARKETPLACE_PLATFORM: 'Marketplace / platform',
+        HYBRID_HARDWARE_SOFTWARE: 'Hardware + software',
+        DIRECT_WEB_SELF_SERVE: 'Direct website',
+        OUTBOUND_DIRECT_SALES: 'Direct B2B sales',
+        MARKETPLACE_APPSTORE: 'Marketplace / App Store',
+        PARTNER_RESELLER_NETWORK: 'Partners & cohorts',
+        EVENTS_RETAIL_COMMUNITY: 'Events & retail',
+        FOUNDER_LED_ORGANIC: 'Founder-led organic',
+        OUTBOUND_ACCOUNT_BASED: 'Targeted B2B outbound',
+        SEARCH_INTENT_SEO: 'Google search / SEO',
+        COMMUNITY_PARTNERSHIP: 'Communities & partners',
+        PAID_PERFORMANCE_ADS: 'Paid ads',
+        OTHER: 'Custom',
+      };
+      return `
+        <div ${withId ? 'id="right-live-slot"' : ''} class="space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-2xl border border-line bg-white p-4">
+              <div class="text-[11px] font-medium text-slate-400">1 · Product</div>
+              <div class="mt-1 text-sm font-semibold text-slate-900">${esc(state.packagingType === 'OTHER' ? (state.otherPackagingText || 'Custom') : labels[state.packagingType])}</div>
+            </div>
+            <div class="rounded-2xl border border-line bg-white p-4">
+              <div class="text-[11px] font-medium text-slate-400">2 · Price</div>
+              <div class="mt-1 text-sm font-semibold text-slate-900">${esc(state.headlinePricePoint)}</div>
+            </div>
+            <div class="rounded-2xl border border-line bg-white p-4">
+              <div class="text-[11px] font-medium text-slate-400">3 · Place (${state.selectedChannels.length})</div>
+              <div class="mt-1 text-sm font-semibold text-slate-900">${esc(state.selectedChannels.map(ch => ch === 'OTHER' ? (state.otherChannelText || 'Custom') : labels[ch]).join(' · ') || 'None selected')}</div>
+            </div>
+            <div class="rounded-2xl border border-line bg-white p-4">
+              <div class="text-[11px] font-medium text-slate-400">4 · Promotion</div>
+              <div class="mt-1 text-sm font-semibold text-slate-900">${esc(state.primaryEngine === 'OTHER' ? (state.otherEngineText || 'Custom') : labels[state.primaryEngine])}</div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-line bg-white p-5 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-slate-900">Export vs. domestic reach (Y2)</span>
+              <span class="num font-semibold text-emerald-800">${state.exportCustomerSharePct}% export</span>
+            </div>
+            <div class="mt-2 h-2 overflow-hidden rounded-full bg-slate-200 flex">
+              <div class="h-full bg-slate-500" style="width:${100 - state.exportCustomerSharePct}%"></div>
+              <div class="h-full bg-emerald-600" style="width:${state.exportCustomerSharePct}%"></div>
+            </div>
+            <div class="mt-2 text-slate-600">${esc(state.exportRouteStrategy || 'Add your international buyer route…')}</div>
+          </div>
+
+          <div class="rounded-2xl border border-line bg-white p-5 text-xs">
+            <div class="font-semibold text-slate-900">Friction killer</div>
+            <div class="mt-2 text-slate-500">Hesitation: <span class="text-slate-700">${esc(state.frictionPoint)}</span></div>
+            <div class="mt-1.5 text-emerald-800 font-medium">Fix: ${esc(state.frictionFix)}</div>
+          </div>
+
+          <div class="rounded-2xl border border-line bg-white p-5 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-slate-900">Launch basics ready</span>
+              <span class="num font-semibold text-emerald-800">${doneCount} / 4</span>
+            </div>
+            <div class="mt-2.5 h-2 overflow-hidden rounded-full bg-surface">
+              <div class="h-full rounded-full bg-emerald-700 transition-all" style="width:${doneCount * 25}%"></div>
+            </div>
+            <div class="mt-2 text-slate-500">Campaign hook: <strong class="text-slate-800">${esc(state.campaignHook)}</strong></div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ======================================================================
+       STEP 2: FIRST 10 (+ 3-Mode Commercial Proof Builder & Signed Status)
+       ====================================================================== */
+    function renderStep2First10() {
+      const q = state.qIndex;
+      let leftHtml = '';
+
+      if (q === 0) {
+        const archetypes = [
+          ['WARM_NETWORK_ROLODEX', 'Warm network', 'Friends, former colleagues & referrals'],
+          ['ACCOUNT_BASED_SNIPER', 'Targeted outbound', 'Hand-picked ideal buyers with a clear trigger'],
+          ['COMMUNITY_ADVISORY_COUNCIL', 'Advisory council', 'Invite 10 experts to co-design, then convert'],
+          ['MANUAL_CONCIERGE_PILOT', 'Hands-on concierge', 'Deliver the first 10 manually to prove value'],
+          ['EXCLUSIVE_FOUNDING_COHORT', 'Founding cohort', 'Limited 10-seat early-bird offer'],
+          ['OTHER', 'Other', 'Custom first-10 playbook'],
+        ];
+        leftHtml = `
+          <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px] leading-snug">
+            How will you win your first 10 paying customers?
+          </h1>
+          <p class="mt-2 text-sm text-slate-500">
+            Your first 10 customers almost never come from ads — pick your direct launch play and early-adopter offer.
+          </p>
+
+          <div class="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            ${archetypes.map(([v, l, sub]) => `
+              <button type="button" onclick="state.acquisitionArchetype='${v}'; render();"
+                class="rounded-2xl border p-4 text-left transition ${state.acquisitionArchetype === v ? 'border-emerald-700 bg-emerald-50' : 'border-line bg-white hover:bg-surface'}">
+                <div class="text-sm font-semibold text-slate-900">${l}</div>
+                <div class="mt-0.5 text-xs text-slate-500">${sub}</div>
+              </button>
+            `).join('')}
+          </div>
+          ${state.acquisitionArchetype === 'OTHER' ? `<input type="text" value="${esc(state.otherArchetypeText)}" oninput="state.otherArchetypeText=this.value; updateRightOnly();" placeholder="Describe your custom first-10 play..." class="mt-3 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm outline-none focus:border-emerald-700" />` : ''}
+
+          <div class="mt-6 space-y-3 rounded-2xl border border-line bg-surface/60 p-4 text-xs">
+            <div class="font-semibold text-slate-800">Your Founding / Pilot Offer</div>
+            <label class="block">
+              <span class="text-slate-500">What early buyers get</span>
+              <input type="text" value="${esc(state.pilotStructure)}" oninput="state.pilotStructure=this.value; updateRightOnly();"
+                class="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm outline-none focus:border-emerald-700" />
+            </label>
+            <label class="block">
+              <span class="text-slate-500">What you ask in return (feedback / case study)</span>
+              <input type="text" value="${esc(state.quidProQuo)}" oninput="state.quidProQuo=this.value; updateRightOnly();"
+                class="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm outline-none focus:border-emerald-700" />
+            </label>
+            <label class="block">
+              <span class="text-slate-500">Risk reversal (guarantee)</span>
+              <input type="text" value="${esc(state.riskReversal)}" oninput="state.riskReversal=this.value; updateRightOnly();"
+                class="mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm outline-none focus:border-emerald-700" />
+            </label>
+          </div>
+
+          ${renderHelpChips(
+            'Giving early buyers a “Founding Member” benefit in exchange for a 20-minute feedback call and testimonial builds social proof without permanently discounting your headline price.',
+            '“First 10 bakeries get free onboarding + 30% Founding Partner rate in return for a named case study after 30 days.”',
+            'First 10 launch play'
+          )}
+        `;
+      } else if (q === 1) {
+        leftHtml = `
+          <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px] leading-snug">
+            Who are your first target leads?
+          </h1>
+          <p class="mt-2 text-sm text-slate-500">
+            Pull warm waitlist &amp; interview leads straight from Surveys, or add named prospects below.
+          </p>
+
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs text-emerald-950">
+            <div>
+              <strong>From Surveys (Module C):</strong> ${UPSTREAM.surveyLeads.length} warm waitlist &amp; high-intent interview leads ready.
+            </div>
+            <button type="button" onclick="harvestSurveyLeads()" ${state.harvestedSurveys ? 'disabled' : ''}
+              class="shrink-0 rounded-lg bg-emerald-700 px-3 py-1.5 font-semibold text-white hover:bg-emerald-800 disabled:opacity-50">
+              ${state.harvestedSurveys ? '✓ Leads imported' : '+ Pull 4 leads from Surveys'}
+            </button>
+          </div>
+
+          <div class="mt-4 divide-y divide-line rounded-2xl border border-line bg-white">
+            ${state.pipeline.map((p, i) => `
+              <div class="p-4 text-xs">
+                <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+                  <input type="text" value="${esc(p.companyOrPersona)}" oninput="state.pipeline[${i}].companyOrPersona=this.value; updateRightOnly();"
+                    placeholder="Name, shop, or company" class="min-w-0 flex-1 bg-transparent text-sm font-semibold text-slate-900 outline-none" />
+                  <div class="flex shrink-0 items-center gap-1.5">
+                    <select onchange="state.pipeline[${i}].status=this.value; render();"
+                      class="rounded-lg border border-line bg-surface px-2 py-1 text-xs text-slate-700">
+                      <option value="TO_CONTACT" ${p.status==='TO_CONTACT'?'selected':''}>To contact</option>
+                      <option value="CONTACTED" ${p.status==='CONTACTED'?'selected':''}>Contacted</option>
+                      <option value="MEETING_SET" ${p.status==='MEETING_SET'?'selected':''}>Meeting set</option>
+                      <option value="PILOT_AGREED" ${p.status==='PILOT_AGREED'?'selected':''}>Pilot agreed</option>
+                      <option value="CONVERTED_PAID" ${p.status==='CONVERTED_PAID'?'selected':''}>Paid customer</option>
+                    </select>
+                    <button type="button" onclick="state.pipeline.splice(${i},1); render();" class="text-slate-400 hover:text-slate-700 px-1.5 py-0.5">×</button>
+                  </div>
+                </div>
+                <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+                  <input type="text" value="${esc(p.triggerEventOrAngle)}" oninput="state.pipeline[${i}].triggerEventOrAngle=this.value; updateRightOnly();"
+                    placeholder="Why now / outreach angle..." class="min-w-[200px] flex-1 bg-transparent text-xs text-slate-600 outline-none" />
+                  ${p.source !== 'MANUAL' ? srcPill('From Surveys') : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <button type="button" onclick="state.pipeline.push({id:'p'+Date.now(),companyOrPersona:'',decisionMakerTitle:'Founder',triggerEventOrAngle:'',status:'TO_CONTACT',source:'MANUAL'}); render();"
+            class="mt-3 inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-surface">
+            + Add target lead
+          </button>
+
+          ${renderHelpChips(
+            'Walking into a LEO, Enterprise Ireland, or Start Up Loans review with 6–10 real named leads (and their stage) proves your market is real — not theoretical.',
+            'Include warm survey respondents, retail stockists you have spoken to, or specific companies hiring/investing in the exact problem you solve.',
+            'First 10 target leads'
+          )}
+        `;
+      } else if (q === 2) {
+        leftHtml = `
+          <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px] leading-snug">
+            What will you say — and how will you answer pushback?
+          </h1>
+          <p class="mt-2 text-sm text-slate-500">
+            Keep one short outreach message ready and prepare plain-English replies for the top 3 buyer objections.
+          </p>
+
+          <div class="mt-6 rounded-2xl border border-line bg-white p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="inline-flex flex-wrap rounded-full border border-line bg-surface p-0.5 text-xs">
+                ${[['ADVISORY','Advisory ask'],['SNIPER','Direct message'],['COHORT','Founding cohort']].map(([k,l]) => `
+                  <button type="button" onclick="state.activeScriptTab='${k}'; render();"
+                    class="rounded-full px-3 py-1 font-medium ${state.activeScriptTab===k ? 'bg-slate-900 text-white' : 'text-slate-600'}">${l}</button>
+                `).join('')}
+              </div>
+            </div>
+            <textarea rows="4" oninput="state.scripts[state.activeScriptTab]=this.value; updateRightOnly();"
+              class="mt-3 w-full rounded-xl border border-line bg-surface/50 p-3 text-xs leading-relaxed text-slate-800 outline-none focus:border-emerald-700">${esc(state.scripts[state.activeScriptTab])}</textarea>
+          </div>
+
+          <div class="mt-5 space-y-2.5">
+            <div class="text-xs font-semibold text-slate-700">Top 3 early customer objections</div>
+            ${state.objections.map((ob, i) => `
+              <div class="rounded-xl border border-line bg-white p-3.5 text-xs">
+                <input type="text" value="${esc(ob.title)}" oninput="state.objections[${i}].title=this.value; updateRightOnly();"
+                  class="w-full font-semibold text-slate-900 outline-none" />
+                <textarea rows="2" oninput="state.objections[${i}].rebuttal=this.value; updateRightOnly();"
+                  class="mt-1.5 w-full resize-none bg-transparent text-slate-600 outline-none">${esc(ob.rebuttal)}</textarea>
+              </div>
+            `).join('')}
+          </div>
+
+          ${renderHelpChips(
+            'Short 3-sentence messages that reference a real reason for reaching out get 3–4× more replies than long feature pitches.',
+            'Lead with advice or a specific observation (“Saw you’re launching your Q2 cohort…”), never a 5-paragraph brochure.',
+            'Outreach script & objection replies'
+          )}
+        `;
+      } else {
+        const proofModes = [
+          ['B2B_PILOT_LOI', 'B2B Pilot LOI', '1-page non-binding company / cohort pilot letter'],
+          ['RETAIL_STOCKIST_TRIAL', 'Retail Stockist Trial', 'Shelf-trial intent letter for shops / wholesale'],
+          ['B2C_WAITLIST_PROOF', 'B2C Waitlist & Pre-Orders', 'Consumer waitlist & willingness-to-pay proof'],
+          ['OTHER', 'Other', 'Custom commercial traction evidence'],
+        ];
+        const statuses = [
+          ['DRAFT', 'Draft template'],
+          ['SENT_TO_BUYER', 'Sent / out for sign-off'],
+          ['SIGNED_ATTACHED', 'Signed / verified ✓'],
+        ];
+        leftHtml = `
+          <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px] leading-snug">
+            Lock in commercial proof for grant &amp; loan assessors
+          </h1>
+          <p class="mt-2 text-sm text-slate-500">
+            Choose the proof format that fits your business model — B2B pilot LOI, retail shelf trial, or consumer waitlist proof.
+          </p>
+
+          <div class="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            ${proofModes.map(([v, l, sub]) => `
+              <button type="button" onclick="state.proofMode='${v}'; render();"
+                class="rounded-2xl border p-3.5 text-left transition ${state.proofMode === v ? 'border-emerald-700 bg-emerald-50' : 'border-line bg-white hover:bg-surface'}">
+                <div class="text-xs font-semibold text-slate-900">${l}</div>
+                <div class="mt-0.5 text-[11px] text-slate-500">${sub}</div>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Proof Status Bar (links directly to Module L Appendices) -->
+          <div class="mt-4 rounded-2xl border border-line bg-surface/70 p-3.5 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-semibold text-slate-700">Evidence status (for Business Plan Appendix)</span>
+              <div class="flex flex-wrap gap-1.5">
+                ${statuses.map(([sv, sl]) => `
+                  <button type="button" onclick="state.proofStatus='${sv}'; render();"
+                    class="rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${state.proofStatus === sv ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-line bg-white text-slate-600 hover:bg-surface'}">
+                    ${sl}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            ${state.proofStatus === 'SIGNED_ATTACHED' ? `
+              <div class="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-emerald-950">
+                <span class="truncate">📎 Attached to Module L Appendix: <strong>${esc(state.proofSignedFileName)}</strong></span>
+                <input type="text" value="${esc(state.proofSignedFileName)}" oninput="state.proofSignedFileName=this.value; updateRightOnly();"
+                  class="w-44 rounded border border-emerald-300 bg-white px-2 py-0.5 text-[11px] text-slate-800 outline-none" />
+              </div>
+            ` : ''}
+          </div>
+
+          ${state.proofMode === 'B2B_PILOT_LOI' ? `
+            <div class="mt-4 space-y-3 rounded-2xl border border-line bg-white p-4 text-xs">
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label class="block">
+                  <span class="text-slate-500">Target organisation</span>
+                  <input type="text" value="${esc(state.loi.targetCompany)}" oninput="state.loi.targetCompany=this.value; updateRightOnly();"
+                    class="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-emerald-700" />
+                </label>
+                <label class="block">
+                  <span class="text-slate-500">Contact name / role</span>
+                  <input type="text" value="${esc(state.loi.targetContact)}" oninput="state.loi.targetContact=this.value; updateRightOnly();"
+                    class="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-emerald-700" />
+                </label>
+                <label class="block">
+                  <span class="text-slate-500">Pilot duration (weeks)</span>
+                  <input type="number" min="1" value="${state.loi.pilotWeeks}" oninput="state.loi.pilotWeeks=Number(this.value)||4; updateRightOnly();"
+                    class="num mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-emerald-700" />
+                </label>
+                <label class="block">
+                  <span class="text-slate-500">Pilot price / terms</span>
+                  <input type="text" value="${esc(state.loi.pilotPrice)}" oninput="state.loi.pilotPrice=this.value; updateRightOnly();"
+                    class="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-emerald-700" />
+                </label>
+              </div>
+              <label class="block">
+                <span class="text-slate-500">Success metric (what proves the pilot worked)</span>
+                <textarea rows="2" oninput="state.loi.successKpi=this.value; updateRightOnly();"
+                  class="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-emerald-700">${esc(state.loi.successKpi)}</textarea>
+              </label>
+            </div>
+          ` : state.proofMode === 'RETAIL_STOCKIST_TRIAL' ? `
+            <div class="mt-4 space-y-3 rounded-2xl border border-line bg-white p-4 text-xs">
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label class="block">
+                  <span class="text-slate-500">Retailer / stockist name</span>
+                  <input type="text" value="${esc(state.retailTrial.storeName)}" oninput="state.retailTrial.storeName=this.value; updateRightOnly();"
+                    class="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-emerald-700" />
+                </label>
+                <label class="block">
+                  <span class="text-slate-500">Buyer / manager role</span>
+                  <input type="text" value="${esc(state.retailTrial.buyerRole)}" oninput="state.retailTrial.buyerRole=this.value; updateRightOnly();"
+                    class="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-emerald-700" />
+                </label>
+                <label class="block">
+                  <span class="text-slate-500">Initial trial units</span>
+                  <input type="number" min="1" value="${state.retailTrial.trialUnits}" oninput="state.retailTrial.trialUnits=Number(this.value)||12; updateRightOnly();"
+                    class="num mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-emerald-700" />
+                </label>
+                <label class="block">
+                  <span class="text-slate-500">Trial window (weeks)</span>
+                  <input type="number" min="1" value="${state.retailTrial.trialWeeks}" oninput="state.retailTrial.trialWeeks=Number(this.value)||6; updateRightOnly();"
+                    class="num mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-emerald-700" />
+                </label>
+              </div>
+              <label class="block">
+                <span class="text-slate-500">Wholesale margin &amp; trial terms</span>
+                <input type="text" value="${esc(state.retailTrial.wholesaleTerms)}" oninput="state.retailTrial.wholesaleTerms=this.value; updateRightOnly();"
+                  class="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-emerald-700" />
+              </label>
+              <label class="block">
+                <span class="text-slate-500">Reorder trigger</span>
+                <input type="text" value="${esc(state.retailTrial.reorderTrigger)}" oninput="state.retailTrial.reorderTrigger=this.value; updateRightOnly();"
+                  class="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-emerald-700" />
+              </label>
+            </div>
+          ` : state.proofMode === 'B2C_WAITLIST_PROOF' ? `
+            <div class="mt-4 space-y-3 rounded-2xl border border-line bg-white p-4 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-emerald-50/70 px-3 py-2 text-emerald-950">
+                <span><strong>Synced from Surveys (Module C):</strong> ${UPSTREAM.surveyResponseCount} responses · ${UPSTREAM.waitlistTotalCount} waitlist signups · ${UPSTREAM.waitlistWillingToPayPct}% willing to pay</span>
+              </div>
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label class="block">
+                  <span class="text-slate-500">Early-bird / pre-order offer</span>
+                  <input type="text" value="${esc(state.b2cProof.preOrderOffer)}" oninput="state.b2cProof.preOrderOffer=this.value; updateRightOnly();"
+                    class="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-emerald-700" />
+                </label>
+                <label class="block">
+                  <span class="text-slate-500">Deposits / paid pre-orders so far</span>
+                  <input type="number" min="0" value="${state.b2cProof.preOrdersCollected}" oninput="state.b2cProof.preOrdersCollected=Math.max(0,Number(this.value)||0); updateRightOnly();"
+                    class="num mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-emerald-700" />
+                </label>
+              </div>
+              <label class="block">
+                <span class="text-slate-500">Strongest verified customer quote (from Survey / Interviews)</span>
+                <textarea rows="2" oninput="state.b2cProof.keyCustomerQuote=this.value; updateRightOnly();"
+                  class="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-emerald-700">${esc(state.b2cProof.keyCustomerQuote)}</textarea>
+              </label>
+            </div>
+          ` : `
+            <div class="mt-4 space-y-3 rounded-2xl border border-line bg-white p-4 text-xs">
+              <label class="block">
+                <span class="text-slate-500">Proof type title</span>
+                <input type="text" value="${esc(state.otherProofModeText)}" oninput="state.otherProofModeText=this.value; updateRightOnly();"
+                  placeholder="e.g. Distributor MOU, Clinical Advisory Endorsement, Kickstarter Pre-Launch..."
+                  class="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-emerald-700" />
+              </label>
+              <label class="block">
+                <span class="text-slate-500">Summary of commercial commitment</span>
+                <textarea rows="3" oninput="state.otherProofSummary=this.value; updateRightOnly();"
+                  placeholder="Describe who committed, on what terms, and what evidence you can attach..."
+                  class="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm outline-none focus:border-emerald-700">${esc(state.otherProofSummary)}</textarea>
+              </label>
+            </div>
+          `}
+
+          ${renderHelpChips(
+            'Non-binding pilot LOIs (for B2B), shelf-trial letters (for physical products), and verified waitlist/pre-order logs (for B2C) are the #1 differentiator between approved and rejected grant applications.',
+            'Even 1 signed pilot letter or 30+ verified waitlist leads with willingness-to-pay data moves your application into the top tier of commercial readiness.',
+            'Commercial proof artifact'
+          )}
+        `;
+      }
+
+      return renderSplitLayout({
+        stepLabel: 'First 10',
+        qIdx: q,
+        totalQ: 4,
+        leftHtml,
+        rightTitle: q === 3 ? 'Live commercial proof preview' : 'First 10 pipeline tracker',
+        rightHtml: buildFirst10RightHtml(true),
+        nextLabel: q < 3 ? 'Next' : 'Next: Budget & CAC',
+      });
+    }
+
+    function buildFirst10RightHtml(withId = true) {
+      const total = state.pipeline.length;
+      const committed = state.pipeline.filter(p => p.status === 'PILOT_AGREED' || p.status === 'CONVERTED_PAID').length;
+      const pct = Math.min(100, Math.round((total / 10) * 100));
+
+      if (state.qIndex === 3) {
+        const statusBadge =
+          state.proofStatus === 'SIGNED_ATTACHED'
+            ? '<span class="rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-[10.5px] font-semibold text-emerald-800">✓ Signed &amp; Appendix-Ready</span>'
+            : state.proofStatus === 'SENT_TO_BUYER'
+            ? '<span class="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[10.5px] font-semibold text-amber-900">Out for signature</span>'
+            : '<span class="rounded-full border border-slate-200 bg-surface px-2.5 py-0.5 text-[10.5px] font-medium text-slate-600">Draft template</span>';
+
+        if (state.proofMode === 'RETAIL_STOCKIST_TRIAL') {
+          return `
+            <div ${withId ? 'id="right-live-slot"' : ''} class="rounded-2xl border border-line bg-white p-6 text-xs leading-relaxed text-slate-700 space-y-3">
+              <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+                <div>
+                  <div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Retail Stockist Shelf-Trial Intent</div>
+                  <div class="mt-1 text-base font-semibold text-slate-900">${esc(UPSTREAM.planTitle)} × ${esc(state.retailTrial.storeName)}</div>
+                </div>
+                ${statusBadge}
+              </div>
+              <p><strong>To:</strong> ${esc(state.retailTrial.buyerRole)}, ${esc(state.retailTrial.storeName)}</p>
+              <p>This letter confirms good-faith intent to stock an initial <strong>${state.retailTrial.trialUnits}-unit shelf trial</strong> over <strong>${state.retailTrial.trialWeeks} weeks</strong> on terms of <strong>${esc(state.retailTrial.wholesaleTerms)}</strong>.</p>
+              <p><strong>Commercial reorder benchmark:</strong> ${esc(state.retailTrial.reorderTrigger)}.</p>
+              <p class="text-[11px] text-slate-400">Non-binding expression of stockist interest for grant &amp; working-capital underwriting.</p>
+            </div>
+          `;
+        }
+
+        if (state.proofMode === 'B2C_WAITLIST_PROOF') {
+          return `
+            <div ${withId ? 'id="right-live-slot"' : ''} class="rounded-2xl border border-line bg-white p-6 text-xs leading-relaxed text-slate-700 space-y-3">
+              <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+                <div>
+                  <div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Consumer Demand &amp; Waitlist Summary</div>
+                  <div class="mt-1 text-base font-semibold text-slate-900">${esc(UPSTREAM.planTitle)} — Module C Verified Proof</div>
+                </div>
+                ${statusBadge}
+              </div>
+              <div class="grid grid-cols-3 gap-2 rounded-xl bg-surface p-3 text-center">
+                <div><div class="num text-base font-semibold text-slate-900">${UPSTREAM.waitlistTotalCount}</div><div class="text-[10.5px] text-slate-500">Waitlist leads</div></div>
+                <div><div class="num text-base font-semibold text-emerald-800">${UPSTREAM.waitlistWillingToPayPct}%</div><div class="text-[10.5px] text-slate-500">Willing to pay</div></div>
+                <div><div class="num text-base font-semibold text-slate-900">${state.b2cProof.preOrdersCollected}</div><div class="text-[10.5px] text-slate-500">Pre-orders</div></div>
+              </div>
+              <p><strong>Launch offer tested:</strong> ${esc(state.b2cProof.preOrderOffer)}</p>
+              <p class="italic text-slate-600">${esc(state.b2cProof.keyCustomerQuote)}</p>
+            </div>
+          `;
+        }
+
+        if (state.proofMode === 'OTHER') {
+          return `
+            <div ${withId ? 'id="right-live-slot"' : ''} class="rounded-2xl border border-line bg-white p-6 text-xs leading-relaxed text-slate-700 space-y-3">
+              <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+                <div>
+                  <div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Custom Commercial Evidence</div>
+                  <div class="mt-1 text-base font-semibold text-slate-900">${esc(state.otherProofModeText || 'Commercial Traction Proof')}</div>
+                </div>
+                ${statusBadge}
+              </div>
+              <p>${esc(state.otherProofSummary || 'Describe your commercial commitment on the left to preview how it appears in your Business Plan appendix.')}</p>
+            </div>
+          `;
+        }
+
+        return `
+          <div ${withId ? 'id="right-live-slot"' : ''} class="rounded-2xl border border-line bg-white p-6 text-xs leading-relaxed text-slate-700 space-y-3">
+            <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Non-Binding Letter of Intent</div>
+                <div class="mt-1 text-base font-semibold text-slate-900">${esc(UPSTREAM.planTitle)} × ${esc(state.loi.targetCompany)}</div>
+              </div>
+              ${statusBadge}
+            </div>
+            <p><strong>To:</strong> ${esc(state.loi.targetContact)}, ${esc(state.loi.targetCompany)}</p>
+            <p>This Letter of Intent confirms mutual interest in running a <strong>${state.loi.pilotWeeks}-week pilot</strong> of <strong>${esc(UPSTREAM.planTitle)}</strong> under the proposed terms of <strong>${esc(state.loi.pilotPrice)}</strong>.</p>
+            <p><strong>Success criteria:</strong> ${esc(state.loi.successKpi)}.</p>
+            <p class="text-[11px] text-slate-400">This document expresses good-faith commercial intent and is non-binding until a formal pilot agreement is executed.</p>
+          </div>
+        `;
+      }
+
+      return `
+        <div ${withId ? 'id="right-live-slot"' : ''} class="space-y-4">
+          <div class="rounded-2xl border border-line bg-white p-5">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xs text-slate-500">Named leads toward First 10</div>
+                <div class="num mt-1 text-3xl font-semibold text-slate-900">${total} <span class="text-base font-normal text-slate-400">/ 10</span></div>
+              </div>
+              <div class="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
+                ${committed} committed
+              </div>
+            </div>
+            <div class="mt-3 h-2 overflow-hidden rounded-full bg-surface">
+              <div class="h-full rounded-full bg-emerald-700 transition-all" style="width:${pct}%"></div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-line bg-white p-5 text-xs space-y-2">
+            <div class="font-semibold text-slate-900">Pilot offer summary</div>
+            <div class="text-slate-600"><strong class="text-slate-800">Playbook:</strong> ${esc(state.acquisitionArchetype === 'OTHER' ? (state.otherArchetypeText || 'Custom play') : state.acquisitionArchetype.replace(/_/g, ' ').toLowerCase())}</div>
+            <div class="text-slate-600"><strong class="text-slate-800">Offer:</strong> ${esc(state.pilotStructure)}</div>
+            <div class="text-slate-600"><strong class="text-slate-800">Ask:</strong> ${esc(state.quidProQuo)}</div>
+            <div class="text-emerald-800"><strong>Guarantee:</strong> ${esc(state.riskReversal)}</div>
+          </div>
+
+          <div class="rounded-2xl border border-line bg-white p-5 text-xs">
+            <div class="font-semibold text-slate-900">4-touch follow-up rhythm</div>
+            <ul class="mt-2.5 space-y-1.5 text-slate-600">
+              <li><strong class="text-slate-800">Day 1:</strong> ${esc(state.cadence.day1)}</li>
+              <li><strong class="text-slate-800">Day 4:</strong> ${esc(state.cadence.day4)}</li>
+              <li><strong class="text-slate-800">Day 8:</strong> ${esc(state.cadence.day8)}</li>
+              <li><strong class="text-slate-800">Day 14:</strong> ${esc(state.cadence.day14)}</li>
+            </ul>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleChannel(ch) {
+      const idx = state.selectedChannels.indexOf(ch);
+      if (idx >= 0) {
+        if (state.selectedChannels.length > 1) state.selectedChannels.splice(idx, 1);
+      } else {
+        state.selectedChannels.push(ch);
+      }
+      state.primaryChannel = state.selectedChannels[0] || 'DIRECT_WEB_SELF_SERVE';
+      render();
+    }
+
+    function harvestSurveyLeads() {
+      if (state.harvestedSurveys) return;
+      UPSTREAM.surveyLeads.forEach((l, idx) => {
+        state.pipeline.push({ id: 'surv-' + idx, ...l });
+      });
+      state.harvestedSurveys = true;
+      render();
+    }
+
+    /* ======================================================================
+       STEP 3: BUDGET & CAC (Reconciled Math, Sales Lag, Benchmarks & 3-Yr Sync)
+       ====================================================================== */
+    function renderStep3Budget() {
+      const q = state.qIndex;
+      const m = computeMetrics();
+      let leftHtml = '';
+
+      if (q === 0) {
+        const presets = [
+          ['FIRST_10_PILOT', 'First 10 pilot (10/mo)', 10],
+          ['MOD_H_Y1_BREAKEVEN', `Year 1 Breakeven (${UPSTREAM.y1BreakevenCustomers}/mo)`, UPSTREAM.y1BreakevenCustomers],
+          ['MOD_H_Y2_SCALE', `Year 2 Scale (${UPSTREAM.y2ScaleCustomers}/mo)`, UPSTREAM.y2ScaleCustomers],
+          ['MOD_H_Y3_SCALE', `Year 3 Scale (${UPSTREAM.y3ScaleCustomers}/mo)`, UPSTREAM.y3ScaleCustomers],
+          ['CUSTOM_TARGET', 'Custom target', state.targetMonthlyCustomers],
+          ['OTHER', 'Other', state.targetMonthlyCustomers],
+        ];
+        const lags = [
+          ['SAME_WEEK', 'Same week (1–7d)', 'D2C / impulse online'],
+          ['WEEKS_2_4', '2–4 weeks', 'SMB / self-serve trial'],
+          ['MONTHS_1_3', '1–3 months', 'B2B / cohorts / retail'],
+          ['MONTHS_3_6', '3–6+ months', 'Enterprise / public'],
+          ['OTHER', 'Other', 'Custom cycle'],
+        ];
+        leftHtml = `
+          <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px] leading-snug">
+            How many new customers do you need — and how fast do they buy?
+          </h1>
+          <p class="mt-2 text-sm text-slate-500">
+            Pulled from your Pricing breakeven (${UPSTREAM.y1BreakevenCustomers}/mo in Year 1). We also capture sales lag so Cashflow knows when money clears.
+          </p>
+
+          <div class="mt-6 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-semibold text-slate-700">Choose a target milestone</span>
+            ${srcPill('Breakeven &amp; Scale targets from Pricing')}
+          </div>
+          <div class="mt-2 flex flex-wrap gap-2">
+            ${presets.map(([v, l, num]) => `
+              <button type="button" onclick="state.goalPreset='${v}'; if('${v}'!=='CUSTOM_TARGET'&&'${v}'!=='OTHER'){state.targetMonthlyCustomers=${num};} render();"
+                class="rounded-full border px-3.5 py-2 text-xs font-medium transition ${state.goalPreset === v ? 'border-emerald-700 bg-emerald-50 text-emerald-900' : 'border-line bg-white text-slate-700 hover:bg-surface'}">
+                ${l}
+              </button>
+            `).join('')}
+          </div>
+          ${state.goalPreset === 'OTHER' ? `<input type="text" value="${esc(state.otherGoalText)}" oninput="state.otherGoalText=this.value; updateRightOnly();" placeholder="Describe your custom milestone..." class="mt-3 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm outline-none focus:border-emerald-700" />` : ''}
+
+          <div class="mt-5 rounded-2xl border border-line bg-white p-5">
+            <div class="flex items-baseline justify-between">
+              <span class="text-xs font-medium text-slate-500">Target new customers / month</span>
+              <span class="num text-2xl font-semibold text-slate-900">${state.targetMonthlyCustomers}</span>
+            </div>
+            <input type="range" min="2" max="150" step="1" value="${state.targetMonthlyCustomers}"
+              oninput="state.targetMonthlyCustomers=Number(this.value); state.goalPreset='CUSTOM_TARGET'; render();"
+              class="fc-range mt-4" />
+          </div>
+
+          <button type="button" onclick="state.deductWarmLeads=!state.deductWarmLeads; render();"
+            class="mt-4 flex w-full items-center justify-between rounded-2xl border border-line bg-surface/70 px-4 py-3.5 text-left text-xs">
+            <div>
+              <div class="font-semibold text-slate-900">Credit warm leads from First 10 pipeline</div>
+              <div class="mt-0.5 text-slate-500">Assumes 30% of your ${m.warmCount} named leads convert (−${m.warmCredit} cold customers needed)</div>
+            </div>
+            <span class="rounded-full border px-2.5 py-1 font-medium ${state.deductWarmLeads ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-line bg-white text-slate-500'}">
+              ${state.deductWarmLeads ? 'On' : 'Off'}
+            </span>
+          </button>
+
+          <!-- Sales Cycle Lag ("Time to Cash") -->
+          <div class="mt-5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-700">Typical time from first touch to paid order (sales cycle lag)</span>
+              ${srcPill('Feeds Finance cashflow timing', 'slate')}
+            </div>
+            <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+              ${lags.map(([v, l, sub]) => `
+                <button type="button" onclick="state.salesCycleLag='${v}'; render();"
+                  class="rounded-xl border p-3 text-left transition ${state.salesCycleLag === v ? 'border-emerald-700 bg-emerald-50' : 'border-line bg-white hover:bg-surface'}">
+                  <div class="text-xs font-semibold text-slate-900">${l}</div>
+                  <div class="mt-0.5 text-[11px] text-slate-500">${sub}</div>
+                </button>
+              `).join('')}
+            </div>
+            ${state.salesCycleLag === 'OTHER' ? `<input type="text" value="${esc(state.otherSalesCycleText)}" oninput="state.otherSalesCycleText=this.value; updateRightOnly();" placeholder="Describe your sales cycle timing..." class="mt-2.5 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm outline-none focus:border-emerald-700" />` : ''}
+          </div>
+
+          ${renderHelpChips(
+            'If your sales cycle takes 1–3 months (common in B2B and wholesale), Month 1 marketing spend won’t turn into cash in the bank until Month 3 or 4 — crucial for sizing your cash reserve in Finance.',
+            '<strong>D2C Skincare:</strong> 1–7 days · <strong>SMB Software:</strong> 2–4 weeks · <strong>University / Cohort B2B:</strong> 1–3 months.',
+            'Monthly customer target & sales lag'
+          )}
+        `;
+      } else if (q === 1) {
+        const outbound = isOutboundMotion();
+        const activeBench = INDUSTRY_BENCHMARKS[state.activeBenchmarkKey];
+        leftHtml = `
+          <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px] leading-snug">
+            How many ${outbound ? 'prospects and replies' : 'visitors and leads'} does that take?
+          </h1>
+          <p class="mt-2 text-sm text-slate-500">
+            Not sure what conversion rates are realistic? Pick an industry benchmark below, then fine-tune.
+          </p>
+
+          <!-- 1-Click Industry Benchmark Bar for Non-Marketers -->
+          <div class="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-3.5 text-xs">
+            <div class="font-semibold text-emerald-950">Use realistic IE / UK industry benchmark:</div>
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              ${Object.entries(INDUSTRY_BENCHMARKS).map(([k, b]) => `
+                <button type="button" onclick="applyBenchmark('${k}')"
+                  class="rounded-full border px-3 py-1 text-[11px] font-medium transition ${state.activeBenchmarkKey === k ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-emerald-200 bg-white text-emerald-950 hover:bg-emerald-100/60'}">
+                  ${b.label}
+                </button>
+              `).join('')}
+            </div>
+            ${activeBench ? `<div class="mt-2 text-[11px] text-emerald-900">${esc(activeBench.note)}</div>` : ''}
+          </div>
+
+          <div class="mt-4 space-y-4">
+            <div class="rounded-2xl border border-line bg-white p-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="flex items-center gap-2 text-slate-600">${outbound ? 'Qualified replies / demos who become paying clients' : 'Leads / signups who become paying customers'} ${srcPill('From Pricing')}</span>
+                <strong class="num text-slate-900">${state.leadToCustomerPct}%</strong>
+              </div>
+              <input type="range" min="1" max="50" step="1" value="${state.leadToCustomerPct}" oninput="state.leadToCustomerPct=Number(this.value); render();" class="fc-range mt-3" />
+              <div class="mt-1.5 text-[11px] text-slate-400">Needs <strong class="num text-slate-700">${m.reqLeads}</strong> qualified leads/mo</div>
+            </div>
+
+            <div class="rounded-2xl border border-line bg-white p-4">
+              <div class="flex justify-between text-xs"><span class="text-slate-600">${outbound ? 'Targeted prospects who reply / book a call' : 'Website visitors who sign up, enquire, or add to cart'}</span><strong class="num text-slate-900">${state.visitorToLeadPct}%</strong></div>
+              <input type="range" min="1" max="25" step="0.5" value="${state.visitorToLeadPct}" oninput="state.visitorToLeadPct=Number(this.value); render();" class="fc-range mt-3" />
+              <div class="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                <span>Needs <strong class="num text-slate-700">${m.reqTouches.toLocaleString('en-IE')}</strong> ${outbound ? 'targeted prospects contacted/mo' : 'monthly visitors'}</span>
+                ${outbound ? `
+                  <span class="text-slate-500">Mins/prospect: <input type="number" min="1" max="30" value="${state.minsPerOutboundProspect}" onchange="state.minsPerOutboundProspect=Math.max(1,Number(this.value)||6); render();" class="num w-11 rounded border border-line px-1.5 py-0.5 text-right text-slate-800" />m</span>
+                ` : `
+                  <span class="text-slate-500">Weekly content/SEO hrs: <input type="number" min="1" max="35" value="${state.contentHoursPerWeek}" onchange="state.contentHoursPerWeek=Math.max(1,Number(this.value)||6); render();" class="num w-11 rounded border border-line px-1.5 py-0.5 text-right text-slate-800" />h/wk</span>
+                `}
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-line bg-white p-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-semibold text-slate-900">Paid ads vs. Organic split</div>
+                <button type="button" onclick="state.paidAdsOptedOut=!state.paidAdsOptedOut; render();"
+                  class="rounded-full border px-3 py-1 text-[11px] font-semibold transition ${state.paidAdsOptedOut ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-line bg-surface text-slate-700 hover:bg-slate-200/70'}">
+                  ${state.paidAdsOptedOut ? '✓ 100% Organic (Paid Ads Off)' : 'Opt out of Paid Ads (100% Organic)'}
+                </button>
+              </div>
+              ${!state.paidAdsOptedOut ? `
+                <div class="mt-3 flex justify-between text-xs"><span class="text-slate-500">Traffic from paid ads (${m.paidTouches.toLocaleString('en-IE')} clicks/mo)</span><strong class="num text-slate-900">${state.paidTrafficSharePct}%</strong></div>
+                <input type="range" min="0" max="100" step="5" value="${state.paidTrafficSharePct}" oninput="state.paidTrafficSharePct=Number(this.value); render();" class="fc-range mt-2" />
+                <div class="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <span class="text-slate-500">Estimated cost per click (CPC)</span>
+                  <span class="num flex items-center gap-1 rounded-lg border border-line px-2.5 py-1 font-semibold">
+                    €<input type="number" step="0.1" min="0.1" value="${state.cpc}" onchange="state.cpc=Math.max(0.1,Number(this.value)||1); render();" class="w-16 text-right outline-none" />
+                  </span>
+                </div>
+                <label class="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px] text-slate-600 cursor-pointer">
+                  <span>Auto-sync Paid Ads budget line (${money(m.impliedPaidSpend)}/mo) with click math</span>
+                  <input type="checkbox" ${state.autoSyncPaidBudget ? 'checked' : ''} onchange="state.autoSyncPaidBudget=this.checked; render();" class="h-4 w-4 accent-emerald-700" />
+                </label>
+              ` : `
+                <div class="mt-2.5 rounded-xl bg-emerald-50 p-3 text-xs text-emerald-900">
+                  Paid ads disabled. Your plan relies on 100% organic outreach, referrals, and content — keeping cash burn at zero ad spend.
+                </div>
+              `}
+            </div>
+          </div>
+
+          ${renderHelpChips(
+            'Grant assessors check whether your customer forecast matches your ad spend and founder hours. Auto-syncing click costs ensures you never claim €250/mo in ads will magically buy €2,000 worth of clicks.',
+            'If paid ads make your CAC too expensive early on, click “Opt out of Paid Ads (100% Organic)” — assessors respect disciplined organic plans.',
+            'Funnel conversion rates & paid split'
+          )}
+        `;
+      } else if (q === 2) {
+        const models = [
+          ['RECURRING_SUBSCRIPTION', 'Recurring pass / subscription', 'Customers pay monthly or renew'],
+          ['SINGLE_ONE_TIME_PURCHASE', 'Single one-time purchase', 'Most customers buy once (1× profit)'],
+          ['REPEAT_PURCHASE_ORDERS', 'Repeat orders', 'Customers come back several times'],
+          ['OTHER', 'Other', 'Custom repeat buying pattern'],
+        ];
+        leftHtml = `
+          <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px] leading-snug">
+            How long do customers stay — and how do they refer others?
+          </h1>
+          <p class="mt-2 text-sm text-slate-500">
+            Keeping an existing customer is 5× cheaper than buying ads. Show how much one customer earns over time and why they stay.
+          </p>
+
+          <div class="mt-5 flex items-center justify-between gap-2 text-xs">
+            <span class="font-semibold text-slate-700">Customer repeat model</span>
+            ${srcPill('Default from Pricing')}
+          </div>
+          <div class="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            ${models.map(([v, l, sub]) => `
+              <button type="button" onclick="state.ltvModel='${v}'; render();"
+                class="rounded-2xl border p-4 text-left transition ${state.ltvModel === v ? 'border-emerald-700 bg-emerald-50' : 'border-line bg-white hover:bg-surface'}">
+                <div class="text-sm font-semibold text-slate-900">${l}</div>
+                <div class="mt-0.5 text-xs text-slate-500">${sub}</div>
+              </button>
+            `).join('')}
+          </div>
+          ${state.ltvModel === 'OTHER' ? `<input type="text" value="${esc(state.otherLtvText)}" oninput="state.otherLtvText=this.value; updateRightOnly();" placeholder="Describe your custom repeat buying pattern..." class="mt-3 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm outline-none focus:border-emerald-700" />` : ''}
+
+          ${state.ltvModel !== 'SINGLE_ONE_TIME_PURCHASE' ? `
+            <div class="mt-5 rounded-2xl border border-line bg-white p-5">
+              <div class="flex items-baseline justify-between">
+                <span class="text-xs font-medium text-slate-600">${state.ltvModel === 'REPEAT_PURCHASE_ORDERS' ? 'Average repeat orders per customer' : 'Average months / renewals a customer stays'}</span>
+                <span class="num text-2xl font-semibold text-slate-900">${state.retentionMonths}</span>
+              </div>
+              <input type="range" min="1" max="36" step="1" value="${state.retentionMonths}" oninput="state.retentionMonths=Number(this.value); render();" class="fc-range mt-3" />
+              <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-surface px-3 py-2 text-xs text-slate-600">
+                <span>
+                  Pocket profit per sale (<strong class="num text-slate-900">${money(UPSTREAM.pocketProfitPerCustomer)}</strong> = ${money(UPSTREAM.blendedNetPrice)} net − ${money(UPSTREAM.unitFeesAndDelivery)} fees/ops) × ${state.retentionMonths} = <strong class="num text-slate-900">${money(m.ltv)}</strong>
+                </span>
+                ${srcPill('From Pricing &amp; Ops')}
+              </div>
+            </div>
+          ` : `
+            <div class="mt-5 rounded-2xl border border-line bg-surface p-4 text-xs text-slate-700">
+              Single-purchase model: each customer must be profitable on their very first order (<strong>${money(UPSTREAM.pocketProfitPerCustomer)}</strong> pocket profit vs. <strong>${money(m.cashCac)}</strong> cost to win).
+            </div>
+          `}
+
+          <!-- Retention & Referral Loop -->
+          <div class="mt-5 space-y-3 rounded-2xl border border-line bg-surface/60 p-4 text-xs">
+            <label class="block">
+              <span class="font-semibold text-slate-700">What keeps customers renewing or buying again? (Retention habit)</span>
+              <input type="text" value="${esc(state.retentionHabit)}" oninput="state.retentionHabit=this.value; updateRightOnly();"
+                placeholder="e.g. Monthly replenish reminder, living grant radar alerts, QBR check-in..."
+                class="mt-1.5 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-700" />
+            </label>
+            <label class="block">
+              <span class="font-semibold text-slate-700">How does 1 happy customer bring 1 more? (Word-of-mouth / referral loop)</span>
+              <input type="text" value="${esc(state.referralTrigger)}" oninput="state.referralTrigger=this.value; updateRightOnly();"
+                placeholder="e.g. Give €20 / Get €20 referral link, shared brief watermark, cohort referrals..."
+                class="mt-1.5 w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-emerald-700" />
+            </label>
+          </div>
+
+          ${renderHelpChips(
+            'Underwriters love seeing a healthy LTV : CAC ratio (3× or higher), backed by a specific reason customers stick around rather than a guessed retention number.',
+            '<strong>Subscription:</strong> Automated alerts + saved data lock-in · <strong>Physical Food/Skincare:</strong> Subscribe-and-save 10% + QR reorder card inside box.',
+            'Customer retention & referral loop'
+          )}
+        `;
+      } else {
+        leftHtml = `
+          <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px] leading-snug">
+            What is your monthly marketing budget?
+          </h1>
+          <p class="mt-2 text-sm text-slate-500">
+            Tag each line accurately: export trade shows &amp; bounded digital setup qualify for IE/UK grants, while paid ads use loans or trading revenue.
+          </p>
+
+          ${m.adSpendGap > 0 ? `
+            <div class="mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950 space-y-2">
+              <div>
+                <strong>Funnel vs. Budget mismatch (${money(m.adSpendGap)}/mo gap):</strong> Step 2 asks for <strong>${m.paidTouches.toLocaleString('en-IE')} paid clicks</strong> (${money(m.impliedPaidSpend)}/mo), but your Paid Ads budget below is capped at <strong>${money(m.paidBucket)}/mo</strong> (~${m.affordableClicks} clicks → ~${m.affordablePaidCustomers} customers).
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="fitFunnelToAdBudgetCap()" class="rounded-lg border border-amber-400 bg-white px-3 py-1.5 font-semibold text-amber-950 hover:bg-amber-100">
+                  Fit paid % to ${money(m.paidBucket)}/mo cap
+                </button>
+                <button type="button" onclick="matchAdBudgetToFunnel()" class="rounded-lg bg-slate-900 px-3 py-1.5 font-semibold text-white hover:bg-slate-800">
+                  Update ad budget to ${money(m.impliedPaidSpend)}/mo
+                </button>
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="mt-5 divide-y divide-line rounded-2xl border border-line bg-white">
+            ${state.budgetItems.map((it, i) => {
+              const hiddenByOptOut = state.paidAdsOptedOut && it.bucket === 'PAID_MEDIA_ADS';
+              const meta = bucketGrantMeta(it.bucket);
+              return `
+                <div class="p-4 text-xs ${hiddenByOptOut ? 'opacity-45' : ''}">
+                  <div class="flex items-center justify-between gap-2">
+                    <input type="text" value="${esc(it.name)}" oninput="state.budgetItems[${i}].name=this.value; updateRightOnly();"
+                      class="min-w-0 flex-1 text-sm font-semibold text-slate-900 outline-none" />
+                    <span class="num flex shrink-0 items-center gap-1 rounded-lg border border-line px-2 py-1 font-semibold text-slate-900">
+                      €<input type="number" min="0" step="25" value="${hiddenByOptOut ? 0 : it.monthlySpend}" ${hiddenByOptOut ? 'disabled' : ''}
+                        onchange="state.budgetItems[${i}].monthlySpend=Math.max(0,Number(this.value)||0); if(state.budgetItems[${i}].bucket==='PAID_MEDIA_ADS'){state.autoSyncPaidBudget=false;} render();"
+                        class="w-16 text-right outline-none" />/mo
+                    </span>
+                    <button type="button" onclick="state.budgetItems.splice(${i},1); render();" class="text-slate-400 hover:text-slate-700 px-1">×</button>
+                  </div>
+                  <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+                    <select onchange="state.budgetItems[${i}].bucket=this.value; render();" class="rounded-lg border border-line bg-surface px-2 py-1 text-[11px] text-slate-700">
+                      <option value="EXPORT_MARKET_ENTRY" ${it.bucket==='EXPORT_MARKET_ENTRY'?'selected':''}>Export &amp; Trade Shows (UK/EU/Global)</option>
+                      <option value="GROWTH_STACK_TOOLS" ${it.bucket==='GROWTH_STACK_TOOLS'?'selected':''}>Digital / CRM Tools (Bounded Setup)</option>
+                      <option value="PAID_MEDIA_ADS" ${it.bucket==='PAID_MEDIA_ADS'?'selected':''}>Paid Ads (Google / Meta / LinkedIn)</option>
+                      <option value="CONTENT_EVENTS_PR" ${it.bucket==='CONTENT_EVENTS_PR'?'selected':''}>Domestic Content, Events &amp; Routine Ops</option>
+                      <option value="OTHER" ${it.bucket==='OTHER'?'selected':''}>Other (Custom)</option>
+                    </select>
+                    <span class="rounded-full px-2.5 py-0.5 text-[10.5px] font-medium ${meta.cls}">
+                      ${meta.label}
+                    </span>
+                  </div>
+                  ${it.bucket === 'OTHER' ? `
+                    <input type="text" value="${esc(it.otherBucketText || '')}" oninput="state.budgetItems[${i}].otherBucketText=this.value; updateRightOnly();"
+                      placeholder="Describe custom spend category..."
+                      class="mt-2 w-full rounded-lg border border-line px-2.5 py-1.5 text-xs outline-none focus:border-emerald-700" />
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <button type="button" onclick="state.budgetItems.push({id:'b'+Date.now(),bucket:'EXPORT_MARKET_ENTRY',otherBucketText:'',name:'New marketing activity',monthlySpend:100}); render();"
+            class="mt-3 inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-surface">
+            + Add budget line
+          </button>
+
+          <!-- 3-Year Scaling & Module J Finance Sync -->
+          <div class="mt-5 space-y-2.5 rounded-2xl border border-line bg-surface/70 p-4 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-line">
+              <span class="font-semibold text-slate-800">3-Year Finance &amp; Cashflow Sync (Module J)</span>
+              <span class="num text-[11px] text-slate-600">Y1 ${money(m.y1BaseSpend)}/mo → Y2 ${money(m.y2MonthlySpend)}/mo → Y3 ${money(m.y3MonthlySpend)}/mo</span>
+            </div>
+            <label class="flex items-center justify-between gap-3 cursor-pointer">
+              <span class="font-medium text-slate-800">Sync monthly marketing spend into Finance overheads</span>
+              <input type="checkbox" ${state.syncToFinance ? 'checked' : ''} onchange="state.syncToFinance=this.checked; render();" class="h-4 w-4 accent-emerald-700" />
+            </label>
+            <label class="flex items-center justify-between gap-3 cursor-pointer">
+              <span class="text-slate-700">Scale Year 2 &amp; Year 3 budget as customer targets grow (${UPSTREAM.y1BreakevenCustomers} → ${UPSTREAM.y2ScaleCustomers} → ${UPSTREAM.y3ScaleCustomers}/mo)</span>
+              <input type="checkbox" ${state.scaleBudgetWithGrowth ? 'checked' : ''} onchange="state.scaleBudgetWithGrowth=this.checked; render();" class="h-4 w-4 accent-emerald-700" />
+            </label>
+            <label class="flex items-center justify-between gap-3 cursor-pointer">
+              <span class="text-slate-600">Exclude Paid Ads from Finance (keep tools, content &amp; export only)</span>
+              <input type="checkbox" ${state.excludePaidAdsFromFinance || state.paidAdsOptedOut ? 'checked' : ''} onchange="state.excludePaidAdsFromFinance=this.checked; render();" class="h-4 w-4 accent-emerald-700" />
+            </label>
+          </div>
+
+          ${renderHelpChips(
+            'IE LEO TAME (50% up to €2,500) & Enterprise Ireland support international trade shows and export collateral; Grow Digital supports new digital adoption; UK Start Up Loans & Microfinance Ireland can fund paid ads as working capital, whereas grants cannot.',
+            'Scaling your Y2–Y3 marketing budget alongside your Y2–Y3 customer growth stops bank & grant auditors from flagging a “6× revenue on frozen marketing spend” contradiction.',
+            'Monthly marketing budget & grant rules'
+          )}
+        `;
+      }
+
+      return renderSplitLayout({
+        stepLabel: 'Budget & CAC',
+        qIdx: q,
+        totalQ: 4,
+        leftHtml,
+        rightTitle: 'Live funnel & unit economics',
+        rightHtml: buildBudgetRightHtml(m, true),
+        nextLabel: q < 3 ? 'Next' : 'Next: Blind spots',
+      });
+    }
+
+    function buildBudgetRightHtml(m, withId = true) {
+      const outbound = isOutboundMotion();
+      return `
+        <div ${withId ? 'id="right-live-slot"' : ''} class="space-y-4">
+          <div class="rounded-2xl border border-line bg-white p-5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs text-slate-500">Year 1 monthly marketing spend</span>
+              ${srcPill('Feeds Finance overheads')}
+            </div>
+            <div class="num mt-1 text-3xl font-semibold text-slate-900">
+              ${money(m.financeSyncedSpend)} <span class="text-sm font-normal text-slate-400">/ mo</span>
+            </div>
+            <div class="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+              <span>Pocket profit: <strong class="num text-slate-800">${money(UPSTREAM.pocketProfitPerCustomer)}</strong>/sale</span>
+              <span>· Cash lag: <strong class="text-slate-700">${esc(salesCycleLabel())}</strong></span>
+            </div>
+            <div class="mt-3 grid grid-cols-3 gap-2 border-t border-slate-100 pt-3 text-xs">
+              <div>
+                <div class="text-slate-400">Cost / customer</div>
+                <div class="num mt-0.5 text-sm font-semibold text-slate-900">${money(m.cashCac)}</div>
+              </div>
+              <div>
+                <div class="text-slate-400">LTV : CAC</div>
+                <div class="num mt-0.5 text-sm font-semibold ${m.isUnderwater ? 'text-rose-700' : 'text-emerald-800'}">${m.ltvToCac}×</div>
+              </div>
+              <div>
+                <div class="text-slate-400">Payback</div>
+                <div class="num mt-0.5 text-sm font-semibold text-slate-900">${m.paybackMonths} mo</div>
+              </div>
+            </div>
+            <div class="mt-3 grid grid-cols-3 gap-2 rounded-xl bg-surface px-3 py-2 text-[11px]">
+              <div><span class="text-slate-400">Y1:</span> <strong class="num text-slate-800">${money(m.y1BaseSpend)}/mo</strong></div>
+              <div><span class="text-slate-400">Y2:</span> <strong class="num text-slate-800">${money(m.y2MonthlySpend)}/mo</strong></div>
+              <div><span class="text-slate-400">Y3:</span> <strong class="num text-slate-800">${money(m.y3MonthlySpend)}/mo</strong></div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-line bg-white p-5 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-slate-900">Reverse-engineered monthly funnel</span>
+              <span class="text-[11px] text-slate-400">${outbound ? 'Outbound motion' : 'Inbound / content motion'}</span>
+            </div>
+            <div class="mt-3 space-y-2.5">
+              <div>
+                <div class="flex justify-between"><span class="text-slate-500">1. ${outbound ? 'Targeted prospects / mo' : 'Monthly visitors needed'}</span><strong class="num text-slate-900">${m.reqTouches.toLocaleString('en-IE')}</strong></div>
+                <div class="mt-1 h-1.5 rounded-full bg-slate-200"><div class="h-full rounded-full bg-slate-800" style="width:100%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between"><span class="text-slate-500">2. Qualified leads (${state.visitorToLeadPct}%)</span><strong class="num text-slate-900">${m.reqLeads}</strong></div>
+                <div class="mt-1 h-1.5 rounded-full bg-slate-200"><div class="h-full rounded-full bg-emerald-600" style="width:45%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between"><span class="text-slate-500">3. New customers (${state.leadToCustomerPct}% + ${m.warmCredit} warm)</span><strong class="num text-emerald-800">${m.target}</strong></div>
+                <div class="mt-1 h-1.5 rounded-full bg-slate-200"><div class="h-full rounded-full bg-emerald-700" style="width:20%"></div></div>
+              </div>
+            </div>
+            <div class="mt-3 border-t border-slate-100 pt-2.5 text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-2">
+              <span>Founder GTM time: <strong class="num ${m.weeklyFounderHours > 25 ? 'text-amber-800' : 'text-slate-800'}">${m.weeklyFounderHours}h / ${UPSTREAM.founderWeeklyCapHours}h wk</strong> ${srcPill('Cap from Team', 'slate')}</span>
+              <span>Paid clicks: <strong class="num text-slate-800">${money(m.impliedPaidSpend)}/mo</strong></span>
+            </div>
+          </div>
+
+          ${m.adSpendGap > 0 ? `
+            <div class="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950">
+              <strong>Ad cap alert:</strong> Funnel needs ${money(m.impliedPaidSpend)}/mo in clicks, but Step 4 Paid Ads is capped at ${money(m.paidBucket)}/mo (true implied CAC would be ${money(m.trueImpliedCac)}). Reconcile in Step 4.
+            </div>
+          ` : m.isUnderwater ? `
+            <div class="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-950">
+              <strong>Unit economics warning:</strong> Your cost to win a customer (${money(m.cashCac)}) is too high relative to lifetime profit (${money(m.ltv)}). Consider opting out of paid ads or improving conversion.
+            </div>
+          ` : `
+            <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 text-xs text-emerald-950">
+              <strong>Grant &amp; loan breakdown:</strong> ${money(m.grantEligibleSpend)}/mo in export &amp; digital setup qualifies for grant support (LEO TAME / Grow Digital); ${money(m.loanOrTradingSpend)}/mo in ads &amp; domestic ops uses trading cash or working-capital loans (e.g. UK SUL / MFI).
+              ${m.croMonthlySavings > 0 ? `<div class="mt-1.5 text-emerald-900">Tip: Lifting conversion by +1.5% saves <strong>${money(m.croMonthlySavings)}/mo</strong> in ad clicks.</div>` : ''}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    /* ======================================================================
+       STEP 4: BLIND SPOTS (Dynamic Auditor & Founder Sanity Checks)
+       ====================================================================== */
+    function renderStep4BlindSpots() {
+      const m = computeMetrics();
+      const parkedList = Object.values(state.parkedQuestions);
+      const cards = [
+        {
+          id: 'bs-cac',
+          tag: 'Unit Economics & Cash Lag',
+          title: m.adSpendGap > 0
+            ? `Paid click math (${money(m.impliedPaidSpend)}/mo) exceeds your ${money(m.paidBucket)}/mo ad budget`
+            : state.paidAdsOptedOut
+            ? 'Paid ads formally opted out — verify organic weekly hours stay realistic'
+            : `CAC is ${money(m.cashCac)} (${m.ltvToCac}× LTV:CAC) with ${esc(salesCycleLabel())} sales lag`,
+          desc: m.adSpendGap > 0
+            ? `Grant assessors will spot that ${money(m.paidBucket)}/mo only buys ~${m.affordableClicks} clicks. Click “Fix now” to match your ad budget or lower your paid traffic %.`
+            : state.paidAdsOptedOut
+            ? `Running 100% organic protects cash burn and takes roughly ${m.weeklyFounderHours} founder hours/week to hit ${m.target} customers/month.`
+            : `At ${money(m.cashCac)} CAC and ${esc(salesCycleLabel())} before cash clears, ensure Module J holds enough working capital for Month 1–2 marketing.`,
+          fixStep: 3,
+          fixQ: m.adSpendGap > 0 ? 3 : 0,
+        },
+        {
+          id: 'bs-export',
+          tag: 'Export & Non-Displacement',
+          title: state.exportCustomerSharePct < 20 && UPSTREAM.country === 'IE'
+            ? `Export customer share is ${state.exportCustomerSharePct}% — Irish LEO Priming & EI require export / non-displacement proof`
+            : `${state.exportCustomerSharePct}% export share + ${state.proofStatus === 'SIGNED_ATTACHED' ? 'signed commercial proof ready' : 'upgrade draft proof to signed before submitting'}`,
+          desc: state.exportCustomerSharePct < 20 && UPSTREAM.country === 'IE'
+            ? 'Local Enterprise Offices (Priming/Feasibility) cannot fund businesses that displace local competitors. Show how UK/EU buyers find you in 4Ps.'
+            : `Your international route (${state.exportCustomerSharePct}% export) satisfies non-displacement checks. Aim to move at least 1 LOI / stockist letter to “Signed ✓” for Module L.`,
+          fixStep: state.exportCustomerSharePct < 20 && UPSTREAM.country === 'IE' ? 1 : 2,
+          fixQ: state.exportCustomerSharePct < 20 && UPSTREAM.country === 'IE' ? 2 : 3,
+        },
+        {
+          id: 'bs-grant',
+          tag: 'Grant vs. Loan Rules',
+          title: state.scaleBudgetWithGrowth
+            ? 'Grant-eligible spend separated & Y1–Y3 budget scales cleanly into Finance'
+            : 'Warning: Y2 & Y3 marketing spend is frozen flat while customer volume grows 6×',
+          desc: state.scaleBudgetWithGrowth
+            ? `Export & bounded digital setup (${money(m.grantEligibleSpend)}/mo) is separated from paid ads (${money(m.paidBucket)}/mo), and Y1→Y3 budgets (${money(m.y1BaseSpend)}→${money(m.y3MonthlySpend)}/mo) scale credibly.`
+            : 'Underwriters flag forecasts where Year 3 customers grow 6× on an unchanged Year 1 marketing budget. Re-enable 3-year budget scaling in Budget Step 4.',
+          fixStep: 3,
+          fixQ: 3,
+        },
+      ];
+
+      if (state.selectedChannels.length > 2) {
+        cards.push({
+          id: 'bs-channels',
+          tag: 'Channel Over-Extension',
+          title: `You selected ${state.selectedChannels.length} active sales channels for Year 1`,
+          desc: 'Small founding teams who split effort across 3–6 sales channels simultaneously struggle to get traction on any single one. Consider narrowing to 1–2 primary channels.',
+          fixStep: 1,
+          fixQ: 1,
+        });
+      }
+
+      return `
+        <div class="h-full overflow-y-auto bg-surface px-5 pb-24 pt-10 sm:px-10 scroll-thin">
+          <div class="mx-auto max-w-[680px]">
+            <div class="text-xs font-medium text-slate-400">Blind spots &bull; Things to consider</div>
+            <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px]">
+              ${cards.length} underwriting checks before locking your marketing plan
+            </h1>
+            <p class="mt-2 text-sm text-slate-500">
+              Review each point below — jump back to fix now, mark handled, or park it in Open Questions.
+            </p>
+
+            ${parkedList.length > 0 ? `
+              <div class="mt-5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950">
+                <div class="font-semibold">⚑ Parked in Open Questions (${parkedList.length}):</div>
+                <div class="mt-2 flex flex-wrap gap-2">
+                  ${parkedList.map(pq => `
+                    <button type="button" onclick="setStep(${pq.stepIdx}, ${pq.qIdx})"
+                      class="rounded-lg border border-amber-300 bg-white px-2.5 py-1 font-medium text-amber-950 hover:bg-amber-100">
+                      ${esc(pq.stepLabel)}: ${esc(pq.title)} →
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="mt-6 space-y-4">
+              ${cards.map(c => {
+                const dec = state.bsDecisions[c.id];
+                return `
+                  <div class="rounded-2xl border border-line bg-white p-5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="rounded-full bg-surface px-2.5 py-0.5 text-[11px] font-medium text-slate-600">${c.tag}</span>
+                      ${dec ? `<span class="text-xs font-medium text-emerald-700">✓ ${dec}</span>` : ''}
+                    </div>
+                    <h2 class="mt-2.5 text-base font-semibold text-slate-900">${c.title}</h2>
+                    <p class="mt-1.5 text-xs leading-relaxed text-slate-600">${c.desc}</p>
+                    <div class="mt-4 flex flex-wrap gap-2 text-xs">
+                      <button type="button" onclick="setStep(${c.fixStep}, ${c.fixQ || 0})"
+                        class="rounded-xl border border-line px-3 py-1.5 font-medium text-slate-700 hover:bg-surface">
+                        Fix now
+                      </button>
+                      <button type="button" onclick="state.bsDecisions['${c.id}']='Handled'; render();"
+                        class="rounded-xl border px-3 py-1.5 font-medium ${dec==='Handled' ? 'border-emerald-700 bg-emerald-50 text-emerald-900' : 'border-line text-slate-700 hover:bg-surface'}">
+                        Already handled
+                      </button>
+                      <button type="button" onclick="state.bsDecisions['${c.id}']='Parked'; render();"
+                        class="rounded-xl border px-3 py-1.5 font-medium ${dec==='Parked' ? 'border-amber-400 bg-amber-50 text-amber-900' : 'border-line text-slate-700 hover:bg-surface'}">
+                        Park for later
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="mt-8 flex items-center justify-between gap-3">
+              <button type="button" onclick="setStep(3, 3)" class="rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-surface">
+                ← Back to Budget
+              </button>
+              <button type="button" onclick="setStep(5, 0)" class="rounded-xl bg-emerald-700 px-6 py-3 text-sm font-semibold text-white hover:bg-emerald-800">
+                View Marketing Brief →
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ======================================================================
+       STEP 5: BRIEF (Grant-Ready Printable Summary)
+       ====================================================================== */
+    function renderStep5Brief() {
+      const m = computeMetrics();
+      const proofSummaryLine =
+        state.proofMode === 'RETAIL_STOCKIST_TRIAL'
+          ? `Retail shelf trial: ${state.retailTrial.storeName} (${state.retailTrial.trialUnits} units · ${state.retailTrial.trialWeeks} wks)`
+          : state.proofMode === 'B2C_WAITLIST_PROOF'
+          ? `Module C waitlist (${UPSTREAM.waitlistTotalCount} leads, ${UPSTREAM.waitlistWillingToPayPct}% WTP) + ${state.b2cProof.preOrdersCollected} pre-orders`
+          : state.proofMode === 'OTHER'
+          ? `${state.otherProofModeText || 'Custom proof'}: ${state.otherProofSummary || 'In progress'}`
+          : `Pilot LOI: ${state.loi.targetCompany} (${state.loi.pilotWeeks} weeks · ${state.loi.pilotPrice})`;
+
+      const proofStatusText =
+        state.proofStatus === 'SIGNED_ATTACHED'
+          ? `Signed ✓ (${state.proofSignedFileName})`
+          : state.proofStatus === 'SENT_TO_BUYER'
+          ? 'Sent / awaiting signature'
+          : 'Draft ready';
+
+      return `
+        <div class="grid h-full grid-cols-1 lg:grid-cols-2 print-only-full">
+          <div class="overflow-y-auto bg-surface px-4 pb-24 pt-8 sm:px-10 scroll-thin print-only-full">
+            <article class="mx-auto max-w-[600px] rounded-2xl border border-line bg-white px-5 py-8 sm:px-11 sm:py-12">
+              <div class="text-xs font-medium text-slate-400">
+                Marketing &amp; Go-to-Market brief
+              </div>
+              <h1 class="mt-2 text-2xl font-semibold leading-tight tracking-tight text-slate-900 sm:text-[28px]">
+                ${esc(UPSTREAM.planTitle)} — how we win &amp; keep customers
+              </h1>
+
+              <!-- KPI Strip (Mobile-safe padding & sizing so 375px never clips) -->
+              <div class="mt-7 grid grid-cols-3 gap-2.5 sm:gap-3">
+                <div class="rounded-xl bg-emerald-50 p-3 sm:p-4 min-w-0">
+                  <div class="num text-base sm:text-xl font-semibold text-slate-900 truncate">${m.target}/mo</div>
+                  <div class="mt-0.5 text-[11px] sm:text-xs text-slate-500">Y1 target</div>
+                </div>
+                <div class="rounded-xl bg-surface p-3 sm:p-4 min-w-0">
+                  <div class="num text-base sm:text-xl font-semibold text-slate-900 truncate">${money(m.cashCac)}</div>
+                  <div class="mt-0.5 text-[11px] sm:text-xs text-slate-500">Cost / customer</div>
+                </div>
+                <div class="rounded-xl bg-surface p-3 sm:p-4 min-w-0">
+                  <div class="num text-base sm:text-xl font-semibold text-slate-900 truncate">${money(m.financeSyncedSpend)}</div>
+                  <div class="mt-0.5 text-[11px] sm:text-xs text-slate-500">Y1 budget/mo</div>
+                </div>
+              </div>
+
+              <!-- 1. Positioning -->
+              <section class="mt-8 border-t border-slate-100 pt-6">
+                <div class="text-xs font-medium text-slate-400">1 · Brand positioning &amp; 3-second hook</div>
+                <p class="mt-2.5 text-sm font-semibold text-slate-900">“${esc(state.elevatorHook140)}”</p>
+                <p class="mt-2 text-xs leading-relaxed text-slate-600">
+                  For ${esc(state.formulaTarget)} who struggle with ${esc(state.formulaProblem)}, ${esc(UPSTREAM.planTitle)} is a ${esc(state.formulaCategory)} that ${esc(state.formulaBenefit)} — ${esc(state.formulaWedge)}.
+                </p>
+                <ul class="mt-3 space-y-1 text-xs text-slate-700">
+                  ${state.pillars.map((p, i) => `<li><strong>${i + 1}.</strong> ${esc(p)}</li>`).join('')}
+                </ul>
+              </section>
+
+              <!-- 2. 4Ps, Channels & Export Split -->
+              <section class="mt-7 border-t border-slate-100 pt-6 text-xs">
+                <div class="font-medium text-slate-400">2 · 4Ps strategy, channels &amp; export reach</div>
+                <div class="mt-3 divide-y divide-slate-100 rounded-xl border border-slate-100">
+                  <div class="flex justify-between gap-3 px-4 py-2.5"><span class="text-slate-500">Price</span><strong class="text-right text-slate-900">${esc(state.headlinePricePoint)}</strong></div>
+                  <div class="flex justify-between gap-3 px-4 py-2.5"><span class="text-slate-500">Sales channels</span><strong class="text-right text-slate-900">${esc(state.selectedChannels.map(ch => ({DIRECT_WEB_SELF_SERVE:'Direct website',OUTBOUND_DIRECT_SALES:'Direct B2B sales',MARKETPLACE_APPSTORE:'Marketplace / App Store',PARTNER_RESELLER_NETWORK:'Partners & cohorts',EVENTS_RETAIL_COMMUNITY:'Events & retail',OTHER:state.otherChannelText||'Custom'}[ch])).join(' · '))}</strong></div>
+                  <div class="flex justify-between gap-3 px-4 py-2.5"><span class="text-slate-500">Export customer mix (Y2)</span><strong class="num text-right text-emerald-800">${state.exportCustomerSharePct}% export / ${100 - state.exportCustomerSharePct}% domestic</strong></div>
+                  <div class="flex justify-between gap-3 px-4 py-2.5"><span class="text-slate-500">International route</span><strong class="text-right text-slate-900">${esc(state.exportRouteStrategy)}</strong></div>
+                  <div class="flex justify-between gap-3 px-4 py-2.5"><span class="text-slate-500">Friction fix</span><strong class="text-right text-slate-900">${esc(state.frictionFix)}</strong></div>
+                </div>
+              </section>
+
+              <!-- 3. First 10 & Commercial Proof -->
+              <section class="mt-7 border-t border-slate-100 pt-6 text-xs">
+                <div class="flex items-center justify-between">
+                  <div class="font-medium text-slate-400">3 · First 10 customers &amp; commercial proof</div>
+                  <div class="num text-slate-500">${state.pipeline.length} named leads</div>
+                </div>
+                <div class="mt-2.5 space-y-1.5 text-slate-700">
+                  <div><strong>Pilot offer:</strong> ${esc(state.pilotStructure)}</div>
+                  <div><strong>Guarantee:</strong> ${esc(state.riskReversal)}</div>
+                  <div><strong>Commercial proof:</strong> ${esc(proofSummaryLine)} — <span class="font-medium text-emerald-800">${esc(proofStatusText)}</span></div>
+                </div>
+              </section>
+
+              <!-- 4. Funnel, Retention, 3-Yr Budget & Grant Rules -->
+              <section class="mt-7 border-t border-slate-100 pt-6 text-xs">
+                <div class="font-medium text-slate-400">4 · Funnel math, retention, 3-yr budget &amp; grant compliance</div>
+                <div class="mt-3 divide-y divide-slate-100 rounded-xl border border-slate-100">
+                  <div class="flex justify-between gap-3 px-4 py-2.5"><span class="text-slate-500">Monthly funnel</span><strong class="num text-right text-slate-900">${m.reqTouches.toLocaleString('en-IE')} touches → ${m.reqLeads} leads → ${m.target} sales</strong></div>
+                  <div class="flex justify-between gap-3 px-4 py-2.5"><span class="text-slate-500">Sales cycle lag</span><strong class="text-right text-slate-900">${esc(salesCycleLabel())}</strong></div>
+                  <div class="flex justify-between gap-3 px-4 py-2.5"><span class="text-slate-500">Unit economics</span><strong class="num text-right text-slate-900">LTV ${money(m.ltv)} · CAC ${money(m.cashCac)} (${m.ltvToCac}×) · ${m.paybackMonths} mo payback</strong></div>
+                  <div class="flex justify-between gap-3 px-4 py-2.5"><span class="text-slate-500">Retention &amp; referral</span><strong class="text-right text-slate-900">${esc(state.retentionHabit)}</strong></div>
+                  <div class="flex justify-between gap-3 px-4 py-2.5"><span class="text-slate-500">3-Year Finance sync</span><strong class="num text-right text-slate-900">Y1 ${money(m.y1BaseSpend)}/mo · Y2 ${money(m.y2MonthlySpend)}/mo · Y3 ${money(m.y3MonthlySpend)}/mo</strong></div>
+                  <div class="flex justify-between gap-3 px-4 py-2.5"><span class="text-slate-500">Grant-eligible (export &amp; setup)</span><strong class="num text-right text-emerald-800">${money(m.grantEligibleSpend)}/mo</strong></div>
+                  <div class="flex justify-between gap-3 px-4 py-2.5"><span class="text-slate-500">Loan / trading funded (ads &amp; ops)</span><strong class="num text-right text-slate-900">${money(m.loanOrTradingSpend)}/mo</strong></div>
+                </div>
+              </section>
+            </article>
+          </div>
+
+          <!-- Right Column (Hidden on Print) -->
+          <div class="no-print overflow-y-auto bg-white px-6 pb-24 pt-10 sm:px-14 scroll-thin">
+            <h2 class="text-2xl font-semibold tracking-tight text-slate-900">Your marketing plan is ready</h2>
+            <p class="mt-2 text-sm text-slate-500">
+              Your 3-year marketing budget (Y1 ${money(m.y1BaseSpend)}/mo → Y3 ${money(m.y3MonthlySpend)}/mo), ${esc(salesCycleLabel())} cash lag, and commercial proof now feed directly into Finance, Grants, and your Business Plan.
+            </p>
+
+            <div class="mt-8 divide-y divide-line rounded-2xl border border-line">
+              ${STEPS.slice(0, 5).map(s => `
+                <button type="button" onclick="setStep(${s.id}, 0)"
+                  class="flex w-full items-center justify-between px-5 py-3.5 text-left text-sm hover:bg-surface">
+                  <span class="flex items-center gap-3"><span class="text-emerald-700 font-bold">✓</span> ${s.label}</span>
+                  <span class="text-slate-300">›</span>
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="mt-6 grid grid-cols-2 gap-3">
+              <button type="button" onclick="window.print()"
+                class="flex items-center justify-center gap-2 rounded-xl border border-line py-3.5 text-sm font-medium text-slate-700 hover:bg-surface">
+                Print PDF
+              </button>
+              <button type="button" onclick="navigator.clipboard?.writeText(document.querySelector('article').innerText); state.copiedToast=true; render(); setTimeout(()=>{state.copiedToast=false; render();},1800);"
+                class="flex items-center justify-center gap-2 rounded-xl border border-line py-3.5 text-sm font-medium text-slate-700 hover:bg-surface">
+                ${state.copiedToast ? '✓ Copied' : 'Copy brief'}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateRightOnly() {
+      const slot = document.getElementById('right-live-slot');
+      if (slot) {
+        if (state.stepIndex === 0) slot.outerHTML = buildPositioningRightHtml(true);
+        else if (state.stepIndex === 1) slot.outerHTML = buildFourPsRightHtml(true);
+        else if (state.stepIndex === 2) slot.outerHTML = buildFirst10RightHtml(true);
+        else if (state.stepIndex === 3) slot.outerHTML = buildBudgetRightHtml(computeMetrics(), true);
+      }
+      const mobBar = document.getElementById('mobile-bar-summary');
+      if (mobBar) mobBar.textContent = buildMobileLiveSummaryText();
+      if (state.mobilePreviewOpen) updateMobileDrawerContent();
+    }
+
+    function render() {
+      const topNav = document.getElementById('top-steps');
+      const mobNav = document.getElementById('mobile-steps');
+      const navHtml = STEPS.map(s => {
+        const active = state.stepIndex === s.id;
+        return `
+          <button type="button" onclick="setStep(${s.id}, 0)"
+            class="shrink-0 rounded-full px-3 py-1.5 font-medium transition ${active ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-white'}">
+            ${s.label}
+          </button>
+        `;
+      }).join('');
+      topNav.innerHTML = navHtml;
+      mobNav.innerHTML = navHtml;
+
+      const root = document.getElementById('app-root');
+      if (state.stepIndex === 0) root.innerHTML = renderStep0Positioning();
+      else if (state.stepIndex === 1) root.innerHTML = renderStep1FourPs();
+      else if (state.stepIndex === 2) root.innerHTML = renderStep2First10();
+      else if (state.stepIndex === 3) root.innerHTML = renderStep3Budget();
+      else if (state.stepIndex === 4) root.innerHTML = renderStep4BlindSpots();
+      else root.innerHTML = renderStep5Brief();
+
+      if (state.mobilePreviewOpen) updateMobileDrawerContent();
+    }
+
+    render();
+  </script>
+</body>
+</html>
