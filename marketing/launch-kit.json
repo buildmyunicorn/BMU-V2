@@ -1,0 +1,261 @@
+{
+  "schemaVersion": "1.0",
+  "updatedAt": "2026-12-04",
+  "product": {
+    "name": "Startup Preflight",
+    "legalName": "Startup Preflight",
+    "website": "https://startuppreflight.com",
+    "regionalUrls": {
+      "ireland": "https://startuppreflight.com/ie",
+      "uk": "https://startuppreflight.com/uk",
+      "appsumo": "https://startuppreflight.com/appsumo",
+      "cohorts": "https://startuppreflight.com/cohorts",
+      "mediaKit": "https://startuppreflight.com/media-kit",
+      "aboutFounder": "https://startuppreflight.com/about-founder"
+    },
+    "foundedYear": 2026,
+    "hq": {
+      "city": "Dublin",
+      "country": "Ireland",
+      "countryCode": "IE"
+    },
+    "targetMarkets": ["IE", "GB", "US", "CA", "AU", "EU"],
+    "supportedCurrencies": ["EUR", "GBP", "USD", "CAD", "AUD"],
+    "supportEmail": "tom@startuppreflight.com",
+    "pressEmail": "tom@startuppreflight.com"
+  },
+  "submissionDefaults": {
+    "fundingStage": "A bootstrapped startup",
+    "marketingBudget90Days": "Less than $1,000",
+    "newsletterOptIn": false,
+    "paidUpgradePreference": "free_only",
+    "notes": "Always uncheck promotional/weekly newsletters and select free listing options unless explicitly told otherwise."
+  },
+  "founder": {
+    "name": "Thomas Walsh",
+    "role": "Founder, Startup Preflight",
+    "email": "tom@startuppreflight.com",
+    "linkedin": "https://www.linkedin.com/in/twalsh-start-ups/",
+    "photoPath": "public/images/founder-thomas-walsh.jpg",
+    "shortBio": "Thomas Walsh is the founder of Startup Preflight. With 20+ years in software, cloud, and solution architecture, he has built three companies and mentored 400+ startups across Ireland, the UK, and Europe.",
+    "quote": "I watched hundreds of brilliant founders get rejected because their great idea was trapped in a messy document or broken spreadsheet."
+  },
+  "brand": {
+    "doNotShortenName": true,
+    "palette": {
+      "ink": "#0F172A",
+      "accent": "#047857",
+      "action": "#10B981",
+      "accentSoft": "#ECFDF5",
+      "surface": "#F6F7F6",
+      "line": "#E8EAE8",
+      "muted": "#64748B",
+      "canvas": "#FFFFFF"
+    },
+    "logos": {
+      "icon512": "public/appsumo-assets/startup-preflight-icon-512x512.png",
+      "iconSvg": "public/logo-mark.svg",
+      "horizontalLight": "public/appsumo-assets/startup-preflight-logo-horizontal.png",
+      "horizontalDark": "public/appsumo-assets/startup-preflight-logo-horizontal-white.png",
+      "ogImage": "public/images/og-image.png"
+    }
+  },
+  "copy": {
+    "taglines": {
+      "max40": "Grant-ready business plans, guided.",
+      "max60": "Turn raw startup ideas into grant-ready business plans.",
+      "max120": "Guided 12-module startup planning with live 3-year financials, customer validation surveys, and IE/UK grant compilers.",
+      "max260": "Startup Preflight turns messy startup ideas into validated, bank-ready, and grant-ready business plans. Answer plain questions across 12 modules to build 3-year financials, hosted Mom Test surveys, co-founder alignment checks, and official LEO, Innovate UK, Start Up Loans, and SEIS exports."
+    },
+    "descriptions": {
+      "short50Words": "Startup Preflight is a guided planning platform for first-time founders in Ireland, the UK and beyond. Founders answer plain questions across twelve modules and get a grant-ready business plan, three-year financials and real customer evidence — compiled into official formats for LEO, Enterprise Ireland, Innovate UK and Start Up Loans.",
+      "medium100Words": "Startup Preflight is a guided planning platform for first-time founders in Ireland, the UK and beyond. Instead of a blank template, founders answer one plain question at a time across twelve modules — from idea and market to pricing, team and funding. Every answer feeds a live breakeven forecast, a hosted customer survey and a business plan in which each claim links back to its evidence. Plans compile into the official formats for LEO, Enterprise Ireland, Innovate UK, Start Up Loans and HMRC SEIS. Founded in Dublin in 2026 by Thomas Walsh, it is also used by incubators to run whole founder cohorts.",
+      "longForm": "Most first-time founders do not lack ideas—they lack a structure that turns what is in their head into something a grant assessor, lender, or investor can say yes to. Hiring a consultant costs €3,000+, while blank templates leave founders staring at broken spreadsheets.\n\nStartup Preflight is a supportive AI co-founder and blind-spot engine built around a 'Capture First, Expand Second' workflow across 12 structured modules (A through L):\n\n1. Idea & Concept Canvas (Free): Turn a raw brain dump into a crisp 1-page Concept Canvas, customer storyboard, domain check, and Founder-Idea Fit scorecard.\n2. Market & Competitive Wedge: Beachhead customer persona, AI Competitor Scout, SWOT, and plain-English TAM/SAM/SOM sizing.\n3. Customer Validation & Waitlist Engine: Build bias-free 'Mom Test' surveys, publish a hosted survey & waitlist page with QR code, and synthesize interview sentiment.\n4. Product Build & Work Packages: Own-vs-rent channel matrix, build-vs-buy guardrails, ruthless V1 scope filter, and grant-compliant Work Packages.\n5. Operations & Risk Register: Day-in-the-life order flow, equipment schedules (enforcing LEO 3-quote rules & UK Innovate UK depreciation), and a 4-category risk register.\n6. Co-Founder & Team Alignment: 150-word promoter profiles, Personal Survival Budget, and the Blind-Reveal Co-Founder Alignment Survey (12 awkward questions) with equity split calculator.\n7. Launchpad & Operations Hub: Live 0–100% readiness checklist across incorporation, domain/email, banking, bookkeeping, insurance, and GDPR/IP.\n8. Revenue & 3-Year Pocket Profit Breakeven: Interactive dual-axis crossover graph with What-If stress-test sandbox (Worst-Case, Ramen, Aggressive Growth).\n9. Marketing & First 10 Customers: Brand positioning, 4Ps, waitlist conversion playbook, and reverse-engineered marketing budget.\n10. No-Spreadsheet 36-Month Financials: Localized IE (PRSI/VAT) and UK (NIC/Pension/VAT) overheads, cashflow trough, and funding gap calculator.\n11. Non-Dilutive Grants & Tax Relief Hub: Automated matching and readiness scoring for Ireland (LEO Feasibility/Priming/Grow Digital, Enterprise Ireland New Frontiers/PSSF, SURE, R&D Tax Credit, EII) and the UK (Start Up Loans, Innovate UK Smart Grants, HMRC SEIS/EIS, RDEC/ERIS).\n12. Official Business Plan & Grant Compiler: Compile live financials and survey proof into 5 official formats (IE LEO Form + Appendices A–F, UK Innovate UK 9-Question IFS, UK Start Up Loans Workbook, UK HMRC SEIS/EIS Pack, or Standard Business Plan) audited by a pre-flight contradiction checker.",
+      "appsumoPitch": "Pay once. Plan every idea you have. Startup Preflight replaces €3,000 business plan consultants and messy spreadsheets with a 12-module guided workspace that turns raw ideas into validated, bank-ready, and grant-ready business plans. Includes hosted Mom Test customer validation surveys & waitlists, blind-reveal Co-Founder Alignment checks, an interactive 3-year breakeven engine, localized IE/UK/Global financials, and one-click official business plan exports with AI contradiction audits.",
+      "productHuntFirstComment": "Hey Product Hunt! I'm Thomas, founder of Startup Preflight.\n\nOver the past 20+ years in software and mentoring 400+ early-stage founders across Ireland, the UK, and Europe, I kept seeing the exact same pattern: brilliant founders getting rejected for grants, loans, or early funding because their idea lived in a messy doc or a broken spreadsheet.\n\nSo I built Startup Preflight around a simple rule: Capture First, Expand Second.\n\nInstead of judging your idea upfront or handing you a blank 40-page template, it walks you through 12 plain-English modules:\n- Start free in Module A (Concept Canvas, storyboard, Founder-Idea Fit score)\n- Spin up a hosted 'Mom Test' customer survey & waitlist page in minutes\n- Stress-test co-founders privately with our 12 Awkward Questions blind-reveal survey\n- Model 3-year 'Pocket Profit' breakeven without touching Excel\n- Compile everything—with linked evidence—into investor-ready or official grant formats (LEO, Enterprise Ireland, Innovate UK, Start Up Loans, SEIS/EIS)\n\nWould love your honest feedback on the flow, especially if you're currently validating an idea or applying for non-dilutive funding!"
+    },
+    "keyFeatures": [
+      "12 guided founder modules (Idea to Official Business Plan) using 'Capture First, Expand Second'",
+      "Hosted 'Mom Test' customer validation survey & waitlist pages with QR codes and AI sentiment synthesis",
+      "Blind-Reveal Co-Founder Alignment Survey (12 awkward questions) with heatmap and equity calculator",
+      "Interactive 3-Year 'Pocket Profit' visual breakeven engine and What-If stress-test sandbox",
+      "No-spreadsheet 36-month cashflow & funding gap builder with localized IE/UK tax rules",
+      "Automated IE & UK Non-Dilutive Grants & Tax Relief Matcher (LEO, Enterprise Ireland, Innovate UK, Start Up Loans, SEIS/EIS)",
+      "5-mode Official Business Plan & Grant Compiler with AI pre-flight contradiction audit",
+      "Multi-plan workspace with Clone/Pivot and Incubator Cohort Director command center"
+    ],
+    "categories": {
+      "primary": "Business Plan Software",
+      "secondary": [
+        "Startup Tools",
+        "Financial Modeling",
+        "AI Business Assistant",
+        "Grant Management",
+        "Customer Validation & Surveys",
+        "Entrepreneurship & Productivity"
+      ]
+    },
+    "keywords": [
+      "business plan builder",
+      "startup planning software",
+      "AI co-founder",
+      "financial projections",
+      "customer validation survey",
+      "Mom Test survey builder",
+      "co-founder alignment",
+      "LEO grants Ireland",
+      "Innovate UK smart grants",
+      "UK Start Up Loans",
+      "SEIS EIS advance assurance",
+      "breakeven calculator"
+    ],
+    "alternativesTo": [
+      "LivePlan",
+      "Upmetrics",
+      "PrometAI",
+      "Bizplan",
+      "Venturekit",
+      "Notion Business Plan Templates"
+    ]
+  },
+  "pricing": {
+    "model": "Freemium + One-Time 6-Month Pass (Optional Living Vault) + AppSumo LTD",
+    "freeTier": {
+      "name": "Free Hook",
+      "price": 0,
+      "summary": "Full access to Module A (Concept Canvas, Storyboard, Domain Check, Founder-Idea Fit Scorecard)."
+    },
+    "standardTiers": [
+      {
+        "name": "Solo 6-Month Pass",
+        "priceEur": 79,
+        "priceGbp": 69,
+        "priceUsd": 89,
+        "billing": "one-time (6 months full access, then Read-Only Vault)",
+        "limits": "1 Startup Plan, 1 Seat, All 12 Modules"
+      },
+      {
+        "name": "Co-Founder 6-Month Pass",
+        "priceEur": 129,
+        "priceGbp": 109,
+        "priceUsd": 139,
+        "billing": "one-time (6 months full access, then Read-Only Vault)",
+        "limits": "3 Startup Plans, 3 Seats, All 12 Modules + Co-Founder Alignment"
+      },
+      {
+        "name": "Grant Radar & Living Vault",
+        "priceEurMonthly": 7,
+        "priceEurYearly": 59,
+        "billing": "optional micro-subscription after Month 6",
+        "limits": "Keeps all 12 modules editable + automated Grant & Tax Relief Radar alerts"
+      }
+    ],
+    "appsumoTiers": [
+      {
+        "name": "Tier 1",
+        "codes": 1,
+        "priceUsd": 59,
+        "limits": "1 venture, 1 seat, all 12 modules, hosted survey & waitlist, 150 AI credits/mo, all plan & grant export formats"
+      },
+      {
+        "name": "Tier 2",
+        "codes": 2,
+        "priceUsd": 118,
+        "limits": "3 ventures, 3 seats, everything in Tier 1 + Co-Founder Alignment survey, 450 AI credits/mo, full pre-flight grant audit"
+      },
+      {
+        "name": "Tier 3 (Stacked)",
+        "codes": 3,
+        "priceUsd": 177,
+        "limits": "10 ventures, 5 seats, white-label survey & PDF exports, BYOK Gemini API key support"
+      }
+    ]
+  },
+  "assets": {
+    "appsumoSlides": [
+      "public/appsumo-assets/01-hero-headline-1920x1080.png",
+      "public/appsumo-assets/02-customer-survey-waitlist-1920x1080.png",
+      "public/appsumo-assets/03-cofounder-alignment-1920x1080.png",
+      "public/appsumo-assets/04-business-plan-compiler-1920x1080.png",
+      "public/appsumo-assets/05-all-12-modules-suite-1920x1080.png",
+      "public/appsumo-assets/06-cohort-director-command-center-1920x1080.png"
+    ],
+    "screenshotsDir": "marketing/screenshots",
+    "inAppScreenshots": [
+      {
+        "id": "app-module-a-ideation",
+        "file": "marketing/screenshots/app-01-module-a-ideation.png",
+        "label": "Module A — Idea & 1-Page Concept Canvas",
+        "module": "MOD_A_IDEATION"
+      },
+      {
+        "id": "app-module-c-surveys",
+        "file": "marketing/screenshots/app-02-module-c-surveys.png",
+        "label": "Module C — Customer Surveys, Demand Signal & Waitlist",
+        "module": "MOD_C_SURVEYS_FEEDBACK"
+      },
+      {
+        "id": "app-module-f-cofounder",
+        "file": "marketing/screenshots/app-03-module-f-cofounder.png",
+        "label": "Module F — Co-Founder Blind-Reveal Alignment Heatmap",
+        "module": "MOD_F_COFOUNDER_TEAM"
+      },
+      {
+        "id": "app-module-h-breakeven",
+        "file": "marketing/screenshots/app-04-module-h-breakeven.png",
+        "label": "Module H — Pricing & 3-Year Pocket Profit Breakeven Engine",
+        "module": "MOD_H_REVENUE"
+      },
+      {
+        "id": "app-module-k-grants",
+        "file": "marketing/screenshots/app-05-module-k-grants.png",
+        "label": "Module K — Non-Dilutive Grants & Funding Roadmap",
+        "module": "MOD_K_GRANTS_FUNDING"
+      },
+      {
+        "id": "app-module-l-business-plan",
+        "file": "marketing/screenshots/app-06-module-l-business-plan.png",
+        "label": "Module L — Business Plan Studio & Grant Compiler",
+        "module": "MOD_L_BUSINESS_PLAN"
+      }
+    ],
+    "marketingPageScreenshots": [
+      {
+        "id": "home-hero",
+        "file": "marketing/screenshots/01-home-hero.png",
+        "label": "Homepage Hero & Value Proposition",
+        "route": "/"
+      },
+      {
+        "id": "ireland-edition",
+        "file": "marketing/screenshots/02-ireland-edition.png",
+        "label": "Ireland Edition (LEO & Enterprise Ireland)",
+        "route": "/ie"
+      },
+      {
+        "id": "uk-edition",
+        "file": "marketing/screenshots/03-uk-edition.png",
+        "label": "UK Edition (Innovate UK, Start Up Loans & SEIS)",
+        "route": "/uk"
+      },
+      {
+        "id": "appsumo-landing",
+        "file": "marketing/screenshots/04-appsumo-landing.png",
+        "label": "AppSumo Lifetime Deal & Tier Comparison",
+        "route": "/appsumo"
+      },
+      {
+        "id": "cohorts-programmes",
+        "file": "marketing/screenshots/05-cohorts-programmes.png",
+        "label": "Incubator & Accelerator Cohort Programmes",
+        "route": "/cohorts"
+      },
+      {
+        "id": "media-kit-previews",
+        "file": "marketing/screenshots/06-media-kit-previews.png",
+        "label": "Product Previews (Breakeven, Surveys & Plan Compiler)",
+        "route": "/media-kit"
+      }
+    ]
+  }
+}

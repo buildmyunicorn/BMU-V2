@@ -185,8 +185,16 @@ export function CohortMilestoneTracker({
         <div className="flex items-center gap-2.5">
           <Building2 className="h-4 w-4 shrink-0 text-emerald-700" />
           <span>
-            Enrolled in <strong>{cohort.organizationName}</strong> —{' '}
-            <strong>{cohort.name}</strong> (Code:{' '}
+            Enrolled in <strong>{cohort.organizationName}</strong>
+            {cohort.name &&
+              cohort.name.trim().toLowerCase() !==
+                cohort.organizationName.trim().toLowerCase() && (
+                <>
+                  {' '}
+                  — <strong>{cohort.name}</strong>
+                </>
+              )}{' '}
+            (Code:{' '}
             <code className="font-mono font-bold">{cohort.inviteCode}</code>)
           </span>
         </div>

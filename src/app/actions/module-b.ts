@@ -474,6 +474,7 @@ export async function generateModuleBCompetitiveEdgeWithAiAction(input: {
 export async function saveModuleBStep5CompleteAction(input: {
   planId: string;
   thingsToConsider: BlindSpotItem[];
+  blindSpotDecisions?: Record<string, 'ok' | 'fix' | 'park'>;
 }): Promise<{ ok: boolean; persistedToCloudSql: boolean }> {
   if (!UUID_REGEX.test(input.planId)) {
     return { ok: true, persistedToCloudSql: false };
@@ -505,6 +506,9 @@ export async function saveModuleBStep5CompleteAction(input: {
     const updatedPayload: SavedModuleBData = {
       ...existingPayload,
       thingsToConsider: input.thingsToConsider,
+      ...(input.blindSpotDecisions
+        ? { blindSpotDecisions: input.blindSpotDecisions }
+        : {}),
     };
 
     if (existingMod.length > 0) {

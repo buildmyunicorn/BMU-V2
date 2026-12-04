@@ -9,6 +9,7 @@ import {
   bmcParticipants,
   bmcStickyNotes,
   startupPlans,
+  planCollaborators,
   users,
   userEntitlements,
   cohorts,
@@ -229,6 +230,7 @@ async function resolveBoardAndViewerByShareToken(shareToken: string): Promise<{
   const superAdmin = await requireVerifiedSuperAdminSession();
 
   let viewerRole: BmcViewerRole = 'UNCLAIMED_GUEST';
+  let isAcceptedCofounder = false;
   let activeParticipantRow: (typeof participantRows)[number] | null = null;
 
   // 1. Check Plan Owner or Super Admin
@@ -313,7 +315,74 @@ async function resolveBoardAndViewerByShareToken(shareToken: string): Promise<{
     }
   }
 
-  // 3. Check Signed Guest Seat Cookie if not Owner or Mentor
+  // 2B. Check Accepted Co-Founder Collaborator on this Startup Plan
+  if (activeUser && viewerRole === 'UNCLAIMED_GUEST') {
+    const [collabRow] = await db
+      .select({
+        id: planCollaborators.id,
+        role: planCollaborators.role,
+        inviteAccepted: planCollaborators.inviteAccepted,
+      })
+      .from(planCollaborators)
+      .where(
+        and(
+          eq(planCollaborators.planId, planRow.id),
+          eq(planCollaborators.userId, activeUser.userId),
+          eq(planCollaborators.role, 'CO_FOUNDER'),
+          eq(planCollaborators.inviteAccepted, true)
+        )
+      )
+      .limit(1);
+
+    if (collabRow) {
+      isAcceptedCofounder = true;
+      viewerRole = 'TEAMMATE';
+      const existingSeat = participantRows.find(
+        (p) => !p.isMentor && p.userId === activeUser.userId
+      );
+      if (existingSeat) {
+        activeParticipantRow = existingSeat;
+      } else {
+        const cookieParticipantId = await getBmcParticipantSeatFromCookie(
+          boardRow.id
+        );
+        const cookieSeat = cookieParticipantId
+          ? participantRows.find(
+              (p) => p.id === cookieParticipantId && !p.isMentor && !p.isOwner
+            )
+          : undefined;
+        if (cookieSeat) {
+          activeParticipantRow = cookieSeat;
+        } else {
+          const takenColours = new Set(
+            participantRows.filter((p) => !p.isMentor).map((p) => p.colourKey)
+          );
+          const nextColour =
+            VALID_TEAMMATE_COLOURS.find((c) => !takenColours.has(c)) || 'mint';
+          const [insertedCofounder] = await db
+            .insert(bmcParticipants)
+            .values({
+              boardId: boardRow.id,
+              userId: activeUser.userId,
+              displayName: sanitizeShortText(
+                activeUser.name || 'Co-Founder',
+                40
+              ),
+              colourKey: nextColour,
+              isOwner: false,
+              isMentor: false,
+            })
+            .returning();
+          if (insertedCofounder) {
+            participantRows = [...participantRows, insertedCofounder];
+            activeParticipantRow = insertedCofounder;
+          }
+        }
+      }
+    }
+  }
+
+  // 3. Check Signed Guest Seat Cookie if not Owner, Mentor, or Co-Founder
   if (viewerRole === 'UNCLAIMED_GUEST') {
     const cookieParticipantId = await getBmcParticipantSeatFromCookie(
       boardRow.id
@@ -394,8 +463,11 @@ async function resolveBoardAndViewerByShareToken(shareToken: string): Promise<{
       participant: activeParticipantRow
         ? mapParticipant(activeParticipantRow)
         : null,
-      canSynthesizeBrief: viewerRole === 'OWNER' || viewerRole === 'MENTOR',
-      canManageBoardSettings: viewerRole === 'OWNER',
+      canSynthesizeBrief:
+        viewerRole === 'OWNER' ||
+        viewerRole === 'MENTOR' ||
+        isAcceptedCofounder,
+      canManageBoardSettings: viewerRole === 'OWNER' || isAcceptedCofounder,
     },
   };
 
@@ -435,16 +507,38 @@ export async function listOrEnsurePlanBmcBoardsAction(planId: string): Promise<{
     };
   }
 
-  const [entRow] = await db
+  const [planOwnerRow] = await db
+    .select({ ownerUserId: startupPlans.ownerUserId })
+    .from(startupPlans)
+    .where(eq(startupPlans.id, planId))
+    .limit(1);
+
+  const [callerEntRow] = await db
     .select()
     .from(userEntitlements)
     .where(eq(userEntitlements.userId, ownership.userId))
     .limit(1);
 
-  const maxBoardsAllowed = getMaxBmcBoardsForEntitlement({
-    planType: (entRow?.planType || 'FREE_HOOK') as EntitlementPlanType,
-    stackedCodesCount: entRow?.stackedCodesCount || 0,
+  const [ownerEntRow] =
+    planOwnerRow?.ownerUserId && planOwnerRow.ownerUserId !== ownership.userId
+      ? await db
+          .select()
+          .from(userEntitlements)
+          .where(eq(userEntitlements.userId, planOwnerRow.ownerUserId))
+          .limit(1)
+      : [undefined];
+
+  const callerMax = getMaxBmcBoardsForEntitlement({
+    planType: (callerEntRow?.planType || 'FREE_HOOK') as EntitlementPlanType,
+    stackedCodesCount: callerEntRow?.stackedCodesCount || 0,
   });
+  const ownerMax = ownerEntRow
+    ? getMaxBmcBoardsForEntitlement({
+        planType: (ownerEntRow.planType || 'FREE_HOOK') as EntitlementPlanType,
+        stackedCodesCount: ownerEntRow.stackedCodesCount || 0,
+      })
+    : callerMax;
+  const maxBoardsAllowed = Math.max(callerMax, ownerMax);
 
   let existingBoards = await db
     .select()
@@ -568,16 +662,38 @@ export async function createPlanBmcBoardAction(input: {
     };
   }
 
-  const [entRow] = await db
+  const [planRow] = await db
+    .select({ ownerUserId: startupPlans.ownerUserId })
+    .from(startupPlans)
+    .where(eq(startupPlans.id, input.planId))
+    .limit(1);
+
+  const [callerEntRow] = await db
     .select()
     .from(userEntitlements)
     .where(eq(userEntitlements.userId, ownership.userId))
     .limit(1);
 
-  const maxBoardsAllowed = getMaxBmcBoardsForEntitlement({
-    planType: (entRow?.planType || 'FREE_HOOK') as EntitlementPlanType,
-    stackedCodesCount: entRow?.stackedCodesCount || 0,
+  const [ownerEntRow] =
+    planRow?.ownerUserId && planRow.ownerUserId !== ownership.userId
+      ? await db
+          .select()
+          .from(userEntitlements)
+          .where(eq(userEntitlements.userId, planRow.ownerUserId))
+          .limit(1)
+      : [undefined];
+
+  const callerMax = getMaxBmcBoardsForEntitlement({
+    planType: (callerEntRow?.planType || 'FREE_HOOK') as EntitlementPlanType,
+    stackedCodesCount: callerEntRow?.stackedCodesCount || 0,
   });
+  const ownerMax = ownerEntRow
+    ? getMaxBmcBoardsForEntitlement({
+        planType: (ownerEntRow.planType || 'FREE_HOOK') as EntitlementPlanType,
+        stackedCodesCount: ownerEntRow.stackedCodesCount || 0,
+      })
+    : callerMax;
+  const maxBoardsAllowed = Math.max(callerMax, ownerMax);
 
   const existing = await db
     .select({ id: bmcBoards.id })
@@ -594,12 +710,6 @@ export async function createPlanBmcBoardAction(input: {
       }. Upgrade to create multiple side-by-side boards.`,
     };
   }
-
-  const [planRow] = await db
-    .select({ ownerUserId: startupPlans.ownerUserId })
-    .from(startupPlans)
-    .where(eq(startupPlans.id, input.planId))
-    .limit(1);
 
   if (!planRow) {
     return { ok: false, error: 'Startup plan not found.' };
@@ -829,10 +939,7 @@ export async function addBmcStickyNoteAction(input: {
     };
   }
 
-  const defaultText = viewer.participant.isMentor
-    ? 'Mentor note — click to type feedback...'
-    : 'New sticky note — click to type...';
-  const cleanContent = sanitizeShortText(input.content, 500) || defaultText;
+  const cleanContent = sanitizeShortText(input.content, 500);
   const randomTilts = [-1, 0, 1];
   const tilt = viewer.participant.isMentor
     ? 0
@@ -1182,8 +1289,16 @@ export async function updateBmcBoardOwnerSettingsAction(input: {
   const ownership = await verifyActiveSessionAndPlanOwnership(boardRow.planId, {
     requireWrite: true,
   });
-  if (!ownership.authorized || ownership.role !== 'OWNER') {
-    return { ok: false, error: 'Only the Plan Owner can change board settings.' };
+  if (
+    !ownership.authorized ||
+    (ownership.role !== 'OWNER' &&
+      ownership.role !== 'COLLABORATOR' &&
+      !ownership.isSuperAdmin)
+  ) {
+    return {
+      ok: false,
+      error: 'Only the Plan Owner or Co-Founder can change board settings.',
+    };
   }
 
   const nextToken = input.regenerateShareToken

@@ -240,9 +240,15 @@ export function MarketingHeader({
           {renderRegionSwitcher()}
           <Link
             href="/login"
-            onClick={() => {
+            onClick={async (e) => {
+              e.preventDefault();
               clearActiveBmuSession();
-              logoutFounderAction().catch(() => {});
+              try {
+                await logoutFounderAction();
+              } catch {
+                // Ignore logout errors before navigating to /login
+              }
+              window.location.href = '/login';
             }}
             className="px-2 text-sm font-medium text-slate-600 transition hover:text-slate-900"
           >
@@ -305,10 +311,16 @@ export function MarketingHeader({
             {renderRegionSwitcher(true)}
             <Link
               href="/login"
-              onClick={() => {
+              onClick={async (e) => {
+                e.preventDefault();
                 setMobileMenuOpen(false);
                 clearActiveBmuSession();
-                logoutFounderAction().catch(() => {});
+                try {
+                  await logoutFounderAction();
+                } catch {
+                  // Ignore logout errors before navigating to /login
+                }
+                window.location.href = '/login';
               }}
               className="text-sm font-medium text-slate-600 hover:text-slate-900"
             >

@@ -4,6 +4,7 @@ import {
   formatPlanCurrency,
   type SupportedCountryCode,
 } from '@/lib/localization';
+import { extractModuleECosts } from '@/lib/finance/cross-module-normalizer';
 import {
   escapeDocumentHtml,
   renderBmuStandaloneHtmlDocument,
@@ -744,6 +745,10 @@ export function extractMasterDocumentVerifiedFacts(
       (Boolean(modK.step1Audit?.selectedGrantKey) ||
         kFundingSources.length > 0 ||
         (modK.step2CapitalStack?.totalTargetFundingGap ?? 0) > 0 ||
+        Boolean(modK.step3ReimbursementBridge) ||
+        Boolean(modK.step4TaxRelief) ||
+        Boolean(modK.grantCenterData) ||
+        (modK.completionPercentage ?? 0) > 0 ||
         modK.step5FundingBrief?.executiveSummary?.trim())
   );
 
@@ -1171,11 +1176,20 @@ export function extractMasterDocumentVerifiedFacts(
       : REVENUE_VEHICLE_READER_LABELS[rawRevVehicle] || rawRevVehicle;
 
   const hFriction = modH?.step3BreakevenCalculator?.frictionCosts;
+  const modEDirectCostFallback =
+    extractModuleECosts(plan.moduleEData).unitOrderFulfillmentCost || 0;
   const pricingTiersSummaries = hTiers.map((t) => {
     const net = Number(t.priceNetOfTax) || 0;
-    const cogs = Number(hFriction?.directVariableCogsPerUnit) || 0;
+    const cogs =
+      Number(hFriction?.directVariableCogsPerUnit) || modEDirectCostFallback || 0;
+    const baseFeePct =
+      t.channelFeePercent !== undefined
+        ? Number(t.channelFeePercent) || 0
+        : Number(hFriction?.paymentGatewayPercent) ||
+          Number(plan.moduleDData?.channelMatrix?.estimatedBlendedFeePercent) ||
+          0;
     const feePct =
-      (Number(hFriction?.paymentGatewayPercent) || 0) +
+      baseFeePct +
       (Number(hFriction?.disputeRefundBufferPercent) || 0) +
       (Number(hFriction?.affiliateCommissionPercent) || 0);
     const flatFee = (Number(hFriction?.paymentGatewayFixedCents) || 0) / 100;
@@ -1219,10 +1233,33 @@ export function extractMasterDocumentVerifiedFacts(
     (modJ?.step4Statements as unknown as Record<string, unknown> | undefined)
       ?.totalMonthlyBurnY1
   );
+  const hY1FixedFallback =
+    (Number(y1Target?.monthlyPayrollBaseline) || 0) +
+    (Number(y1Target?.otherFixedMonthlyOverheads) || 0);
+  const fSurvivalFallback = (
+    plan.moduleFData?.step3SurvivalBudgetData?.founderBudgets || []
+  ).reduce(
+    (sum, b) =>
+      sum +
+      Math.max(
+        0,
+        (Number(b.housingAndUtilities) || 0) +
+          (Number(b.groceriesAndEssentials) || 0) +
+          (Number(b.transportAndCommute) || 0) +
+          (Number(b.debtAndLoanCommitments) || 0) +
+          (Number(b.dependentsAndFamily) || 0) -
+          (Number(b.incomeOffsetCushion) || 0)
+      ),
+    0
+  );
   const monthlyFixedOverheadsTotal =
     savedTotalBurnY1 > 0
       ? Math.round(savedTotalBurnY1)
-      : jNonPayrollOverheads + jFounderDrawingsY1 + jTeamSalariesY1;
+      : jNonPayrollOverheads + jFounderDrawingsY1 + jTeamSalariesY1 > 0
+        ? jNonPayrollOverheads + jFounderDrawingsY1 + jTeamSalariesY1
+        : hY1FixedFallback > 0
+          ? Math.round(hY1FixedFallback)
+          : Math.round(fSurvivalFallback);
 
   const parsedJRevenues = (() => {
     const st = modJ?.step4Statements as unknown as
@@ -1243,8 +1280,30 @@ export function extractMasterDocumentVerifiedFacts(
         y3: Number(m[3].replace(/,/g, '')) || 0,
       };
     }
+    const execBlock =
+      modJ?.step5FinanceBrief?.executiveFinancialSummaryNarrative || '';
+    const m2 = execBlock.match(
+      /scales annual revenue from [^\d]*([\d,]+)\s*in Year 1 to [^\d]*([\d,]+)\s*in Year 2 and [^\d]*([\d,]+)\s*in Year 3/i
+    );
+    if (m2) {
+      return {
+        y1: Number(m2[1].replace(/,/g, '')) || 0,
+        y2: Number(m2[2].replace(/,/g, '')) || 0,
+        y3: Number(m2[3].replace(/,/g, '')) || 0,
+      };
+    }
     return null;
   })();
+
+  const jFounderEquityCash = jFundingSources
+    .filter((fs) => fs.sourceType === 'FOUNDER_SAVINGS_EQUITY')
+    .reduce((sum, fs) => sum + (Number(fs.amount) || 0), 0);
+  const fFounderSavingsBuffer = (
+    plan.moduleFData?.step3SurvivalBudgetData?.founderBudgets || []
+  ).reduce(
+    (sum, b) => sum + (Number(b.personalSavingsBuffer) || 0),
+    0
+  );
 
   const totalExternalFundingMapped = jFundingSources.reduce(
     (sum, fs) => sum + (Number(fs.amount) || 0),
@@ -1520,7 +1579,8 @@ export function extractMasterDocumentVerifiedFacts(
       modJ?.step3CashflowGap?.primaryFundingStrategy
     ),
     startingCashBalanceDay1:
-      Number(modJ?.step3CashflowGap?.startingCashBalanceDay1) || 0,
+      (Number(modJ?.step3CashflowGap?.startingCashBalanceDay1) || 0) +
+      jFounderEquityCash,
     totalExternalFundingMapped,
     writtenFinancialAssumptionsBlock: sanitizeSurveyTerminologyForReader(
       modJ?.step4Statements?.writtenFinancialAssumptionsBlock?.trim() || ''
@@ -1537,7 +1597,11 @@ export function extractMasterDocumentVerifiedFacts(
       0,
     totalTargetFundingGap:
       Number(modK?.step2CapitalStack?.totalTargetFundingGap) || 0,
-    skinInTheGameCash: Number(modK?.step2CapitalStack?.skinInTheGameCash) || 0,
+    skinInTheGameCash:
+      Number(modK?.step2CapitalStack?.skinInTheGameCash) ||
+      jFounderEquityCash ||
+      fFounderSavingsBuffer ||
+      0,
     totalGrantsAllocated:
       Number(modK?.step2CapitalStack?.totalGrantsAllocated) || 0,
     totalLoansAllocated:

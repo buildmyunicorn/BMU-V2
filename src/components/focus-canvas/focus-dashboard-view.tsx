@@ -489,10 +489,7 @@ export function FocusDashboardView({
       label: isGrantsEnabled ? 'Grants found' : 'Funding track',
       sub: isGrantsEnabled ? `${matchedGrantsCount} matches` : 'Bootstrapped / Investor',
       onClick: () =>
-        onSelectModule(
-          isGrantsEnabled ? 'MOD_A_IDEATION' : 'MOD_K_GRANTS_FUNDING',
-          isGrantsEnabled ? 5 : 0
-        ),
+        onSelectModule('MOD_K_GRANTS_FUNDING', 0),
     },
     {
       icon: Building2,

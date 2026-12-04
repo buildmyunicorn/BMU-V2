@@ -343,14 +343,26 @@ export function FocusModuleJView({
       : isUK
         ? 120
         : 140;
-    const opsPremisesMonthly =
-      eCosts.monthlyPremisesCost + eCosts.monthlyLeasedEquipmentCost ||
-      (isUK ? 220 : 250);
+    const hasExplicitOpsPremises = Boolean(modE?.premisesAndEquipment);
+    const opsPremisesMonthly = hasExplicitOpsPremises
+      ? eCosts.monthlyPremisesCost + eCosts.monthlyLeasedEquipmentCost
+      : eCosts.monthlyPremisesCost + eCosts.monthlyLeasedEquipmentCost ||
+        (isUK ? 220 : 250);
     const opsInsuranceMonthly = eCosts.monthlyInsuranceCost ?? (isUK ? 48 : 55);
 
-    const productBuildCapEx = Math.round(dCosts.oneOffBuildCost || (isUK ? 2100 : 2400));
+    const hasExplicitProductBuild =
+      Boolean(modD?.buildVsBuy) || dCosts.hasExplicitTechStackCosts;
+    const productBuildCapEx = Math.round(
+      hasExplicitProductBuild
+        ? dCosts.oneOffBuildCost
+        : dCosts.oneOffBuildCost || (isUK ? 2100 : 2400)
+    );
+    const hasExplicitOpsEquipment =
+      Boolean(modE?.premisesAndEquipment?.equipmentItems?.length);
     const opsEquipmentCapEx = Math.round(
-      eCosts.totalPurchasedCapExExVat || (isUK ? 2800 : 3200)
+      hasExplicitOpsEquipment
+        ? eCosts.totalPurchasedCapExExVat
+        : eCosts.totalPurchasedCapExExVat || (isUK ? 2800 : 3200)
     );
 
     const eqItems = modE?.premisesAndEquipment?.equipmentItems || [];
@@ -400,11 +412,11 @@ export function FocusModuleJView({
         frictionCfg?.paymentGatewayPercent ??
         dCosts.channelBlendedFeePercent ??
         1.7,
-      paymentGatewayFixedCents: frictionCfg?.paymentGatewayFixedCents ?? 25,
+      paymentGatewayFixedCents: frictionCfg?.paymentGatewayFixedCents ?? 0,
       directVariableCogsPerUnit:
         frictionCfg?.directVariableCogsPerUnit ??
         dCosts.unitBuildCogs + eCosts.unitOrderFulfillmentCost,
-      disputeRefundBufferPercent: frictionCfg?.disputeRefundBufferPercent ?? 1,
+      disputeRefundBufferPercent: frictionCfg?.disputeRefundBufferPercent ?? 0,
       affiliateCommissionPercent: frictionCfg?.affiliateCommissionPercent ?? 0,
     });
     const unitDirectCostAndFees = Math.max(
@@ -819,16 +831,36 @@ export function FocusModuleJView({
       : upstream.vatServicesThreshold;
 
     // 1. Customer ramp & Accrual vs. Prepaid Billing Schedule
+    const isRecurringSubscriptionModel =
+      plan.moduleHData?.step1RevenueModel?.revenueModelVehicle ===
+        'SUBSCRIPTION_RECURRING' ||
+      upstream.blendedPricing.dominantBillingCadence !== 'ONE_OFF';
     const custByMonth: number[] = [];
     for (let m = 1; m <= 36; m++) {
       const mInYr = ((m - 1) % 12) + 1;
       let seasonWeight = 1.0;
       if (seasonality === 'SLOW_B2B_H2_WEIGHTED') {
-        seasonWeight = 0.67 + ((mInYr - 1) / 11) * 0.66;
+        // For recurring SaaS, existing active subscribers don't drop ~50% every January —
+        // damp seasonality around 1.0 (±6%) so MRR grows smoothly without artificial Jan cliffs.
+        seasonWeight = isRecurringSubscriptionModel
+          ? 0.94 + ((mInYr - 1) / 11) * 0.12
+          : 0.67 + ((mInYr - 1) / 11) * 0.66;
       } else if (seasonality === 'Q4_RETAIL_GIFTING_PEAK') {
-        seasonWeight = mInYr >= 10 ? 1.45 : 0.85;
+        seasonWeight = isRecurringSubscriptionModel
+          ? mInYr >= 10
+            ? 1.12
+            : 0.96
+          : mInYr >= 10
+            ? 1.45
+            : 0.85;
       } else if (seasonality === 'SUMMER_HOSPITALITY_PEAK') {
-        seasonWeight = mInYr >= 6 && mInYr <= 8 ? 1.42 : 0.86;
+        seasonWeight = isRecurringSubscriptionModel
+          ? mInYr >= 6 && mInYr <= 8
+            ? 1.1
+            : 0.97
+          : mInYr >= 6 && mInYr <= 8
+            ? 1.42
+            : 0.86;
       }
 
       let cust = 0;
@@ -1603,7 +1635,10 @@ export function FocusModuleJView({
     recommendedCapitalRaise: baseM.recommendedFunding,
     operatingCashTroughAmount: baseM.operatingDeficit,
     lowestFundedBankBalance: baseM.lowestFundedCash,
-    fundingGapNarrative: `Unfunded operating trough reaches ${money(baseM.lowestOpCash)} in Month ${baseM.lowestOpMonth}. Committed capital stack of ${money(baseM.totalStackCommitted)} maintains a minimum bank balance of ${money(baseM.lowestFundedCash)} (Month ${baseM.lowestFundedMonth}) across all 36 months.`,
+    fundingGapNarrative:
+      baseM.lowestFundedCash >= 0
+        ? `Unfunded operating trough reaches ${money(baseM.lowestOpCash)} in Month ${baseM.lowestOpMonth}. Committed capital stack of ${money(baseM.totalStackCommitted)} bridges working capital and maintains a positive minimum bank balance of ${money(baseM.lowestFundedCash)} (Month ${baseM.lowestFundedMonth}) across all 36 months.`
+        : `Unfunded operating trough reaches ${money(baseM.lowestOpCash)} in Month ${baseM.lowestOpMonth}. Current committed capital of ${money(baseM.totalStackCommitted)} leaves an unfunded cash shortfall of ${money(Math.abs(baseM.lowestFundedCash))} in Month ${baseM.lowestFundedMonth} that requires additional funding or cost reduction.`,
   });
 
   const buildStep4Payload = (): StatementsStressTestStep4Data => ({
@@ -1893,7 +1928,30 @@ export function FocusModuleJView({
     aiBlindSpots,
   ]);
 
-  const defaultExecSummary = `Over the 36-month forecast, ${plan.title || 'the business'} scales annual revenue from ${money(baseM.years[0].revenue)} in Year 1 to ${money(baseM.years[1].revenue)} in Year 2 and ${money(baseM.years[2].revenue)} in Year 3 (${upstream.exportShareY3}% international export share) at an ${pctFmt(baseM.years[2].revenue > 0 ? (baseM.years[2].grossProfit / baseM.years[2].revenue) * 100 : 0)} Gross Margin. Operating cashflow breakeven is achieved in ${baseM.operatingBreakevenMonth ? 'Month ' + baseM.operatingBreakevenMonth : 'Year 3'}, generating ${money(baseM.years[2].ebitda)} Year 3 EBITDA and ${money(baseM.years[2].netProfit)} Net Profit after loss-relieved Corporation Tax. A balanced ${money(baseM.totalStackCommitted)} capital stack bridges all working capital, VAT timing, and grant arrears lags, maintaining a minimum bank balance of ${money(baseM.lowestFundedCash)} (Month ${baseM.lowestFundedMonth}).`;
+  const defaultExecSummary = `Over the 36-month forecast, ${plan.title || 'the business'} scales annual revenue from ${money(baseM.years[0].revenue)} in Year 1 to ${money(baseM.years[1].revenue)} in Year 2 and ${money(baseM.years[2].revenue)} in Year 3 (${upstream.exportShareY3}% international export share) at an ${pctFmt(baseM.years[2].revenue > 0 ? (baseM.years[2].grossProfit / baseM.years[2].revenue) * 100 : 0)} Gross Margin. Operating cashflow breakeven is achieved in ${baseM.operatingBreakevenMonth ? 'Month ' + baseM.operatingBreakevenMonth : 'Year 3'}, generating ${money(baseM.years[2].ebitda)} Year 3 EBITDA and ${money(baseM.years[2].netProfit)} Net Profit after loss-relieved Corporation Tax. ${
+    baseM.lowestFundedCash >= 0
+      ? `A balanced ${money(baseM.totalStackCommitted)} capital stack bridges all working capital, VAT timing, and grant arrears lags, maintaining a positive minimum bank balance of ${money(baseM.lowestFundedCash)} (Month ${baseM.lowestFundedMonth}).`
+      : `Current committed capital of ${money(baseM.totalStackCommitted)} leaves an unfunded shortfall of ${money(Math.abs(baseM.lowestFundedCash))} at Month ${baseM.lowestFundedMonth} — additional equity, grant funding, or cost pacing is required to keep the bank balance positive.`
+  }`;
+
+  const resolvedExecSummary = (() => {
+    const savedText = execNarrative.trim();
+    if (!savedText) return defaultExecSummary;
+    const savedClaimsPositive =
+      /A balanced .*capital stack|maintaining a positive minimum bank balance/i.test(
+        savedText
+      );
+    const savedClaimsShortfall = /unfunded shortfall|compromised solvency/i.test(
+      savedText
+    );
+    if (
+      (baseM.lowestFundedCash < 0 && savedClaimsPositive) ||
+      (baseM.lowestFundedCash >= 0 && savedClaimsShortfall)
+    ) {
+      return defaultExecSummary;
+    }
+    return savedText;
+  })();
 
   const buildStep5Payload = (
     overrideNarrative?: string,
@@ -2036,7 +2094,7 @@ export function FocusModuleJView({
       `# ${plan.title || 'Startup Plan'} — 3-Year Financial & 36-Month Underwriting Brief (${countryPack.countryName})`,
       '',
       `## Executive Summary`,
-      execNarrative.trim() || defaultExecSummary,
+      resolvedExecSummary,
       '',
       `## 1. 3-Year Profit & Loss (Excl. Recoverable VAT)`,
       `| Line Item | Year 1 | Year 2 | Year 3 |`,
@@ -2431,7 +2489,7 @@ export function FocusModuleJView({
 
           <div class="sec">
             <div class="sec-title"><span>4 · Underwriting Summary &amp; Statutory Disclosures</span></div>
-            <p style="margin:0 0 6px;color:#334155;">${escapeDocumentHtml(execNarrative.trim() || defaultExecSummary)}</p>
+            <p style="margin:0 0 6px;color:#334155;">${escapeDocumentHtml(resolvedExecSummary)}</p>
             <ul class="notes">
               <li><strong>VAT &amp; Tax Timing:</strong> ${escapeDocumentHtml(pVatLabel)}. Corporation Tax is computed after trading loss relief and paid 9 months post year-end (M21 / M33).</li>
               <li><strong>Downside Stress (−20% Sales / +15% Costs):</strong> Lowest 36-month bank balance under stress is <strong class="mono">${escapeDocumentHtml(money(uwStressM.lowestFundedCash))}</strong> (Month ${uwStressM.lowestFundedMonth}).</li>
@@ -2847,7 +2905,7 @@ export function FocusModuleJView({
                 }`}
               >
                 {mFirstVatSettle > 0
-                  ? `${signedMoney(mFirstVatSettle)} refund in`
+                  ? `${signedMoney(mFirstVatSettle)} refund in Month ${upstream.vatReturnCycleMonths + 1}`
                   : mFirstVatSettle < 0
                     ? `${money(mFirstVatSettle)} paid`
                     : 'Unregistered (no reclaim)'}
@@ -4613,8 +4671,12 @@ export function FocusModuleJView({
         }}
         onParkQuestion={(txt) => onParkOpenQuestion?.(`[Module J · Audit] ${txt}`)}
         onContinueToBrief={async () => {
-          if (!isVaultReadonly && onSaveStep5Brief) {
-            await onSaveStep5Brief(buildStep5Payload(), 100);
+          if (!isVaultReadonly) {
+            await onSaveStep1OverheadsTax?.(buildStep1Payload(), 25);
+            await onSaveStep2WorkingCapital?.(buildStep2Payload(), 50);
+            await onSaveStep3CashflowGap?.(buildStep3Payload(), 75);
+            await onSaveStep4Statements?.(buildStep4Payload(), 85);
+            await onSaveStep5Brief?.(buildStep5Payload(), 100);
           }
           onStepChange(5);
         }}
@@ -5239,7 +5301,7 @@ export function FocusModuleJView({
               />
             ) : (
               <p className="mt-2 text-xs leading-relaxed text-slate-700">
-                {execNarrative.trim() || defaultExecSummary}
+                {resolvedExecSummary}
               </p>
             )}
 
@@ -5582,8 +5644,12 @@ export function FocusModuleJView({
         <button
           type="button"
           onClick={async () => {
-            if (!isVaultReadonly && onSaveStep5Brief) {
-              await onSaveStep5Brief(buildStep5Payload(), 100);
+            if (!isVaultReadonly) {
+              await onSaveStep1OverheadsTax?.(buildStep1Payload(), 25);
+              await onSaveStep2WorkingCapital?.(buildStep2Payload(), 50);
+              await onSaveStep3CashflowGap?.(buildStep3Payload(), 75);
+              await onSaveStep4Statements?.(buildStep4Payload(), 85);
+              await onSaveStep5Brief?.(buildStep5Payload(), 100);
             }
             onContinueToGrants();
           }}

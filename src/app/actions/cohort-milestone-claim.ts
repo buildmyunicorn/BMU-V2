@@ -284,8 +284,16 @@ export async function getCohortMilestoneStateForPlanAction(
       userRow = foundUser;
     }
 
-    // Resolve Cohort ID strictly from authenticated plan/user rows (never clientFallback inviteCode/userEmail)
-    const resolvedCohortId = planRow?.cohortId || userRow?.cohortId || null;
+    // Resolve Cohort ID strictly from authenticated plan/user/owner rows (never clientFallback inviteCode/userEmail)
+    let resolvedCohortId = planRow?.cohortId || userRow?.cohortId || null;
+    if (!resolvedCohortId && planRow?.ownerUserId && UUID_REGEX.test(planRow.ownerUserId)) {
+      const [ownerRow] = await db
+        .select({ cohortId: users.cohortId })
+        .from(users)
+        .where(eq(users.id, planRow.ownerUserId))
+        .limit(1);
+      resolvedCohortId = ownerRow?.cohortId || null;
+    }
     let cohortRow: (typeof cohorts.$inferSelect) | undefined;
 
     if (resolvedCohortId && UUID_REGEX.test(resolvedCohortId)) {

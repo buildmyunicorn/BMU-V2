@@ -179,6 +179,7 @@ export async function saveModuleACanvasEditsAction(input: {
   founderRealityCheck?: SavedFounderRealityCheck;
   grantEligibilityCheck?: SavedGrantEligibilityCheck;
   thingsToConsider?: BlindSpotItem[];
+  blindSpotDecisions?: Record<string, 'ok' | 'fix' | 'park'>;
 }): Promise<{ ok: boolean; persistedToCloudSql: boolean }> {
   if (!UUID_REGEX.test(input.planId)) {
     return { ok: true, persistedToCloudSql: false };
@@ -205,6 +206,7 @@ export async function saveModuleACanvasEditsAction(input: {
 
     const prevInputs = (existingMod[0]?.structuredInputsJsonb ?? {}) as {
       grantEligibilityCheck?: SavedGrantEligibilityCheck;
+      blindSpotDecisions?: Record<string, 'ok' | 'fix' | 'park'>;
     };
 
     const structuredPayload = {
@@ -219,6 +221,8 @@ export async function saveModuleACanvasEditsAction(input: {
       founderRealityCheck: input.founderRealityCheck,
       grantEligibilityCheck:
         input.grantEligibilityCheck ?? prevInputs.grantEligibilityCheck,
+      blindSpotDecisions:
+        input.blindSpotDecisions ?? prevInputs.blindSpotDecisions,
     };
 
     if (existingMod.length > 0) {

@@ -871,7 +871,7 @@ export function FocusModuleIView({
      --------------------------------------------------------- */
   const [bsDecisions, setBsDecisions] = useState<
     Record<string, BlindSpotTriageDecision>
-  >({});
+  >(() => s5Saved?.blindSpotDecisions || {});
   const [execNarrative, setExecNarrative] = useState<string>(
     s5Saved?.executiveMarketingSummaryNarrative || ''
   );
@@ -4298,34 +4298,52 @@ export function FocusModuleIView({
   ];
 
   if (stepIndex === 4) {
+    const buildStep5BriefPayload = (
+      decisionsMap: Record<string, BlindSpotTriageDecision>
+    ) => {
+      const genericBs: BlindSpotItem[] = bsCards.map((c) => ({
+        id: c.id,
+        category: c.tag,
+        title: c.title,
+        severity: 'WARNING',
+        explanation: c.description,
+        suggestedAction: 'Reviewed in Marketing Focus Canvas.',
+      }));
+      const s5: MarketingExecutiveBriefStep5Data = {
+        blindSpots: genericBs,
+        blindSpotDecisions: decisionsMap,
+        marketingReadinessConfidence: (paidAdsOptedOut
+          ? 'BOOTSTRAPPED_ZERO_AD_SPEND'
+          : 'SCALABLE_HYBRID_FUNNEL') as MarketingReadinessConfidence,
+        executiveMarketingSummaryNarrative:
+          execNarrative ||
+          `${plan.title} targets ${metrics.target} new customers/month at an estimated ${formatPlanCurrency(metrics.cashCac, currency)} CAC (${metrics.ltvToCac}× LTV:CAC), scaling from ${exportShareY1}% export in Year 1 to ${exportShareY3}% in Year 3.`,
+        lastSavedAt: new Date().toISOString(),
+      };
+      return s5;
+    };
+
     return (
       <BlindSpotTriageDeck
         cards={bsCards}
         decisions={bsDecisions}
-        onDecide={(id, dec) =>
-          setBsDecisions((prev) => ({ ...prev, [id]: dec }))
-        }
+        onDecide={(id, dec) => {
+          const next = { ...bsDecisions, [id]: dec };
+          setBsDecisions(next);
+          if (!isVaultReadonly) {
+            const s5 = buildStep5BriefPayload(next);
+            void onSaveStep5Brief?.(s5, 95);
+            void saveModuleIStep5BriefAction({
+              planId: plan.id,
+              brief: s5,
+              completionPercentage: 95,
+            });
+          }
+        }}
         onParkQuestion={onParkOpenQuestion}
         onContinueToBrief={async () => {
           if (!isVaultReadonly) {
-            const genericBs: BlindSpotItem[] = bsCards.map((c) => ({
-              id: c.id,
-              category: c.tag,
-              title: c.title,
-              severity: 'WARNING',
-              explanation: c.description,
-              suggestedAction: 'Reviewed in Marketing Focus Canvas.',
-            }));
-            const s5: MarketingExecutiveBriefStep5Data = {
-              blindSpots: genericBs,
-              marketingReadinessConfidence: (paidAdsOptedOut
-                ? 'BOOTSTRAPPED_ZERO_AD_SPEND'
-                : 'SCALABLE_HYBRID_FUNNEL') as MarketingReadinessConfidence,
-              executiveMarketingSummaryNarrative:
-                execNarrative ||
-                `${plan.title} targets ${metrics.target} new customers/month at an estimated ${formatPlanCurrency(metrics.cashCac, currency)} CAC (${metrics.ltvToCac}× LTV:CAC), scaling from ${exportShareY1}% export in Year 1 to ${exportShareY3}% in Year 3.`,
-              lastSavedAt: new Date().toISOString(),
-            };
+            const s5 = buildStep5BriefPayload(bsDecisions);
             await onSaveStep5Brief?.(s5, 100);
             await saveModuleIStep5BriefAction({
               planId: plan.id,

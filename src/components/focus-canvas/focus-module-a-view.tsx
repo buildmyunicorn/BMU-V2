@@ -129,7 +129,9 @@ export interface FocusModuleAViewProps {
   onChangeGrantCheck: (next: SavedGrantEligibilityCheck) => void;
 
   // Actions
-  onSaveModuleA: () => Promise<void>;
+  onSaveModuleA: (
+    blindSpotDecisions?: Record<string, BlindSpotTriageDecision>
+  ) => Promise<void>;
   onSynthesizeConceptWithAi: () => Promise<SavedConceptCanvas | null>;
   isSynthesizingAi?: boolean;
   onParkQuestion: (text: string) => Promise<void>;
@@ -238,7 +240,7 @@ export function FocusModuleAView({
   const [expandedGrantSlug, setExpandedGrantSlug] = useState<string | null>(null);
   const [bsDecisions, setBsDecisions] = useState<
     Record<string, BlindSpotTriageDecision>
-  >({});
+  >(() => plan.blindSpotDecisions || {});
   const [copiedToast, setCopiedToast] = useState(false);
   const recognitionRef = useRef<any>(null);
 
@@ -1121,12 +1123,16 @@ export function FocusModuleAView({
       <BlindSpotTriageDeck
         cards={cards}
         decisions={bsDecisions}
-        onDecide={(id, dec) =>
-          setBsDecisions((prev) => ({ ...prev, [id]: dec }))
-        }
+        onDecide={(id, dec) => {
+          const next = { ...bsDecisions, [id]: dec };
+          setBsDecisions(next);
+          if (!isVaultReadonly) {
+            void onSaveModuleA(next);
+          }
+        }}
         onParkQuestion={onParkQuestion}
         onContinueToBrief={async () => {
-          await onSaveModuleA();
+          await onSaveModuleA(bsDecisions);
           onStepChange(briefStepIdx);
         }}
         disabled={isVaultReadonly}

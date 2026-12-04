@@ -1020,8 +1020,10 @@ export async function pitchShootoutIdeaAction(input: {
 export async function updateOrDeleteShootoutIdeaAction(input: {
   shareToken: string;
   ideaId: string;
-  action: 'DELETE' | 'SET_MENTOR_NOTE';
+  action: 'DELETE' | 'SET_MENTOR_NOTE' | 'UPDATE';
   mentorNote?: string;
+  title?: string;
+  pitchText?: string;
 }): Promise<{
   ok: boolean;
   error?: string;
@@ -1072,6 +1074,40 @@ export async function updateOrDeleteShootoutIdeaAction(input: {
       .set({
         mentorNote: cleanNote || null,
         mentorAuthorName: cleanNote ? viewer.participant.displayName : null,
+        updatedAt: new Date(),
+      })
+      .where(eq(shootoutIdeas.id, ideaRow.id));
+  } else if (input.action === 'UPDATE') {
+    if (board.phase !== 'BLIND') {
+      return {
+        ok: false,
+        error: 'Pitches can only be edited during the Blind Scoring phase.',
+      };
+    }
+    const isOwner = viewer.role === 'OWNER';
+    const isPitcher = ideaRow.participantId === viewer.participant.id;
+    if (!isOwner && !isPitcher) {
+      return {
+        ok: false,
+        error: 'You can only edit your own pitch.',
+      };
+    }
+    const cleanTitle = sanitizeText(input.title, 120);
+    const cleanPitch = sanitizeText(input.pitchText, 480);
+    if (cleanTitle.length < 3) {
+      return { ok: false, error: 'Idea title must be at least 3 characters.' };
+    }
+    if (cleanPitch.length < 10) {
+      return {
+        ok: false,
+        error: 'Please add a short pitch description (at least 10 characters).',
+      };
+    }
+    await db
+      .update(shootoutIdeas)
+      .set({
+        title: cleanTitle,
+        pitchText: cleanPitch,
         updatedAt: new Date(),
       })
       .where(eq(shootoutIdeas.id, ideaRow.id));

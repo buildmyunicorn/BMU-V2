@@ -529,10 +529,15 @@ function computeDeterministicAudit(
           eqItems.some(
             (it) =>
               (Number(it.totalCostExVat) || 0) >= 1000 &&
+              (it.fundingSource === 'GRANT_50_MATCH' ||
+                it.fundingSource === 'GRANT_CO_FUNDED') &&
+              !it.isMobileOrLaptopIneligibleForLeoGrant &&
+              !it.isFlaggedLaptopOrMobileAsset &&
+              it.assetCategory !== 'IT_LAPTOP_MOBILE_DEVICE' &&
               it.quoteComplianceStatus !== 'HAVE_3_WRITTEN_QUOTES' &&
               it.quoteComplianceStatus !== 'ALREADY_OWNED_EXEMPT'
           );
-        if (unquoted) return 'Capital items ≥ €1,000 need 3 written supplier quotes.';
+        if (unquoted) return 'Grant-funded capital items ≥ €1,000 need 3 written supplier quotes.';
         if (f.hasModuleD || f.hasModuleE) return 'Product & equipment scope cleanly costed.';
         return 'Supplier quotes for capital items not attached yet.';
       })(),
@@ -541,6 +546,11 @@ function computeDeterministicAudit(
         eqItems.some(
           (it) =>
             (Number(it.totalCostExVat) || 0) >= 1000 &&
+            (it.fundingSource === 'GRANT_50_MATCH' ||
+              it.fundingSource === 'GRANT_CO_FUNDED') &&
+            !it.isMobileOrLaptopIneligibleForLeoGrant &&
+            !it.isFlaggedLaptopOrMobileAsset &&
+            it.assetCategory !== 'IT_LAPTOP_MOBILE_DEVICE' &&
             it.quoteComplianceStatus !== 'HAVE_3_WRITTEN_QUOTES' &&
             it.quoteComplianceStatus !== 'ALREADY_OWNED_EXEMPT'
         )
@@ -548,10 +558,10 @@ function computeDeterministicAudit(
           : f.hasModuleD || f.hasModuleE
             ? 'PASSED'
             : 'WARNING',
-      detail: 'Appendix C · Product',
+      detail: 'Appendix C · Operations',
       assessorImpact: 'LEO vouching requires 3 independent quotes for items ≥ €1,000.',
-      targetModuleCode: 'MOD_D_PRODUCT_BUILD',
-      targetStep: 4,
+      targetModuleCode: 'MOD_E_OPERATIONS',
+      targetStep: 2,
     },
     {
       id: 'audit-corporate',
@@ -562,7 +572,7 @@ function computeDeterministicAudit(
           : 'Tax clearance and company registration status not yet confirmed.',
       status:
         f.legalEntityStructureLabel && f.hasDedicatedIban ? 'PASSED' : 'WARNING',
-      detail: 'Appendix E & F · Set up',
+      detail: 'Appendix F · Set up',
       assessorImpact: 'Tax clearance and business IBAN are required before drawdown.',
       targetModuleCode: 'MOD_G_LAUNCHPAD',
       targetStep: 1,
@@ -609,7 +619,22 @@ function buildDefaultAppendices(plan: ActiveStartupPlan): ModuleLAppendixBinderI
       plan.moduleDData?.buildVsBuy ||
       plan.moduleDData?.workPackagesAndFlow
   );
-  const hasQuotes = Boolean(plan.moduleEData?.premisesAndEquipment);
+  const eqItemsForQuotes =
+    plan.moduleEData?.premisesAndEquipment?.equipmentItems || [];
+  const missingQuoteItemsCount = eqItemsForQuotes.filter(
+    (it) =>
+      (Number(it.totalCostExVat) || 0) >= 1000 &&
+      (it.fundingSource === 'GRANT_50_MATCH' ||
+        it.fundingSource === 'GRANT_CO_FUNDED') &&
+      !it.isMobileOrLaptopIneligibleForLeoGrant &&
+      !it.isFlaggedLaptopOrMobileAsset &&
+      it.assetCategory !== 'IT_LAPTOP_MOBILE_DEVICE' &&
+      it.quoteComplianceStatus !== 'HAVE_3_WRITTEN_QUOTES' &&
+      it.quoteComplianceStatus !== 'ALREADY_OWNED_EXEMPT'
+  ).length;
+  const hasQuotes =
+    Boolean(plan.moduleEData?.premisesAndEquipment) &&
+    missingQuoteItemsCount === 0;
   const hasTeam = Boolean(f.teamMembersCount > 0 || plan.moduleFData?.step2RoleMatrixData);
   const hasSurveys = f.realSurveyResponses > 0 || f.interviewsCount > 0;
   const hasCorp = Boolean(f.legalEntityStructureLabel && f.hasDedicatedIban);
@@ -1253,12 +1278,23 @@ export function FocusModuleLView({
                       <button
                         key={r.mode}
                         type="button"
-                        onClick={() => handleSwitchCompilerMode(r.mode)}
+                        disabled={Boolean(muted && !active)}
+                        title={
+                          muted && !active
+                            ? 'Available for UK-headquartered ventures'
+                            : undefined
+                        }
+                        onClick={() => {
+                          if (muted && !active) return;
+                          handleSwitchCompilerMode(r.mode);
+                        }}
                         className={`flex items-center gap-4 rounded-2xl border p-4 text-left transition ${
                           active
                             ? 'border-emerald-700 bg-emerald-50'
-                            : 'border-line hover:bg-surface'
-                        } ${muted && !active ? 'opacity-60' : ''}`}
+                            : muted
+                              ? 'cursor-not-allowed border-line bg-slate-50 opacity-55'
+                              : 'border-line hover:bg-surface'
+                        }`}
                       >
                         <span
                           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
@@ -1267,9 +1303,16 @@ export function FocusModuleLView({
                         >
                           <IconComp className="h-5 w-5" />
                         </span>
-                        <span className="min-w-0">
-                          <span className="block truncate text-[15px] font-medium text-slate-900">
-                            {r.label}
+                        <span className="min-w-0 flex-1">
+                          <span className="flex items-center gap-2">
+                            <span className="block truncate text-[15px] font-medium text-slate-900">
+                              {r.label}
+                            </span>
+                            {muted && !active ? (
+                              <span className="shrink-0 rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-medium text-slate-600">
+                                {selectedCountry === 'IE' ? 'UK HQ only' : 'IE HQ only'}
+                              </span>
+                            ) : null}
                           </span>
                           <span className="block truncate text-xs text-slate-500">
                             {r.sub}

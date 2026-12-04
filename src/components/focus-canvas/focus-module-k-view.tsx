@@ -457,15 +457,40 @@ export function FocusModuleKView({
       teamMembers.some((m) => m.weeklyCommitment === 'FULL_TIME_40H_PLUS');
 
     const jGap = plan.moduleJData?.step3CashflowGap;
+    const modFFounderSavings = (
+      plan.moduleFData?.step3SurvivalBudgetData?.founderBudgets || []
+    ).reduce(
+      (sum, b) => sum + (Number(b.personalSavingsBuffer) || 0),
+      0
+    );
     const founderCashInjected = (jGap?.fundingSources || [])
-      .filter((f) => f.sourceType === 'FOUNDER_SAVINGS_EQUITY')
+      .filter(
+        (f) =>
+          f.sourceType === 'FOUNDER_SAVINGS_EQUITY' &&
+          f.founderInstrument !== 'DIRECTOR_LOAN'
+      )
+      .reduce((sum, f) => sum + (Number(f.amount) || 0), 0);
+    const day1UpfrontFunding = (jGap?.fundingSources || [])
+      .filter((f) => !f.isReimbursementArrears)
       .reduce((sum, f) => sum + (Number(f.amount) || 0), 0);
     const day1BankCash =
-      (Number(jGap?.startingCashBalanceDay1) || 0) + founderCashInjected;
+      (Number(jGap?.startingCashBalanceDay1) || 0) + day1UpfrontFunding;
+    const resolvedDay1Cash =
+      day1BankCash > 0
+        ? day1BankCash
+        : modFFounderSavings > 0
+          ? modFFounderSavings
+          : 10000;
+    const resolvedFounderEquity =
+      founderCashInjected > 0
+        ? founderCashInjected
+        : modFFounderSavings > 0
+          ? modFFounderSavings
+          : 10000;
     const lowestCashBalance =
       typeof jGap?.lowestFundedBankBalance === 'number'
         ? jGap.lowestFundedBankBalance
-        : day1BankCash;
+        : resolvedDay1Cash;
 
     const compSchedule = computeModuleFCompensationSchedule(plan.moduleFData);
     const annualGrossPayrollY1 =
@@ -485,9 +510,9 @@ export function FocusModuleKView({
       plannedJobs3Yr,
       hasSurvivalBudget,
       founderFullTime,
-      day1BankCash: day1BankCash > 0 ? day1BankCash : 10000,
+      day1BankCash: resolvedDay1Cash,
       lowestCashBalance,
-      founderCashInjected: founderCashInjected > 0 ? founderCashInjected : 10000,
+      founderCashInjected: resolvedFounderEquity,
       rdEligibleSalariesY1,
     };
   }, [plan]);
@@ -576,10 +601,10 @@ export function FocusModuleKView({
     savedK?.step4TaxRelief?.otherTaxSchemeText || ''
   );
 
-  // Step 4 & 5: Blind Spots & Executive Brief
+  // Step 4 & 5: Blind Spots & Executive Brief (hydrated from persisted step5FundingBrief)
   const [blindSpotDecisions, setBlindSpotDecisions] = useState<
     Record<string, BlindSpotTriageDecision>
-  >({});
+  >(() => savedK?.step5FundingBrief?.blindSpotDecisions || {});
   const [executiveSummaryText, setExecutiveSummaryText] = useState<string>(
     savedK?.step5FundingBrief?.executiveSummary || ''
   );
@@ -1234,7 +1259,8 @@ export function FocusModuleKView({
   }, [plan.title, evaluation, upstream.day1BankCash, money]);
 
   const buildStep5Payload = (
-    overrideSummary?: string
+    overrideSummary?: string,
+    overrideDecisions?: Record<string, BlindSpotTriageDecision>
   ): ModuleKStep5FundingBriefSavedData => {
     const roadmapPhases: GrantRoadmapPhaseItem[] = [
       ...evaluation.nowItems.map((g, idx) => ({
@@ -1289,6 +1315,7 @@ export function FocusModuleKView({
       recommendedActionChecklist: evaluation.checks
         .filter((c) => !c.ok)
         .map((c) => c.label),
+      blindSpotDecisions: overrideDecisions ?? blindSpotDecisions,
       moduleLGrantMode: lMode,
     };
   };
@@ -3030,14 +3057,22 @@ export function FocusModuleKView({
       <BlindSpotTriageDeck
         cards={blindSpotCards}
         decisions={blindSpotDecisions}
-        onDecide={(id, decision) =>
-          setBlindSpotDecisions((prev) => ({ ...prev, [id]: decision }))
-        }
+        onDecide={(id, decision) => {
+          const next = { ...blindSpotDecisions, [id]: decision };
+          setBlindSpotDecisions(next);
+          if (!isVaultReadonly && onSaveStep5Brief) {
+            void onSaveStep5Brief(buildStep5Payload(undefined, next), 95);
+          }
+        }}
         onParkQuestion={onParkOpenQuestion}
         continueLabel="View Grants Brief"
         onContinueToBrief={async () => {
-          if (onSaveStep5Brief) {
-            await onSaveStep5Brief(buildStep5Payload(), 100);
+          if (!isVaultReadonly) {
+            await onSaveStep1Audit?.(buildStep1Payload(), 25);
+            await onSaveStep2CapitalStack?.(buildStep2Payload(), 50);
+            await onSaveStep3Bridge?.(buildStep3Payload(), 70);
+            await onSaveStep4TaxRelief?.(buildStep4Payload(), 85);
+            await onSaveStep5Brief?.(buildStep5Payload(), 100);
           }
           onStepChange(5);
         }}
@@ -3327,7 +3362,16 @@ export function FocusModuleKView({
           {onOpenGrantCenter ? (
             <button
               type="button"
-              onClick={() => onOpenGrantCenter(evaluation.topPortalSlug)}
+              onClick={async () => {
+                if (!isVaultReadonly) {
+                  await onSaveStep1Audit?.(buildStep1Payload(), 25);
+                  await onSaveStep2CapitalStack?.(buildStep2Payload(), 50);
+                  await onSaveStep3Bridge?.(buildStep3Payload(), 70);
+                  await onSaveStep4TaxRelief?.(buildStep4Payload(), 85);
+                  await onSaveStep5Brief?.(buildStep5Payload(), 100);
+                }
+                onOpenGrantCenter(evaluation.topPortalSlug);
+              }}
               className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-emerald-800"
             >
               <Landmark className="h-4 w-4" />
@@ -3338,7 +3382,16 @@ export function FocusModuleKView({
 
           <button
             type="button"
-            onClick={onContinueToSetUp}
+            onClick={async () => {
+              if (!isVaultReadonly) {
+                await onSaveStep1Audit?.(buildStep1Payload(), 25);
+                await onSaveStep2CapitalStack?.(buildStep2Payload(), 50);
+                await onSaveStep3Bridge?.(buildStep3Payload(), 70);
+                await onSaveStep4TaxRelief?.(buildStep4Payload(), 85);
+                await onSaveStep5Brief?.(buildStep5Payload(), 100);
+              }
+              onContinueToSetUp();
+            }}
             className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-900 bg-slate-900 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-slate-800"
           >
             <Building2 className="h-4 w-4" />

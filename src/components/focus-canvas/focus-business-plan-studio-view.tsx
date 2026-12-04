@@ -3236,7 +3236,9 @@ export function FocusBusinessPlanStudioView({
             </div>
           ) : (
             <div className="mt-4 space-y-3">
-              {auditDefenseSummary && (
+              {auditDefenseSummary &&
+                activeVersion?.auditItems &&
+                activeVersion.auditItems.length > 0 && (
                 <p className="rounded-xl border border-[#E8EAE8] bg-[#F6F7F6] px-3.5 py-2.5 text-xs leading-relaxed text-slate-700">
                   {auditDefenseSummary}
                 </p>

@@ -675,14 +675,14 @@ export function computeMonthlyUnitFrictionAndCogs(params: {
 
   const gwPct = Math.max(0, Number(params.paymentGatewayPercent ?? 1.7));
   const gwFixedEurPerInvoice =
-    Math.max(0, Number(params.paymentGatewayFixedCents ?? 25)) / 100;
-  // Fixed gateway cents happen once per invoice (1x/yr for ANNUAL -> /12 per month)
+    Math.max(0, Number(params.paymentGatewayFixedCents ?? 0)) / 100;
+  // Compute channel/gateway fee on net price (matching Module H unit economics) + any explicit fixed cents
   const gatewayFeeMonthly =
     Math.round(
-      (gross * (gwPct / 100) + gwFixedEurPerInvoice / cadenceMult) * 100
+      (net * (gwPct / 100) + gwFixedEurPerInvoice / cadenceMult) * 100
     ) / 100;
 
-  const refundPct = Math.max(0, Number(params.disputeRefundBufferPercent ?? 1));
+  const refundPct = Math.max(0, Number(params.disputeRefundBufferPercent ?? 0));
   const affiliatePct = Math.max(
     0,
     Number(params.affiliateCommissionPercent ?? 0)

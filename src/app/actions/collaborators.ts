@@ -7,6 +7,7 @@ import { db, ensureDatabaseSchemaSynced } from '@/db';
 import {
   planCollaborators,
   planFieldLocks,
+  planModulesData,
   startupPlans,
   userEntitlements,
   users,
@@ -29,6 +30,25 @@ function hashInviteToken(rawToken: string): string {
 }
 
 async function resolveAppOrigin(): Promise<string> {
+  // In local dev or when serving from localhost/127.0.0.1, prefer the live incoming
+  // Host header so invite links always match the active dev port (e.g. :3000 vs :3001).
+  let liveOrigin = '';
+  try {
+    const h = await headers();
+    const host = h.get('x-forwarded-host') || h.get('host');
+    const isLocalHost =
+      Boolean(host) &&
+      (host!.startsWith('localhost') || host!.startsWith('127.0.0.1'));
+    const proto = h.get('x-forwarded-proto') || (isLocalHost ? 'http' : 'https');
+    if (host) {
+      liveOrigin = `${proto}://${host}`.replace(/\/+$/, '');
+      if (isLocalHost || process.env.NODE_ENV !== 'production') {
+        return liveOrigin;
+      }
+    }
+  } catch {
+    // Ignore header errors outside request scope
+  }
   const configured =
     process.env.NEXT_PUBLIC_APP_URL?.trim() ||
     process.env.APP_URL?.trim() ||
@@ -36,15 +56,8 @@ async function resolveAppOrigin(): Promise<string> {
   if (configured) {
     return configured.replace(/\/+$/, '');
   }
-  try {
-    const h = await headers();
-    const host = h.get('x-forwarded-host') || h.get('host');
-    const proto = h.get('x-forwarded-proto') || (host?.includes('localhost') ? 'http' : 'https');
-    if (host) {
-      return `${proto}://${host}`;
-    }
-  } catch {
-    // Ignore header errors outside request scope
+  if (liveOrigin) {
+    return liveOrigin;
   }
   return 'https://startuppreflight.com';
 }
@@ -827,7 +840,11 @@ export async function acceptCofounderInviteAction(rawToken: string): Promise<{
 
     // Set lastActivePlanId so /workspace drops them directly on the shared venture's main dashboard
     const [userRow] = await db
-      .select({ founderProfileJson: users.founderProfileJson })
+      .select({
+        name: users.name,
+        email: users.email,
+        founderProfileJson: users.founderProfileJson,
+      })
       .from(users)
       .where(eq(users.id, session.userId))
       .limit(1);
@@ -847,6 +864,86 @@ export async function acceptCofounderInviteAction(rawToken: string): Promise<{
         updatedAt: new Date(),
       })
       .where(eq(users.id, session.userId));
+
+    // Link accepted co-founder's email into MOD_F_COFOUNDER_TEAM promoterProfiles.teamMembers
+    // so Module F Step 4 Blind-Reveal Alignment can authenticate & persist their private responses.
+    try {
+      const joinedEmail = (userRow?.email || session.email || '').trim().toLowerCase();
+      const joinedName = (userRow?.name || session.name || '').trim();
+      if (joinedEmail) {
+        const [modFRow] = await db
+          .select()
+          .from(planModulesData)
+          .where(
+            and(
+              eq(planModulesData.planId, collabRow.planId),
+              eq(planModulesData.moduleCode, 'MOD_F_COFOUNDER_TEAM')
+            )
+          )
+          .limit(1);
+        if (modFRow) {
+          const payload = (modFRow.structuredInputsJsonb || {}) as Record<string, unknown>;
+          const promoterProfiles = (payload.promoterProfiles || {}) as {
+            teamMembers?: Array<Record<string, unknown>>;
+            [k: string]: unknown;
+          };
+          const teamMembers = Array.isArray(promoterProfiles.teamMembers)
+            ? [...promoterProfiles.teamMembers]
+            : [];
+          const alreadyMatched = teamMembers.some(
+            (m) => String(m?.email || '').trim().toLowerCase() === joinedEmail
+          );
+          if (!alreadyMatched && teamMembers.length > 0) {
+            const byNameIdx = teamMembers.findIndex(
+              (m, idx) =>
+                idx > 0 &&
+                joinedName &&
+                String(m?.fullName || '').trim().toLowerCase() ===
+                  joinedName.toLowerCase()
+            );
+            const emptyCoFounderIdx = teamMembers.findIndex(
+              (m, idx) => idx > 0 && !String(m?.email || '').trim()
+            );
+            const targetIdx = byNameIdx >= 0 ? byNameIdx : emptyCoFounderIdx;
+            if (targetIdx >= 0) {
+              teamMembers[targetIdx] = {
+                ...teamMembers[targetIdx],
+                email: joinedEmail,
+                ...(joinedName && !String(teamMembers[targetIdx]?.fullName || '').trim()
+                  ? { fullName: joinedName }
+                  : {}),
+              };
+            } else {
+              teamMembers.push({
+                id: `member-cofounder-${session.userId.slice(0, 8)}`,
+                fullName: joinedName || 'Co-Founder',
+                email: joinedEmail,
+                roleTitle: 'Co-Founder',
+                memberType: 'CO_FOUNDER',
+                weeklyHoursCommitment: 'FULL_TIME',
+                equitySplitPercent: 0,
+                bio150Words: '',
+              });
+            }
+            await db
+              .update(planModulesData)
+              .set({
+                structuredInputsJsonb: {
+                  ...payload,
+                  promoterProfiles: {
+                    ...promoterProfiles,
+                    teamMembers,
+                  },
+                },
+                updatedAt: new Date(),
+              })
+              .where(eq(planModulesData.id, modFRow.id));
+          }
+        }
+      }
+    } catch {
+      // Non-fatal: saveModuleFStep4AlignmentAction also performs fallback linking
+    }
 
     return {
       ok: true,

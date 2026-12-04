@@ -519,17 +519,17 @@ export function FocusShell({
               userName={userName}
             />
           </div>
-          <Link
-            href="/login"
+          <button
+            type="button"
             onClick={() => {
               setUserMenuOpen(false);
-              onSignOut();
+              void onSignOut();
             }}
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm text-rose-700 hover:bg-rose-50"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm text-rose-700 hover:bg-rose-50"
           >
             <LogOut className="h-4 w-4" />
             Sign out
-          </Link>
+          </button>
         </div>
       </div>
     ) : null;

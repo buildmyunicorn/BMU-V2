@@ -1733,10 +1733,10 @@ export function FocusModuleDView({
     }
   };
 
-  // Blind Spot Triage State
+  // Blind Spot Triage State (hydrated from persisted blindSpotAudit)
   const [bsDecisions, setBsDecisions] = useState<
     Record<string, BlindSpotTriageDecision>
-  >({});
+  >(() => plan.moduleDData?.blindSpotAudit?.blindSpotDecisions || {});
 
   // Totals & Weighted Channel Math (supports any number of channels)
   const channelDetails = useMemo(() => {
@@ -4567,39 +4567,45 @@ export function FocusModuleDView({
      STEP 5 (INDEX 5): BLIND SPOTS & STEP 6 (INDEX 6): BRIEF
      ========================================================= */
   if (stepIndex === 5) {
+    const buildStep6Payload = (
+      decisionsMap: Record<string, BlindSpotTriageDecision>
+    ): BlindSpotAuditStep6Data => {
+      const bsItems: ProductBlindSpotItem[] = productBlindSpots.map((c) => ({
+        id: c.id,
+        category: 'SCOPE_CREEP_TIMELINE',
+        severity: 'IMPORTANT',
+        title: c.title,
+        whyItMatters: c.description,
+        recommendedActionOrFix: c.description,
+        founderMitigationNote: '',
+      }));
+      return {
+        blindSpots: bsItems,
+        blindSpotDecisions: decisionsMap,
+        readinessConfidence: 'READY_TO_BUILD_V1',
+        executiveProductBriefSummary: `${plan.title} opens with ${
+          scopeDeck.filter((s) => s.bucket === 'MUST_HAVE_V1').length
+        } focused V1 deliverables.`,
+        keyDeRiskingSignOffNarrative: 'Validated via lean V1 pilot.',
+        lastSavedAt: new Date().toISOString(),
+      };
+    };
+
     return (
       <BlindSpotTriageDeck
         cards={productBlindSpots}
         decisions={bsDecisions}
-        onDecide={(id, dec) =>
-          setBsDecisions((prev) => ({ ...prev, [id]: dec }))
-        }
+        onDecide={(id, dec) => {
+          const next = { ...bsDecisions, [id]: dec };
+          setBsDecisions(next);
+          if (!isVaultReadonly) {
+            void onSaveStep6BlindSpotAudit(buildStep6Payload(next), 95);
+          }
+        }}
         onParkQuestion={onParkOpenQuestion}
         onContinueToBrief={async () => {
           if (!isVaultReadonly) {
-            const bsItems: ProductBlindSpotItem[] = productBlindSpots.map(
-              (c) => ({
-                id: c.id,
-                category: 'SCOPE_CREEP_TIMELINE',
-                severity: 'IMPORTANT',
-                title: c.title,
-                whyItMatters: c.description,
-                recommendedActionOrFix: c.description,
-                founderMitigationNote: '',
-              })
-            );
-            await onSaveStep6BlindSpotAudit(
-              {
-                blindSpots: bsItems,
-                readinessConfidence: 'READY_TO_BUILD_V1',
-                executiveProductBriefSummary: `${plan.title} opens with ${
-                  scopeDeck.filter((s) => s.bucket === 'MUST_HAVE_V1').length
-                } focused V1 deliverables.`,
-                keyDeRiskingSignOffNarrative: 'Validated via lean V1 pilot.',
-                lastSavedAt: new Date().toISOString(),
-              },
-              100
-            );
+            await onSaveStep6BlindSpotAudit(buildStep6Payload(bsDecisions), 100);
           }
           onStepChange(6);
         }}

@@ -9,6 +9,7 @@ import {
   type BlindSpotItem,
 } from '@/db';
 import type {
+  AwkwardQuestionKey,
   PromoterProfilesStep1Data,
   RoleMatrixStep2Data,
   SurvivalBudgetStep3Data,
@@ -327,7 +328,11 @@ export async function saveModuleFStep4AlignmentAction(input: {
   planId: string;
   step4AlignmentData: CoFounderAlignmentStep4Data;
   completionPercentage?: number;
-}): Promise<{ ok: boolean; persistedToCloudSql: boolean }> {
+}): Promise<{
+  ok: boolean;
+  persistedToCloudSql: boolean;
+  step4AlignmentData?: CoFounderAlignmentStep4Data;
+}> {
   if (!UUID_REGEX.test(input.planId)) {
     return { ok: true, persistedToCloudSql: false };
   }
@@ -364,14 +369,53 @@ export async function saveModuleFStep4AlignmentAction(input: {
       : [];
 
     // Protect blind co-founder answers:
-    // 1. If a collaborator saves, only allow updating their own matched memberId (by email)
+    // 1. If a collaborator saves, match their memberId by email, existing submittedByUserId,
+    //    or first unlinked non-owner founder slot (and backfill their email into teamMembers)
     //    while preserving all other co-founders' existing answers.
     // 2. Never wipe an existing co-founder's non-empty answers with an empty or redacted object.
-    const teamMembers = existingPayload.promoterProfiles?.teamMembers || [];
+    const teamMembers = [...(existingPayload.promoterProfiles?.teamMembers || [])];
     const callerEmail = (authCheck.email || '').trim().toLowerCase();
-    const matchedCallerMember = callerEmail
+    let matchedCallerMember = callerEmail
       ? teamMembers.find((m) => (m.email || '').trim().toLowerCase() === callerEmail)
       : undefined;
+    let didBackfillMemberEmail = false;
+
+    if (authCheck.role === 'COLLABORATOR' && !matchedCallerMember) {
+      // Fallback 1: match by previously submitted userId
+      const existingByUser = existingResponses.find(
+        (r) =>
+          (r as { submittedByUserId?: string }).submittedByUserId ===
+          authCheck.userId
+      );
+      if (existingByUser) {
+        matchedCallerMember = teamMembers.find(
+          (m) => m.id === existingByUser.memberId
+        );
+      }
+      // Fallback 2: match the first non-owner founder slot whose email is blank
+      // or matches an incoming non-empty response not owned by another user
+      if (!matchedCallerMember && teamMembers.length > 1) {
+        const candidateIdx = teamMembers.findIndex((m, idx) => {
+          if (idx === 0) return false;
+          const prevResp = existingResponses.find((r) => r.memberId === m.id);
+          const prevAnswerCount = Object.keys(prevResp?.answers || {}).length;
+          const prevOwner = (prevResp as { submittedByUserId?: string } | undefined)
+            ?.submittedByUserId;
+          if (prevAnswerCount > 0 && prevOwner && prevOwner !== authCheck.userId) {
+            return false;
+          }
+          return !(m.email || '').trim();
+        });
+        if (candidateIdx >= 0) {
+          teamMembers[candidateIdx] = {
+            ...teamMembers[candidateIdx],
+            email: callerEmail || authCheck.email || '',
+          };
+          matchedCallerMember = teamMembers[candidateIdx];
+          didBackfillMemberEmail = true;
+        }
+      }
+    }
 
     const mergedByMemberId = new Map<string, (typeof incomingResponses)[number]>();
     for (const prev of existingResponses) {
@@ -389,35 +433,41 @@ export async function saveModuleFStep4AlignmentAction(input: {
       }
 
       const prev = mergedByMemberId.get(inc.memberId);
+      const prevAnswerCount = Object.keys(prev?.answers || {}).length;
       const prevOwnerUserId = (prev as { submittedByUserId?: string } | undefined)
         ?.submittedByUserId;
       if (
         prev &&
+        prevAnswerCount > 0 &&
         prevOwnerUserId &&
         authCheck.userId &&
         prevOwnerUserId !== authCheck.userId
       ) {
-        // Never allow another account (even the Plan Owner) to overwrite another co-founder's blind responses
+        // Never allow another account (even the Plan Owner) to overwrite another co-founder's non-empty blind responses
         continue;
       }
 
       const incAnswers = inc.answers || {};
+      const incAnswerCount = Object.keys(incAnswers).length;
       const hasLockedPlaceholder = Object.values(incAnswers).some(
         (a) => a?.selectedOption === '[LOCKED_UNTIL_REVEAL]'
       );
       if (hasLockedPlaceholder && prev) {
         continue;
       }
-      if (
-        prev &&
-        Object.keys(prev.answers || {}).length > 0 &&
-        Object.keys(incAnswers).length === 0
-      ) {
+      if (prev && prevAnswerCount > 0 && incAnswerCount === 0) {
         continue;
       }
+      // Only stamp submittedByUserId when real non-empty answers are submitted (never on empty placeholders)
+      const isOwnMemberSeat =
+        authCheck.role === 'COLLABORATOR'
+          ? Boolean(matchedCallerMember && inc.memberId === matchedCallerMember.id)
+          : !teamMembers[0] || inc.memberId === teamMembers[0].id || matchedCallerMember?.id === inc.memberId;
       mergedByMemberId.set(inc.memberId, {
         ...inc,
-        ...(authCheck.userId ? { submittedByUserId: authCheck.userId } : {}),
+        ...(authCheck.userId && incAnswerCount > 0 && isOwnMemberSeat
+          ? { submittedByUserId: authCheck.userId }
+          : {}),
       } as (typeof incomingResponses)[number]);
     }
 
@@ -440,14 +490,23 @@ export async function saveModuleFStep4AlignmentAction(input: {
         distinctSubmitters.size >= 2);
 
     const nowIso = new Date().toISOString();
+    const savedStep4Data: CoFounderAlignmentStep4Data = {
+      ...input.step4AlignmentData,
+      responses: mergedResponses,
+      isRevealed: safeIsRevealed,
+      lastSavedAt: nowIso,
+    };
     const updatedPayload: SavedModuleFData = {
       ...existingPayload,
-      step4AlignmentData: {
-        ...input.step4AlignmentData,
-        responses: mergedResponses,
-        isRevealed: safeIsRevealed,
-        lastSavedAt: nowIso,
-      },
+      ...(didBackfillMemberEmail && existingPayload.promoterProfiles
+        ? {
+            promoterProfiles: {
+              ...existingPayload.promoterProfiles,
+              teamMembers,
+            },
+          }
+        : {}),
+      step4AlignmentData: savedStep4Data,
       lastSavedAt: nowIso,
     };
 
@@ -483,7 +542,38 @@ export async function saveModuleFStep4AlignmentAction(input: {
       })
       .where(eq(startupPlans.id, input.planId));
 
-    return { ok: true, persistedToCloudSql: true };
+    // Return authoritative alignment data: unredacted once revealed, or redacted for other
+    // founders' seats while still blind so client state never renders stale placeholders.
+    const clientResponses = safeIsRevealed
+      ? mergedResponses
+      : mergedResponses.map((r) => {
+          const isOwnSeat =
+            (matchedCallerMember && r.memberId === matchedCallerMember.id) ||
+            ((r as { submittedByUserId?: string }).submittedByUserId &&
+              (r as { submittedByUserId?: string }).submittedByUserId ===
+                authCheck.userId) ||
+            (authCheck.role === 'OWNER' &&
+              teamMembers[0]?.id === r.memberId &&
+              !(r as { submittedByUserId?: string }).submittedByUserId);
+          if (isOwnSeat) return r;
+          const redactedAnswers: typeof r.answers = {};
+          for (const qKey of Object.keys(r.answers || {})) {
+            redactedAnswers[qKey] = {
+              questionKey: qKey as AwkwardQuestionKey,
+              selectedOption: '[LOCKED_UNTIL_REVEAL]',
+            };
+          }
+          return { ...r, answers: redactedAnswers };
+        });
+
+    return {
+      ok: true,
+      persistedToCloudSql: true,
+      step4AlignmentData: {
+        ...savedStep4Data,
+        responses: clientResponses,
+      },
+    };
   } catch (err) {
     console.warn(
       '[SPF Module F] Could not persist Step 4 Co-Founder Alignment to Cloud SQL:',

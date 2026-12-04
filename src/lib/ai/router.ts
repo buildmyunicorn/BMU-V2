@@ -4162,9 +4162,22 @@ Interview Summaries: ${JSON.stringify(
           verbatimQuote: sanitizePromptInput(i.verbatimQuote, 300),
         }))
       )}
-Average 1-5 Scale Score: ${avgScale} / 5.0
+Average Problem Pain / Urgency Score (1 = Low / Not painful, 5 = High / Very urgent pain — NOT a customer satisfaction/CSAT score): ${avgScale} / 5.0
+Scale Questions Asked: ${JSON.stringify(
+        params.questions
+          .filter((q) => q.type === 'SCALE_1_5')
+          .map((q) => ({
+            question: sanitizePromptInput(q.questionText, 180),
+            minLabel: q.scaleMinLabel || '1 = Low / Not painful',
+            maxLabel: q.scaleMaxLabel || '5 = High / Very urgent pain',
+          }))
+      )}
 Top Option Tallies: ${JSON.stringify(optionTallies)}
 Sample Verbatim Quotes: ${JSON.stringify(openQuotes.slice(0, 8).map((q) => sanitizePromptInput(q, 300)))}
+
+Scoring Rules:
+- Never refer to the 1-5 problem pain/urgency rating as a "satisfaction score".
+- Compute "signalScoreOutOf100" on a 0-100 scale (deterministic baseline is ${fallback.signalScoreOutOf100}/100 based on pain severity, sample size, and strong-signal interviews; stay within +/-20 points of the baseline unless responses explicitly contradict demand).
 
 Return JSON matching:
 {
@@ -4199,14 +4212,27 @@ Return JSON matching:
             usedByokKey: authCtx.usedByokKey,
             fallbackCreditsUsed: authCtx.currentCreditsUsed,
           });
+          const rawScore =
+            typeof parsed.signalScoreOutOf100 === 'number' &&
+            Number.isFinite(parsed.signalScoreOutOf100)
+              ? parsed.signalScoreOutOf100
+              : fallback.signalScoreOutOf100;
+          const normalizedScore =
+            rawScore > 0 && rawScore <= 10 && fallback.signalScoreOutOf100 >= 30
+              ? Math.round(rawScore * 10)
+              : Math.round(rawScore);
+          const boundedScore = Math.max(
+            Math.max(25, fallback.signalScoreOutOf100 - 20),
+            Math.min(
+              Math.min(98, fallback.signalScoreOutOf100 + 20),
+              normalizedScore
+            )
+          );
           return {
             allowed: true,
             insights: {
               headlineTakeaway: parsed.headlineTakeaway,
-              signalScoreOutOf100:
-                typeof parsed.signalScoreOutOf100 === 'number'
-                  ? parsed.signalScoreOutOf100
-                  : fallback.signalScoreOutOf100,
+              signalScoreOutOf100: boundedScore,
               validatedPainPoints: parsed.validatedPainPoints,
               politenessAlertOrRisks: Array.isArray(parsed.politenessAlertOrRisks)
                 ? parsed.politenessAlertOrRisks
@@ -5393,14 +5419,25 @@ export async function generateModuleDBuildVsBuyViaRouter(params: {
     ? params.currentBoardItems
     : [];
 
+  const isPhysicalBusiness =
+    params.selectedTrack === 'PHYSICAL_PRODUCT_ECOM' ||
+    (params.selectedTrack !== 'SAAS_SOFTWARE_AI' &&
+      params.selectedTrack !== 'PRODUCTIZED_SERVICE_AGENCY' &&
+      params.selectedTrack !== 'MARKETPLACE_PLATFORM' &&
+      params.selectedTrack !== 'EDUCATION_PROGRAM_COHORT' &&
+      /physical|craft|hardware|food|retail|product/i.test(
+        `${params.industryCategory || ''} ${params.formFactor || ''}`
+      ));
+
   const buildDeterministicGuidedParts = (): ModuleDGuidedPartRecommendation[] =>
     existingItems.map((it) => {
       const lower = (it.title || '').toLowerCase();
       const isStoreOrSoftware =
-        /shopify|website|store|stripe|hosting|email|klaviyo|software|domain|app/i.test(
+        /shopify|website|store|stripe|hosting|email|klaviyo|software|domain|app|cloud|api|auth|billing|analytics|database|supabase|vercel/i.test(
           lower
         );
       const isRawStockOrPackaging =
+        isPhysicalBusiness &&
         /timber|wood|stock|packaging|box|wax|oil|material|label|sheet|print|sample|equipment|tool|jig/i.test(
           lower
         );
@@ -5409,11 +5446,18 @@ export async function generateModuleDBuildVsBuyViaRouter(params: {
           id: it.id,
           recommendedChoice: 'Rent',
           estimatedUpfront: 0,
-          estimatedMonthly: Number(it.estimatedCostAmount) > 0 && it.costModel === 'MONTHLY_SUBSCRIPTION' ? Number(it.estimatedCostAmount) : 39,
+          estimatedMonthly:
+            Number(it.estimatedCostAmount) > 0 && it.costModel === 'MONTHLY_SUBSCRIPTION'
+              ? Number(it.estimatedCostAmount)
+              : 45,
           isGrantEligibleCapital: false,
-          plainEnglishWhy: 'Renting proven store/checkout tools avoids upfront dev bills.',
-          whatItIs: 'Off-the-shelf monthly ecommerce or software platform.',
-          typicalRange: '€29–€79/month',
+          plainEnglishWhy: isPhysicalBusiness
+            ? 'Renting proven store/checkout tools avoids upfront dev bills.'
+            : 'Renting managed cloud, auth, billing, and data APIs avoids reinventing commodity infrastructure.',
+          whatItIs: isPhysicalBusiness
+            ? 'Off-the-shelf monthly ecommerce or software platform.'
+            : 'Managed SaaS/cloud infrastructure or third-party API.',
+          typicalRange: '€29–€99/month',
           smartTip: 'Eligible for LEO Grow Digital / Trading Online support after trading milestones.',
         };
       }
@@ -5431,33 +5475,46 @@ export async function generateModuleDBuildVsBuyViaRouter(params: {
           smartTip: 'Keep 3 written letterhead quotes for any capital item ≥ €1,000 ex-VAT.',
         };
       }
+      if (isPhysicalBusiness) {
+        return {
+          id: it.id,
+          recommendedChoice: 'Build',
+          estimatedUpfront: 0,
+          estimatedMonthly: 0,
+          isGrantEligibleCapital: false,
+          plainEnglishWhy: 'Keep core craftsmanship and flagship SKU production 100% in-house.',
+          whatItIs: 'Core in-house product made by the founder.',
+          typicalRange: '€0 upfront build fee (track per-unit materials & maker hours in Ops/Pricing)',
+          smartTip: 'Count your own hands-on maker hours and 20%–25% material wastage in Pricing.',
+        };
+      }
       return {
         id: it.id,
         recommendedChoice: 'Build',
         estimatedUpfront: 0,
         estimatedMonthly: 0,
         isGrantEligibleCapital: false,
-        plainEnglishWhy: 'Keep core craftsmanship and flagship SKU production 100% in-house.',
-        whatItIs: 'Core in-house product made by the founder.',
-        typicalRange: '€0 upfront build fee (track per-unit materials & maker hours in Ops/Pricing)',
-        smartTip: 'Count your own hands-on maker hours and 20%–25% material wastage in Pricing.',
+        plainEnglishWhy: 'Keep your proprietary workflow, data logic, and core user experience 100% in-house as owned IP.',
+        whatItIs: 'Core proprietary software feature or workflow owned by the company.',
+        typicalRange: '€0 external dev fee when built in-house (track cloud/API usage per customer in Ops/Pricing)',
+        smartTip: 'Document architecture & R&D milestones to support Enterprise Ireland / R&D Tax Credit claims.',
       };
     });
 
   if (mode === 'GUIDE_EXISTING_PARTS' && existingItems.length > 0) {
     return {
       allowed: true,
-      coreIpOwnershipRule: /physical|craft|hardware|food|retail|product/i.test(
-        `${params.industryCategory || ''} ${params.formFactor || ''}`
-      )
+      coreIpOwnershipRule: isPhysicalBusiness
         ? 'IN_HOUSE_CRAFT_AND_FINISHING_BUY_STOCK_PACKAGING'
         : 'OWN_PROPRIETARY_WORKFLOW_RENT_PLUMBING',
       items: existingItems,
       guidedParts: buildDeterministicGuidedParts(),
-      secretSauceInHouseNarrative:
-        'Core product craftsmanship and flagship designs stay 100% in-house while off-the-shelf tools and specialist suppliers handle storefront and raw materials.',
-      whyBuyAndPartnerSavesTimeNarrative:
-        'Renting storefront infrastructure and buying trade-grade material batches keeps upfront cash lean and gets Version 1 to market faster.',
+      secretSauceInHouseNarrative: isPhysicalBusiness
+        ? 'Core product craftsmanship and flagship designs stay 100% in-house while off-the-shelf tools and specialist suppliers handle storefront and raw materials.'
+        : 'Core proprietary software logic, data pipelines, and customer workflows stay 100% in-house as owned IP while managed cloud, billing, and APIs handle commodity plumbing.',
+      whyBuyAndPartnerSavesTimeNarrative: isPhysicalBusiness
+        ? 'Renting storefront infrastructure and buying trade-grade material batches keeps upfront cash lean and gets Version 1 to market faster.'
+        : 'Renting managed cloud hosting, auth, and payment infrastructure keeps upfront cash near €0 and gets Version 1 live in weeks instead of months.',
       creditsUsedAfter: authCtx.currentCreditsUsed,
       engineMode: 'smart-synthesizer',
     };

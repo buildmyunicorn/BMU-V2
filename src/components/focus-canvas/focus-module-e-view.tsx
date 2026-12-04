@@ -871,7 +871,16 @@ export function FocusModuleEView({
   const [isDraftingS6, setIsDraftingS6] = useState(false);
   const [bsDecisions, setBsDecisions] = useState<
     Record<string, BlindSpotTriageDecision>
-  >({});
+  >(() => {
+    if (savedS6?.blindSpotDecisions) return savedS6.blindSpotDecisions;
+    const restored: Record<string, BlindSpotTriageDecision> = {};
+    for (const item of savedS6?.blindSpots || []) {
+      if (item.isResolved && item.id) {
+        restored[item.id] = 'ok';
+      }
+    }
+    return restored;
+  });
   const [copiedToast, setCopiedToast] = useState(false);
 
   /* =========================================================
@@ -1057,6 +1066,11 @@ export function FocusModuleEView({
     const itemsNeeding3Quotes = equipmentItems.filter(
       (e) =>
         (Number(e.totalCostExVat) || 0) >= 1000 &&
+        (e.fundingSource === 'GRANT_50_MATCH' ||
+          e.fundingSource === 'GRANT_CO_FUNDED') &&
+        !e.isMobileOrLaptopIneligibleForLeoGrant &&
+        !e.isFlaggedLaptopOrMobileAsset &&
+        e.assetCategory !== 'IT_LAPTOP_MOBILE_DEVICE' &&
         e.acquisitionMode !== 'ALREADY_OWNED_BYOD' &&
         e.acquisitionMode !== 'ALREADY_OWNED_SWEAT_ASSET' &&
         e.quoteComplianceStatus !== 'HAVE_3_WRITTEN_QUOTES' &&
@@ -1655,39 +1669,47 @@ export function FocusModuleEView({
   ];
 
   if (stepIndex === 5) {
+    const buildStep6Payload = (
+      decisionsMap: Record<string, BlindSpotTriageDecision>
+    ): OperationsBlindSpotAuditStep6Data => {
+      const opsBs: OperationsBlindSpotItem[] = bsCards.map((c) => ({
+        id: c.id,
+        title: c.title,
+        category: 'CAPACITY_AND_FULFILLMENT_BOTTLENECK',
+        severity: 'IMPORTANT',
+        whyItMatters: c.description,
+        recommendedActionOrFix: 'Reviewed in Operations Focus Canvas.',
+        isResolved: Boolean(decisionsMap[c.id]),
+      }));
+      return {
+        readinessConfidence,
+        blindSpots: opsBs,
+        blindSpotDecisions: decisionsMap,
+        executiveOperationsSummaryNarrative:
+          execOpsNarrative.trim() ||
+          `${stages.length} order channel(s) (max ~${metrics.maxOrdersMonth} orders/mo) with ${formatPlanCurrency(metrics.totalMonthlyFixedOpsOverhead, currency)}/mo fixed ops overhead.`,
+        operationsToFinanceAndTeamHandshakeNarrative:
+          handshakeNarrative.trim() ||
+          `Unit delivery + return cost feeds Pricing; ${formatPlanCurrency(metrics.newOutlayCapexExVat, currency)} upfront CapEx feeds Finance.`,
+        lastSavedAt: new Date().toISOString(),
+      };
+    };
+
     return (
       <BlindSpotTriageDeck
         cards={bsCards}
         decisions={bsDecisions}
-        onDecide={(id, dec) =>
-          setBsDecisions((prev) => ({ ...prev, [id]: dec }))
-        }
+        onDecide={(id, dec) => {
+          const next = { ...bsDecisions, [id]: dec };
+          setBsDecisions(next);
+          if (!isVaultReadonly) {
+            void onSaveStep6BlindSpotAudit(buildStep6Payload(next), 95);
+          }
+        }}
         onParkQuestion={onParkOpenQuestion}
         onContinueToBrief={async () => {
           if (!isVaultReadonly) {
-            const opsBs: OperationsBlindSpotItem[] = bsCards.map((c) => ({
-              id: c.id,
-              title: c.title,
-              category: 'CAPACITY_AND_FULFILLMENT_BOTTLENECK',
-              severity: 'IMPORTANT',
-              whyItMatters: c.description,
-              recommendedActionOrFix: 'Reviewed in Operations Focus Canvas.',
-              isResolved: Boolean(bsDecisions[c.id]),
-            }));
-            await onSaveStep6BlindSpotAudit(
-              {
-                readinessConfidence,
-                blindSpots: opsBs,
-                executiveOperationsSummaryNarrative:
-                  execOpsNarrative.trim() ||
-                  `${stages.length} order channel(s) (max ~${metrics.maxOrdersMonth} orders/mo) with ${formatPlanCurrency(metrics.totalMonthlyFixedOpsOverhead, currency)}/mo fixed ops overhead.`,
-                operationsToFinanceAndTeamHandshakeNarrative:
-                  handshakeNarrative.trim() ||
-                  `Unit delivery + return cost feeds Pricing; ${formatPlanCurrency(metrics.newOutlayCapexExVat, currency)} upfront CapEx feeds Finance.`,
-                lastSavedAt: new Date().toISOString(),
-              },
-              100
-            );
+            await onSaveStep6BlindSpotAudit(buildStep6Payload(bsDecisions), 100);
           }
           onStepChange(6);
         }}
@@ -1872,11 +1894,18 @@ export function FocusModuleEView({
                             eq.fundingSource === 'GRANT_CO_FUNDED'
                               ? '50% grant'
                               : 'Own funds'}
-                            {eq.totalCostExVat >= 1000
+                            {eq.totalCostExVat >= 1000 &&
+                            (eq.fundingSource === 'GRANT_50_MATCH' ||
+                              eq.fundingSource === 'GRANT_CO_FUNDED') &&
+                            !eq.isMobileOrLaptopIneligibleForLeoGrant &&
+                            !eq.isFlaggedLaptopOrMobileAsset &&
+                            eq.assetCategory !== 'IT_LAPTOP_MOBILE_DEVICE'
                               ? has3Quotes
                                 ? ' · ✓ 3 quotes'
                                 : ' · Needs 3 quotes'
-                              : ''}
+                              : eq.totalCostExVat >= 1000
+                                ? ' · Own funds (no grant quotes)'
+                                : ''}
                           </span>
                         </div>
                         <span className="tabular-nums shrink-0 text-slate-700">
@@ -3239,7 +3268,12 @@ export function FocusModuleEView({
                           <option value="OTHER">Other</option>
                         </select>
 
-                        {eq.totalCostExVat >= 1000 ? (
+                        {eq.totalCostExVat >= 1000 &&
+                        (eq.fundingSource === 'GRANT_50_MATCH' ||
+                          eq.fundingSource === 'GRANT_CO_FUNDED') &&
+                        !eq.isMobileOrLaptopIneligibleForLeoGrant &&
+                        !eq.isFlaggedLaptopOrMobileAsset &&
+                        eq.assetCategory !== 'IT_LAPTOP_MOBILE_DEVICE' ? (
                           <button
                             type="button"
                             disabled={isVaultReadonly}
@@ -3260,6 +3294,10 @@ export function FocusModuleEView({
                               ? '✓ 3 written quotes ready'
                               : '⚠ Needs 3 written quotes · Mark ready'}
                           </button>
+                        ) : eq.totalCostExVat >= 1000 ? (
+                          <span className="rounded-full bg-surface px-2.5 py-0.5 text-[11px] text-slate-500">
+                            Own funds · No grant quotes needed
+                          </span>
                         ) : (
                           <span className="rounded-full bg-surface px-2.5 py-0.5 text-[11px] text-slate-500">
                             Under {currencySym}1,000 · Single quote OK

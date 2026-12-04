@@ -866,10 +866,12 @@ export default function PublicValidationSurveyPage() {
 
               {!isFinalStep ? (
                 <button
+                  key="btn-next-question"
                   type="button"
-                  onClick={() =>
-                    setStepIdx((prev) => Math.min(totalQuestions, prev + 1))
-                  }
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setStepIdx((prev) => Math.min(totalQuestions, prev + 1));
+                  }}
                   className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-emerald-800 sm:w-auto"
                 >
                   <span>Next question</span>
@@ -877,6 +879,7 @@ export default function PublicValidationSurveyPage() {
                 </button>
               ) : (
                 <button
+                  key="btn-submit-survey"
                   type="submit"
                   disabled={submitting}
                   className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-6 py-2.5 text-xs font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-60 sm:w-auto"

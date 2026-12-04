@@ -103,6 +103,10 @@ export async function saveModuleKStep1AuditAction(input: {
         .update(planModulesData)
         .set({
           structuredInputsJsonb: updatedJson,
+          completionPercentage: Math.max(
+            Number(existingMod[0].completionPercentage) || 0,
+            Number(updatedJson.completionPercentage) || 25
+          ),
           updatedAt: new Date(),
         })
         .where(eq(planModulesData.id, existingMod[0].id));
@@ -111,6 +115,7 @@ export async function saveModuleKStep1AuditAction(input: {
         planId: input.planId,
         moduleCode: 'MOD_K_GRANTS_FUNDING',
         structuredInputsJsonb: updatedJson,
+        completionPercentage: Number(updatedJson.completionPercentage) || 25,
       });
     }
 
@@ -188,6 +193,10 @@ export async function saveModuleKStep2CapitalStackAction(input: {
         .update(planModulesData)
         .set({
           structuredInputsJsonb: updatedJson,
+          completionPercentage: Math.max(
+            Number(existingMod[0].completionPercentage) || 0,
+            Number(updatedJson.completionPercentage) || 25
+          ),
           updatedAt: new Date(),
         })
         .where(eq(planModulesData.id, existingMod[0].id));
@@ -196,6 +205,7 @@ export async function saveModuleKStep2CapitalStackAction(input: {
         planId: input.planId,
         moduleCode: 'MOD_K_GRANTS_FUNDING',
         structuredInputsJsonb: updatedJson,
+        completionPercentage: Number(updatedJson.completionPercentage) || 25,
       });
     }
 
@@ -361,6 +371,10 @@ export async function saveModuleKStep3ReimbursementBridgeAction(input: {
         .update(planModulesData)
         .set({
           structuredInputsJsonb: updatedJson,
+          completionPercentage: Math.max(
+            Number(existingMod[0].completionPercentage) || 0,
+            Number(updatedJson.completionPercentage) || 25
+          ),
           updatedAt: new Date(),
         })
         .where(eq(planModulesData.id, existingMod[0].id));
@@ -369,6 +383,7 @@ export async function saveModuleKStep3ReimbursementBridgeAction(input: {
         planId: input.planId,
         moduleCode: 'MOD_K_GRANTS_FUNDING',
         structuredInputsJsonb: updatedJson,
+        completionPercentage: Number(updatedJson.completionPercentage) || 25,
       });
     }
 
@@ -472,6 +487,10 @@ export async function saveModuleKStep4TaxReliefAction(input: {
         .update(planModulesData)
         .set({
           structuredInputsJsonb: updatedJson,
+          completionPercentage: Math.max(
+            Number(existingMod[0].completionPercentage) || 0,
+            Number(updatedJson.completionPercentage) || 25
+          ),
           updatedAt: new Date(),
         })
         .where(eq(planModulesData.id, existingMod[0].id));
@@ -480,6 +499,7 @@ export async function saveModuleKStep4TaxReliefAction(input: {
         planId: input.planId,
         moduleCode: 'MOD_K_GRANTS_FUNDING',
         structuredInputsJsonb: updatedJson,
+        completionPercentage: Number(updatedJson.completionPercentage) || 25,
       });
     }
 
@@ -584,6 +604,10 @@ export async function saveModuleKStep5FundingBriefAction(input: {
         .update(planModulesData)
         .set({
           structuredInputsJsonb: updatedJson,
+          completionPercentage: Math.max(
+            Number(existingMod[0].completionPercentage) || 0,
+            Number(updatedJson.completionPercentage) || 25
+          ),
           updatedAt: new Date(),
         })
         .where(eq(planModulesData.id, existingMod[0].id));
@@ -592,6 +616,7 @@ export async function saveModuleKStep5FundingBriefAction(input: {
         planId: input.planId,
         moduleCode: 'MOD_K_GRANTS_FUNDING',
         structuredInputsJsonb: updatedJson,
+        completionPercentage: Number(updatedJson.completionPercentage) || 25,
       });
     }
 

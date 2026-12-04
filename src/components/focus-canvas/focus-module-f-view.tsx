@@ -1077,7 +1077,34 @@ export function FocusModuleFView({
   const [isAlignmentRevealed, setIsAlignmentRevealed] = useState<boolean>(
     Boolean(savedS4?.isRevealed)
   );
-  const [activeResponderIdx, setActiveResponderIdx] = useState(0);
+  const signedInFounderIdx = useMemo(() => {
+    const emailNorm = (founderEmail || '').trim().toLowerCase();
+    const nameNorm = (founderName || '').trim().toLowerCase();
+    if (emailNorm) {
+      const byEmail = foundersOnly.findIndex(
+        (m) => (m.email || '').trim().toLowerCase() === emailNorm
+      );
+      if (byEmail >= 0) return byEmail;
+    }
+    if (nameNorm) {
+      const byName = foundersOnly.findIndex(
+        (m) => (m.fullName || '').trim().toLowerCase() === nameNorm
+      );
+      if (byName >= 0) return byName;
+    }
+    if (plan.collaboratorRole === 'CO_FOUNDER' && foundersOnly.length > 1) {
+      return 1;
+    }
+    return 0;
+  }, [foundersOnly, founderEmail, founderName, plan.collaboratorRole]);
+
+  const isMultiAccountSeatLocked =
+    plan.collaboratorRole === 'CO_FOUNDER' ||
+    (plan.activeSeatsCount || 1) > 1;
+
+  const [activeResponderIdx, setActiveResponderIdx] = useState(
+    () => signedInFounderIdx
+  );
   const [activeAlignmentQIdx, setActiveAlignmentQIdx] = useState(0);
 
   const [alignmentResponses, setAlignmentResponses] = useState<
@@ -1150,7 +1177,7 @@ export function FocusModuleFView({
 
   const [bsDecisions, setBsDecisions] = useState<
     Record<string, BlindSpotTriageDecision>
-  >({});
+  >(() => savedS6?.blindSpotDecisions || {});
   const [copiedToast, setCopiedToast] = useState(false);
 
   /* =========================================================
@@ -1351,11 +1378,18 @@ export function FocusModuleFView({
     };
     setAlignmentResponses(syncedResponses);
     await onSaveStep4Alignment?.(payload, 75);
-    await saveModuleFStep4AlignmentAction({
+    const res = await saveModuleFStep4AlignmentAction({
       planId: plan.id,
       step4AlignmentData: payload,
       completionPercentage: 75,
     });
+    if (res?.ok && 'step4AlignmentData' in res && res.step4AlignmentData) {
+      if (revealOverride !== undefined || res.step4AlignmentData.isRevealed) {
+        setAlignmentResponses(res.step4AlignmentData.responses || syncedResponses);
+        setIsAlignmentRevealed(Boolean(res.step4AlignmentData.isRevealed));
+      }
+      await onSaveStep4Alignment?.(res.step4AlignmentData, 75);
+    }
   };
 
   const persistStep4Hiring = async (overrideSummary?: string) => {
@@ -1546,8 +1580,18 @@ export function FocusModuleFView({
       if (res) {
         const capText =
           res.executiveTeamCapabilityNarrative || briefCapabilityNarrative;
-        const govText =
+        const liveGovLine = isCoFounderMode
+          ? `Co-founders align on ${briefAlignedCount} of ${COFOUNDER_AWKWARD_QUESTIONS.length} governance questions.`
+          : '';
+        const rawGovText =
           res.governanceAndVestingNarrative || briefGovernanceNarrative;
+        const govText =
+          isCoFounderMode && briefAlignedCount > 0
+            ? rawGovText.replace(
+                /Co-founders align on \d+ of \d+ governance questions\.?/i,
+                liveGovLine
+              )
+            : rawGovText;
         const hireText =
           res.talentRetentionAndHiringNarrative || briefHiringNarrative;
         setBriefCapabilityNarrative(capText);
@@ -3372,11 +3416,23 @@ export function FocusModuleFView({
     }
 
     // CO-FOUNDER BLIND-REVEAL ALIGNMENT VIEW
+    const completedFoundersCount = syncedResponses.filter(
+      (r) => Object.keys(r.answers || {}).length >= COFOUNDER_AWKWARD_QUESTIONS.length
+    ).length;
+    const canUnlockBlindReveal =
+      isAlignmentRevealed || completedFoundersCount >= 2;
+    const isViewingOtherLockedSeat =
+      isMultiAccountSeatLocked && safeRespIdx !== signedInFounderIdx;
+
     const alignedQuestionsCount = COFOUNDER_AWKWARD_QUESTIONS.filter((qItem) => {
       const picks = syncedResponses.map(
         (r) => r.answers?.[qItem.key]?.selectedOption || ''
       );
-      return picks[0] && picks.every((p) => p === picks[0]);
+      return (
+        Boolean(picks[0]) &&
+        picks[0] !== '[LOCKED_UNTIL_REVEAL]' &&
+        picks.every((p) => p === picks[0])
+      );
     }).length;
     const alignPct = Math.round(
       (alignedQuestionsCount / COFOUNDER_AWKWARD_QUESTIONS.length) * 100
@@ -3387,6 +3443,9 @@ export function FocusModuleFView({
       ans?: AwkwardQuestionAnswerItem
     ) => {
       if (!ans?.selectedOption) return 'Not answered yet';
+      if (ans.selectedOption === '[LOCKED_UNTIL_REVEAL]') {
+        return 'Hidden until both co-founders finish';
+      }
       if (ans.selectedOption === 'OTHER') {
         return ans.otherText?.trim() || 'Custom answer';
       }
@@ -3453,18 +3512,33 @@ export function FocusModuleFView({
                     </span>
                     {syncedResponses.map((r, rIdx) => {
                       const count = Object.keys(r.answers || {}).length;
+                      const seatLockedForCaller =
+                        isMultiAccountSeatLocked && rIdx !== signedInFounderIdx;
                       return (
                         <button
                           key={r.memberId}
                           type="button"
-                          onClick={() => setActiveResponderIdx(rIdx)}
+                          disabled={seatLockedForCaller}
+                          title={
+                            seatLockedForCaller
+                              ? `${r.memberName} answers privately from their own login`
+                              : undefined
+                          }
+                          onClick={() => {
+                            if (!seatLockedForCaller) {
+                              setActiveResponderIdx(rIdx);
+                            }
+                          }}
                           className={`rounded-full px-2.5 py-1 font-medium transition ${
                             safeRespIdx === rIdx
                               ? 'bg-slate-900 text-white'
-                              : 'border border-line bg-white text-slate-700'
+                              : seatLockedForCaller
+                                ? 'cursor-not-allowed border border-line bg-slate-100 text-slate-400'
+                                : 'border border-line bg-white text-slate-700'
                           }`}
                         >
                           {r.memberName} ({count}/{COFOUNDER_AWKWARD_QUESTIONS.length})
+                          {seatLockedForCaller ? ' 🔒' : ''}
                         </button>
                       );
                     })}
@@ -3507,12 +3581,16 @@ export function FocusModuleFView({
                       <button
                         key={opt.value}
                         type="button"
-                        disabled={isVaultReadonly}
+                        disabled={isVaultReadonly || isViewingOtherLockedSeat}
                         onClick={() =>
                           handleSelectAlignmentAnswer(activeQ.key, opt.value)
                         }
                         className={`flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition ${
-                          isSel ? 'bg-emerald-50/70' : 'hover:bg-surface'
+                          isViewingOtherLockedSeat
+                            ? 'cursor-not-allowed opacity-60'
+                            : isSel
+                              ? 'bg-emerald-50/70'
+                              : 'hover:bg-surface'
                         }`}
                       >
                         <span
@@ -3580,15 +3658,27 @@ export function FocusModuleFView({
                   ) : (
                     <button
                       type="button"
+                      disabled={!canUnlockBlindReveal && !isVaultReadonly}
+                      title={
+                        !canUnlockBlindReveal
+                          ? 'Both co-founders must finish all 20 questions before unlocking the Blind Reveal Heatmap.'
+                          : undefined
+                      }
                       onClick={async () => {
-                        setIsAlignmentRevealed(true);
+                        if (!canUnlockBlindReveal) return;
                         setAlignmentTab('HEATMAP');
                         await persistStep3Alignment(true);
                       }}
-                      className="inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-2.5 text-xs font-semibold text-white hover:bg-emerald-800"
+                      className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-semibold text-white ${
+                        canUnlockBlindReveal
+                          ? 'bg-emerald-700 hover:bg-emerald-800'
+                          : 'cursor-not-allowed bg-slate-300 text-slate-600'
+                      }`}
                     >
                       <Unlock className="h-3.5 w-3.5" />
-                      Unlock Blind Reveal Heatmap
+                      {canUnlockBlindReveal
+                        ? 'Unlock Blind Reveal Heatmap'
+                        : `Waiting for co-founder (${completedFoundersCount}/2 done)`}
                     </button>
                   )}
                 </div>
@@ -3613,20 +3703,32 @@ export function FocusModuleFView({
                   </span>
                   <button
                     type="button"
+                    disabled={!canUnlockBlindReveal}
                     onClick={async () => {
+                      if (!canUnlockBlindReveal) return;
                       const nextRev = !isAlignmentRevealed;
-                      setIsAlignmentRevealed(nextRev);
+                      if (!nextRev) {
+                        setIsAlignmentRevealed(false);
+                      }
                       await persistStep3Alignment(nextRev);
                     }}
-                    className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-medium text-emerald-800"
+                    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 font-medium ${
+                      canUnlockBlindReveal
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                        : 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400'
+                    }`}
                   >
                     {isAlignmentRevealed ? (
                       <>
                         <Lock className="h-3 w-3" /> Hide answers
                       </>
-                    ) : (
+                    ) : canUnlockBlindReveal ? (
                       <>
                         <Unlock className="h-3 w-3" /> Unlock Blind Reveal
+                      </>
+                    ) : (
+                      <>
+                        <Lock className="h-3 w-3" /> Waiting ({completedFoundersCount}/2 done)
                       </>
                     )}
                   </button>
@@ -4671,60 +4773,84 @@ export function FocusModuleFView({
   ];
 
   if (stepIndex === 5) {
+    const buildStep6AuditPayload = (
+      decisionsMap: Record<string, BlindSpotTriageDecision>
+    ) => {
+      const teamBs: TeamBlindSpotItem[] = bsCards.map((c) => ({
+        id: c.id,
+        title: c.title,
+        category: 'SINGLE_POINT_OF_FAILURE_OR_BURNOUT',
+        severity: 'IMPORTANT',
+        whyItMatters: c.description,
+        recommendedActionOrFix: 'Reviewed in Team Focus Canvas.',
+        isResolved: decisionsMap[c.id] === 'ok',
+      }));
+      const genericBs: BlindSpotItem[] = bsCards.map((c) => ({
+        id: c.id,
+        category: c.tag,
+        title: c.title,
+        severity: 'WARNING',
+        explanation: c.description,
+        suggestedAction: 'Reviewed in Team Focus Canvas.',
+      }));
+      const s6: TeamBlindSpotAuditBriefData = {
+        blindSpots: teamBs,
+        blindSpotDecisions: decisionsMap,
+        readinessConfidence: 'READY_FOR_GRANT_AUDIT_AND_LEO_APP_D',
+        executiveTeamCapabilityNarrative:
+          briefCapabilityNarrative.trim() ||
+          teamMembers
+            .map(
+              (m) =>
+                `${m.fullName} (${m.jobTitle}): ${m.compiled150WordNarrative}`
+            )
+            .join('\n\n'),
+        governanceAndVestingNarrative:
+          briefGovernanceNarrative.trim() ||
+          (isCoFounderMode
+            ? `Co-founders align on ${COFOUNDER_AWKWARD_QUESTIONS.filter((qItem) => {
+                if (syncedResponses.length < 2) return false;
+                const picks = syncedResponses.map(
+                  (r) => r.answers?.[qItem.key]?.selectedOption || ''
+                );
+                return (
+                  Boolean(picks[0]) &&
+                  picks[0] !== '[LOCKED_UNTIL_REVEAL]' &&
+                  picks.every((p) => p === picks[0])
+                );
+              }).length} of ${COFOUNDER_AWKWARD_QUESTIONS.length} governance questions.`
+            : 'Solo founder guardrails and continuity plan documented.'),
+        talentRetentionAndHiringNarrative:
+          briefHiringNarrative.trim() ||
+          hiringStrategySummary.trim() ||
+          `${plannedRoles.length} planned role(s) across Years 1–3.`,
+        lastSavedAt: new Date().toISOString(),
+      };
+      return { s6, genericBs };
+    };
+
     return (
       <BlindSpotTriageDeck
         cards={bsCards}
         decisions={bsDecisions}
-        onDecide={(id, dec) =>
-          setBsDecisions((prev) => ({ ...prev, [id]: dec }))
-        }
+        onDecide={(id, dec) => {
+          const next = { ...bsDecisions, [id]: dec };
+          setBsDecisions(next);
+          if (!isVaultReadonly) {
+            const { s6, genericBs } = buildStep6AuditPayload(next);
+            void onSaveStep6BlindSpotAudit?.(s6, genericBs, 95);
+            void saveModuleFStep6BlindSpotAuditAction({
+              planId: plan.id,
+              blindSpotAudit: s6,
+              thingsToConsider: genericBs,
+              completionPercentage: 95,
+            });
+          }
+        }}
         onParkQuestion={onParkOpenQuestion}
         onContinueToBrief={async () => {
           if (!isVaultReadonly) {
-            const teamBs: TeamBlindSpotItem[] = bsCards.map((c) => ({
-              id: c.id,
-              title: c.title,
-              category: 'SINGLE_POINT_OF_FAILURE_OR_BURNOUT',
-              severity: 'IMPORTANT',
-              whyItMatters: c.description,
-              recommendedActionOrFix: 'Reviewed in Team Focus Canvas.',
-            }));
-            const genericBs: BlindSpotItem[] = bsCards.map((c) => ({
-              id: c.id,
-              category: c.tag,
-              title: c.title,
-              severity: 'WARNING',
-              explanation: c.description,
-              suggestedAction: 'Reviewed in Team Focus Canvas.',
-            }));
-            const s6: TeamBlindSpotAuditBriefData = {
-              blindSpots: teamBs,
-              readinessConfidence: 'READY_FOR_GRANT_AUDIT_AND_LEO_APP_D',
-              executiveTeamCapabilityNarrative:
-                briefCapabilityNarrative.trim() ||
-                teamMembers
-                  .map(
-                    (m) =>
-                      `${m.fullName} (${m.jobTitle}): ${m.compiled150WordNarrative}`
-                  )
-                  .join('\n\n'),
-              governanceAndVestingNarrative:
-                briefGovernanceNarrative.trim() ||
-                (isCoFounderMode
-                  ? `Co-founders align on ${COFOUNDER_AWKWARD_QUESTIONS.filter((qItem) => {
-                      if (syncedResponses.length < 2) return false;
-                      const picks = syncedResponses.map(
-                        (r) => r.answers?.[qItem.key]?.selectedOption || ''
-                      );
-                      return Boolean(picks[0]) && picks.every((p) => p === picks[0]);
-                    }).length} of ${COFOUNDER_AWKWARD_QUESTIONS.length} governance questions.`
-                  : 'Solo founder guardrails and continuity plan documented.'),
-              talentRetentionAndHiringNarrative:
-                briefHiringNarrative.trim() ||
-                hiringStrategySummary.trim() ||
-                `${plannedRoles.length} planned role(s) across Years 1–3.`,
-              lastSavedAt: new Date().toISOString(),
-            };
+            const { s6, genericBs } = buildStep6AuditPayload(bsDecisions);
             await onSaveStep6BlindSpotAudit?.(s6, genericBs, 100);
             await saveModuleFStep6BlindSpotAuditAction({
               planId: plan.id,
@@ -4759,7 +4885,11 @@ export function FocusModuleFView({
     const picks = syncedResponses.map(
       (r) => r.answers?.[qItem.key]?.selectedOption || ''
     );
-    return Boolean(picks[0]) && picks.every((p) => p === picks[0]);
+    return (
+      Boolean(picks[0]) &&
+      picks[0] !== '[LOCKED_UNTIL_REVEAL]' &&
+      picks.every((p) => p === picks[0])
+    );
   }).length;
 
   const briefSoloGuardrailsCount = SOLO_GUARDRAIL_QUESTIONS.filter((qItem) =>
@@ -4769,6 +4899,18 @@ export function FocusModuleFView({
   const briefGovernanceSummaryLine = isCoFounderMode
     ? `Co-founders align on ${briefAlignedCount} of ${COFOUNDER_AWKWARD_QUESTIONS.length} questions`
     : `Solo founder documented ${briefSoloGuardrailsCount} of ${SOLO_GUARDRAIL_QUESTIONS.length} personal guardrails`;
+
+  const resolvedBriefGovernanceNarrative = (() => {
+    const raw = briefGovernanceNarrative.trim();
+    if (!raw) return '';
+    if (isCoFounderMode && briefAlignedCount > 0) {
+      return raw.replace(
+        /Co-founders align on 0 of \d+ governance questions\.?/i,
+        `Co-founders align on ${briefAlignedCount} of ${COFOUNDER_AWKWARD_QUESTIONS.length} governance questions.`
+      );
+    }
+    return raw;
+  })();
 
   const briefCountryOnCostLabel =
     selectedCountry === 'IE'
@@ -5187,8 +5329,8 @@ export function FocusModuleFView({
                 {briefCapabilityNarrative ? (
                   <p>{briefCapabilityNarrative}</p>
                 ) : null}
-                {briefGovernanceNarrative ? (
-                  <p>{briefGovernanceNarrative}</p>
+                {resolvedBriefGovernanceNarrative ? (
+                  <p>{resolvedBriefGovernanceNarrative}</p>
                 ) : null}
                 {briefHiringNarrative ? <p>{briefHiringNarrative}</p> : null}
               </div>

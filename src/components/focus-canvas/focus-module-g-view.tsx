@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -339,13 +339,16 @@ export function FocusModuleGView({
             data.step6.hasIpAssignmentSigned ||
               data.step6.hasPrivacyPolicy ||
               data.step6.hasTermsOfService ||
-              data.step6.hasStandardNda
+              data.step6.hasStandardNda ||
+              data.step6.gdprOfficerDesignated ||
+              data.step6.legalAdvisorOrPlatform.trim()
           )
         : Boolean(
             data.step6.legalAdvisorOrPlatform.trim() ||
               data.step6.hasIpAssignmentSigned ||
               data.step6.hasPrivacyPolicy ||
-              data.step6.hasTermsOfService
+              data.step6.hasTermsOfService ||
+              data.step6.gdprOfficerDesignated
           );
 
     const pillars = [
@@ -425,6 +428,34 @@ export function FocusModuleGView({
 
     return { pillars, readyCount, scorePct, liveHaveCount };
   }, [data]);
+
+  // Autosave any toggle/checkbox/input changes in Module G so checklist navigation or reload never loses edits
+  const hasMountedRef = useRef(false);
+  const lastAutosavedJsonRef = useRef<string>('');
+  useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      lastAutosavedJsonRef.current = JSON.stringify(data);
+      return;
+    }
+    if (isVaultReadonly || !onSaveData) return;
+    const serialized = JSON.stringify(data);
+    if (serialized === lastAutosavedJsonRef.current) return;
+    const timer = setTimeout(() => {
+      lastAutosavedJsonRef.current = serialized;
+      const completion = Math.max(
+        readiness.scorePct,
+        Math.round((Math.min(stepIndex + 1, 6) / 6) * 100)
+      );
+      const payload: SavedModuleGData = {
+        ...data,
+        completionPercentage: completion,
+        lastSavedAt: new Date().toISOString(),
+      };
+      void onSaveData(payload, completion);
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [data, isVaultReadonly, onSaveData, readiness.scorePct, stepIndex]);
 
   const persistAndAdvance = async (nextStep: number) => {
     setIsSaving(true);
@@ -551,12 +582,18 @@ export function FocusModuleGView({
                 </div>
                 <span
                   className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                    p.state === 'ALREADY_HAVE'
+                    p.state === 'ALREADY_HAVE' && p.ready
                       ? 'bg-emerald-50 text-emerald-800'
-                      : 'bg-surface text-slate-600'
+                      : p.state === 'ALREADY_HAVE'
+                        ? 'bg-amber-50 text-amber-800'
+                        : 'bg-surface text-slate-600'
                   }`}
                 >
-                  {p.state === 'ALREADY_HAVE' ? 'Live' : 'To set up'}
+                  {p.state === 'ALREADY_HAVE' && p.ready
+                    ? 'Live'
+                    : p.state === 'ALREADY_HAVE'
+                      ? 'Needs details'
+                      : 'To set up'}
                 </span>
               </button>
             );

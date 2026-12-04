@@ -113,7 +113,23 @@ export function FocusMasterDocumentView({
 
   const effectiveStory: SavedMasterDocumentData = useMemo(() => {
     const saved = plan.masterDocumentData;
-    if (saved?.paragraph1OpportunityAndMarket) {
+    const savedTs = saved?.lastSavedAt ? Date.parse(saved.lastSavedAt) : 0;
+    const latestUpstreamTs = Math.max(
+      plan.moduleHData?.lastSavedAt ? Date.parse(plan.moduleHData.lastSavedAt) : 0,
+      plan.moduleJData?.lastSavedAt ? Date.parse(plan.moduleJData.lastSavedAt) : 0,
+      plan.moduleKData?.lastSavedAt ? Date.parse(plan.moduleKData.lastSavedAt) : 0
+    );
+    const hasStaleZeroFinancials =
+      facts.monthlyFixedOverheadsTotal > 0 &&
+      Boolean(
+        saved?.paragraph3OperationsAndExecution?.includes('€0/mo in fixed overheads') ||
+          saved?.paragraph3OperationsAndExecution?.includes('£0/mo in fixed overheads')
+      );
+    if (
+      saved?.paragraph1OpportunityAndMarket &&
+      !hasStaleZeroFinancials &&
+      !(latestUpstreamTs > savedTs && saved.aiEngineUsed !== 'gemini-2.5-flash')
+    ) {
       return {
         ...deterministicStory,
         ...saved,
@@ -131,7 +147,14 @@ export function FocusMasterDocumentView({
       };
     }
     return deterministicStory;
-  }, [plan.masterDocumentData, deterministicStory]);
+  }, [
+    plan.masterDocumentData,
+    plan.moduleHData?.lastSavedAt,
+    plan.moduleJData?.lastSavedAt,
+    plan.moduleKData?.lastSavedAt,
+    facts.monthlyFixedOverheadsTotal,
+    deterministicStory,
+  ]);
 
   const [activeChapterId, setActiveChapterId] = useState<string>('exec-story');
   const [isWeaving, setIsWeaving] = useState(false);

@@ -140,7 +140,10 @@ const CHANNEL_CODE_TO_PRESET: Record<
   WHOLESALE_RETAIL_DISTRIBUTOR: { label: 'Wholesale / Invoice', feePercent: 0 },
 };
 
-function inferDefaultTierChannel(tier: PricingTierItem): {
+function inferDefaultTierChannel(
+  tier: PricingTierItem,
+  moduleDFeeFallback?: number
+): {
   label: string;
   feePercent: number;
 } {
@@ -168,7 +171,11 @@ function inferDefaultTierChannel(tier: PricingTierItem): {
   if (/partner|reseller|affiliate/.test(n)) {
     return { label: 'Partner / reseller', feePercent: 15 };
   }
-  return { label: 'Website / Stripe', feePercent: 2.5 };
+  const defaultWebFee =
+    typeof moduleDFeeFallback === 'number' && moduleDFeeFallback >= 0
+      ? moduleDFeeFallback
+      : 2.5;
+  return { label: 'Website / Stripe', feePercent: defaultWebFee };
 }
 
 function getTierForecastParams(
@@ -279,6 +286,7 @@ export function FocusModuleHView({
   stepIndex,
   onStepChange,
   validatedSurveySpend,
+  moduleDChannelFeePercent,
   moduleDMonthlyToolCost = 0,
   moduleFMonthlyPayroll = 0,
   onSaveStep1RevenueModel,
@@ -539,10 +547,10 @@ export function FocusModuleHView({
       if (moduleECosts.monthlyPremisesCost > 0) {
         return Math.max(0, savedTotalOther - moduleECosts.monthlyPremisesCost);
       }
-      const estTools = Math.max(150, moduleDMonthlyToolCost);
+      const estTools = moduleDMonthlyToolCost > 0 ? moduleDMonthlyToolCost : 150;
       return Math.min(savedTotalOther, estTools);
     }
-    return Math.max(150, moduleDMonthlyToolCost + 120);
+    return moduleDMonthlyToolCost > 0 ? moduleDMonthlyToolCost : 150;
   });
 
   // Step 2: Sales (Per-Tier Bottom-Up Growth Forecast + Capacity + Motion + Conversion)
@@ -584,10 +592,10 @@ export function FocusModuleHView({
   const [sbVolMult, setSbVolMult] = useState(1);
   const [sbFixedDelta, setSbFixedDelta] = useState(0);
 
-  // Step 4: Blind Spots
+  // Step 4: Blind Spots (hydrated from persisted step5RevenueBrief)
   const [bsDecisions, setBsDecisions] = useState<
     Record<string, BlindSpotTriageDecision>
-  >({});
+  >(() => plan.moduleHData?.step5RevenueBrief?.blindSpotDecisions || {});
 
   // Bottom-Up 36-Month Forecast & Breakeven Engine (with stepped Module F hiring!)
   const computeBottomUpForecast = (params: {
@@ -653,7 +661,7 @@ export function FocusModuleHView({
             : freq === 'ANNUAL'
               ? 0.01
               : 1;
-      const ch = inferDefaultTierChannel(t);
+      const ch = inferDefaultTierChannel(t, moduleDChannelFeePercent);
       const feeAmt = monthlyPrice * (ch.feePercent / 100);
       const keptPerSale = monthlyPrice - (params.unitCost + feeAmt);
       const fc = getTierForecastParams(t, idx, pricedRows.length);
@@ -961,7 +969,7 @@ export function FocusModuleHView({
     }
 
     return working.map((t, i) => {
-      const ch = inferDefaultTierChannel(t);
+      const ch = inferDefaultTierChannel(t, moduleDChannelFeePercent);
       const fc = getTierForecastParams(t, i, working.length);
       return {
         ...t,
@@ -1171,19 +1179,24 @@ export function FocusModuleHView({
       activeCustomerSlider: Math.max(1, calcUsed.m12Units),
       frictionCosts: {
         paymentGatewayPercent: calcUsed.effectiveBlendedFeePercent,
-        paymentGatewayFixedCents: 25,
+        paymentGatewayFixedCents: 0,
         directVariableCogsPerUnit: directCost,
-        disputeRefundBufferPercent: 1,
+        disputeRefundBufferPercent: 0,
         affiliateCommissionPercent: 0,
       },
       isSandboxActive: false,
       yearTargets: [1, 2, 3].map((yr) => {
         const snap = calcUsed.months[yr * 12 - 1] || calcUsed.months[11];
+        const yrPayroll =
+          includePlannedHires && hasPlannedTeamHires
+            ? Math.round(
+                teamCompSchedule.years[yr as 1 | 2 | 3]
+                  ?.monthlyTotalCompensationAvg || payrollCost
+              )
+            : Math.round(payrollCost);
         return {
           yearNumber: yr as 1 | 2 | 3,
-          monthlyPayrollBaseline: Math.round(
-            payrollCost * (yr === 1 ? 1 : yr === 2 ? 1.35 : 1.7)
-          ),
+          monthlyPayrollBaseline: yrPayroll,
           otherFixedMonthlyOverheads: rentCost + extraFixedCost,
           customersNeededToBreakeven: calcUsed.needPerMonth,
           monthlyRevenueAtBreakeven: Math.round(
@@ -1490,7 +1503,9 @@ export function FocusModuleHView({
     return (
       <div>
         <div className="flex items-center justify-between">
-          <div className="text-sm text-slate-500">Sustained breakeven in</div>
+          <div className="text-sm text-slate-500">
+            {calcObj.hireDipMonth ? 'Initial breakeven in' : 'Sustained breakeven in'}
+          </div>
           <div className="flex rounded-xl border border-line bg-white p-1 text-xs">
             {([12, 24, 36] as const).map((m) => (
               <button
@@ -2189,30 +2204,53 @@ export function FocusModuleHView({
     }
 
     if (stepIndex === 4) {
+      const buildStep5BriefPayload = (
+        decisionsMap: Record<string, BlindSpotTriageDecision>
+      ) => {
+        const bsItems: BlindSpotItem[] = bsCards.map((c) => ({
+          id: c.id,
+          category: c.tag,
+          title: c.title,
+          severity: 'WARNING',
+          explanation: c.description,
+          suggestedAction: 'Reviewed in Pricing Focus Canvas.',
+        }));
+        const s5: RevenueBlindSpotAuditStep5Data = {
+          blindSpots: bsItems,
+          blindSpotDecisions: decisionsMap,
+          revenueReadinessConfidence: 'READY_FOR_COMMERCIAL_LAUNCH',
+          executiveCommercialSummaryNarrative: `${plan.title} breaks even in Month ${baseCalc.breakevenMonth} at ${baseCalc.needPerMonth} monthly sales (${currencySym}${baseCalc.blendedAvgPrice.toFixed(2)} average net sale, ${baseCalc.marginPct}% net contribution).`,
+          lastSavedAt: new Date().toISOString(),
+        };
+        return { s5, bsItems };
+      };
+
       return (
         <BlindSpotTriageDeck
           cards={bsCards}
           decisions={bsDecisions}
-          onDecide={(id, dec) =>
-            setBsDecisions((prev) => ({ ...prev, [id]: dec }))
-          }
+          onDecide={(id, dec) => {
+            const next = { ...bsDecisions, [id]: dec };
+            setBsDecisions(next);
+            if (!isVaultReadonly) {
+              const { s5, bsItems } = buildStep5BriefPayload(next);
+              void onSaveStep5RevenueBrief?.(s5, bsItems, 95);
+              void saveModuleHStep5RevenueBriefAction({
+                planId: plan.id,
+                revenueBrief: s5,
+                thingsToConsider: bsItems,
+                completionPercentage: 95,
+              });
+            }
+          }}
           onParkQuestion={onParkOpenQuestion}
           onContinueToBrief={async () => {
             if (!isVaultReadonly) {
-              const bsItems: BlindSpotItem[] = bsCards.map((c) => ({
-                id: c.id,
-                category: c.tag,
-                title: c.title,
-                severity: 'WARNING',
-                explanation: c.description,
-                suggestedAction: 'Reviewed in Pricing Focus Canvas.',
-              }));
-              const s5: RevenueBlindSpotAuditStep5Data = {
-                blindSpots: bsItems,
-                revenueReadinessConfidence: 'READY_FOR_COMMERCIAL_LAUNCH',
-                executiveCommercialSummaryNarrative: `${plan.title} breaks even in Month ${baseCalc.breakevenMonth} at ${baseCalc.needPerMonth} monthly sales (${currencySym}${baseCalc.blendedAvgPrice.toFixed(2)} average net sale, ${baseCalc.marginPct}% net contribution).`,
-                lastSavedAt: new Date().toISOString(),
-              };
+              // Flush earlier steps too so topbar-pill navigation never leaves step3/step4 unsaved
+              await persistPricesStep();
+              await persistCostsStep();
+              await persistSalesStep();
+              const { s5, bsItems } = buildStep5BriefPayload(bsDecisions);
               await onSaveStep5RevenueBrief?.(s5, bsItems, 100);
               await saveModuleHStep5RevenueBriefAction({
                 planId: plan.id,
@@ -2278,7 +2316,7 @@ export function FocusModuleHView({
         `## Prices & Channels`,
         ...displayTiers.map((t, i) => {
           const fc = getTierForecastParams(t, i, displayTiers.length);
-          const ch = inferDefaultTierChannel(t);
+          const ch = inferDefaultTierChannel(t, moduleDChannelFeePercent);
           return `- ${t.name}: ${currencySym}${t.priceNetOfTax} ${formatCadenceShort(t.billingFrequency)} · Sold via ${ch.label} (${ch.feePercent}% fee) · Start M${fc.startMonth} (${fc.startCount} ${formatIntervalLabel(fc.intervalMonths)}, +${fc.monthlyGrowthPercent}%/mo)`;
         }),
         '',
@@ -2356,7 +2394,7 @@ export function FocusModuleHView({
               </h2>
               <div className="mt-3 divide-y divide-slate-100 rounded-xl border border-slate-100">
                 {displayTiers.map((t) => {
-                  const ch = inferDefaultTierChannel(t);
+                  const ch = inferDefaultTierChannel(t, moduleDChannelFeePercent);
                   const freq = t.billingFrequency || 'ONE_OFF';
                   const net = Number(t.priceNetOfTax) || 0;
                   const monthlyNet =
@@ -2843,7 +2881,7 @@ export function FocusModuleHView({
                             100
                         ) / 100
                     : Number(t.priceNetOfTax) || 0;
-                const tierCh = inferDefaultTierChannel(t);
+                const tierCh = inferDefaultTierChannel(t, moduleDChannelFeePercent);
                 const isChannelOpen = openChannelTierId === t.id;
                 const rowNet = Number(t.priceNetOfTax) || 0;
                 const rowKept =
@@ -3346,7 +3384,7 @@ export function FocusModuleHView({
                       .filter((t) => (Number(t.priceNetOfTax) || 0) > 0)
                       .map((t) => {
                         const net = Number(t.priceNetOfTax) || 0;
-                        const ch = inferDefaultTierChannel(t);
+                        const ch = inferDefaultTierChannel(t, moduleDChannelFeePercent);
                         const kept =
                           net - (directCost + net * (ch.feePercent / 100));
                         const hrs = makerMinutesPerUnit / 60;
@@ -3479,14 +3517,22 @@ export function FocusModuleHView({
                       ),
                       currency
                     )}
-                    /mo → Y3{' '}
+                    /mo → Y3 avg{' '}
                     {formatPlanCurrency(
                       Math.round(
                         teamCompSchedule.years[3].monthlyTotalCompensationAvg
                       ),
                       currency
                     )}
-                    /mo
+                    /mo (M36{' '}
+                    {formatPlanCurrency(
+                      Math.round(
+                        teamCompSchedule.months36[35]?.totalCompensationCashOutflow ||
+                          teamCompSchedule.years[3].monthlyTotalCompensationAvg
+                      ),
+                      currency
+                    )}
+                    /mo)
                   </div>
                 </div>
                 <input
@@ -3530,7 +3576,7 @@ export function FocusModuleHView({
             <div className="mt-7 divide-y divide-line rounded-2xl border border-line bg-white">
               {tiers.map((t, idx) => {
                 const fc = getTierForecastParams(t, idx, tiers.length);
-                const ch = inferDefaultTierChannel(t);
+                const ch = inferDefaultTierChannel(t, moduleDChannelFeePercent);
                 const freq = t.billingFrequency || 'ONE_OFF';
                 const isRecurringTier =
                   freq === 'MONTHLY' ||
@@ -3551,14 +3597,27 @@ export function FocusModuleHView({
                 const tierIdxInCalc = baseCalc.tierBreakdown.findIndex(
                   (tb) => tb.id === t.id
                 );
+                const fallbackStackedAtMonth = (targetM: number) => {
+                  if (!isRecurringTier) {
+                    return computeTierMonthlyUnitsAtMonth(fc, targetM, 1);
+                  }
+                  const monthlyRetention = 0.96;
+                  let active = 0;
+                  for (let m = 1; m <= targetM; m++) {
+                    active =
+                      active * monthlyRetention +
+                      computeTierMonthlyUnitsAtMonth(fc, m, 1);
+                  }
+                  return Math.round(active);
+                };
                 const m12Val =
                   tierIdxInCalc >= 0 && baseCalc.months[11]
                     ? baseCalc.months[11].perTierUnits[tierIdxInCalc] || 0
-                    : computeTierMonthlyUnitsAtMonth(fc, 12, 1);
+                    : fallbackStackedAtMonth(12);
                 const m24Val =
                   tierIdxInCalc >= 0 && baseCalc.months[23]
                     ? baseCalc.months[23].perTierUnits[tierIdxInCalc] || 0
-                    : computeTierMonthlyUnitsAtMonth(fc, 24, 1);
+                    : fallbackStackedAtMonth(24);
                 const avgMonthlyRev =
                   fc.intervalMonths > 1
                     ? Math.round((fc.startCount / fc.intervalMonths) * rowNet)

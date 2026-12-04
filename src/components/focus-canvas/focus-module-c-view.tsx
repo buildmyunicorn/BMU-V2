@@ -185,7 +185,10 @@ export interface FocusModuleCViewProps {
     interviewLogs: SavedCustomerInterviewLog[],
     activeSurveySlug?: string
   ) => Promise<void>;
-  onSaveModuleCBlindSpots?: (thingsToConsider: BlindSpotItem[]) => Promise<void>;
+  onSaveModuleCBlindSpots?: (
+    thingsToConsider: BlindSpotItem[],
+    blindSpotDecisions?: Record<string, BlindSpotTriageDecision>
+  ) => Promise<void>;
   onExtractMomTestInterviewWithAi: (params: {
     intervieweeNameOrRole: string;
     channel: InterviewChannelType;
@@ -456,10 +459,10 @@ export function FocusModuleCView({
   >(undefined);
   const [isExtractingCall, setIsExtractingCall] = useState(false);
 
-  // Step 7 (Blind spots)
+  // Step 7 (Blind spots — hydrated from persisted moduleCData)
   const [bsDecisions, setBsDecisions] = useState<
     Record<string, BlindSpotTriageDecision>
-  >({});
+  >(() => plan.moduleCData?.blindSpotDecisions || {});
 
   const notify = (msg: string) => {
     setToastMsg(msg);
@@ -915,6 +918,30 @@ export function FocusModuleCView({
         }
         return { label: opt, count: c };
       });
+      let otherCount = 0;
+      const otherSamples: string[] = [];
+      for (const r of chartResponses) {
+        const ans = r.answers?.[spendQuestion.id];
+        if (!ans) continue;
+        const pickedOther =
+          ans.selectedOption === 'OTHER' ||
+          (Array.isArray(ans.selectedOptions) && ans.selectedOptions.includes('OTHER'));
+        if (pickedOther) {
+          otherCount += 1;
+          if (ans.otherText?.trim()) {
+            otherSamples.push(ans.otherText.trim());
+          }
+        }
+      }
+      if (otherCount > 0) {
+        counts.push({
+          label:
+            otherSamples.length > 0
+              ? `Other (${otherSamples[0]})`
+              : 'Other (write-in)',
+          count: otherCount,
+        });
+      }
       const total = Math.max(
         1,
         counts.reduce((sum, x) => sum + x.count, 0)
@@ -2825,7 +2852,7 @@ export function FocusModuleCView({
                   </span>
                   <button
                     type="button"
-                    disabled={isVaultReadonly}
+                    disabled={isLocked || isVaultReadonly}
                     onClick={() =>
                       void updateCurrentSurvey((c) => ({
                         ...c,
@@ -2833,6 +2860,8 @@ export function FocusModuleCView({
                       }))
                     }
                     className={`relative h-5 w-9 rounded-full transition ${
+                      isLocked || isVaultReadonly ? 'cursor-not-allowed opacity-60' : ''
+                    } ${
                       activeSurvey.collectLeadEmails
                         ? 'bg-emerald-700'
                         : 'bg-slate-300'
@@ -2848,7 +2877,7 @@ export function FocusModuleCView({
                 {activeSurvey.collectLeadEmails ? (
                   <input
                     type="text"
-                    disabled={isVaultReadonly}
+                    disabled={isLocked || isVaultReadonly}
                     value={activeSurvey.waitlistIncentiveText || ''}
                     onChange={(e) => {
                       const val = e.target.value;
@@ -4094,10 +4123,17 @@ export function FocusModuleCView({
       displayResponses.forEach((r) => {
         const a = r.answers?.[spendQ.id];
         const rawText =
-          a?.selectedOption ||
-          (Array.isArray(a?.selectedOptions) ? a.selectedOptions.join(' ') : '') ||
-          a?.openText ||
-          '';
+          a?.selectedOption === 'OTHER'
+            ? a?.otherText || ''
+            : a?.selectedOption ||
+              (Array.isArray(a?.selectedOptions)
+                ? a.selectedOptions
+                    .map((v) => (v === 'OTHER' ? a?.otherText || '' : v))
+                    .join(' ')
+                : '') ||
+              a?.otherText ||
+              a?.openText ||
+              '';
         const match = (rawText.match(/\d+(?:\.\d+)?/g) || [])
           .map(Number)
           .filter((n) => n > 0);
@@ -4329,7 +4365,7 @@ export function FocusModuleCView({
                 {activeSurvey.aiInsightsSummary?.signalScoreOutOf100
                   ? `${activeSurvey.aiInsightsSummary.signalScoreOutOf100}%`
                   : totalN > 0
-                    ? '68%'
+                    ? `${Math.min(95, Math.max(35, Math.round(55 + Math.min(20, totalN * 4) + Math.min(15, waitlistLeads.length * 5))))}%`
                     : '—'}
               </div>
               <div className="mt-2 text-[15px] text-slate-600">
@@ -5606,13 +5642,17 @@ export function FocusModuleCView({
       <BlindSpotTriageDeck
         cards={cards}
         decisions={bsDecisions}
-        onDecide={(id, dec) =>
-          setBsDecisions((prev) => ({ ...prev, [id]: dec }))
-        }
+        onDecide={(id, dec) => {
+          const next = { ...bsDecisions, [id]: dec };
+          setBsDecisions(next);
+          if (!isVaultReadonly && onSaveModuleCBlindSpots) {
+            void onSaveModuleCBlindSpots(liveBlindSpots, next);
+          }
+        }}
         onParkQuestion={onParkQuestion}
         onContinueToBrief={async () => {
-          if (onSaveModuleCBlindSpots) {
-            await onSaveModuleCBlindSpots(liveBlindSpots);
+          if (!isVaultReadonly && onSaveModuleCBlindSpots) {
+            await onSaveModuleCBlindSpots(liveBlindSpots, bsDecisions);
           }
           onStepChange(8);
         }}

@@ -777,6 +777,7 @@ export default function WorkspacePage() {
   const [isTeamCanvasOpen, setIsTeamCanvasOpen] = useState(false);
   const [isTeamInvitesOpen, setIsTeamInvitesOpen] = useState(false);
   const [teamLabTool, setTeamLabTool] = useState<'bmc' | 'shootout'>('bmc');
+  const [preferredBmcShareToken, setPreferredBmcShareToken] = useState<string | undefined>(undefined);
   const [isBmcReferenceOpen, setIsBmcReferenceOpen] = useState(false);
   const [askStartupInitialPrompt, setAskStartupInitialPrompt] = useState<string | undefined>(undefined);
   const [hasHydratedLocation, setHasHydratedLocation] = useState(false);
@@ -1037,6 +1038,7 @@ export default function WorkspacePage() {
         let resolvedGrantCenter = false;
         let resolvedAskStartup = false;
         let resolvedTeamCanvas = false;
+        let resolvedTeamInvites = false;
         let resolvedInitialMod: ModuleCode | null = null;
 
         if (typeof window !== 'undefined') {
@@ -1065,6 +1067,13 @@ export default function WorkspacePage() {
           } else if (viewParam === 'dashboard') {
             resolvedDashboard = true;
           } else if (
+            viewParam === 'team_invites' ||
+            viewParam === 'invites' ||
+            moduleParam === 'team_invites'
+          ) {
+            resolvedDashboard = false;
+            resolvedTeamInvites = true;
+          } else if (
             viewParam === 'team_canvas' ||
             viewParam === 'canvas' ||
             viewParam === 'idea_shootout' ||
@@ -1077,6 +1086,10 @@ export default function WorkspacePage() {
               setTeamLabTool('shootout');
             } else {
               setTeamLabTool('bmc');
+              const bmcTokenParam = searchParams.get('bmcToken');
+              if (bmcTokenParam) {
+                setPreferredBmcShareToken(bmcTokenParam);
+              }
             }
           } else if (
             viewParam === 'ask_startup' ||
@@ -1167,6 +1180,15 @@ export default function WorkspacePage() {
           setIsGrantCenterOpen(false);
           setIsAskStartupOpen(false);
           setIsTeamCanvasOpen(false);
+          setIsTeamInvitesOpen(false);
+        } else if (resolvedTeamInvites) {
+          setIsDashboardOpen(false);
+          setIsBusinessPlanStudioOpen(false);
+          setIsMasterDocumentOpen(false);
+          setIsGrantCenterOpen(false);
+          setIsAskStartupOpen(false);
+          setIsTeamCanvasOpen(false);
+          setIsTeamInvitesOpen(true);
         } else if (resolvedTeamCanvas) {
           setIsDashboardOpen(false);
           setIsBusinessPlanStudioOpen(false);
@@ -1174,36 +1196,42 @@ export default function WorkspacePage() {
           setIsGrantCenterOpen(false);
           setIsAskStartupOpen(false);
           setIsTeamCanvasOpen(true);
+          setIsTeamInvitesOpen(false);
         } else if (resolvedAskStartup) {
           setIsDashboardOpen(false);
           setIsBusinessPlanStudioOpen(false);
           setIsMasterDocumentOpen(false);
           setIsGrantCenterOpen(false);
           setIsAskStartupOpen(true);
+          setIsTeamInvitesOpen(false);
         } else if (resolvedGrantCenter) {
           setIsDashboardOpen(false);
           setIsBusinessPlanStudioOpen(false);
           setIsMasterDocumentOpen(false);
           setIsGrantCenterOpen(true);
           setIsAskStartupOpen(false);
+          setIsTeamInvitesOpen(false);
         } else if (resolvedBpStudio) {
           setIsDashboardOpen(false);
           setIsBusinessPlanStudioOpen(true);
           setIsMasterDocumentOpen(false);
           setIsGrantCenterOpen(false);
           setIsAskStartupOpen(false);
+          setIsTeamInvitesOpen(false);
         } else if (resolvedMasterDoc) {
           setIsDashboardOpen(false);
           setIsBusinessPlanStudioOpen(false);
           setIsMasterDocumentOpen(true);
           setIsGrantCenterOpen(false);
           setIsAskStartupOpen(false);
+          setIsTeamInvitesOpen(false);
         } else {
           setIsDashboardOpen(false);
           setIsBusinessPlanStudioOpen(false);
           setIsMasterDocumentOpen(false);
           setIsGrantCenterOpen(false);
           setIsAskStartupOpen(false);
+          setIsTeamInvitesOpen(false);
         }
 
         hasHydratedLocationRef.current = true;
@@ -2280,6 +2308,20 @@ export default function WorkspacePage() {
         setIsBusinessPlanStudioOpen(false);
         setIsMasterDocumentOpen(false);
         setIsGrantCenterOpen(false);
+        setIsTeamInvitesOpen(false);
+        setModuleNavTarget(null);
+      } else if (
+        viewParam === 'team_invites' ||
+        viewParam === 'invites' ||
+        moduleParam === 'team_invites'
+      ) {
+        setIsDashboardOpen(false);
+        setIsBusinessPlanStudioOpen(false);
+        setIsMasterDocumentOpen(false);
+        setIsGrantCenterOpen(false);
+        setIsAskStartupOpen(false);
+        setIsTeamCanvasOpen(false);
+        setIsTeamInvitesOpen(true);
         setModuleNavTarget(null);
       } else if (
         viewParam === 'team_canvas' ||
@@ -2421,7 +2463,10 @@ export default function WorkspacePage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function openTeamCanvasWithHistory(initialTool: 'bmc' | 'shootout' = 'bmc') {
+  function openTeamCanvasWithHistory(
+    initialTool: 'bmc' | 'shootout' = 'bmc',
+    targetBmcShareToken?: string
+  ) {
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       url.searchParams.delete('module');
@@ -2430,11 +2475,19 @@ export default function WorkspacePage() {
         'view',
         initialTool === 'shootout' ? 'idea_shootout' : 'team_canvas'
       );
+      if (initialTool === 'bmc' && targetBmcShareToken) {
+        url.searchParams.set('bmcToken', targetBmcShareToken);
+      } else if (initialTool === 'shootout') {
+        url.searchParams.delete('bmcToken');
+      }
       const activeId = sessionRef.current?.activePlanId || session.activePlanId;
       if (activeId) {
         url.searchParams.set('planId', activeId);
       }
       window.history.pushState(null, '', url.toString());
+    }
+    if (initialTool === 'bmc' && targetBmcShareToken) {
+      setPreferredBmcShareToken(targetBmcShareToken);
     }
     setTeamLabTool(initialTool);
     setIsDashboardOpen(false);
@@ -3534,7 +3587,10 @@ export default function WorkspacePage() {
     };
   }
 
-  async function handleSaveModuleBStep5(thingsToConsider: BlindSpotItem[]) {
+  async function handleSaveModuleBStep5(
+    thingsToConsider: BlindSpotItem[],
+    blindSpotDecisions?: Record<string, 'ok' | 'fix' | 'park'>
+  ) {
     if (!session || !currentPlan || activeEntitlement.isVaultReadonly) return;
     const planId = currentPlan.id;
 
@@ -3548,6 +3604,7 @@ export default function WorkspacePage() {
             moduleBData: {
               ...p.moduleBData,
               thingsToConsider,
+              ...(blindSpotDecisions ? { blindSpotDecisions } : {}),
             },
             updatedAtIso: nowIso,
           };
@@ -3564,6 +3621,7 @@ export default function WorkspacePage() {
       await saveModuleBStep5CompleteAction({
         planId,
         thingsToConsider,
+        blindSpotDecisions,
       });
     });
   }
@@ -3844,7 +3902,8 @@ export default function WorkspacePage() {
   }
 
   async function handleSaveModuleCInterviewLogs(
-    interviewLogs: SavedCustomerInterviewLog[]
+    interviewLogs: SavedCustomerInterviewLog[],
+    activeSurveySlug?: string
   ) {
     return runWithAutosaveTracking(async () => {
       setSession((prev) => {
@@ -3854,10 +3913,16 @@ export default function WorkspacePage() {
             surveys: [],
             activeSurveyId: undefined,
           };
+          const updatedSurveys = (existingModC.surveys || []).map((s) =>
+            activeSurveySlug && s.publicSlug === activeSurveySlug
+              ? { ...s, interviewLogs }
+              : s
+          );
           return {
             ...p,
             moduleCData: {
               ...existingModC,
+              surveys: updatedSurveys,
               interviewLogs,
             },
           };
@@ -3873,12 +3938,14 @@ export default function WorkspacePage() {
       await saveCustomerInterviewLogsAction({
         planId: currentPlan.id,
         interviewLogs,
+        activeSurveySlug,
       });
     });
   }
 
   async function handleSaveModuleCBlindSpots(
-    modCThingsToConsider: BlindSpotItem[]
+    modCThingsToConsider: BlindSpotItem[],
+    blindSpotDecisions?: Record<string, 'ok' | 'fix' | 'park'>
   ) {
     return runWithAutosaveTracking(async () => {
       setSession((prev) => {
@@ -3897,6 +3964,7 @@ export default function WorkspacePage() {
             moduleCData: {
               ...existingModC,
               thingsToConsider: hasValidation ? modCThingsToConsider : [],
+              ...(blindSpotDecisions ? { blindSpotDecisions } : {}),
             },
           };
         });
@@ -3911,6 +3979,7 @@ export default function WorkspacePage() {
       await saveModuleCBlindSpotsAction({
         planId: currentPlan.id,
         thingsToConsider: modCThingsToConsider,
+        blindSpotDecisions,
       });
     });
   }
@@ -5630,7 +5699,10 @@ export default function WorkspacePage() {
 
   async function handleSaveCanvasEdits(
     overrideGrantCheck?: SavedGrantEligibilityCheck | React.MouseEvent,
-    options?: { silent?: boolean }
+    options?: {
+      silent?: boolean;
+      blindSpotDecisions?: Record<string, 'ok' | 'fix' | 'park'>;
+    }
   ) {
     if (activeEntitlement.isVaultReadonly) return;
     const planId = currentPlan.id;
@@ -5669,6 +5741,9 @@ export default function WorkspacePage() {
                 founderRealityCheck,
                 grantEligibilityCheck: grantCheckToSave,
                 thingsToConsider: liveThingsToConsider,
+                ...(options?.blindSpotDecisions
+                  ? { blindSpotDecisions: options.blindSpotDecisions }
+                  : {}),
                 updatedAtIso: nowIso,
               }
             : p
@@ -5688,6 +5763,7 @@ export default function WorkspacePage() {
         founderRealityCheck,
         grantEligibilityCheck: grantCheckToSave,
         thingsToConsider: liveThingsToConsider,
+        blindSpotDecisions: options?.blindSpotDecisions,
       });
       if (!options?.silent) {
         setConceptCanvas(toSave);
@@ -6455,9 +6531,18 @@ export default function WorkspacePage() {
 
   const moduleGProgressPercent =
     currentPlan.moduleGData?.completionPercentage || 0;
-  const moduleKProgressPercent =
-    currentPlan.moduleKData?.completionPercentage ||
-    (activeModule === 'MOD_K_GRANTS_FUNDING' ? 15 : 0);
+  const modK = currentPlan.moduleKData;
+  const computedModKScore =
+    (modK?.step1Audit ? 25 : 0) +
+    (modK?.step2CapitalStack ? 25 : 0) +
+    (modK?.step3ReimbursementBridge ? 15 : 0) +
+    (modK?.step4TaxRelief ? 15 : 0) +
+    (modK?.step5FundingBrief?.executiveSummary?.trim() ? 20 : 0);
+  const moduleKProgressPercent = Math.max(
+    currentPlan.moduleKData?.completionPercentage || 0,
+    computedModKScore,
+    activeModule === 'MOD_K_GRANTS_FUNDING' ? 15 : 0
+  );
   const hasCompiledStudioVersion = Boolean(
     (currentPlan.moduleLData?.versions || []).some((v) =>
       (v.sections || []).some(
@@ -6692,6 +6777,7 @@ export default function WorkspacePage() {
 
   function handleFocusStepChange(code: ModuleCode, nextIdx: number) {
     const safeIdx = Math.max(0, nextIdx);
+    setIsTeamInvitesOpen(false);
     setFocusStepByModule((prev) => ({ ...prev, [code]: safeIdx }));
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
@@ -6893,7 +6979,8 @@ export default function WorkspacePage() {
       isBusinessPlanStudioOpen ||
       isGrantCenterOpen ||
       isAskStartupOpen ||
-      isTeamCanvasOpen);
+      isTeamCanvasOpen ||
+      isTeamInvitesOpen);
 
   const shellMode: 'dashboard' | 'module' | 'document' = isDashboardOpen
     ? 'dashboard'
@@ -6972,15 +7059,17 @@ export default function WorkspacePage() {
   );
 
   const shellTitle = isDocumentViewOpen
-    ? isTeamCanvasOpen
-      ? 'Team Lab'
-      : isAskStartupOpen
-        ? 'Ask My Startup'
-        : isMasterDocumentOpen
-          ? 'Master Document'
-          : isBusinessPlanStudioOpen
-            ? 'Business Plan Studio'
-            : 'Grant Application Center'
+    ? isTeamInvitesOpen
+      ? 'Team & Invites'
+      : isTeamCanvasOpen
+        ? 'Team Lab'
+        : isAskStartupOpen
+          ? 'Ask My Startup'
+          : isMasterDocumentOpen
+            ? 'Master Document'
+            : isBusinessPlanStudioOpen
+              ? 'Business Plan Studio'
+              : 'Grant Application Center'
     : isSurveyInterviewsView
       ? '1-on-1 Interviews'
       : isSurveyWrapUpView
@@ -7418,23 +7507,29 @@ export default function WorkspacePage() {
           );
         }}
         onResolveParkedQuestion={(idx) => void handleResolveOpenQuestion(idx)}
-        onSignOut={() => {
+        onSignOut={async () => {
           clearActiveBmuSession();
-          logoutFounderAction().catch(() => {});
-          window.location.href = '/login';
+          try {
+            await logoutFounderAction();
+          } catch {
+            // Non-fatal: still navigate to /login
+          }
+          window.location.replace('/login');
         }}
         topBanner={topBannerNode}
       >
         {isDashboardOpen ? (
           <div className="h-full overflow-y-auto scroll-thin">
-            {session.user.cohortCode && (
+            {(currentPlan.cohortCode || session.user.cohortCode) && (
               <div className="mx-auto max-w-6xl px-6 pt-6">
                 <CohortMilestoneTracker
                   planId={currentPlan.id}
                   hqCountryCode={selectedCountry}
                   founderName={session.user.name}
                   founderEmail={session.user.email}
-                  cohortCode={session.user.cohortCode}
+                  cohortCode={
+                    currentPlan.cohortCode || session.user.cohortCode || ''
+                  }
                   isDashboardOpen={isDashboardOpen}
                   moduleProgressList={dashboardModuleProgressList}
                   prefilledDomainFromLaunchpad={
@@ -7595,7 +7690,9 @@ export default function WorkspacePage() {
                 onTriggerPaywall={(featureLabel) =>
                   setPaywallModalFeature(featureLabel)
                 }
-                onSwitchToBmc={() => openTeamCanvasWithHistory('bmc')}
+                onSwitchToBmc={(targetToken) =>
+                  openTeamCanvasWithHistory('bmc', targetToken)
+                }
               />
             ) : (
               <FocusTeamCanvasView
@@ -7604,6 +7701,16 @@ export default function WorkspacePage() {
                 planId={currentPlan.id}
                 planTitle={currentPlan.title}
                 founderName={session.user.name}
+                preferredShareToken={preferredBmcShareToken}
+                onSelectBoardToken={(token) => {
+                  setPreferredBmcShareToken(token);
+                  if (typeof window !== 'undefined') {
+                    const url = new URL(window.location.href);
+                    if (token) url.searchParams.set('bmcToken', token);
+                    else url.searchParams.delete('bmcToken');
+                    window.history.replaceState(null, '', url.toString());
+                  }
+                }}
                 onTriggerPaywall={(featureLabel) =>
                   setPaywallModalFeature(featureLabel)
                 }
@@ -7847,7 +7954,12 @@ export default function WorkspacePage() {
               setGrantEligibilityCheck(next);
               void handleSaveCanvasEdits(next, { silent: true });
             }}
-            onSaveModuleA={() => handleSaveCanvasEdits(undefined, { silent: true })}
+            onSaveModuleA={(decisions) =>
+              handleSaveCanvasEdits(undefined, {
+                silent: true,
+                blindSpotDecisions: decisions,
+              })
+            }
             onSynthesizeConceptWithAi={async () => {
               if (!aiCreditCheck.allowed) {
                 setPaywallModalFeature(`AI Concept Draft (${aiCreditCheck.reason})`);

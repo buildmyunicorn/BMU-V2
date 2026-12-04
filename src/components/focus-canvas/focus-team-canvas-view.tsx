@@ -213,6 +213,8 @@ export interface FocusTeamCanvasViewProps {
   founderName?: string;
   initialSnapshot?: BmcBoardRoomSnapshot | null;
   initialShareToken?: string;
+  preferredShareToken?: string;
+  onSelectBoardToken?: (token: string) => void;
   onTriggerPaywall?: (featureDescription: string) => void;
   onBackToDashboard?: () => void;
 }
@@ -224,6 +226,8 @@ export function FocusTeamCanvasView({
   founderName = 'Founder',
   initialSnapshot = null,
   initialShareToken,
+  preferredShareToken,
+  onSelectBoardToken,
   onTriggerPaywall,
 }: FocusTeamCanvasViewProps) {
   const [isLoading, setIsLoading] = useState<boolean>(!initialSnapshot);
@@ -285,57 +289,112 @@ export function FocusTeamCanvasView({
     [planId]
   );
 
+  const loadedShareTokenRef = useRef<string | null>(
+    initialSnapshot?.board.shareToken ?? null
+  );
+  useEffect(() => {
+    loadedShareTokenRef.current = snapshot?.board.shareToken ?? null;
+  }, [snapshot?.board.shareToken]);
+
   // Initial load for Workspace mode
   useEffect(() => {
     if (variant !== 'workspace' || !planId) return;
-    let cancelled = false;
-
-    async function loadWorkspaceBoards() {
-      setIsLoading(true);
-      setErrorBanner(null);
-      const res = await listOrEnsurePlanBmcBoardsAction(planId!);
-      if (cancelled) return;
-
-      if (res.isLocalPreview) {
-        setIsLocalPreviewMode(true);
-        const demoSnap = buildLocalDemoSnapshot(planId!, planTitle, founderName);
-        setSnapshot(demoSnap);
-        setBoardsList([
-          {
-            id: demoSnap.board.id,
-            title: demoSnap.board.title,
-            shareToken: demoSnap.board.shareToken,
-            isLocked: demoSnap.board.isLocked,
-            notesCount: demoSnap.notes.length,
-            seatsClaimedCount: 1,
-            hasBrief: Boolean(demoSnap.board.summaryJson),
-            updatedAtIso: demoSnap.board.updatedAtIso,
-          },
-        ]);
-        setIsLoading(false);
-        return;
-      }
-
-      if (!res.ok) {
-        setErrorBanner(res.error || 'Could not load Team Canvas boards.');
-        setIsLoading(false);
-        return;
-      }
-
-      setIsLocalPreviewMode(false);
-      setMaxBoardsAllowed(res.maxBoardsAllowed);
-      setBoardsList(res.boards);
-      if (res.activeBoardSnapshot) {
-        setSnapshot(res.activeBoardSnapshot);
-      }
-      setIsLoading(false);
+    const normalizedPreferred = preferredShareToken?.trim() || '';
+    if (
+      normalizedPreferred &&
+      loadedShareTokenRef.current === normalizedPreferred
+    ) {
+      return;
     }
 
-    void loadWorkspaceBoards();
+    let cancelled = false;
+
+    async function loadWorkspaceBoards(attempt = 0) {
+      setIsLoading(true);
+      setErrorBanner(null);
+      try {
+        const res = await Promise.race([
+          listOrEnsurePlanBmcBoardsAction(planId!),
+          new Promise<never>((_, reject) =>
+            setTimeout(() => reject(new Error('LOAD_TIMEOUT')), 6000)
+          ),
+        ]);
+        if (cancelled) return;
+
+        if (res.isLocalPreview) {
+          setIsLocalPreviewMode(true);
+          const demoSnap = buildLocalDemoSnapshot(planId!, planTitle, founderName);
+          setSnapshot(demoSnap);
+          setBoardsList([
+            {
+              id: demoSnap.board.id,
+              title: demoSnap.board.title,
+              shareToken: demoSnap.board.shareToken,
+              isLocked: demoSnap.board.isLocked,
+              notesCount: demoSnap.notes.length,
+              seatsClaimedCount: 1,
+              hasBrief: Boolean(demoSnap.board.summaryJson),
+              updatedAtIso: demoSnap.board.updatedAtIso,
+            },
+          ]);
+          return;
+        }
+
+        if (!res.ok) {
+          setErrorBanner(res.error || 'Could not load Team Canvas boards.');
+          return;
+        }
+
+        setIsLocalPreviewMode(false);
+        setMaxBoardsAllowed(res.maxBoardsAllowed);
+        setBoardsList(res.boards);
+
+        const targetToken = preferredShareToken?.trim();
+        if (
+          targetToken &&
+          res.boards.some((b) => b.shareToken === targetToken) &&
+          res.activeBoardSnapshot?.board.shareToken !== targetToken
+        ) {
+          const targetRes = await getBmcBoardByShareTokenAction(targetToken);
+          if (cancelled) return;
+          if (targetRes.ok && targetRes.snapshot) {
+            setSnapshot(targetRes.snapshot);
+            return;
+          }
+        }
+
+        if (res.activeBoardSnapshot) {
+          setSnapshot(res.activeBoardSnapshot);
+        }
+      } catch (err) {
+        if (cancelled) return;
+        if (attempt < 2) {
+          setTimeout(() => {
+            if (!cancelled) void loadWorkspaceBoards(attempt + 1);
+          }, 200);
+          return;
+        }
+        setErrorBanner(
+          err instanceof Error && err.message !== 'LOAD_TIMEOUT'
+            ? err.message
+            : 'Could not load Team Canvas boards. Please refresh and try again.'
+        );
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    const startTimer = setTimeout(() => {
+      if (!cancelled) void loadWorkspaceBoards(0);
+    }, 80);
+
     return () => {
       cancelled = true;
+      clearTimeout(startTimer);
     };
-  }, [variant, planId, planTitle, founderName]);
+  }, [variant, planId, planTitle, founderName, preferredShareToken]);
 
   // Open Join Modal automatically if visitor is an unclaimed guest on an unlocked board
   useEffect(() => {
@@ -369,13 +428,14 @@ export function FocusTeamCanvasView({
       return;
     }
 
+    let cancelled = false;
     let inFlight = false;
     const pullLatestBoard = async () => {
-      if (inFlight || editingNoteIdRef.current) return;
+      if (cancelled || inFlight || editingNoteIdRef.current) return;
       inFlight = true;
       try {
         const res = await getBmcBoardByShareTokenAction(activeShareToken);
-        if (res.ok && res.snapshot && !editingNoteIdRef.current) {
+        if (!cancelled && res.ok && res.snapshot && !editingNoteIdRef.current) {
           setSnapshot(res.snapshot);
         }
       } catch {
@@ -391,6 +451,7 @@ export function FocusTeamCanvasView({
         `/api/bmc/${encodeURIComponent(activeShareToken)}/stream`
       );
       es.onmessage = (ev) => {
+        if (cancelled) return;
         try {
           const data = JSON.parse(ev.data) as { type?: string };
           if (data.type === 'board_updated') {
@@ -403,6 +464,7 @@ export function FocusTeamCanvasView({
     }
 
     const onFocusOrVisible = () => {
+      if (cancelled) return;
       if (typeof document !== 'undefined' && document.hidden) return;
       void pullLatestBoard();
     };
@@ -411,17 +473,42 @@ export function FocusTeamCanvasView({
     document.addEventListener('visibilitychange', onFocusOrVisible);
 
     const interval = setInterval(() => {
+      if (cancelled) return;
       if (typeof document !== 'undefined' && document.hidden) return;
       void pullLatestBoard();
     }, 3000);
 
     return () => {
+      cancelled = true;
       if (es) es.close();
       window.removeEventListener('focus', onFocusOrVisible);
       document.removeEventListener('visibilitychange', onFocusOrVisible);
       clearInterval(interval);
     };
   }, [activeShareToken, isLocalPreviewMode]);
+
+  // Dismiss any open modal on Escape
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (isDeleteBoardModalOpen) {
+        setIsDeleteBoardModalOpen(false);
+      } else if (isNewBoardModalOpen) {
+        setIsNewBoardModalOpen(false);
+      } else if (isInviteModalOpen) {
+        setIsInviteModalOpen(false);
+      } else if (isJoinModalOpen) {
+        setIsJoinModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    isDeleteBoardModalOpen,
+    isNewBoardModalOpen,
+    isInviteModalOpen,
+    isJoinModalOpen,
+  ]);
 
   const teammateSeats = useMemo(
     () => (snapshot?.participants || []).filter((p) => !p.isMentor),
@@ -461,6 +548,7 @@ export function FocusTeamCanvasView({
     if (res.ok && res.snapshot) {
       setSnapshot(res.snapshot);
       setActiveTab('board');
+      onSelectBoardToken?.(res.snapshot.board.shareToken);
     } else if (res.error) {
       setErrorBanner(res.error);
     }
@@ -519,6 +607,7 @@ export function FocusTeamCanvasView({
 
     setBoardsList((prev) => [...prev, res.board!]);
     setSnapshot(res.snapshot);
+    onSelectBoardToken?.(res.snapshot.board.shareToken);
     setActiveTab('board');
     setIsNewBoardModalOpen(false);
   }
@@ -593,6 +682,7 @@ export function FocusTeamCanvasView({
     }
     if (res.nextActiveSnapshot) {
       setSnapshot(res.nextActiveSnapshot);
+      onSelectBoardToken?.(res.nextActiveSnapshot.board.shareToken);
       setActiveTab('board');
     }
   }
@@ -677,7 +767,7 @@ export function FocusTeamCanvasView({
         isMentorNote: snapshot.viewer.participant.isMentor,
         isAddressed: false,
         blockKey,
-        content: 'New sticky note — click to type...',
+        content: '',
         votesCount: 0,
         voterParticipantIds: [],
         downvotesCount: 0,
@@ -905,6 +995,19 @@ export function FocusTeamCanvasView({
     if (snapshot.viewer.role === 'UNCLAIMED_GUEST') {
       setIsJoinModalOpen(true);
       return;
+    }
+
+    const targetNote = snapshot.notes.find((n) => n.id === noteId);
+    if (
+      targetNote &&
+      snapshot.viewer.participant &&
+      targetNote.participantId !== snapshot.viewer.participant.id &&
+      typeof window !== 'undefined'
+    ) {
+      const confirmed = window.confirm(
+        `Delete ${targetNote.authorName}'s sticky note?`
+      );
+      if (!confirmed) return;
     }
 
     if (isLocalPreviewMode) {
@@ -1148,7 +1251,8 @@ export function FocusTeamCanvasView({
                           e.currentTarget.innerText
                         )
                       }
-                      className="rounded px-0.5 text-base leading-relaxed text-slate-100 outline-none focus:bg-white/10 sm:text-xs"
+                      data-placeholder="Type mentor feedback..."
+                      className="min-h-[1.25rem] rounded px-0.5 text-base leading-relaxed text-slate-100 outline-none focus:bg-white/10 empty:before:pointer-events-none empty:before:text-slate-400 empty:before:content-[attr(data-placeholder)] sm:text-xs"
                     >
                       {note.content}
                     </div>
@@ -1246,7 +1350,8 @@ export function FocusTeamCanvasView({
                         e.currentTarget.innerText
                       )
                     }
-                    className="rounded px-0.5 text-base font-medium leading-snug outline-none focus:bg-white/60 sm:text-xs"
+                    data-placeholder="Type your sticky note..."
+                    className="min-h-[1.25rem] rounded px-0.5 text-base font-medium leading-snug outline-none focus:bg-white/60 empty:before:pointer-events-none empty:before:text-slate-500/75 empty:before:content-[attr(data-placeholder)] sm:text-xs"
                   >
                     {note.content}
                   </div>
@@ -1543,15 +1648,17 @@ export function FocusTeamCanvasView({
                     )}
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => setIsDeleteBoardModalOpen(true)}
-                    title="Delete this board (Owner only)"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-rose-900/50 bg-rose-950/30 px-3 py-2.5 text-xs font-medium text-rose-300 transition hover:bg-rose-900/50 hover:text-white"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    <span>Delete board</span>
-                  </button>
+                  {snapshot.viewer.role === 'OWNER' && (
+                    <button
+                      type="button"
+                      onClick={() => setIsDeleteBoardModalOpen(true)}
+                      title="Delete this board (Owner only)"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-rose-900/50 bg-rose-950/30 px-3 py-2.5 text-xs font-medium text-rose-300 transition hover:bg-rose-900/50 hover:text-white"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      <span>Delete board</span>
+                    </button>
+                  )}
                 </>
               )}
 
@@ -1784,7 +1891,11 @@ export function FocusTeamCanvasView({
                     ) : (
                       <>
                         <FileCheck2 className="h-3.5 w-3.5" />
-                        <span>Save &amp; Synthesize Brief</span>
+                        <span>
+                          {brief
+                            ? 'Re-synthesize Brief'
+                            : 'Save & Synthesize Brief'}
+                        </span>
                         <ArrowRight className="h-3.5 w-3.5" />
                       </>
                     )}
@@ -1851,7 +1962,7 @@ export function FocusTeamCanvasView({
                         }`}
                       />
                       <span>
-                        {brief ? 'Refresh Brief' : 'Generate Brief Now'}
+                        {brief ? 'Re-synthesize Brief' : 'Generate Brief Now'}
                       </span>
                     </button>
                   )}

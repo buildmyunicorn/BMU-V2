@@ -422,8 +422,11 @@ export async function saveValidationSurveyAction(input: {
       surveys: syncedAllSurveys,
       activeSurveyId: syncedActiveSurvey.id,
       interviewLogs:
-        input.survey.interviewLogs || existingModInputs.interviewLogs || [],
+        (input.survey.interviewLogs?.length
+          ? input.survey.interviewLogs
+          : existingModInputs.interviewLogs) || [],
       thingsToConsider: existingModInputs.thingsToConsider,
+      blindSpotDecisions: existingModInputs.blindSpotDecisions,
       lastSavedAt: new Date().toISOString(),
     };
 
@@ -1144,6 +1147,7 @@ export async function saveCustomerInterviewLogsAction(input: {
       activeSurveyId: existingInputs.activeSurveyId,
       interviewLogs: input.interviewLogs,
       thingsToConsider: existingInputs.thingsToConsider,
+      blindSpotDecisions: existingInputs.blindSpotDecisions,
       lastSavedAt: new Date().toISOString(),
     };
 
@@ -1220,6 +1224,7 @@ export async function parkModuleCOpenQuestionAction(input: {
 export async function saveModuleCBlindSpotsAction(input: {
   planId: string;
   thingsToConsider: BlindSpotItem[];
+  blindSpotDecisions?: Record<string, 'ok' | 'fix' | 'park'>;
 }): Promise<{ ok: boolean; persistedToCloudSql: boolean }> {
   if (!UUID_REGEX.test(input.planId)) {
     return { ok: false, persistedToCloudSql: false };
@@ -1266,6 +1271,8 @@ export async function saveModuleCBlindSpotsAction(input: {
       activeSurveyId: existingInputs.activeSurveyId,
       interviewLogs: existingInputs.interviewLogs || [],
       thingsToConsider: safeBlindSpots,
+      blindSpotDecisions:
+        input.blindSpotDecisions ?? existingInputs.blindSpotDecisions,
       lastSavedAt: new Date().toISOString(),
     };
 

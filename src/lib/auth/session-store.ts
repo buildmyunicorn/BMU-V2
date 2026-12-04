@@ -280,6 +280,7 @@ export interface SavedModuleBData {
   marketSizing?: MarketSizingData;
   competitiveWedge?: CompetitiveWedgeData;
   thingsToConsider?: BlindSpotItem[];
+  blindSpotDecisions?: Record<string, 'ok' | 'fix' | 'park'>;
 }
 
 export type SurveyQuestionType =
@@ -522,6 +523,7 @@ export interface SavedModuleCData {
   activeSurveyId?: string;
   interviewLogs?: SavedCustomerInterviewLog[];
   thingsToConsider?: BlindSpotItem[];
+  blindSpotDecisions?: Record<string, 'ok' | 'fix' | 'park'>;
   lastSavedAt?: string;
 }
 
@@ -931,6 +933,7 @@ export interface ProductBlindSpotItem {
 
 export interface BlindSpotAuditStep6Data {
   blindSpots: ProductBlindSpotItem[];
+  blindSpotDecisions?: Record<string, 'ok' | 'fix' | 'park'>;
   readinessConfidence: ProductReadinessConfidenceType | '';
   otherReadinessConfidenceText?: string;
   executiveProductBriefSummary: string;
@@ -1352,6 +1355,7 @@ export interface OperationsBlindSpotItem {
 
 export interface OperationsBlindSpotAuditStep6Data {
   blindSpots: OperationsBlindSpotItem[];
+  blindSpotDecisions?: Record<string, 'ok' | 'fix' | 'park'>;
   readinessConfidence: OperationsReadinessConfidenceType | '';
   otherReadinessConfidenceText?: string;
   executiveOperationsSummaryNarrative: string;
@@ -1664,6 +1668,7 @@ export interface TeamBlindSpotItem {
 
 export interface TeamBlindSpotAuditBriefData {
   blindSpots: TeamBlindSpotItem[];
+  blindSpotDecisions?: Record<string, 'ok' | 'fix' | 'park'>;
   readinessConfidence: TeamReadinessConfidenceType | '';
   otherReadinessConfidenceText?: string;
   executiveTeamCapabilityNarrative: string; // Tailored for IE LEO Appendix D & UK Innovate UK Team Capability
@@ -1873,6 +1878,7 @@ export interface SalesAssumptionsStep4Data {
 
 export interface RevenueBlindSpotAuditStep5Data {
   blindSpots: BlindSpotItem[];
+  blindSpotDecisions?: Record<string, 'ok' | 'fix' | 'park'>;
   revenueReadinessConfidence: 'READY_FOR_COMMERCIAL_LAUNCH' | 'PRICING_TESTING_RECOMMENDED' | 'WORKING_CAPITAL_GAP_WARNING' | 'NEEDS_CAPACITY_EXPANSION' | 'OTHER' | '';
   otherReadinessConfidenceText?: string;
   executiveCommercialSummaryNarrative: string;
@@ -2182,6 +2188,7 @@ export type MarketingReadinessConfidence =
 
 export interface MarketingExecutiveBriefStep5Data {
   blindSpots: BlindSpotItem[];
+  blindSpotDecisions?: Record<string, 'ok' | 'fix' | 'park'>;
   marketingReadinessConfidence: MarketingReadinessConfidence;
   otherReadinessConfidenceText?: string;
   executiveMarketingSummaryNarrative: string;
@@ -2580,6 +2587,7 @@ export interface ModuleKStep5FundingBriefSavedData {
   assessorReadinessScore: number; // 0 - 100%
   underwriterContradictionFlags: string[];
   recommendedActionChecklist: string[];
+  blindSpotDecisions?: Record<string, 'ok' | 'fix' | 'park'>;
   moduleLGrantMode: 'IE_LEO' | 'UK_INNOVATE_UK' | 'UK_START_UP_LOANS' | 'HMRC_SEIS' | 'STANDARD';
   aiAssessorTip?: string;
   aiEngineUsed?: 'gemini-2.5-flash' | 'smart-synthesizer';
@@ -2888,6 +2896,7 @@ export interface ActiveStartupPlan {
   founderRealityCheck?: SavedFounderRealityCheck;
   grantEligibilityCheck?: SavedGrantEligibilityCheck;
   thingsToConsider?: BlindSpotItem[];
+  blindSpotDecisions?: Record<string, 'ok' | 'fix' | 'park'>;
   moduleBData?: SavedModuleBData;
   moduleCData?: SavedModuleCData;
   moduleDData?: SavedModuleDData;
@@ -2905,6 +2914,7 @@ export interface ActiveStartupPlan {
   updatedAtIso?: string;
   collaboratorRole?: 'OWNER' | 'CO_FOUNDER';
   ownerEntitlement?: EntitlementSnapshot;
+  cohortCode?: string;
   activeSeatsCount?: number;
 }
 

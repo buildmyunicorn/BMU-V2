@@ -9,6 +9,7 @@ import {
   Eye,
   EyeOff,
   Lock,
+  Pencil,
   Plus,
   RefreshCw,
   Send,
@@ -72,7 +73,7 @@ export interface FocusIdeaShootoutViewProps {
   initialSnapshot?: ShootoutRoomSnapshot | null;
   initialShareToken?: string;
   onTriggerPaywall?: (featureLabel: string) => void;
-  onSwitchToBmc?: () => void;
+  onSwitchToBmc?: (targetShareToken?: string) => void;
 }
 
 export function FocusIdeaShootoutView({
@@ -107,6 +108,7 @@ export function FocusIdeaShootoutView({
   const [isJoining, setIsJoining] = useState<boolean>(false);
 
   const [isPitchModalOpen, setIsPitchModalOpen] = useState<boolean>(false);
+  const [editingIdeaId, setEditingIdeaId] = useState<string | null>(null);
   const [pitchTitle, setPitchTitle] = useState<string>('');
   const [pitchText, setPitchText] = useState<string>('');
   const [isSubmittingPitch, setIsSubmittingPitch] = useState<boolean>(false);
@@ -128,32 +130,56 @@ export function FocusIdeaShootoutView({
   useEffect(() => {
     if (variant !== 'workspace' || !planId) return;
     let cancelled = false;
-    async function load() {
+    async function load(attempt = 0) {
       setIsLoading(true);
       setErrorBanner(null);
-      const res = await listOrEnsurePlanShootoutBoardsAction(planId!);
-      if (cancelled) return;
-      if (res.isLocalPreview) {
-        setIsLocalPreviewMode(true);
-        setIsLoading(false);
-        return;
+      try {
+        const res = await Promise.race([
+          listOrEnsurePlanShootoutBoardsAction(planId!),
+          new Promise<never>((_, reject) =>
+            setTimeout(() => reject(new Error('LOAD_TIMEOUT')), 6000)
+          ),
+        ]);
+        if (cancelled) return;
+        if (res.isLocalPreview) {
+          setIsLocalPreviewMode(true);
+          return;
+        }
+        if (!res.ok) {
+          setErrorBanner(res.error || 'Could not load Idea Shootout.');
+          return;
+        }
+        setIsLocalPreviewMode(false);
+        setMaxBoardsAllowed(res.maxBoardsAllowed);
+        setBoardsList(res.boards);
+        if (res.activeSnapshot) {
+          setSnapshot(res.activeSnapshot);
+        }
+      } catch (err) {
+        if (cancelled) return;
+        if (attempt < 2) {
+          setTimeout(() => {
+            if (!cancelled) void load(attempt + 1);
+          }, 200);
+          return;
+        }
+        setErrorBanner(
+          err instanceof Error && err.message !== 'LOAD_TIMEOUT'
+            ? err.message
+            : 'Could not load Idea Shootout. Please refresh and try again.'
+        );
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
       }
-      if (!res.ok) {
-        setErrorBanner(res.error || 'Could not load Idea Shootout.');
-        setIsLoading(false);
-        return;
-      }
-      setIsLocalPreviewMode(false);
-      setMaxBoardsAllowed(res.maxBoardsAllowed);
-      setBoardsList(res.boards);
-      if (res.activeSnapshot) {
-        setSnapshot(res.activeSnapshot);
-      }
-      setIsLoading(false);
     }
-    void load();
+    const startTimer = setTimeout(() => {
+      if (!cancelled) void load(0);
+    }, 80);
     return () => {
       cancelled = true;
+      clearTimeout(startTimer);
     };
   }, [variant, planId]);
 
@@ -180,13 +206,14 @@ export function FocusIdeaShootoutView({
 
   useEffect(() => {
     if (!activeShareToken || isLocalPreviewMode) return;
+    let cancelled = false;
     let inFlight = false;
     const pullLatest = async () => {
-      if (inFlight) return;
+      if (cancelled || inFlight) return;
       inFlight = true;
       try {
         const res = await getShootoutBoardByShareTokenAction(activeShareToken);
-        if (res.ok && res.snapshot) {
+        if (!cancelled && res.ok && res.snapshot) {
           setSnapshot(res.snapshot);
         }
       } catch {
@@ -202,6 +229,7 @@ export function FocusIdeaShootoutView({
         `/api/shootout/${encodeURIComponent(activeShareToken)}/stream`
       );
       es.onmessage = (ev) => {
+        if (cancelled) return;
         try {
           const data = JSON.parse(ev.data) as { type?: string };
           if (data.type === 'shootout_updated') {
@@ -214,6 +242,7 @@ export function FocusIdeaShootoutView({
     }
 
     const onVisible = () => {
+      if (cancelled) return;
       if (typeof document !== 'undefined' && document.hidden) return;
       void pullLatest();
     };
@@ -221,17 +250,46 @@ export function FocusIdeaShootoutView({
     document.addEventListener('visibilitychange', onVisible);
 
     const interval = setInterval(() => {
+      if (cancelled) return;
       if (typeof document !== 'undefined' && document.hidden) return;
       void pullLatest();
     }, 3000);
 
     return () => {
+      cancelled = true;
       if (es) es.close();
       window.removeEventListener('focus', onVisible);
       document.removeEventListener('visibilitychange', onVisible);
       clearInterval(interval);
     };
   }, [activeShareToken, isLocalPreviewMode]);
+
+  // Dismiss any open modal on Escape
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (isDeleteModalOpen) {
+        setIsDeleteModalOpen(false);
+      } else if (isNewBoardModalOpen) {
+        setIsNewBoardModalOpen(false);
+      } else if (isPitchModalOpen) {
+        setIsPitchModalOpen(false);
+        setEditingIdeaId(null);
+      } else if (isInviteModalOpen) {
+        setIsInviteModalOpen(false);
+      } else if (isJoinModalOpen) {
+        setIsJoinModalOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    isDeleteModalOpen,
+    isNewBoardModalOpen,
+    isPitchModalOpen,
+    isInviteModalOpen,
+    isJoinModalOpen,
+  ]);
 
   const teammateSeats = useMemo(
     () => (snapshot?.participants || []).filter((p) => !p.isMentor),
@@ -360,17 +418,31 @@ export function FocusIdeaShootoutView({
     if (!snapshot || !pitchTitle.trim()) return;
     setIsSubmittingPitch(true);
     setErrorBanner(null);
-    const res = await pitchShootoutIdeaAction({
-      shareToken: snapshot.board.shareToken,
-      title: pitchTitle.trim(),
-      pitchText: pitchText.trim(),
-    });
+    const res = editingIdeaId
+      ? await updateOrDeleteShootoutIdeaAction({
+          shareToken: snapshot.board.shareToken,
+          ideaId: editingIdeaId,
+          action: 'UPDATE',
+          title: pitchTitle.trim(),
+          pitchText: pitchText.trim(),
+        })
+      : await pitchShootoutIdeaAction({
+          shareToken: snapshot.board.shareToken,
+          title: pitchTitle.trim(),
+          pitchText: pitchText.trim(),
+        });
     setIsSubmittingPitch(false);
     if (!res.ok || !res.snapshot) {
-      setErrorBanner(res.error || 'Could not submit pitch.');
+      setErrorBanner(
+        res.error ||
+          (editingIdeaId
+            ? 'Could not update pitch.'
+            : 'Could not submit pitch.')
+      );
       return;
     }
     setSnapshot(res.snapshot);
+    setEditingIdeaId(null);
     setPitchTitle('');
     setPitchText('');
     setIsPitchModalOpen(false);
@@ -538,7 +610,7 @@ export function FocusIdeaShootoutView({
       return;
     }
     if (onSwitchToBmc) {
-      onSwitchToBmc();
+      onSwitchToBmc(res.bmcShareToken);
     } else {
       window.location.href = `/canvas/${res.bmcShareToken}`;
     }
@@ -1003,14 +1075,31 @@ export function FocusIdeaShootoutView({
                           #{idx + 1}
                         </span>
                         {canDelete && (
-                          <button
-                            type="button"
-                            onClick={() => void handleDeletePitch(idea.id)}
-                            title="Remove pitch"
-                            className="rounded p-1 text-slate-400 hover:bg-surface hover:text-rose-700"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingIdeaId(idea.id);
+                                setPitchTitle(idea.title);
+                                setPitchText(idea.pitchText);
+                                setIsPitchModalOpen(true);
+                              }}
+                              title="Edit pitch"
+                              aria-label="Edit pitch"
+                              className="rounded p-1 text-slate-400 hover:bg-surface hover:text-[#2F6846]"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void handleDeletePitch(idea.id)}
+                              title="Remove pitch"
+                              aria-label="Remove pitch"
+                              className="rounded p-1 text-slate-400 hover:bg-surface hover:text-rose-700"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </>
                         )}
                       </div>
                     </div>
@@ -1355,7 +1444,9 @@ export function FocusIdeaShootoutView({
                   Anonymous until reveal
                 </span>
                 <h3 className="mt-1.5 text-base font-semibold text-slate-900">
-                  Pitch Your 1 Candidate Idea
+                  {editingIdeaId
+                    ? 'Edit Your Candidate Idea'
+                    : 'Pitch Your 1 Candidate Idea'}
                 </h3>
                 <p className="text-xs text-slate-500">
                   Your name stays hidden while teammates score so everyone
@@ -1364,7 +1455,10 @@ export function FocusIdeaShootoutView({
               </div>
               <button
                 type="button"
-                onClick={() => setIsPitchModalOpen(false)}
+                onClick={() => {
+                  setIsPitchModalOpen(false);
+                  setEditingIdeaId(null);
+                }}
                 className="rounded-lg border border-line p-1.5 text-slate-500 hover:bg-surface"
               >
                 <X className="h-4 w-4" />
@@ -1405,7 +1499,10 @@ export function FocusIdeaShootoutView({
             <div className="flex justify-end gap-2 pt-1">
               <button
                 type="button"
-                onClick={() => setIsPitchModalOpen(false)}
+                onClick={() => {
+                  setIsPitchModalOpen(false);
+                  setEditingIdeaId(null);
+                }}
                 className="rounded-xl border border-line px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-surface"
               >
                 Cancel
@@ -1415,7 +1512,13 @@ export function FocusIdeaShootoutView({
                 disabled={isSubmittingPitch || !pitchTitle.trim()}
                 className="rounded-xl bg-[#2F6846] px-4 py-2 text-xs font-semibold text-white hover:bg-[#245237] disabled:opacity-50"
               >
-                {isSubmittingPitch ? 'Submitting...' : 'Submit Anonymous Pitch →'}
+                {isSubmittingPitch
+                  ? editingIdeaId
+                    ? 'Saving...'
+                    : 'Submitting...'
+                  : editingIdeaId
+                    ? 'Save Changes →'
+                    : 'Submit Anonymous Pitch →'}
               </button>
             </div>
           </form>

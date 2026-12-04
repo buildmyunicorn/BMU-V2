@@ -555,8 +555,34 @@ async function buildSessionFromDbUser(
       ? plan.targetMarketsArray
       : [plan.hqCountryCode];
 
+    let planCohortCode: string | undefined;
+    try {
+      let resolvedPlanCohortId = plan.cohortId || (plan.ownerUserId === dbUser.id ? dbUser.cohortId : null);
+      if (!resolvedPlanCohortId && plan.ownerUserId !== dbUser.id) {
+        const [ownerRow] = await db
+          .select({ cohortId: users.cohortId })
+          .from(users)
+          .where(eq(users.id, plan.ownerUserId))
+          .limit(1);
+        resolvedPlanCohortId = ownerRow?.cohortId || null;
+      }
+      if (resolvedPlanCohortId) {
+        const [planCohortRow] = await db
+          .select({ inviteCode: cohorts.inviteCode })
+          .from(cohorts)
+          .where(eq(cohorts.id, resolvedPlanCohortId))
+          .limit(1);
+        if (planCohortRow?.inviteCode) {
+          planCohortCode = planCohortRow.inviteCode;
+        }
+      }
+    } catch {
+      // Non-fatal
+    }
+
     mappedPlans.push({
       id: plan.id,
+      cohortCode: planCohortCode,
       title: plan.title,
       oneLinerSummary: plan.oneLinerSummary || '',
       industryCategory:
@@ -595,6 +621,11 @@ async function buildSessionFromDbUser(
       thingsToConsider: Array.isArray(modA?.aiThingsToConsiderJsonb)
         ? modA.aiThingsToConsiderJsonb
         : undefined,
+      blindSpotDecisions: (
+        structuredInputs as {
+          blindSpotDecisions?: Record<string, 'ok' | 'fix' | 'park'>;
+        }
+      ).blindSpotDecisions,
       moduleBData: modB
         ? {
             ...modBInputs,
@@ -731,9 +762,10 @@ async function buildSessionFromDbUser(
       moduleKData: modKGrants
         ? {
             ...modKGrantsInputs,
-            completionPercentage:
-              modKGrants.completionPercentage ??
-              modKGrantsInputs.completionPercentage,
+            completionPercentage: Math.max(
+              Number(modKGrants.completionPercentage) || 0,
+              Number(modKGrantsInputs.completionPercentage) || 0
+            ),
             thingsToConsider: Array.isArray(modKGrants.aiThingsToConsiderJsonb)
               ? modKGrants.aiThingsToConsiderJsonb
               : modKGrantsInputs.thingsToConsider,

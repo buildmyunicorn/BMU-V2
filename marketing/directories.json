@@ -1,0 +1,576 @@
+{
+  "schemaVersion": "1.0",
+  "updatedAt": "2026-12-04",
+  "summary": {
+    "tiers": {
+      "1": "High-Impact Deal & Launch Platforms (run 1-by-1 with manual review)",
+      "2": "SaaS Review & Comparison Directories (high domain authority + buyer intent)",
+      "3": "Startup & Indie Launch Directories (fast backlinks + early adopters)",
+      "4": "AI Tool Directories (discovery traffic + SEO)",
+      "5": "Ireland & UK Startup Ecosystem (high-relevance niche moat)"
+    }
+  },
+  "directories": [
+    {
+      "id": "appsumo",
+      "name": "AppSumo Partner Portal",
+      "tier": 1,
+      "url": "https://appsumo.com",
+      "submitUrl": "https://partners.appsumo.com/",
+      "requiresLogin": true,
+      "expectedFriction": "high",
+      "cost": "rev-share",
+      "angle": "appsumoPitch",
+      "recommendedAssets": [
+        "public/appsumo-assets/01-hero-headline-1920x1080.png",
+        "public/appsumo-assets/02-customer-survey-waitlist-1920x1080.png",
+        "public/appsumo-assets/03-cofounder-alignment-1920x1080.png",
+        "public/appsumo-assets/04-business-plan-compiler-1920x1080.png",
+        "public/appsumo-assets/05-all-12-modules-suite-1920x1080.png",
+        "public/appsumo-assets/06-cohort-director-command-center-1920x1080.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "Partner onboarding + vetting + payout setup. Already have dedicated /appsumo page and 6 1920x1080 slides."
+    },
+    {
+      "id": "product-hunt",
+      "name": "Product Hunt",
+      "tier": 1,
+      "url": "https://www.producthunt.com",
+      "submitUrl": "https://www.producthunt.com/posts/new",
+      "requiresLogin": true,
+      "expectedFriction": "high",
+      "cost": "free",
+      "angle": "productHuntFirstComment",
+      "recommendedAssets": [
+        "public/appsumo-assets/startup-preflight-icon-512x512.png",
+        "public/appsumo-assets/01-hero-headline-1920x1080.png",
+        "public/appsumo-assets/02-customer-survey-waitlist-1920x1080.png",
+        "public/appsumo-assets/03-cofounder-alignment-1920x1080.png",
+        "public/appsumo-assets/04-business-plan-compiler-1920x1080.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "Schedule launch for 00:01 PT Tue–Thu. Prepare Maker First Comment and gallery images (1270x760 or 16:9)."
+    },
+    {
+      "id": "pitchground",
+      "name": "PitchGround",
+      "tier": 1,
+      "url": "https://pitchground.com",
+      "submitUrl": "https://pitchground.com/sell-on-pitchground",
+      "requiresLogin": false,
+      "expectedFriction": "medium",
+      "cost": "rev-share",
+      "angle": "appsumoPitch",
+      "recommendedAssets": [
+        "public/appsumo-assets/01-hero-headline-1920x1080.png",
+        "public/appsumo-assets/05-all-12-modules-suite-1920x1080.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "LTD partner application form; good companion or alternative to AppSumo."
+    },
+    {
+      "id": "dealfuel",
+      "name": "DealFuel",
+      "tier": 1,
+      "url": "https://www.dealfuel.com",
+      "submitUrl": "https://www.dealfuel.com/become-a-vendor/",
+      "requiresLogin": false,
+      "expectedFriction": "medium",
+      "cost": "rev-share",
+      "angle": "appsumoPitch",
+      "recommendedAssets": [
+        "public/appsumo-assets/01-hero-headline-1920x1080.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "Vendor submission for SaaS lifetime deals."
+    },
+    {
+      "id": "g2",
+      "name": "G2",
+      "tier": 2,
+      "url": "https://www.g2.com",
+      "submitUrl": "https://sell.g2.com/create-a-profile",
+      "requiresLogin": true,
+      "expectedFriction": "high",
+      "cost": "free",
+      "angle": "longForm",
+      "recommendedAssets": [
+        "public/appsumo-assets/startup-preflight-icon-512x512.png",
+        "marketing/screenshots/app-04-module-h-breakeven.png",
+        "marketing/screenshots/app-05-module-k-grants.png",
+        "marketing/screenshots/app-02-module-c-surveys.png",
+        "marketing/screenshots/app-06-module-l-business-plan.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "High-authority SaaS profile. List under Business Plan Software & Financial Analysis."
+    },
+    {
+      "id": "capterra",
+      "name": "Capterra (Gartner Digital Markets)",
+      "tier": 2,
+      "url": "https://www.capterra.com",
+      "submitUrl": "https://www.gartnerdigitalmarkets.com/get-listed/",
+      "requiresLogin": true,
+      "expectedFriction": "high",
+      "cost": "free",
+      "angle": "longForm",
+      "recommendedAssets": [
+        "public/appsumo-assets/startup-preflight-icon-512x512.png",
+        "marketing/screenshots/app-04-module-h-breakeven.png",
+        "marketing/screenshots/app-05-module-k-grants.png",
+        "marketing/screenshots/app-02-module-c-surveys.png",
+        "marketing/screenshots/app-06-module-l-business-plan.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "Single vendor submission covers Capterra, GetApp, and Software Advice."
+    },
+    {
+      "id": "alternativeto",
+      "name": "AlternativeTo",
+      "tier": 2,
+      "url": "https://alternativeto.net",
+      "submitUrl": "https://alternativeto.net/manage-app/",
+      "requiresLogin": true,
+      "expectedFriction": "medium",
+      "cost": "free",
+      "angle": "medium100Words",
+      "recommendedAssets": [
+        "public/appsumo-assets/startup-preflight-icon-512x512.png",
+        "marketing/screenshots/app-04-module-h-breakeven.png",
+        "marketing/screenshots/app-05-module-k-grants.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "Tag as alternative to LivePlan, Upmetrics, PrometAI, and Bizplan."
+    },
+    {
+      "id": "saashub",
+      "name": "SaaSHub",
+      "tier": 2,
+      "url": "https://www.saashub.com",
+      "submitUrl": "https://www.saashub.com/services/submit",
+      "requiresLogin": true,
+      "expectedFriction": "low",
+      "cost": "free",
+      "angle": "medium100Words",
+      "recommendedAssets": [
+        "public/appsumo-assets/startup-preflight-icon-512x512.png",
+        "marketing/screenshots/app-04-module-h-breakeven.png",
+        "marketing/screenshots/app-05-module-k-grants.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "Fast, clean submission; great pilot target."
+    },
+    {
+      "id": "sourceforge",
+      "name": "SourceForge",
+      "tier": 2,
+      "url": "https://sourceforge.net",
+      "submitUrl": "https://sourceforge.net/software/vendors/new?site_change=sf",
+      "requiresLogin": true,
+      "expectedFriction": "medium",
+      "cost": "free",
+      "angle": "longForm",
+      "recommendedAssets": [
+        "public/appsumo-assets/startup-preflight-icon-512x512.png",
+        "marketing/screenshots/app-04-module-h-breakeven.png",
+        "marketing/screenshots/app-05-module-k-grants.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "SaaS directory listing with high domain authority."
+    },
+    {
+      "id": "crozdesk",
+      "name": "Crozdesk",
+      "tier": 2,
+      "url": "https://crozdesk.com",
+      "submitUrl": "https://vendor.crozdesk.com/signup",
+      "requiresLogin": true,
+      "expectedFriction": "medium",
+      "cost": "free",
+      "angle": "medium100Words",
+      "recommendedAssets": [
+        "public/appsumo-assets/startup-preflight-icon-512x512.png",
+        "marketing/screenshots/app-04-module-h-breakeven.png",
+        "marketing/screenshots/app-05-module-k-grants.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "Strong UK/EU B2B software discovery traffic."
+    },
+    {
+      "id": "trustpilot",
+      "name": "Trustpilot Business",
+      "tier": 2,
+      "url": "https://www.trustpilot.com",
+      "submitUrl": "https://business.trustpilot.com/signup",
+      "requiresLogin": true,
+      "expectedFriction": "medium",
+      "cost": "free",
+      "angle": "short50Words",
+      "recommendedAssets": [
+        "public/appsumo-assets/startup-preflight-icon-512x512.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "Claim startuppreflight.com profile early for IE/UK buyer trust."
+    },
+    {
+      "id": "betalist",
+      "name": "BetaList",
+      "tier": 3,
+      "url": "https://betalist.com",
+      "submitUrl": "https://betalist.com/submit",
+      "requiresLogin": true,
+      "expectedFriction": "low",
+      "cost": "freemium",
+      "angle": "short50Words",
+      "recommendedAssets": [
+        "marketing/screenshots/app-04-module-h-breakeven.png",
+        "marketing/screenshots/app-05-module-k-grants.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "Free queue takes 1–2 months; paid skip-the-line available. Great early adopter audience."
+    },
+    {
+      "id": "launching-next",
+      "name": "Launching Next",
+      "tier": 3,
+      "url": "https://www.launchingnext.com",
+      "submitUrl": "https://www.launchingnext.com/submit/",
+      "requiresLogin": false,
+      "expectedFriction": "low",
+      "cost": "free",
+      "angle": "short50Words",
+      "recommendedAssets": [
+        "marketing/screenshots/app-04-module-h-breakeven.png",
+        "marketing/screenshots/app-05-module-k-grants.png"
+      ],
+      "status": "submitted",
+      "submittedAt": "2026-12-04",
+      "liveUrl": null,
+      "notes": "No-login quick form; submitted free tier on 2026-12-04."
+    },
+    {
+      "id": "uneed",
+      "name": "Uneed",
+      "tier": 3,
+      "url": "https://www.uneed.best",
+      "submitUrl": "https://www.uneed.best/submit-a-tool",
+      "requiresLogin": true,
+      "expectedFriction": "low",
+      "cost": "freemium",
+      "angle": "medium100Words",
+      "recommendedAssets": [
+        "public/appsumo-assets/startup-preflight-icon-512x512.png",
+        "marketing/screenshots/app-04-module-h-breakeven.png",
+        "marketing/screenshots/app-05-module-k-grants.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "Active indie/founder launch platform with daily leaderboard."
+    },
+    {
+      "id": "fazier",
+      "name": "Fazier",
+      "tier": 3,
+      "url": "https://fazier.com",
+      "submitUrl": "https://fazier.com/submit",
+      "requiresLogin": true,
+      "expectedFriction": "low",
+      "cost": "freemium",
+      "angle": "medium100Words",
+      "recommendedAssets": [
+        "public/appsumo-assets/startup-preflight-icon-512x512.png",
+        "marketing/screenshots/app-04-module-h-breakeven.png",
+        "marketing/screenshots/app-05-module-k-grants.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "Product Hunt alternative with dofollow backlink."
+    },
+    {
+      "id": "microlaunch",
+      "name": "MicroLaunch",
+      "tier": 3,
+      "url": "https://microlaunch.net",
+      "submitUrl": "https://microlaunch.net/submit",
+      "requiresLogin": true,
+      "expectedFriction": "low",
+      "cost": "freemium",
+      "angle": "medium100Words",
+      "recommendedAssets": [
+        "public/appsumo-assets/startup-preflight-icon-512x512.png",
+        "marketing/screenshots/app-04-module-h-breakeven.png",
+        "marketing/screenshots/app-05-module-k-grants.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "Strong indie maker community; monthly launch cycles."
+    },
+    {
+      "id": "peerlist",
+      "name": "Peerlist Launchpad",
+      "tier": 3,
+      "url": "https://peerlist.io",
+      "submitUrl": "https://peerlist.io/launchpad",
+      "requiresLogin": true,
+      "expectedFriction": "medium",
+      "cost": "free",
+      "angle": "medium100Words",
+      "recommendedAssets": [
+        "public/appsumo-assets/startup-preflight-icon-512x512.png",
+        "marketing/screenshots/app-04-module-h-breakeven.png",
+        "marketing/screenshots/app-05-module-k-grants.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "Weekly launchpad for builders and founders."
+    },
+    {
+      "id": "indie-hackers",
+      "name": "Indie Hackers",
+      "tier": 3,
+      "url": "https://www.indiehackers.com",
+      "submitUrl": "https://www.indiehackers.com/products",
+      "requiresLogin": true,
+      "expectedFriction": "medium",
+      "cost": "free",
+      "angle": "productHuntFirstComment",
+      "recommendedAssets": [
+        "public/appsumo-assets/startup-preflight-icon-512x512.png",
+        "marketing/screenshots/app-04-module-h-breakeven.png",
+        "marketing/screenshots/app-05-module-k-grants.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "Create product page + founder build-in-public post."
+    },
+    {
+      "id": "startup-stash",
+      "name": "Startup Stash",
+      "tier": 3,
+      "url": "https://startupstash.com",
+      "submitUrl": "https://startupstash.com/add-listing/",
+      "requiresLogin": false,
+      "expectedFriction": "low",
+      "cost": "paid",
+      "angle": "short50Words",
+      "recommendedAssets": [
+        "public/appsumo-assets/startup-preflight-icon-512x512.png",
+        "marketing/screenshots/app-04-module-h-breakeven.png",
+        "marketing/screenshots/app-05-module-k-grants.png"
+      ],
+      "status": "skipped",
+      "liveUrl": null,
+      "notes": "Paid-only ($9 Basic review / $299 Growth / $599 Premium). Skipped per free_only default."
+    },
+    {
+      "id": "betapage",
+      "name": "BetaPage",
+      "tier": 3,
+      "url": "https://betapage.co",
+      "submitUrl": "https://betapage.co/submit-startup",
+      "requiresLogin": true,
+      "expectedFriction": "low",
+      "cost": "freemium",
+      "angle": "short50Words",
+      "recommendedAssets": [
+        "marketing/screenshots/app-04-module-h-breakeven.png",
+        "marketing/screenshots/app-05-module-k-grants.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "Startup discovery community."
+    },
+    {
+      "id": "hacker-news",
+      "name": "Hacker News (Show HN)",
+      "tier": 3,
+      "url": "https://news.ycombinator.com",
+      "submitUrl": "https://news.ycombinator.com/submit",
+      "requiresLogin": true,
+      "expectedFriction": "medium",
+      "cost": "free",
+      "angle": "productHuntFirstComment",
+      "recommendedAssets": [],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "Text-only Show HN post focusing on the technical architecture & founder problem. Keep tone non-salesy."
+    },
+    {
+      "id": "taaft",
+      "name": "There's An AI For That",
+      "tier": 4,
+      "url": "https://theresanaiforthat.com",
+      "submitUrl": "https://theresanaiforthat.com/submit/",
+      "requiresLogin": true,
+      "expectedFriction": "medium",
+      "cost": "freemium",
+      "angle": "medium100Words",
+      "recommendedAssets": [
+        "public/appsumo-assets/startup-preflight-icon-512x512.png",
+        "marketing/screenshots/app-04-module-h-breakeven.png",
+        "marketing/screenshots/app-05-module-k-grants.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "Largest AI tool directory; check current submission fee vs. free options."
+    },
+    {
+      "id": "futurepedia",
+      "name": "Futurepedia",
+      "tier": 4,
+      "url": "https://www.futurepedia.io",
+      "submitUrl": "https://www.futurepedia.io/submit-tool",
+      "requiresLogin": true,
+      "expectedFriction": "low",
+      "cost": "freemium",
+      "angle": "medium100Words",
+      "recommendedAssets": [
+        "marketing/screenshots/app-04-module-h-breakeven.png",
+        "marketing/screenshots/app-05-module-k-grants.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "List under Startup Tools / Finance / Productivity."
+    },
+    {
+      "id": "toolify",
+      "name": "Toolify.ai",
+      "tier": 4,
+      "url": "https://www.toolify.ai",
+      "submitUrl": "https://www.toolify.ai/submit",
+      "requiresLogin": true,
+      "expectedFriction": "low",
+      "cost": "freemium",
+      "angle": "short50Words",
+      "recommendedAssets": [
+        "marketing/screenshots/app-04-module-h-breakeven.png",
+        "marketing/screenshots/app-05-module-k-grants.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "High-traffic AI directory."
+    },
+    {
+      "id": "topai-tools",
+      "name": "TopAI.tools",
+      "tier": 4,
+      "url": "https://topai.tools",
+      "submitUrl": "https://topai.tools/submit",
+      "requiresLogin": true,
+      "expectedFriction": "low",
+      "cost": "freemium",
+      "angle": "short50Words",
+      "recommendedAssets": [
+        "marketing/screenshots/app-04-module-h-breakeven.png",
+        "marketing/screenshots/app-05-module-k-grants.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "AI tool directory with business/startup categories."
+    },
+    {
+      "id": "techireland",
+      "name": "TechIreland (Dealroom Ecosystem Portal)",
+      "tier": 5,
+      "url": "https://www.techireland.org",
+      "submitUrl": "https://ireland.dealroom.co/intro",
+      "requiresLogin": true,
+      "expectedFriction": "low",
+      "cost": "free",
+      "angle": "medium100Words",
+      "recommendedAssets": [
+        "public/appsumo-assets/startup-preflight-icon-512x512.png",
+        "marketing/screenshots/02-ireland-edition.png"
+      ],
+      "status": "live",
+      "submittedAt": "2026-12-04",
+      "liveUrl": "https://ireland.dealroom.co/companies/startup_preflight",
+      "notes": "Live on TechIreland x Dealroom with logo, Dublin HQ, tags, and Founder profile (2026-12-04)."
+    },
+    {
+      "id": "eu-startups",
+      "name": "EU-Startups Directory",
+      "tier": 5,
+      "url": "https://www.eu-startups.com",
+      "submitUrl": "https://www.eu-startups.com/directory/?wpbdp_view=submit_listing",
+      "requiresLogin": true,
+      "expectedFriction": "low",
+      "cost": "free",
+      "angle": "medium100Words",
+      "recommendedAssets": [
+        "public/appsumo-assets/startup-preflight-icon-512x512.png",
+        "marketing/screenshots/app-04-module-h-breakeven.png",
+        "marketing/screenshots/app-05-module-k-grants.png"
+      ],
+      "status": "submitted",
+      "submittedAt": "2026-12-04",
+      "liveUrl": null,
+      "notes": "Submitted free Ireland listing with logo on 2026-12-04."
+    },
+    {
+      "id": "irish-tech-news",
+      "name": "Irish Tech News",
+      "tier": 5,
+      "url": "https://irishtechnews.ie",
+      "submitUrl": "https://irishtechnews.ie/contact-us/",
+      "requiresLogin": false,
+      "expectedFriction": "low",
+      "cost": "free",
+      "angle": "medium100Words",
+      "recommendedAssets": [
+        "public/images/founder-thomas-walsh.jpg",
+        "marketing/screenshots/02-ireland-edition.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "Editorial pitch / Irish founder showcase using /media-kit and /about-founder."
+    },
+    {
+      "id": "startups-co-uk",
+      "name": "Startups.co.uk",
+      "tier": 5,
+      "url": "https://startups.co.uk",
+      "submitUrl": "https://startups.co.uk/contact/",
+      "requiresLogin": false,
+      "expectedFriction": "medium",
+      "cost": "free",
+      "angle": "medium100Words",
+      "recommendedAssets": [
+        "marketing/screenshots/03-uk-edition.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "UK small business & startup hub; pitch UK Start Up Loans / SEIS / Innovate UK angle."
+    },
+    {
+      "id": "uktn",
+      "name": "UKTN (UK Tech News)",
+      "tier": 5,
+      "url": "https://www.uktech.news",
+      "submitUrl": "https://www.uktech.news/contact",
+      "requiresLogin": false,
+      "expectedFriction": "medium",
+      "cost": "free",
+      "angle": "medium100Words",
+      "recommendedAssets": [
+        "marketing/screenshots/03-uk-edition.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "UK tech press pitch for UK expansion & incubator cohort platform."
+    }
+  ]
+}

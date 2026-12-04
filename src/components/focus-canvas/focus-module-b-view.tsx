@@ -112,7 +112,10 @@ export interface FocusModuleBViewProps {
     comparisonRows?: CompetitiveComparisonRow[];
     competitiveEdgeSummary?: string;
   } | null>;
-  onSaveStep5Complete: (thingsToConsider: BlindSpotItem[]) => Promise<void>;
+  onSaveStep5Complete: (
+    thingsToConsider: BlindSpotItem[],
+    blindSpotDecisions?: Record<string, BlindSpotTriageDecision>
+  ) => Promise<void>;
   onParkQuestion: (text: string) => Promise<void>;
   onOpenSurveysResults: () => void;
   onContinueToModuleC: () => void;
@@ -174,13 +177,15 @@ export function FocusModuleBView({
 
   // Step 1 State (Beachhead)
   const existingBeachhead = plan.moduleBData?.beachhead;
-  const [buyerTypes, setBuyerTypes] = useState<BuyerModelType[]>(
-    existingBeachhead?.buyerTypes?.length
-      ? existingBeachhead.buyerTypes
-      : existingBeachhead?.buyerType
-        ? [existingBeachhead.buyerType]
-        : ['B2C_CONSUMERS']
-  );
+  const [buyerTypes, setBuyerTypes] = useState<BuyerModelType[]>(() => {
+    if (existingBeachhead?.buyerTypes?.length) return existingBeachhead.buyerTypes;
+    if (existingBeachhead?.buyerType) return [existingBeachhead.buyerType];
+    const hintText = `${plan.industryCategory || ''} ${plan.oneLinerSummary || ''} ${plan.conceptCanvas?.targetCustomer || ''} ${plan.conceptCanvas?.proposedSolution || ''}`;
+    if (/\bb2b\b|\bsaas\b|shop owner|retailer|business|sme|company|companies|enterprise|clinic|agency/i.test(hintText)) {
+      return ['B2B_BUSINESSES'];
+    }
+    return ['B2C_CONSUMERS'];
+  });
   const [otherBuyerText, setOtherBuyerText] = useState(
     existingBeachhead?.otherBuyerModelText || ''
   );
@@ -336,10 +341,10 @@ export function FocusModuleBView({
     existingWedge?.competitiveEdgeSummary || ''
   );
 
-  // Blind Spots Triage State
+  // Blind Spots Triage State (hydrated from persisted moduleBData)
   const [bsDecisions, setBsDecisions] = useState<
     Record<string, BlindSpotTriageDecision>
-  >({});
+  >(() => plan.moduleBData?.blindSpotDecisions || {});
 
   // Live Market Sizing Math & Launch Scope (Local vs National vs International)
   const MARKET_DISPLAY_NAMES: Record<string, string> = {
@@ -573,7 +578,7 @@ export function FocusModuleBView({
         await onSaveStep4CompetitiveWedge(currentWedgePayload);
         await onSaveStep3MarketSizing(currentSizingPayload);
       } else if (targetStep === 4) {
-        await onSaveStep5Complete(liveBlindSpots);
+        await onSaveStep5Complete(liveBlindSpots, bsDecisions);
       }
     } finally {
       setIsSaving(false);
@@ -1042,12 +1047,21 @@ export function FocusModuleBView({
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5">
             <div className="flex items-center justify-between gap-2">
               <div className="text-xs font-semibold uppercase tracking-wider text-emerald-800">
-                Why {plan.title || 'you'} win
+                {plan.title ? `Why ${plan.title} wins` : 'Why you win'}
               </div>
               {!isVaultReadonly ? (
                 <button
                   type="button"
-                  onClick={() => setIsEditingEdgeSummary((v) => !v)}
+                  onClick={() => {
+                    const nextEditing = !isEditingEdgeSummary;
+                    setIsEditingEdgeSummary(nextEditing);
+                    if (!nextEditing) {
+                      void onSaveStep4CompetitiveWedge({
+                        ...currentWedgePayload,
+                        competitiveEdgeSummary: edgeSummary.trim() || currentWedgePayload.competitiveEdgeSummary,
+                      });
+                    }
+                  }}
                   className="rounded-lg px-2 py-0.5 text-[11px] font-medium text-emerald-800 transition hover:bg-emerald-100/80"
                 >
                   {isEditingEdgeSummary ? 'Done' : 'Edit'}
@@ -1156,12 +1170,16 @@ export function FocusModuleBView({
       <BlindSpotTriageDeck
         cards={cards}
         decisions={bsDecisions}
-        onDecide={(id, dec) =>
-          setBsDecisions((prev) => ({ ...prev, [id]: dec }))
-        }
+        onDecide={(id, dec) => {
+          const next = { ...bsDecisions, [id]: dec };
+          setBsDecisions(next);
+          if (!isVaultReadonly) {
+            void onSaveStep5Complete(liveBlindSpots, next);
+          }
+        }}
         onParkQuestion={onParkQuestion}
         onContinueToBrief={async () => {
-          await persistActiveStep(4);
+          await onSaveStep5Complete(liveBlindSpots, bsDecisions);
           onStepChange(5);
         }}
         disabled={isVaultReadonly}
@@ -1424,9 +1442,7 @@ export function FocusModuleBView({
             <FocusCards<BuyerModelType>
               multi
               selected={buyerTypes}
-              onSelect={(arr: BuyerModelType[]) =>
-                setBuyerTypes(arr.length ? arr : ['B2C_CONSUMERS'])
-              }
+              onSelect={(arr: BuyerModelType[]) => setBuyerTypes(arr)}
               otherValue={otherBuyerText}
               onOtherChange={setOtherBuyerText}
               disabled={isVaultReadonly}
@@ -2255,6 +2271,10 @@ export function FocusModuleBView({
                   });
                   if (res?.competitiveEdgeSummary) {
                     setEdgeSummary(res.competitiveEdgeSummary);
+                    await onSaveStep4CompetitiveWedge({
+                      ...currentWedgePayload,
+                      competitiveEdgeSummary: res.competitiveEdgeSummary,
+                    });
                   }
                 } finally {
                   setIsDraftingEdgeAi(false);
