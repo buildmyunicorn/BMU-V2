@@ -64,26 +64,36 @@ export function MarketingHeader({
   const pathname = usePathname() || '/';
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const [currentEdition, setCurrentEdition] = useState<RegionalEdition>(() => {
-    if (editionProp) return editionProp;
-    if (typeof window !== 'undefined') {
-      const path = window.location.pathname;
-      if (path === '/ie' || path.startsWith('/ie/')) return 'IE';
-      if (path === '/uk' || path.startsWith('/uk/')) return 'UK';
-      const match = document.cookie.match(/(?:^|; )spf_region=([^;]*)/);
-      const val = match
-        ? decodeURIComponent(match[1])
-        : window.localStorage.getItem('spf_region');
-      if (val === 'IE') return 'IE';
-      if (val === 'GB' || val === 'UK') return 'UK';
-    }
-    return 'GLOBAL';
-  });
+  // Initial render must be deterministic on server AND client (no cookie/localStorage reads),
+  // otherwise the brand/home href hydrates as "/" on the server but "/ie" on the client.
+  const getEditionFromPath = (path: string): RegionalEdition | null => {
+    if (path === '/ie' || path.startsWith('/ie/')) return 'IE';
+    if (path === '/uk' || path.startsWith('/uk/')) return 'UK';
+    return null;
+  };
+
+  const [currentEdition, setCurrentEdition] = useState<RegionalEdition>(
+    () => editionProp ?? getEditionFromPath(pathname) ?? 'GLOBAL'
+  );
 
   useEffect(() => {
     if (editionProp) {
       setCurrentEdition(editionProp);
+      return;
     }
+    const fromPath = getEditionFromPath(window.location.pathname);
+    if (fromPath) {
+      setCurrentEdition(fromPath);
+      return;
+    }
+    // Post-hydration: apply the visitor's saved/geo region preference
+    const match = document.cookie.match(/(?:^|; )spf_region=([^;]*)/);
+    const val = match
+      ? decodeURIComponent(match[1])
+      : window.localStorage.getItem('spf_region');
+    if (val === 'IE') setCurrentEdition('IE');
+    else if (val === 'GB' || val === 'UK') setCurrentEdition('UK');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editionProp]);
 
   const handleEditionClick = (target: RegionalEdition) => {
@@ -120,6 +130,7 @@ export function MarketingHeader({
     if (activeProp) return activeProp;
     if (pathname.startsWith('/grants')) return 'grants';
     if (pathname === '/cohorts') return 'cohorts';
+    if (pathname.startsWith('/tools')) return 'tools';
     return '';
   })();
 
@@ -353,11 +364,12 @@ export function MarketingFooter() {
       ],
     ],
     [
-      'Grants',
+      'Grants & tools',
       [
         ['Directory', '/grants'],
         ['Ireland', '/grants#IE'],
         ['United Kingdom', '/grants#UK'],
+        ['Equity split calculator', '/tools/equity-split-calculator'],
       ],
     ],
     [

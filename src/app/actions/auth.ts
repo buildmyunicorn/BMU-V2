@@ -1,5 +1,7 @@
 'use server';
 
+import { readAcquisitionFromRequestCookies } from '@/lib/attribution/acquisition-server';
+import { formatAcquisitionLabel } from '@/lib/attribution/acquisition';
 import { eq, desc, and, lt, sql, inArray } from 'drizzle-orm';
 import {
   db,
@@ -1095,6 +1097,7 @@ export async function registerFounderAction(input: {
 
     const cohortId: string | null = matchedCohort ? matchedCohort.id : null;
     const passwordHash = hashPassword(input.password);
+    const acquisition = await readAcquisitionFromRequestCookies();
 
     const createdUser = await db.transaction(async (tx) => {
       if (matchedCohort) {
@@ -1129,6 +1132,7 @@ export async function registerFounderAction(input: {
           founderProfileJson: {
             termsAcceptedAt: new Date().toISOString(),
             termsVersion: '2026-04',
+            ...(acquisition ? { acquisition } : {}),
           },
         })
         .returning();
@@ -1321,6 +1325,7 @@ export async function registerFounderAction(input: {
       hqCountry: 'IE',
       voucherCode: cleanCode || undefined,
       cohortName: cohortId ? `Cohort #${cohortId}` : undefined,
+      acquisitionLabel: formatAcquisitionLabel(acquisition),
     }).catch((adminAlertErr) => {
       console.warn('[SPF Email] Failed to dispatch admin signup alert:', adminAlertErr);
     });

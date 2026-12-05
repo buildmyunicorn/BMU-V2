@@ -3,6 +3,7 @@ import Script from 'next/script';
 import { Suspense } from 'react';
 import { StripeSandboxBadge } from '@/components/ui/stripe-sandbox-badge';
 import { LocalDevTroubleshootingDock } from '@/components/dev/local-dev-troubleshooting-dock';
+import { AcquisitionCapture } from '@/components/attribution/acquisition-capture';
 import './globals.css';
 
 const defaultSiteUrl =
@@ -84,6 +85,7 @@ export default function RootLayout({
           <StripeSandboxBadge />
         </div>
         {children}
+        <AcquisitionCapture />
         {process.env.NODE_ENV !== 'production' && (
           <div className="no-print print:hidden">
             <Suspense fallback={null}>

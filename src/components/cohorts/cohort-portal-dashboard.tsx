@@ -713,7 +713,10 @@ export function CohortPortalDashboard({
                   'GRANT_READY',
                   `Grant-ready (${effectiveAggregates.grantReadyCount})`,
                 ],
-                ['ON_TRACK', 'On track'],
+                [
+                  'ON_TRACK',
+                  `On track (${currentStartups.filter((s) => s.status === 'ON_TRACK').length})`,
+                ],
               ] as Array<[RosterFilter, string]>
             ).map(([k, lbl]) => (
               <button
@@ -879,6 +882,15 @@ export function CohortPortalDashboard({
                       ? ` · Active ${formatRelativeTime(activeStartup.lastActiveAt)}`
                       : ''}
                   </div>
+                  {activeStartup.founderEmail ? (
+                    <a
+                      href={`mailto:${activeStartup.founderEmail}`}
+                      className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-emerald-800 hover:underline"
+                    >
+                      <Mail className="h-3 w-3" />
+                      <span>{activeStartup.founderEmail}</span>
+                    </a>
+                  ) : null}
                 </div>
                 <button
                   type="button"

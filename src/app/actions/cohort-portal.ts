@@ -64,6 +64,68 @@ import type { SupportedCountryCode } from '@/lib/localization';
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+function deriveModuleCompletionPercent(
+  moduleCode: string,
+  storedCompletion: number | null | undefined,
+  formDataJson: Record<string, unknown> | null | undefined,
+  planMeta?: {
+    oneLinerSummary?: string | null;
+    hqCountryCode?: string | null;
+  }
+): number {
+  const stored = typeof storedCompletion === 'number' ? Math.round(storedCompletion) : 0;
+  if (stored > 0) return Math.min(100, stored);
+
+  const data = (formDataJson && typeof formDataJson === 'object' ? formDataJson : {}) as Record<string, any>;
+
+  if (moduleCode === 'MOD_A_IDEATION') {
+    let filled = 0;
+    const total = 8;
+    if (data.founderMotivation && Object.keys(data.founderMotivation).length > 0) filled++;
+    if (
+      (typeof data.brainDumpText === 'string' && data.brainDumpText.trim().length >= 10) ||
+      (typeof planMeta?.oneLinerSummary === 'string' && planMeta.oneLinerSummary.trim().length >= 10)
+    ) {
+      filled++;
+    }
+    if (
+      data.conceptCanvas &&
+      (String(data.conceptCanvas.coreProblem || '').trim().length > 0 ||
+        String(data.conceptCanvas.proposedSolution || '').trim().length > 0)
+    ) {
+      filled++;
+    }
+    if (data.conceptCanvas && String(data.conceptCanvas.targetCustomer || '').trim().length > 0) {
+      filled++;
+    }
+    if (planMeta?.hqCountryCode) filled++;
+    if (data.teamAndBudget && Object.keys(data.teamAndBudget).length > 0) filled++;
+    if (data.founderRealityCheck && Object.keys(data.founderRealityCheck).length > 0) filled++;
+    if (data.grantEligibilityCheck && Object.keys(data.grantEligibilityCheck).length > 0) filled++;
+    return Math.min(100, Math.round((filled / total) * 100));
+  }
+
+  const meaningfulKeys = Object.keys(data).filter((k) => {
+    const val = data[k];
+    if (val === null || val === undefined || val === '') return false;
+    if (Array.isArray(val)) return val.length > 0;
+    if (typeof val === 'object') return Object.keys(val).length > 0;
+    return true;
+  });
+  if (meaningfulKeys.length === 0) return 0;
+  return Math.min(80, meaningfulKeys.length * 20);
+}
+
+function formatModuleStepLabel(rawStep: string | null | undefined): string {
+  const raw = (rawStep || '').trim();
+  if (!raw) return 'Module A · Step 1';
+  const match = raw.match(/^MOD_([A-L])_STEP_(\d+)$/i);
+  if (match) {
+    return `Module ${match[1].toUpperCase()} · Step ${match[2]}`;
+  }
+  return raw;
+}
+
 export interface CohortPortalStartup {
   id: string;
   name: string;
@@ -485,18 +547,35 @@ export async function getCohortPortalDataAction(cohortIdOrCode: string): Promise
           id: users.id,
           name: users.name,
           email: users.email,
+          role: users.role,
           createdAt: users.createdAt,
           lastActiveAt: users.lastActiveAt,
         })
         .from(users)
         .where(eq(users.cohortId, cohortRecord.id));
 
-      // Identify enrolled cohort users who have registered but not created a cohort-tagged startup plan yet
+      // Exclude Cohort Staff (Directors, Mentors, Admins) from founder venture counts
+      const staffUserIds = new Set(
+        staffRecords.map((s) => s.userId).filter(Boolean)
+      );
+      const staffEmails = new Set(
+        staffRecords
+          .map((s) => (s.email ? String(s.email).toLowerCase().trim() : ''))
+          .filter(Boolean)
+      );
+      const isStaffUser = (u: { id?: string | null; email?: string | null; role?: string | null }) =>
+        Boolean(
+          (u.id && staffUserIds.has(u.id)) ||
+            (u.email && staffEmails.has(u.email.toLowerCase().trim())) ||
+            (u.role && u.role !== 'FOUNDER')
+        );
+
+      // Identify enrolled cohort founders who have registered but not created a cohort-tagged startup plan yet
       const userIdsWithPlans = new Set(
         plans.map((p) => p.user?.id).filter(Boolean)
       );
       const pendingUsers = cohortUsers.filter(
-        (u) => !userIdsWithPlans.has(u.id)
+        (u) => !userIdsWithPlans.has(u.id) && !isStaffUser(u)
       );
 
       // Populate rich startup telemetry for each enrolled plan
@@ -504,17 +583,40 @@ export async function getCohortPortalDataAction(cohortIdOrCode: string): Promise
         const p = item.plan;
         const u = item.user;
 
-        // Fetch Module Progress for this plan
+        // Fetch Module Progress for this plan (including formDataJson fallback for partially filled modules)
         const moduleRows = await db
           .select({
             moduleCode: planModulesData.moduleCode,
             completionPercentage: planModulesData.completionPercentage,
+            structuredInputsJsonb: planModulesData.structuredInputsJsonb,
           })
           .from(planModulesData)
           .where(eq(planModulesData.planId, p.id));
 
         const modMap = new Map<string, number>();
-        moduleRows.forEach((r) => modMap.set(r.moduleCode, r.completionPercentage || 0));
+        moduleRows.forEach((r) =>
+          modMap.set(
+            r.moduleCode,
+            deriveModuleCompletionPercent(
+              r.moduleCode,
+              r.completionPercentage,
+              r.structuredInputsJsonb as Record<string, unknown> | null,
+              {
+                oneLinerSummary: p.oneLinerSummary,
+                hqCountryCode: p.hqCountryCode,
+              }
+            )
+          )
+        );
+        if (!modMap.has('MOD_A_IDEATION') && (p.oneLinerSummary || p.hqCountryCode)) {
+          modMap.set(
+            'MOD_A_IDEATION',
+            deriveModuleCompletionPercent('MOD_A_IDEATION', 0, null, {
+              oneLinerSummary: p.oneLinerSummary,
+              hqCountryCode: p.hqCountryCode,
+            })
+          );
+        }
 
         // Group into 6 Milestones
         const ideationScore = Math.round(
@@ -657,7 +759,7 @@ export async function getCohortPortalDataAction(cohortIdOrCode: string): Promise
           grantFocus: targetGrantStr,
           targetGrantAmount: p.hqCountryCode === 'GB' ? '£50,000' : '€50,000',
           overallProgress,
-          currentModuleName: p.currentModuleStep || 'Mod A: Concept Canvas',
+          currentModuleName: formatModuleStepLabel(p.currentModuleStep),
           surveyResponsesCount: surveyCount,
           willingnessToPay: surveyCount > 0 ? `${surveyCount} verified leads` : 'Gathering signals',
           status,
@@ -770,7 +872,10 @@ export async function getCohortPortalDataAction(cohortIdOrCode: string): Promise
           intakeType: (cohortRecord.intakeType as any) || 'FIXED_BATCH',
           inviteCode: cohortRecord.inviteCode,
           maxSeats: cohortRecord.maxSeats,
-          seatsUsed: cohortRecord.seatsUsed || startupList.length,
+          seatsUsed: Math.max(
+            0,
+            startupList.length > 0 ? startupList.length : cohortRecord.seatsUsed || 0
+          ),
           accessDurationMonths: cohortRecord.accessDurationMonths || 6,
           milestoneConfig: cohortRecord.milestoneConfigJson || undefined,
           createdAt: cohortRecord.createdAt ? new Date(cohortRecord.createdAt).toISOString() : new Date().toISOString(),
@@ -1097,7 +1202,20 @@ async function hydratePlanFromDb(planId: string): Promise<{
     .where(eq(planModulesData.planId, plan.id));
 
   const modMap = new Map<string, number>();
-  modRows.forEach((r) => modMap.set(r.moduleCode, r.completionPercentage || 0));
+  modRows.forEach((r) =>
+    modMap.set(
+      r.moduleCode,
+      deriveModuleCompletionPercent(
+        r.moduleCode,
+        r.completionPercentage,
+        r.structuredInputsJsonb as Record<string, unknown> | null,
+        {
+          oneLinerSummary: plan.oneLinerSummary,
+          hqCountryCode: plan.hqCountryCode,
+        }
+      )
+    )
+  );
 
   const modA = modRows.find((m) => m.moduleCode === 'MOD_A_IDEATION');
   const modB = modRows.find((m) => m.moduleCode === 'MOD_B_MARKET');
@@ -1902,7 +2020,56 @@ export async function getCohortStartupMasterDocumentAction(params: {
       : deterministicStory;
 
     // Build the CohortPortalStartup representation
-    const currentPlanProgress = founderPlans.find((p) => p.isCurrent)?.overallProgress || 50;
+    const currentIdeationScore = Math.round(
+      ((moduleProgressMap.get('MOD_A_IDEATION') ||
+        deriveModuleCompletionPercent(
+          'MOD_A_IDEATION',
+          0,
+          {
+            brainDumpText: activePlan.brainDumpText,
+            conceptCanvas: activePlan.conceptCanvas,
+            founderMotivation: activePlan.founderMotivation,
+            teamAndBudget: activePlan.teamAndBudget,
+            founderRealityCheck: activePlan.founderRealityCheck,
+            grantEligibilityCheck: activePlan.grantEligibilityCheck,
+          },
+          {
+            oneLinerSummary: activePlan.oneLinerSummary,
+            hqCountryCode: activePlan.hqCountryCode,
+          }
+        )) +
+        (moduleProgressMap.get('MOD_B_MARKET') || 0)) /
+        2
+    );
+    const currentSurveysScore = moduleProgressMap.get('MOD_C_SURVEYS_FEEDBACK') || 0;
+    const currentProductScore = Math.round(
+      ((moduleProgressMap.get('MOD_D_PRODUCT_BUILD') || 0) +
+        (moduleProgressMap.get('MOD_E_OPERATIONS') || 0)) /
+        2
+    );
+    const currentTeamScore = moduleProgressMap.get('MOD_F_COFOUNDER_TEAM') || 0;
+    const currentFinancialsScore = Math.round(
+      ((moduleProgressMap.get('MOD_H_REVENUE') || 0) +
+        (moduleProgressMap.get('MOD_J_FINANCE') || 0)) /
+        2
+    );
+    const currentGrantScore = Math.round(
+      ((moduleProgressMap.get('MOD_K_GRANTS_FUNDING') || 0) +
+        (moduleProgressMap.get('MOD_L_BUSINESS_PLAN') || 0)) /
+        2
+    );
+    const currentPlanProgress = Math.min(
+      100,
+      Math.round(
+        (currentIdeationScore +
+          currentSurveysScore +
+          currentProductScore +
+          currentTeamScore +
+          currentFinancialsScore +
+          currentGrantScore) /
+          6
+      )
+    );
 
     const [dbPlanRaw] = await db
       .select({
@@ -1918,6 +2085,34 @@ export async function getCohortStartupMasterDocumentAction(params: {
 
     const mStatus = (dbPlanRaw?.cohortMilestoneStatus as any) || 'IN_PROGRESS';
     const claimData = (dbPlanRaw?.cohortMilestoneClaimDataJson as any) || {};
+    const surveyResponsesTotal =
+      activePlan.moduleCData?.surveys?.reduce(
+        (acc, s) => acc + (s.responses?.length || 0),
+        0
+      ) || 0;
+
+    // Derive real Team / Co-Founder readiness instead of hardcoding 95%
+    const planCollabs = await db
+      .select({
+        alignmentInterviewCompleted: planCollaborators.alignmentInterviewCompleted,
+      })
+      .from(planCollaborators)
+      .where(eq(planCollaborators.planId, activePlan.id));
+
+    let computedTeamReadiness = currentTeamScore;
+    let computedTeamStatus =
+      currentTeamScore > 0 ? 'In Progress' : 'Not Started';
+    if (planCollabs.length > 0) {
+      const doneAlign = planCollabs.filter((c) => c.alignmentInterviewCompleted).length;
+      computedTeamReadiness = Math.round((doneAlign / planCollabs.length) * 100);
+      computedTeamStatus =
+        doneAlign === planCollabs.length
+          ? 'All Founders Completed Blind Alignment'
+          : `${doneAlign}/${planCollabs.length} Alignment Surveys Submitted`;
+    } else if (facts.hasModuleF) {
+      computedTeamReadiness = Math.max(currentTeamScore, 100);
+      computedTeamStatus = 'Solo Founder Model Complete';
+    }
 
     const startupSummary: CohortPortalStartup = {
       id: activePlan.id,
@@ -1931,29 +2126,31 @@ export async function getCohortStartupMasterDocumentAction(params: {
       grantFocus: activePlan.hqCountryCode === 'GB' ? 'Innovate UK Smart Grant' : 'LEO Feasibility / Priming',
       targetGrantAmount: activePlan.hqCountryCode === 'GB' ? '£100,000' : '€50,000',
       overallProgress: currentPlanProgress,
-      currentModuleName: activePlan.currentModuleStep,
-      surveyResponsesCount: activePlan.moduleCData?.surveys?.reduce((acc, s) => acc + (s.responses?.length || 0), 0) || 0,
+      currentModuleName: formatModuleStepLabel(activePlan.currentModuleStep),
+      surveyResponsesCount: surveyResponsesTotal,
       willingnessToPay: activePlan.moduleHData?.step2PricingTiers?.tiers?.[0]?.priceNetOfTax
         ? `${activePlan.baseCurrency} ${activePlan.moduleHData.step2PricingTiers.tiers[0].priceNetOfTax}`
-        : 'Validated via Survey',
-      status: currentPlanProgress >= 80 ? 'GRANT_READY' : currentPlanProgress >= 50 ? 'ON_TRACK' : 'VALIDATING',
+        : surveyResponsesTotal > 0
+          ? `${surveyResponsesTotal} survey signals`
+          : 'Not yet validated',
+      status: currentPlanProgress >= 80 ? 'GRANT_READY' : currentPlanProgress >= 40 ? 'ON_TRACK' : 'VALIDATING',
       statusBadge: {
-        label: currentPlanProgress >= 80 ? 'Grant-Ready' : currentPlanProgress >= 50 ? 'On Track' : 'In Validation',
+        label: currentPlanProgress >= 80 ? 'Grant-Ready' : currentPlanProgress >= 40 ? 'On Track' : 'In Validation',
         bg: currentPlanProgress >= 80 ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-blue-100 text-blue-800 border-blue-300',
         dot: currentPlanProgress >= 80 ? 'bg-emerald-500' : 'bg-blue-500',
       },
       oneLiner: activePlan.oneLinerSummary || activePlan.conceptCanvas?.proposedSolution || 'Early Stage Venture',
       keyMetric: `${currentPlanProgress}% Blueprint Complete`,
-      coFounderScore: 95,
-      coFounderStatus: 'Active',
+      coFounderScore: computedTeamReadiness,
+      coFounderStatus: computedTeamStatus,
       mentorNotes: claimData.mentorNotes || '',
       modulesBreakdown: {
-        ideation: Math.round(((moduleProgressMap.get('MOD_A_IDEATION') || 0) + (moduleProgressMap.get('MOD_B_MARKET') || 0)) / 2),
-        surveys: moduleProgressMap.get('MOD_C_SURVEYS_FEEDBACK') || 0,
-        product: Math.round(((moduleProgressMap.get('MOD_D_PRODUCT_BUILD') || 0) + (moduleProgressMap.get('MOD_E_OPERATIONS') || 0)) / 2),
-        team: moduleProgressMap.get('MOD_F_COFOUNDER_TEAM') || 0,
-        financials: Math.round(((moduleProgressMap.get('MOD_H_REVENUE') || 0) + (moduleProgressMap.get('MOD_J_FINANCE') || 0)) / 2),
-        grantPack: Math.round(((moduleProgressMap.get('MOD_K_GRANTS_FUNDING') || 0) + (moduleProgressMap.get('MOD_L_BUSINESS_PLAN') || 0)) / 2),
+        ideation: currentIdeationScore,
+        surveys: currentSurveysScore,
+        product: currentProductScore,
+        team: currentTeamScore,
+        financials: currentFinancialsScore,
+        grantPack: currentGrantScore,
       },
       milestoneStatus: mStatus,
       milestoneClaimedAt: dbPlanRaw?.cohortMilestoneClaimedAt ? dbPlanRaw.cohortMilestoneClaimedAt.toISOString() : null,

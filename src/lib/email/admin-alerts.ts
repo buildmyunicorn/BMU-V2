@@ -104,6 +104,8 @@ export interface DispatchAdminSignupAlertParams {
   hqCountry?: 'IE' | 'GB' | 'GLOBAL';
   voucherCode?: string;
   cohortName?: string;
+  /** First-touch acquisition label (ref / utm / referrer), appended to the alert subject. */
+  acquisitionLabel?: string;
 }
 
 /**
@@ -130,7 +132,9 @@ export async function dispatchAdminSignupAlert(
     await sendSystemEmail({
       to: settings.recipientEmail,
       template: 'ADMIN_NEW_SIGNUP',
-      subject: `⚡ New Founder Signup: ${params.founderEmail} (${params.tierName || 'Free Hook'})`,
+      subject: `⚡ New Founder Signup: ${params.founderEmail} (${params.tierName || 'Free Hook'})${
+        params.acquisitionLabel ? ` via ${params.acquisitionLabel}` : ''
+      }`,
       props: {
         founderName: params.founderName,
         founderEmail: params.founderEmail,

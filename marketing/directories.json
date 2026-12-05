@@ -50,9 +50,9 @@
         "public/appsumo-assets/03-cofounder-alignment-1920x1080.png",
         "public/appsumo-assets/04-business-plan-compiler-1920x1080.png"
       ],
-      "status": "todo",
-      "liveUrl": null,
-      "notes": "Schedule launch for 00:01 PT Tue–Thu. Prepare Maker First Comment and gallery images (1270x760 or 16:9)."
+      "status": "drafted",
+      "liveUrl": "https://www.producthunt.com/products/startup-preflight?launch=startup-preflight",
+      "notes": "Full unscheduled draft saved on 2026-12-04 (icon + 5 gallery shots + pinned Maker First Comment). Ready to schedule at 00:01 PT Tue–Thu."
     },
     {
       "id": "pitchground",
@@ -88,6 +88,139 @@
       "status": "todo",
       "liveUrl": null,
       "notes": "Vendor submission for SaaS lifetime deals."
+    },
+    {
+      "id": "rockethub",
+      "name": "RocketHub",
+      "tier": 1,
+      "url": "https://www.rockethub.com",
+      "submitUrl": "https://www.rockethub.com/sell",
+      "requiresLogin": false,
+      "expectedFriction": "medium",
+      "cost": "rev-share",
+      "angle": "appsumoPitch",
+      "recommendedAssets": [
+        "public/appsumo-assets/01-hero-headline-1920x1080.png",
+        "marketing/screenshots/app-04-module-h-breakeven.png",
+        "marketing/screenshots/app-05-module-k-grants.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "Founder-friendly rev-share LTD marketplace with curated SaaS launches."
+    },
+    {
+      "id": "dealify",
+      "name": "Dealify",
+      "tier": 1,
+      "url": "https://www.dealify.com",
+      "submitUrl": "https://www.dealify.com/run-a-deal/",
+      "requiresLogin": false,
+      "expectedFriction": "medium",
+      "cost": "rev-share",
+      "angle": "appsumoPitch",
+      "recommendedAssets": [
+        "public/appsumo-assets/01-hero-headline-1920x1080.png",
+        "marketing/screenshots/app-04-module-h-breakeven.png",
+        "marketing/screenshots/app-05-module-k-grants.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "Curated LTD marketplace for solopreneurs, agencies, and growth marketers."
+    },
+    {
+      "id": "dealmirror",
+      "name": "DealMirror",
+      "tier": 1,
+      "url": "https://dealmirror.com",
+      "submitUrl": "https://dealmirror.com/sell-on-dealmirror/",
+      "requiresLogin": false,
+      "expectedFriction": "medium",
+      "cost": "rev-share",
+      "angle": "appsumoPitch",
+      "recommendedAssets": [
+        "public/appsumo-assets/01-hero-headline-1920x1080.png",
+        "marketing/screenshots/app-04-module-h-breakeven.png",
+        "marketing/screenshots/app-05-module-k-grants.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "Established mid-sized LTD marketplace for SMBs and productivity SaaS."
+    },
+    {
+      "id": "stacksocial",
+      "name": "StackSocial",
+      "tier": 1,
+      "url": "https://www.stacksocial.com",
+      "submitUrl": "https://www.stacksocial.com/partner",
+      "requiresLogin": false,
+      "expectedFriction": "high",
+      "cost": "rev-share",
+      "angle": "appsumoPitch",
+      "recommendedAssets": [
+        "public/appsumo-assets/01-hero-headline-1920x1080.png",
+        "marketing/screenshots/app-04-module-h-breakeven.png",
+        "marketing/screenshots/app-05-module-k-grants.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "High-traffic mainstream digital deals and software bundle marketplace."
+    },
+    {
+      "id": "saasmantra",
+      "name": "SaaSMantra",
+      "tier": 1,
+      "url": "https://saasmantra.com",
+      "submitUrl": "https://saasmantra.com/partner",
+      "requiresLogin": false,
+      "expectedFriction": "medium",
+      "cost": "rev-share",
+      "angle": "appsumoPitch",
+      "recommendedAssets": [
+        "public/appsumo-assets/01-hero-headline-1920x1080.png",
+        "marketing/screenshots/app-04-module-h-breakeven.png",
+        "marketing/screenshots/app-05-module-k-grants.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "Community-driven B2B SaaS LTD launches."
+    },
+    {
+      "id": "joinsecret",
+      "name": "Secret (JoinSecret)",
+      "tier": 1,
+      "url": "https://www.joinsecret.com",
+      "submitUrl": "https://www.joinsecret.com/partners",
+      "requiresLogin": false,
+      "expectedFriction": "low",
+      "cost": "free",
+      "angle": "appsumoPitch",
+      "recommendedAssets": [
+        "public/appsumo-assets/01-hero-headline-1920x1080.png",
+        "marketing/screenshots/app-04-module-h-breakeven.png",
+        "marketing/screenshots/app-05-module-k-grants.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "Startup perks platform; offer 40-50% off 6-Month Pass via voucher flow with 0% rev-share."
+    },
+    {
+      "id": "founderpass",
+      "name": "FounderPass",
+      "tier": 1,
+      "url": "https://www.founderpass.com",
+      "submitUrl": "https://www.founderpass.com/partner-signup",
+      "requiresLogin": false,
+      "expectedFriction": "low",
+      "cost": "free",
+      "angle": "appsumoPitch",
+      "recommendedAssets": [
+        "public/appsumo-assets/01-hero-headline-1920x1080.png",
+        "marketing/screenshots/app-04-module-h-breakeven.png",
+        "marketing/screenshots/app-05-module-k-grants.png"
+      ],
+      "status": "todo",
+      "liveUrl": null,
+      "notes": "Curated founder perks club; offer discounted 6-Month Pass to verified founders with 0% rev-share."
     },
     {
       "id": "g2",
@@ -543,17 +676,19 @@
       "name": "Startups.co.uk",
       "tier": 5,
       "url": "https://startups.co.uk",
-      "submitUrl": "https://startups.co.uk/contact/",
+      "submitUrl": "https://startups.co.uk/contact-us/",
       "requiresLogin": false,
-      "expectedFriction": "medium",
+      "expectedFriction": "low",
       "cost": "free",
       "angle": "medium100Words",
       "recommendedAssets": [
-        "marketing/screenshots/03-uk-edition.png"
+        "marketing/screenshots/03-uk-edition.png",
+        "marketing/screenshots/app-04-module-h-breakeven.png"
       ],
-      "status": "todo",
+      "status": "submitted",
+      "submittedAt": "2026-12-04",
       "liveUrl": null,
-      "notes": "UK small business & startup hub; pitch UK Start Up Loans / SEIS / Innovate UK angle."
+      "notes": "UK pitch email sent to hello@startups.co.uk on 2026-12-04."
     },
     {
       "id": "uktn",

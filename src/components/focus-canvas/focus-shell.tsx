@@ -490,22 +490,28 @@ export function FocusShell({
               Grant Application Center
             </button>
           ) : null}
-          <Link
-            href="/account"
-            onClick={() => setUserMenuOpen(false)}
+          <button
+            type="button"
+            onClick={() => {
+              setUserMenuOpen(false);
+              window.location.assign('/account');
+            }}
             className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-surface"
           >
             <User className="h-4 w-4 text-slate-400" />
             Account &amp; Billing
-          </Link>
-          <Link
-            href="/redeem"
-            onClick={() => setUserMenuOpen(false)}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setUserMenuOpen(false);
+              window.location.assign('/redeem');
+            }}
             className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-surface"
           >
             <Ticket className="h-4 w-4 text-slate-400" />
             Redeem code
-          </Link>
+          </button>
         </div>
         <div className="border-t border-line pt-1">
           <div className="px-2 py-1">

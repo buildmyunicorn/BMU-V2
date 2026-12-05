@@ -213,6 +213,16 @@ export const users = pgTable('users', {
       lastActivePlanId?: string;
       termsAcceptedAt?: string;
       termsVersion?: string;
+      /** First-touch signup attribution (?ref=, utm_*, referrer). See src/lib/attribution. */
+      acquisition?: {
+        ref?: string;
+        utmSource?: string;
+        utmMedium?: string;
+        utmCampaign?: string;
+        referrerHost?: string;
+        landingPath?: string;
+        firstSeenAt?: string;
+      };
     }>()
     .default({}),
   emailVerified: boolean('email_verified').default(false).notNull(),

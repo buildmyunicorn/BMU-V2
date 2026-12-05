@@ -111,7 +111,14 @@ export function CohortStartupMasterDocumentView({
           ['Beachhead Segment', facts.beachheadSegment],
           ['Decision Maker', facts.decisionMakerRole],
           ['Export Scope', facts.exportScopeLabel],
-          ['SOM / SAM / TAM', `${facts.somFormatted} / ${facts.samFormatted} / ${facts.tamFormatted}`],
+          [
+            'SOM / SAM / TAM',
+            [facts.somFormatted, facts.samFormatted, facts.tamFormatted].some(
+              (v) => v && String(v).trim() !== ''
+            )
+              ? `${facts.somFormatted || '—'} / ${facts.samFormatted || '—'} / ${facts.tamFormatted || '—'}`
+              : undefined,
+          ],
           ['Competitors Mapped', facts.competitorsCount > 0 ? `${facts.competitorsCount} (${facts.competitorNames.slice(0, 3).join(', ')})` : undefined],
         ]),
       },
@@ -152,7 +159,12 @@ export function CohortStartupMasterDocumentView({
           ['Promoters Logged', `${facts.teamMembersCount} members`],
           ['Planned Hires (3-Yr)', `${facts.plannedHiresCount} roles`],
           ['Monthly Survival Burn', facts.monthlyNetSurvivalBurnTotal > 0 ? money(facts.monthlyNetSurvivalBurnTotal) : undefined],
-          ['Co-Founder Alignment', `${startup.coFounderScore}%`],
+          [
+            'Co-Founder Alignment',
+            facts.hasModuleF || startup.coFounderScore > 0
+              ? `${startup.coFounderScore}%`
+              : 'Not started',
+          ],
         ]),
       },
       {
@@ -519,7 +531,9 @@ export function CohortStartupMasterDocumentView({
             <div className="mt-6 grid grid-cols-2 gap-2.5 tabular-nums sm:grid-cols-4">
               <div className="rounded-xl bg-emerald-50 p-3.5">
                 <div className="text-lg font-semibold text-slate-900">
-                  {facts.overallAssessorReadinessScore || startup.overallProgress}%
+                  {facts.hasModuleK || facts.hasModuleL
+                    ? `${facts.overallAssessorReadinessScore || startup.modulesBreakdown.grantPack}%`
+                    : `${startup.modulesBreakdown.grantPack}%`}
                 </div>
                 <div className="text-[11px] text-slate-500">
                   Grant readiness

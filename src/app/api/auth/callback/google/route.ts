@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
+import { readAcquisitionFromRequestCookies } from '@/lib/attribution/acquisition-server';
+import { formatAcquisitionLabel } from '@/lib/attribution/acquisition';
 import { eq, sql } from 'drizzle-orm';
 import { db, ensureDatabaseSchemaSynced } from '@/db';
 import { users, userEntitlements, startupPlans } from '@/db/schema';
@@ -226,12 +228,16 @@ export async function GET(req: NextRequest) {
       isNewUser = true;
       const tenantId = await ensureDefaultTenantId();
       const freeLimits = calculatePassLimits('FREE_HOOK');
-      const initialProfileJson = savedState.termsAccepted
-        ? {
-            termsAcceptedAt: new Date().toISOString(),
-            termsVersion: '2026-04',
-          }
-        : {};
+      const acquisition = await readAcquisitionFromRequestCookies();
+      const initialProfileJson = {
+        ...(savedState.termsAccepted
+          ? {
+              termsAcceptedAt: new Date().toISOString(),
+              termsVersion: '2026-04',
+            }
+          : {}),
+        ...(acquisition ? { acquisition } : {}),
+      };
 
       const createdUser = await db.transaction(async (tx) => {
         const [insertedUser] = await tx
@@ -299,6 +305,7 @@ export async function GET(req: NextRequest) {
         authMethod: 'GOOGLE_OAUTH',
         tierName: 'Free Ideation Hook',
         hqCountry: 'IE',
+        acquisitionLabel: formatAcquisitionLabel(await readAcquisitionFromRequestCookies()),
       }).catch((adminErr) => {
         console.warn(
           '[SPF Email] Failed to dispatch admin signup alert for Google registration:',

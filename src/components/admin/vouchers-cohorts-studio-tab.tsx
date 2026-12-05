@@ -924,7 +924,9 @@ export function VouchersCohortsStudioTab({
                         </div>
 
                         {/* Milestone Gate Summary */}
-                        {c.milestoneConfig ? (
+                        {c.milestoneConfig &&
+                        typeof c.milestoneConfig.requiredProgressPercent ===
+                          'number' ? (
                           <div className="rounded-lg border border-amber-200 bg-amber-50/70 p-2.5 text-[11px] text-amber-950 space-y-1">
                             <div className="font-bold flex items-center gap-1 text-amber-900">
                               <Target className="h-3.5 w-3.5 text-amber-600" />
