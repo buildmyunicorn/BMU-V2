@@ -227,17 +227,34 @@ export function PartnerSlot({
     };
   }, [slot]);
 
+  const isIeOrUk =
+    countryCode === 'GB' || countryCode === 'UK' || countryCode === 'IE';
   const normalizedCountry =
     countryCode === 'GB' || countryCode === 'UK'
       ? 'GB'
       : countryCode === 'IE'
         ? 'IE'
-        : 'ALL';
+        : countryCode || 'ROW';
 
-  const filtered = offers.filter(
-    (p) => p.countryScope === 'ALL' || p.countryScope === normalizedCountry
-  );
-  const partnersToRender = filtered.length > 0 ? filtered : offers;
+  const ieUkOnlyPattern =
+    /\b(LEO|CRO|SEIS|EIS|HMRC|Revenue\s+ROS|Companies\s+House|Irish|Blacknight|SeedLegals|Arachas|AIB|BOI|Barclays|SBCI|IE\s*\/\s*UK|IE\s*&\s*UK|Ireland|UK\s+SEIS|grant)\b|[€£]/i;
+
+  const filtered = offers.filter((p) => {
+    if (isIeOrUk) {
+      return p.countryScope === 'ALL' || p.countryScope === normalizedCountry;
+    }
+    // For US / non-IE/UK plans, only show truly global offers (no IE/UK agency, bank, or grant copy)
+    if (p.countryScope !== 'ALL' && p.countryScope !== normalizedCountry) {
+      return false;
+    }
+    const blob = JSON.stringify(p);
+    return !ieUkOnlyPattern.test(blob);
+  });
+  const partnersToRender = isIeOrUk
+    ? filtered.length > 0
+      ? filtered
+      : offers
+    : filtered;
 
   if (partnersToRender.length === 0) {
     return null;
@@ -1060,7 +1077,7 @@ export function PartnerSlot({
                   {/* Additional Context */}
                   <div className="space-y-1.5">
                     <Label className="text-xs font-semibold text-slate-700">
-                      Anything else the formation team should know? (Optional)
+                      Anything else the partner team should know? (Optional)
                     </Label>
                     <Input
                       value={additionalNotes}

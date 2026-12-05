@@ -13,6 +13,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import { formatPlanCurrency } from '@/lib/localization';
+import { isGrantCheckerSupportedForCountry } from '@/lib/grants/module-a-grant-checker';
 import type { BlindSpotItem } from '@/db/schema';
 import type { ModuleCode } from '@/lib/entitlements';
 import type {
@@ -404,24 +405,48 @@ export function FocusMasterDocumentView({
           ['Funding strategy', facts.primaryFundingStrategyLabel],
         ].filter(([, v]) => Boolean(v && v.trim())) as Array<[string, string]>,
       },
-      {
-        id: 'ch-k',
-        num: '11',
-        moduleCode: 'MOD_K_GRANTS_FUNDING',
-        moduleShortName: 'Grants',
-        title: 'Grants, Loans & Tax Relief',
-        synced: facts.hasModuleK,
-        narrative: facts.executiveFundingSummaryNarrative || undefined,
-        facts: [
-          ['Target funding gap', facts.totalTargetFundingGap > 0 ? formatPlanCurrency(facts.totalTargetFundingGap, currency) : ''],
-          ['Grants allocated', facts.totalGrantsAllocated > 0 ? formatPlanCurrency(facts.totalGrantsAllocated, currency) : ''],
-          ['Readiness score', facts.overallAssessorReadinessScore > 0 ? `${facts.overallAssessorReadinessScore}%` : ''],
-          ['Bridge strategy', facts.bridgeStrategyLabel],
-        ].filter(([, v]) => Boolean(v && v.trim())) as Array<[string, string]>,
-      },
+      ...(isGrantCheckerSupportedForCountry(plan.hqCountryCode) &&
+      plan.fundingTrackMode !== 'COMMERCIAL_ONLY'
+        ? [
+            {
+              id: 'ch-k',
+              num: '11',
+              moduleCode: 'MOD_K_GRANTS_FUNDING' as ModuleCode,
+              moduleShortName: 'Grants',
+              title: 'Grants, Loans & Tax Relief',
+              synced: facts.hasModuleK,
+              narrative: facts.executiveFundingSummaryNarrative || undefined,
+              facts: [
+                [
+                  'Target funding gap',
+                  facts.totalTargetFundingGap > 0
+                    ? formatPlanCurrency(facts.totalTargetFundingGap, currency)
+                    : '',
+                ],
+                [
+                  'Grants allocated',
+                  facts.totalGrantsAllocated > 0
+                    ? formatPlanCurrency(facts.totalGrantsAllocated, currency)
+                    : '',
+                ],
+                [
+                  'Readiness score',
+                  facts.overallAssessorReadinessScore > 0
+                    ? `${facts.overallAssessorReadinessScore}%`
+                    : '',
+                ],
+                ['Bridge strategy', facts.bridgeStrategyLabel],
+              ].filter(([, v]) => Boolean(v && v.trim())) as Array<[string, string]>,
+            },
+          ]
+        : []),
       {
         id: 'ch-l',
-        num: '12',
+        num:
+          isGrantCheckerSupportedForCountry(plan.hqCountryCode) &&
+          plan.fundingTrackMode !== 'COMMERCIAL_ONLY'
+            ? '12'
+            : '11',
         moduleCode: 'MOD_L_BUSINESS_PLAN',
         moduleShortName: 'Plan',
         title: 'Compiled Plan & Submission',

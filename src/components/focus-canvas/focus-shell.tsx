@@ -43,6 +43,7 @@ import {
   X,
 } from 'lucide-react';
 import type { ModuleCode, EntitlementSnapshot } from '@/lib/entitlements';
+import { isGrantCheckerSupportedForCountry } from '@/lib/grants/module-a-grant-checker';
 import { canAccessModule } from '@/lib/entitlements';
 import type { SupportedCountryCode } from '@/lib/localization';
 import type { ActiveStartupPlan } from '@/lib/auth/session-store';
@@ -312,6 +313,12 @@ export function FocusShell({
   }, []);
 
   const initials = getInitials(userName);
+  const isGrantsEnabled =
+    isGrantCheckerSupportedForCountry(currentPlan.hqCountryCode) &&
+    currentPlan.fundingTrackMode !== 'COMMERCIAL_ONLY';
+  const visibleModules = FOCUS_MODULES_CONFIG.filter(
+    (m) => isGrantsEnabled || m.code !== 'MOD_K_GRANTS_FUNDING'
+  );
 
   const renderPlanMenuDropdown = () =>
     planMenuOpen ? (
@@ -602,8 +609,8 @@ export function FocusShell({
             </>
           ) : null}
 
-          {FOCUS_MODULES_CONFIG.map((m, idx) => {
-            const prev = idx > 0 ? FOCUS_MODULES_CONFIG[idx - 1] : null;
+          {visibleModules.map((m, idx) => {
+            const prev = idx > 0 ? visibleModules[idx - 1] : null;
             const showSep = prev && prev.stage !== m.stage;
             const isActive = mode === 'module' && activeModuleCode === m.code;
             const pct = moduleProgressMap[m.code] || 0;
@@ -1136,7 +1143,7 @@ export function FocusShell({
                     {st}
                   </div>
                   <div className="mt-1 space-y-0.5">
-                    {FOCUS_MODULES_CONFIG.filter((m) => m.stage === st).map(
+                    {visibleModules.filter((m) => m.stage === st).map(
                       (m) => {
                         const IconComp = m.icon;
                         const active =
@@ -1370,7 +1377,7 @@ export function FocusShell({
                 <ArrowRight className="h-3.5 w-3.5 text-slate-300" />
               </button>
 
-              {FOCUS_MODULES_CONFIG.filter(
+              {visibleModules.filter(
                 (m) =>
                   !cmdQuery.trim() ||
                   m.label.toLowerCase().includes(cmdQuery.toLowerCase()) ||

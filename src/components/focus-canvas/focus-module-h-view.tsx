@@ -535,10 +535,27 @@ export function FocusModuleHView({
     return isPhysicalOrHardware ? 1200 : 0;
   });
 
-  const [payrollCost, setPayrollCost] = useState<number>(
-    existingS3?.yearTargets?.[0]?.monthlyPayrollBaseline ??
-      (moduleFMonthlyPayroll > 0 ? moduleFMonthlyPayroll : 2500)
-  );
+  const [payrollCost, setPayrollCost] = useState<number>(() => {
+    const savedY1Baseline = existingS3?.yearTargets?.[0]?.monthlyPayrollBaseline;
+    const m1FounderBaseline =
+      teamCompSchedule.months36[0]?.totalCompensationCashOutflow || 0;
+    const y1AvgComp = Math.round(
+      teamCompSchedule.years[1]?.monthlyTotalCompensationAvg || 0
+    );
+    if (typeof savedY1Baseline === 'number' && savedY1Baseline > 0) {
+      // Heal previously saved Y1 average that already included stepped hires (prevent double-counting)
+      if (
+        hasPlannedTeamHires &&
+        m1FounderBaseline > 0 &&
+        Math.abs(savedY1Baseline - y1AvgComp) <= 2 &&
+        y1AvgComp > m1FounderBaseline
+      ) {
+        return Math.round(m1FounderBaseline);
+      }
+      return savedY1Baseline;
+    }
+    return moduleFMonthlyPayroll > 0 ? moduleFMonthlyPayroll : 2500;
+  });
 
   const [extraFixedCost, setExtraFixedCost] = useState<number>(() => {
     if (existingS3?.yearTargets?.[0]?.otherFixedMonthlyOverheads !== undefined) {
@@ -1188,12 +1205,14 @@ export function FocusModuleHView({
       yearTargets: [1, 2, 3].map((yr) => {
         const snap = calcUsed.months[yr * 12 - 1] || calcUsed.months[11];
         const yrPayroll =
-          includePlannedHires && hasPlannedTeamHires
-            ? Math.round(
-                teamCompSchedule.years[yr as 1 | 2 | 3]
-                  ?.monthlyTotalCompensationAvg || payrollCost
-              )
-            : Math.round(payrollCost);
+          yr === 1
+            ? Math.round(payrollCost)
+            : includePlannedHires && hasPlannedTeamHires
+              ? Math.round(
+                  teamCompSchedule.years[yr as 1 | 2 | 3]
+                    ?.monthlyTotalCompensationAvg || payrollCost
+                )
+              : Math.round(payrollCost);
         return {
           yearNumber: yr as 1 | 2 | 3,
           monthlyPayrollBaseline: yrPayroll,
@@ -2155,7 +2174,9 @@ export function FocusModuleHView({
               ? `Month ${baseCalc.breakevenMonth} breakeven needs strong cash buffer`
               : `Month ${baseCalc.breakevenMonth} breakeven assumes steady monthly growth`,
         description:
-          'Grant panels test what happens if sales take twice as long to ramp in the first 6 months.',
+          selectedCountry === 'IE' || selectedCountry === 'GB'
+            ? 'Grant panels test what happens if sales take twice as long to ramp in the first 6 months.'
+            : 'Investors and lenders test what happens if sales take twice as long to ramp in the first 6 months.',
         onFixNow: () => onStepChange(3),
       },
       {
@@ -2299,7 +2320,9 @@ export function FocusModuleHView({
     const vatSummaryText =
       defaultTaxRate > 0
         ? `Excl. VAT (${defaultTaxRate}% VAT added at checkout)`
-        : 'Not VAT-registered (0% VAT)';
+        : selectedCountry === 'IE' || selectedCountry === 'GB'
+          ? 'Not VAT-registered (0% VAT)'
+          : 'Sales tax excluded (0%)';
 
     const buildBriefMarkdown = () => {
       const lines = [
@@ -3167,7 +3190,9 @@ export function FocusModuleHView({
                     ? `Showing gross (incl. ${defaultTaxRate}% VAT) · Switch to net`
                     : defaultTaxRate > 0
                       ? `Prices excl. VAT (${defaultTaxRate}% VAT added at checkout)`
-                      : 'Not VAT-registered (0% VAT)'}
+                      : selectedCountry === 'IE' || selectedCountry === 'GB'
+                        ? 'Not VAT-registered (0% VAT)'
+                        : 'Sales tax excluded (0%)'}
                 </button>
               ) : null}
             </div>

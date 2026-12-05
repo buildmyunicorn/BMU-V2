@@ -2242,7 +2242,15 @@ export function FocusModuleAView({
               disabled={isVaultReadonly}
               options={[
                 { value: 'BOOTSTRAP_100_CONTROL', label: 'Customer sales only' },
-                { value: 'NON_DILUTIVE_GRANTS', label: 'Sales plus grants' },
+                ...(isGrantCheckerSupportedForCountry(selectedCountry) &&
+                plan.fundingTrackMode !== 'COMMERCIAL_ONLY'
+                  ? [
+                      {
+                        value: 'NON_DILUTIVE_GRANTS' as const,
+                        label: 'Sales plus grants',
+                      },
+                    ]
+                  : []),
                 {
                   value: 'SHARE_EQUITY_COFOUNDER',
                   label: 'Share with a co-founder',

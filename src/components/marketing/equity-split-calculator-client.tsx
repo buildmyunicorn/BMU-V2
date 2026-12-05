@@ -57,6 +57,12 @@ function readRegionCookie(): EquityCalculatorState['region'] | null {
 
 export function EquitySplitCalculatorClient() {
   const [state, setState] = useState<EquityCalculatorState>(() => createDefaultState());
+  const [optionPoolPercent, setOptionPoolPercent] = useState<number>(10);
+  const [isCustomPool, setIsCustomPool] = useState<boolean>(false);
+  const [vestingSchedule, setVestingSchedule] = useState<
+    'STANDARD_4YR_1YR_CLIFF' | 'MILESTONE_TRANCHES' | 'NO_VESTING' | 'OTHER'
+  >('STANDARD_4YR_1YR_CLIFF');
+  const [customVestingText, setCustomVestingText] = useState<string>('');
   const [openHint, setOpenHint] = useState<string | null>(null);
   const [copied, setCopied] = useState<'link' | 'summary' | null>(null);
   const [loadedFromLink, setLoadedFromLink] = useState(false);
@@ -80,6 +86,40 @@ export function EquitySplitCalculatorClient() {
   const result = useMemo(() => calculateEquitySplit(state), [state]);
   const factors = getAllFactors(state);
   const currency = state.region === 'GB' ? '£' : state.region === 'IE' ? '€' : '';
+
+  const clampedPool = Math.max(0, Math.min(30, Number(optionPoolPercent) || 0));
+  const fullyDilutedFounders = useMemo(() => {
+    const founderTotalPool = Math.max(0, 100 - clampedPool);
+    const raw = result.founders.map((f) => ({
+      ...f,
+      dayOnePercent: f.percent,
+      fullyDilutedPercent: Math.round(f.percent * (founderTotalPool / 100) * 10) / 10,
+    }));
+    if (raw.length > 0 && result.isValid) {
+      const sumFd = raw.reduce((s, r) => s + r.fullyDilutedPercent, 0);
+      const diff = Math.round((founderTotalPool - sumFd) * 10) / 10;
+      if (Math.abs(diff) > 0 && Math.abs(diff) <= 0.5) {
+        let maxIdx = 0;
+        for (let i = 1; i < raw.length; i++) {
+          if (raw[i].fullyDilutedPercent > raw[maxIdx].fullyDilutedPercent) maxIdx = i;
+        }
+        raw[maxIdx] = {
+          ...raw[maxIdx],
+          fullyDilutedPercent: Math.round((raw[maxIdx].fullyDilutedPercent + diff) * 10) / 10,
+        };
+      }
+    }
+    return raw;
+  }, [result, clampedPool]);
+
+  const vestingLabel =
+    vestingSchedule === 'STANDARD_4YR_1YR_CLIFF'
+      ? '4-year vesting with a 1-year cliff'
+      : vestingSchedule === 'MILESTONE_TRANCHES'
+        ? 'Milestone-based vesting'
+        : vestingSchedule === 'NO_VESTING'
+          ? 'No vesting (immediate ownership)'
+          : customVestingText.trim() || 'Custom vesting schedule';
 
   const updateScore = (factorId: string, founderId: string, value: number) => {
     setState((prev) => ({
@@ -120,10 +160,16 @@ export function EquitySplitCalculatorClient() {
 
   const handleCopySummary = async () => {
     const lines = [
-      'Our suggested equity split (Startup Preflight calculator):',
-      ...result.founders.map((f) => `• ${f.name}: ${f.percent.toFixed(1)}%`),
+      'Our suggested cap table & equity split (Startup Preflight calculator):',
+      ...fullyDilutedFounders.map(
+        (f) =>
+          `• ${f.name}: ${f.fullyDilutedPercent.toFixed(1)}% Fully Diluted (${f.dayOnePercent.toFixed(1)}% Day-1 Issued)`
+      ),
+      ...(clampedPool > 0
+        ? [`• Future Hire Option Pool (Unassigned): ${clampedPool.toFixed(1)}%`]
+        : []),
       '',
-      'Vesting: 4 years with a 1-year cliff.',
+      `Vesting: ${vestingLabel}.`,
       `Try it: ${window.location.origin}${window.location.pathname}`,
     ];
     try {
@@ -298,37 +344,182 @@ export function EquitySplitCalculatorClient() {
             </button>
           )}
         </section>
+
+        {/* Option Pool & Vesting Schedule (Parity with Module F Cap Table) */}
+        <section className="rounded-2xl border border-[#E8EAE8] bg-white p-5 sm:p-6 space-y-5">
+          <div>
+            <h2 className="text-base font-bold text-slate-900">
+              3. Future hire option pool &amp; vesting
+            </h2>
+            <p className="mt-1 text-xs text-slate-600">
+              Reserve an unassigned option pool for early hires or advisors so you don&apos;t have to re-split founder equity later.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {[0, 5, 10, 15].map((pct) => {
+                const active = !isCustomPool && clampedPool === pct;
+                return (
+                  <button
+                    key={pct}
+                    type="button"
+                    onClick={() => {
+                      setIsCustomPool(false);
+                      setOptionPoolPercent(pct);
+                    }}
+                    className={`rounded-lg border px-3 py-2 text-xs font-semibold transition ${
+                      active
+                        ? 'border-emerald-700 bg-emerald-700 text-white'
+                        : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-400'
+                    }`}
+                  >
+                    {pct}%{pct === 10 ? ' (Standard)' : pct === 0 ? ' (No pool)' : ''}
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                onClick={() => setIsCustomPool(true)}
+                className={`rounded-lg border px-3 py-2 text-xs font-semibold transition ${
+                  isCustomPool
+                    ? 'border-emerald-700 bg-emerald-700 text-white'
+                    : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-400'
+                }`}
+              >
+                Other %
+              </button>
+            </div>
+            {isCustomPool && (
+              <div className="mt-3 flex items-center gap-2">
+                <input
+                  type="number"
+                  min={0}
+                  max={30}
+                  step={0.5}
+                  value={optionPoolPercent}
+                  onChange={(e) =>
+                    setOptionPoolPercent(
+                      Math.max(0, Math.min(30, Number(e.target.value) || 0))
+                    )
+                  }
+                  aria-label="Custom option pool percentage"
+                  className="h-9 w-24 rounded-lg border border-slate-200 px-3 font-mono text-base tabular-nums outline-none focus:border-emerald-600 sm:text-sm"
+                />
+                <span className="text-xs text-slate-500">% unassigned option pool (0%–30%)</span>
+              </div>
+            )}
+          </div>
+
+          <div className="border-t border-slate-100 pt-4">
+            <div className="text-xs font-semibold text-slate-900">Vesting schedule</div>
+            <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {(
+                [
+                  ['STANDARD_4YR_1YR_CLIFF', '4-Year Vesting + 1-Year Cliff (Recommended)'],
+                  ['MILESTONE_TRANCHES', 'Milestone-Based Vesting'],
+                  ['NO_VESTING', 'No Vesting'],
+                  ['OTHER', 'Other Schedule'],
+                ] as const
+              ).map(([val, lbl]) => (
+                <button
+                  key={val}
+                  type="button"
+                  onClick={() => setVestingSchedule(val)}
+                  className={`rounded-xl border px-3 py-2.5 text-left text-xs font-medium transition ${
+                    vestingSchedule === val
+                      ? 'border-emerald-700 bg-emerald-50 font-semibold text-emerald-900'
+                      : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-400'
+                  }`}
+                >
+                  {lbl}
+                </button>
+              ))}
+            </div>
+            {vestingSchedule === 'OTHER' && (
+              <input
+                type="text"
+                value={customVestingText}
+                onChange={(e) => setCustomVestingText(e.target.value.slice(0, 140))}
+                placeholder="e.g. 3-year vesting with a 6-month cliff"
+                className="mt-2.5 h-9 w-full rounded-lg border border-slate-200 px-3 text-base outline-none focus:border-emerald-600 sm:text-sm"
+              />
+            )}
+          </div>
+        </section>
       </div>
 
       {/* ─── Results ────────────────────────────────────────── */}
       <aside className="min-w-0 lg:col-span-5">
         <div className="space-y-5 lg:sticky lg:top-24">
           <section className="rounded-2xl border border-slate-800 bg-slate-950 p-5 text-white sm:p-6">
-            <div className="flex items-center gap-2 text-xs font-medium text-slate-400">
-              <Scale className="h-4 w-4 text-emerald-400" />
-              Suggested split
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-medium text-slate-400">
+                <Scale className="h-4 w-4 text-emerald-400" />
+                Fully-diluted cap table
+              </div>
+              <span className="rounded-full bg-slate-800 px-2.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-slate-300">
+                100.0%
+              </span>
             </div>
 
             <div className="mt-4 flex h-3 w-full overflow-hidden rounded-full bg-slate-800 ring-1 ring-slate-700">
-              {result.founders.map((f, idx) => (
+              {fullyDilutedFounders.map((f, idx) => (
                 <div
                   key={f.founderId}
                   className={`${FOUNDER_COLORS[idx].bar} h-full transition-all duration-300`}
-                  style={{ width: `${f.percent}%` }}
+                  style={{ width: `${f.fullyDilutedPercent}%` }}
                 />
               ))}
+              {clampedPool > 0 && (
+                <div
+                  className="h-full bg-amber-400 transition-all duration-300"
+                  style={{ width: `${clampedPool}%` }}
+                />
+              )}
             </div>
 
-            <div className="mt-5 divide-y divide-slate-800">
-              {result.founders.map((f, idx) => (
-                <div key={f.founderId} className="flex items-center gap-3 py-2.5">
-                  <span className={`h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-white/50 ${FOUNDER_COLORS[idx].dot}`} />
-                  <span className="min-w-0 flex-1 truncate text-sm text-slate-200">{nameOf(f.founderId, idx)}</span>
-                  <span className="font-mono text-2xl font-semibold tabular-nums text-white">
-                    {f.percent.toFixed(1)}%
-                  </span>
-                </div>
-              ))}
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[260px] text-xs">
+                <thead>
+                  <tr className="border-b border-slate-800 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                    <th className="py-2 pr-2 text-left">Holder</th>
+                    <th className="py-2 px-2 text-right">Day-1 Issued</th>
+                    <th className="py-2 pl-2 text-right text-emerald-400">Fully Diluted</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800">
+                  {fullyDilutedFounders.map((f, idx) => (
+                    <tr key={f.founderId}>
+                      <td className="py-2.5 pr-2">
+                        <div className="flex items-center gap-2">
+                          <span className={`h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-white/50 ${FOUNDER_COLORS[idx].dot}`} />
+                          <span className="truncate text-sm text-slate-200">{nameOf(f.founderId, idx)}</span>
+                        </div>
+                      </td>
+                      <td className="py-2.5 px-2 text-right font-mono tabular-nums text-slate-400">
+                        {f.dayOnePercent.toFixed(1)}%
+                      </td>
+                      <td className="py-2.5 pl-2 text-right font-mono text-base font-semibold tabular-nums text-white">
+                        {f.fullyDilutedPercent.toFixed(1)}%
+                      </td>
+                    </tr>
+                  ))}
+                  {clampedPool > 0 && (
+                    <tr>
+                      <td className="py-2.5 pr-2">
+                        <div className="flex items-center gap-2">
+                          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-amber-400" />
+                          <span className="truncate text-sm text-amber-200">Future Hire Pool</span>
+                        </div>
+                      </td>
+                      <td className="py-2.5 px-2 text-right font-mono tabular-nums text-slate-500">
+                        —
+                      </td>
+                      <td className="py-2.5 pl-2 text-right font-mono text-base font-semibold tabular-nums text-amber-300">
+                        {clampedPool.toFixed(1)}%
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
             </div>
 
             <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -355,7 +546,7 @@ export function EquitySplitCalculatorClient() {
           <section className="rounded-2xl border border-[#E8EAE8] bg-white p-5">
             <h3 className="text-sm font-bold text-slate-900">Vesting preview</h3>
             <p className="mt-1 text-xs text-slate-600">
-              Equity each founder actually owns over time on a standard 4-year schedule with a 1-year cliff.
+              Fully-diluted equity each founder owns over time ({vestingLabel}).
             </p>
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[360px] text-xs">
@@ -371,13 +562,17 @@ export function EquitySplitCalculatorClient() {
                   </tr>
                 </thead>
                 <tbody>
-                  {result.founders.map((f, idx) => (
+                  {fullyDilutedFounders.map((f, idx) => (
                     <tr key={f.founderId} className="border-b border-slate-50 last:border-0">
                       <td className="max-w-[120px] truncate py-2 pr-3 text-slate-800">{nameOf(f.founderId, idx)}</td>
-                      <td className="py-2 pr-3 text-right font-mono tabular-nums text-slate-400">0.0%</td>
+                      <td className="py-2 pr-3 text-right font-mono tabular-nums text-slate-400">
+                        {vestingSchedule === 'NO_VESTING' ? `${f.fullyDilutedPercent.toFixed(1)}%` : '0.0%'}
+                      </td>
                       {VESTING_MILESTONES.map((m) => (
                         <td key={m} className="py-2 pl-3 text-right font-mono tabular-nums text-slate-900">
-                          {vestedAtMonth(f.percent, m).toFixed(1)}%
+                          {vestingSchedule === 'NO_VESTING'
+                            ? `${f.fullyDilutedPercent.toFixed(1)}%`
+                            : `${vestedAtMonth(f.fullyDilutedPercent, m).toFixed(1)}%`}
                         </td>
                       ))}
                     </tr>

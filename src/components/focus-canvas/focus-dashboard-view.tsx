@@ -203,7 +203,11 @@ export function FocusDashboardView({
   const [showModulePicker, setShowModulePicker] = useState(false);
 
   const firstName = (founderName || 'Founder').trim().split(/\s+/)[0] || 'Founder';
-  const doneModulesCount = FOCUS_MODULES_CONFIG.filter(
+  const visibleModules = FOCUS_MODULES_CONFIG.filter(
+    (m) => isGrantsEnabled || m.code !== 'MOD_K_GRANTS_FUNDING'
+  );
+
+  const doneModulesCount = visibleModules.filter(
     (m) => (moduleProgressMap[m.code] || 0) >= 100
   ).length;
   const nextInfo = getNextStepQuestionAndTime(recommendedModuleCode, planTitle);
@@ -237,7 +241,7 @@ export function FocusDashboardView({
 
       <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {FOCUS_STAGES.map((st) => {
-          const mods = FOCUS_MODULES_CONFIG.filter((m) => m.stage === st);
+          const mods = visibleModules.filter((m) => m.stage === st);
           const avg = newFounder
             ? 0
             : Math.round(
@@ -489,7 +493,9 @@ export function FocusDashboardView({
       label: isGrantsEnabled ? 'Grants found' : 'Funding track',
       sub: isGrantsEnabled ? `${matchedGrantsCount} matches` : 'Bootstrapped / Investor',
       onClick: () =>
-        onSelectModule('MOD_K_GRANTS_FUNDING', 0),
+        isGrantsEnabled
+          ? onSelectModule('MOD_K_GRANTS_FUNDING', 0)
+          : onSelectModule('MOD_J_FINANCE', 0),
     },
     {
       icon: Building2,
@@ -553,7 +559,7 @@ export function FocusDashboardView({
               </div>
               {showModulePicker ? (
                 <div className="mt-4 flex flex-wrap gap-1.5 border-t border-white/10 pt-4">
-                  {FOCUS_MODULES_CONFIG.map((m) => (
+                  {visibleModules.map((m) => (
                     <button
                       key={m.code}
                       type="button"

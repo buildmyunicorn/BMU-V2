@@ -744,10 +744,11 @@ export function extractMasterDocumentVerifiedFacts(
   const hasModuleJ = Boolean(
     modJ &&
       (jOverheads.length > 0 ||
-        modJ.step1OverheadsTax?.overheadsAndTaxNarrative?.trim() ||
-        modJ.step2WorkingCapital?.workingCapitalNarrative?.trim() ||
+        Boolean(modJ.step1OverheadsTax) ||
+        Boolean(modJ.step2WorkingCapital) ||
+        Boolean(modJ.step3CashflowGap) ||
+        Boolean(modJ.step4Statements) ||
         jFundingSources.length > 0 ||
-        modJ.step4Statements?.writtenFinancialAssumptionsBlock?.trim() ||
         modJ.step5FinanceBrief?.executiveFinancialSummaryNarrative?.trim())
   );
 

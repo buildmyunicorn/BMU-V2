@@ -3049,7 +3049,11 @@ export function FocusModuleFView({
       <>
         <FocusHeading
           title="What is the minimum you need to live on each month?"
-          subtitle="Required by UK Start Up Loans and Irish LEO assessors — cascades directly into Month 1 founder drawings."
+          subtitle={
+            selectedCountry === 'IE' || selectedCountry === 'GB'
+              ? 'Required by UK Start Up Loans and Irish LEO assessors — cascades directly into Month 1 founder drawings.'
+              : 'Your personal monthly baseline — cascades directly into Month 1 founder drawings and runway.'
+          }
         />
         {founderTabsStrip}
 
@@ -3209,14 +3213,24 @@ export function FocusModuleFView({
 
           <div className="mt-4 rounded-2xl border border-line bg-white p-5 text-xs leading-relaxed text-slate-600">
             <div className="font-semibold text-slate-900">
-              Grant reimbursement bridge check
+              {selectedCountry === 'IE' || selectedCountry === 'GB'
+                ? 'Grant reimbursement bridge check'
+                : 'Personal runway safety check'}
             </div>
             <p className="mt-1.5">
-              Most IE LEO &amp; UK grants reimburse <strong>after</strong>{' '}
-              expenditure.{' '}
-              {runwayMonths >= 6
-                ? `With ${runwayMonths} months of personal buffer, you clear the 6-month assessor safety benchmark.`
-                : `Under 6 months of personal buffer (${runwayMonths}m) — keep early fixed overheads lean or bridge via side-income/Start Up Loan.`}
+              {selectedCountry === 'IE' || selectedCountry === 'GB' ? (
+                <>
+                  Most IE LEO &amp; UK grants reimburse <strong>after</strong>{' '}
+                  expenditure.{' '}
+                  {runwayMonths >= 6
+                    ? `With ${runwayMonths} months of personal buffer, you clear the 6-month assessor safety benchmark.`
+                    : `Under 6 months of personal buffer (${runwayMonths}m) — keep early fixed overheads lean or bridge via side-income/Start Up Loan.`}
+                </>
+              ) : runwayMonths >= 6 ? (
+                `With ${runwayMonths} months of personal buffer, you have a healthy runway before relying on full founder salary.`
+              ) : (
+                `Under 6 months of personal buffer (${runwayMonths}m) — keep early fixed overheads lean or bridge with consulting / side income.`
+              )}
             </p>
           </div>
       </div>
@@ -4547,9 +4561,13 @@ export function FocusModuleFView({
           </div>
 
           <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
-            <strong>Day-1 Issued</strong> is filed at{' '}
-            {eqRegion === 'GB' ? 'Companies House' : 'the CRO'}.{' '}
-            <strong>Fully Diluted</strong> includes your{' '}
+            <strong>Day-1 Issued</strong> is filed{' '}
+            {eqRegion === 'GB'
+              ? 'at Companies House'
+              : eqRegion === 'IE'
+                ? 'at the CRO'
+                : 'at incorporation (e.g. Secretary of State / IRS)'}
+            . <strong>Fully Diluted</strong> includes your{' '}
             {equitySplitData.optionPoolPercent.toFixed(1)}% Future Hire Pool.
           </p>
         </div>
@@ -5015,10 +5033,20 @@ export function FocusModuleFView({
                       }
                       className="rounded-lg border border-line bg-white px-2 py-1 text-base text-slate-700 sm:text-xs"
                     >
-                      <option value="FULL_TIME">Full-time PAYE</option>
-                      <option value="PART_TIME">Part-time PAYE</option>
+                      <option value="FULL_TIME">
+                        {selectedCountry === 'IE' || selectedCountry === 'GB'
+                          ? 'Full-time PAYE'
+                          : 'Full-time (W-2)'}
+                      </option>
+                      <option value="PART_TIME">
+                        {selectedCountry === 'IE' || selectedCountry === 'GB'
+                          ? 'Part-time PAYE'
+                          : 'Part-time (W-2)'}
+                      </option>
                       <option value="CONTRACTOR_RETAINER">
-                        Contractor (non-PAYE)
+                        {selectedCountry === 'IE' || selectedCountry === 'GB'
+                          ? 'Contractor (non-PAYE)'
+                          : 'Contractor (1099)'}
                       </option>
                     </select>
 
@@ -5098,8 +5126,12 @@ export function FocusModuleFView({
                       }`}
                     >
                       {r.isGrantReimbursableEligible
-                        ? '✓ Grant eligible'
-                        : '+ Grant eligible'}
+                        ? selectedCountry === 'IE' || selectedCountry === 'GB'
+                          ? '✓ Grant eligible'
+                          : '✓ Core full-time role'
+                        : selectedCountry === 'IE' || selectedCountry === 'GB'
+                          ? '+ Grant eligible'
+                          : '+ Core role'}
                     </button>
 
                     <button
@@ -5340,7 +5372,9 @@ export function FocusModuleFView({
     const hireRightPanel = (
       <div>
         <div className="text-sm text-slate-500">
-          True annual cost of planned PAYE hires
+          {selectedCountry === 'IE' || selectedCountry === 'GB'
+            ? 'True annual cost of planned PAYE hires'
+            : 'True annual cost of planned hires'}
         </div>
         <div className="num mt-1 text-4xl font-semibold tracking-tight text-slate-900">
           {formatPlanCurrency(totalTrueAnnualRolesCost, currency)}

@@ -78,7 +78,7 @@ import {
    ========================================================= */
 
 export const MODULE_J_FOCUS_STEPS = [
-  'Costs & VAT',
+  'Costs & Tax',
   'Cash Timing',
   'Funding Gap',
   'Stress Test',
@@ -348,7 +348,7 @@ export function FocusModuleJView({
       ? eCosts.monthlyPremisesCost + eCosts.monthlyLeasedEquipmentCost
       : eCosts.monthlyPremisesCost + eCosts.monthlyLeasedEquipmentCost ||
         (isUK ? 220 : 250);
-    const opsInsuranceMonthly = eCosts.monthlyInsuranceCost ?? (isUK ? 48 : 55);
+    const opsInsuranceMonthly = eCosts.monthlyInsuranceCost ?? (isUK ? 58 : 65);
 
     const hasExplicitProductBuild =
       Boolean(modD?.buildVsBuy) || dCosts.hasExplicitTechStackCosts;
@@ -598,8 +598,14 @@ export function FocusModuleJView({
     ];
   });
 
+  const isGrantTrackPlan =
+    (selectedCountry === 'IE' || selectedCountry === 'GB') &&
+    plan.fundingTrackMode !== 'COMMERCIAL_ONLY';
+  const isVatRegion = selectedCountry === 'IE' || selectedCountry === 'GB' || selectedCountry === 'EU';
+
   const [vatStrategy, setVatStrategy] = useState<VatRegistrationStrategyType>(
-    s1Saved?.vatRegistrationStrategy || 'REGISTERED_FROM_DAY_1'
+    s1Saved?.vatRegistrationStrategy ||
+      (isVatRegion ? 'REGISTERED_FROM_DAY_1' : 'VAT_EXEMPT_OR_BELOW')
   );
   const [otherVatText, setOtherVatText] = useState<string>(
     s1Saved?.otherVatRegistrationStrategyText || ''
@@ -691,6 +697,9 @@ export function FocusModuleJView({
         1000,
         Math.min(declaredFounderCashCeiling || 6000, isUK ? 24000 : 28000)
       );
+      const isGrantTrackPlan =
+        (selectedCountry === 'IE' || selectedCountry === 'GB') &&
+        plan.fundingTrackMode !== 'COMMERCIAL_ONLY';
       return [
         {
           id: 'f-eq-1',
@@ -701,16 +710,20 @@ export function FocusModuleJView({
           isReimbursementArrears: false,
           reimbursementLagMonths: 0,
         },
-        {
-          id: 'f-gr-1',
-          sourceType: 'LEO_EI_INNOVATE_GRANT',
-          label: isUK
-            ? 'Innovate UK Smart Grant (quarterly arrears)'
-            : 'IE LEO Priming Grant (50% match)',
-          amount: Math.min(initialEq, isUK ? 14000 : 12000),
-          isReimbursementArrears: true,
-          reimbursementLagMonths: 4,
-        },
+        ...(isGrantTrackPlan
+          ? [
+              {
+                id: 'f-gr-1',
+                sourceType: 'LEO_EI_INNOVATE_GRANT' as const,
+                label: isUK
+                  ? 'Innovate UK Smart Grant (quarterly arrears)'
+                  : 'IE LEO Priming Grant (50% match)',
+                amount: Math.min(initialEq, isUK ? 14000 : 12000),
+                isReimbursementArrears: true,
+                reimbursementLagMonths: 4,
+              },
+            ]
+          : []),
       ];
     }
   );
@@ -2451,7 +2464,7 @@ export function FocusModuleJView({
                 <tr><td class="pos">↳ International / Export Share</td><td class="r mono pos">${escapeDocumentHtml(money(py[0].exportRev))} (${upstream.exportShareY1}%)</td><td class="r mono pos">${escapeDocumentHtml(money(py[1].exportRev))} (${upstream.exportShareY2}%)</td><td class="r mono pos">${escapeDocumentHtml(money(py[2].exportRev))} (${upstream.exportShareY3}%)</td></tr>
                 <tr><td class="muted">Cost of Sales (Direct COGS &amp; Fees)</td><td class="r mono muted">${escapeDocumentHtml(money(-py[0].cogs))}</td><td class="r mono muted">${escapeDocumentHtml(money(-py[1].cogs))}</td><td class="r mono muted">${escapeDocumentHtml(money(-py[2].cogs))}</td></tr>
                 <tr class="sub-row"><td>Gross Profit &amp; Margin %</td><td class="r mono">${escapeDocumentHtml(money(py[0].grossProfit))} (${pgm(0)})</td><td class="r mono">${escapeDocumentHtml(money(py[1].grossProfit))} (${pgm(1)})</td><td class="r mono">${escapeDocumentHtml(money(py[2].grossProfit))} (${pgm(2)})</td></tr>
-                <tr><td class="muted">Team Salaries, Drawings &amp; Employer PRSI/NIC</td><td class="r mono muted">${escapeDocumentHtml(money(-py[0].payroll))}</td><td class="r mono muted">${escapeDocumentHtml(money(-py[1].payroll))}</td><td class="r mono muted">${escapeDocumentHtml(money(-py[2].payroll))}</td></tr>
+                <tr><td class="muted">Team Salaries, Drawings &amp; ${isVatRegion ? 'Employer PRSI/NIC' : 'Employer Payroll Taxes'}</td><td class="r mono muted">${escapeDocumentHtml(money(-py[0].payroll))}</td><td class="r mono muted">${escapeDocumentHtml(money(-py[1].payroll))}</td><td class="r mono muted">${escapeDocumentHtml(money(-py[2].payroll))}</td></tr>
                 <tr><td class="muted">Marketing &amp; Customer Acquisition</td><td class="r mono muted">${escapeDocumentHtml(money(-py[0].marketing))}</td><td class="r mono muted">${escapeDocumentHtml(money(-py[1].marketing))}</td><td class="r mono muted">${escapeDocumentHtml(money(-py[2].marketing))}</td></tr>
                 <tr><td class="muted">Premises, Tech, Insurance &amp; Professional</td><td class="r mono muted">${escapeDocumentHtml(money(-py[0].overheads))}</td><td class="r mono muted">${escapeDocumentHtml(money(-py[1].overheads))}</td><td class="r mono muted">${escapeDocumentHtml(money(-py[2].overheads))}</td></tr>
                 <tr class="sub-row"><td>EBITDA (Operating Cash Profit)</td><td class="r mono ${py[0].ebitda < 0 ? 'neg' : ''}">${escapeDocumentHtml(money(py[0].ebitda))}</td><td class="r mono ${py[1].ebitda < 0 ? 'neg' : ''}">${escapeDocumentHtml(money(py[1].ebitda))}</td><td class="r mono ${py[2].ebitda >= 0 ? 'pos' : 'neg'}">${escapeDocumentHtml(money(py[2].ebitda))}</td></tr>
@@ -2659,7 +2672,7 @@ export function FocusModuleJView({
             </div>
             <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5">
               <div className="flex flex-wrap gap-1.5">
-                <SourcePill label="Team + PRSI/NIC" />
+                <SourcePill label={isVatRegion ? 'Team + PRSI/NIC' : 'Team + Payroll Tax'} />
                 <SourcePill label="Marketing" />
                 <SourcePill label="Ops" />
                 <SourcePill label="Product" />
@@ -2955,14 +2968,14 @@ export function FocusModuleJView({
 
     return (
       <FocusSplitLayout
-        stepLabel="Costs & VAT"
+        stepLabel={isVatRegion ? 'Costs & VAT' : 'Costs & Tax'}
         questionIndex={q}
         totalQuestions={2}
         canGoBack={q > 0}
         onBack={() => setQIndex(0)}
         onNext={handleNextStep0}
         isSaving={isSaving}
-        nextLabel={q === 0 ? 'Next: VAT Posture' : 'Next: Cash Timing'}
+        nextLabel={q === 0 ? (isVatRegion ? 'Next: VAT Posture' : 'Next: Sales Tax') : 'Next: Cash Timing'}
         rightTitle="Live burn & tax"
         leftContent={leftContent}
         rightContent={rightContent}
@@ -4227,7 +4240,7 @@ export function FocusModuleJView({
             [
               [
                 'UNDERWRITER_STRESS_TEST',
-                'Bank / Grant Stress Test',
+                isGrantTrackPlan ? 'Bank / Grant Stress Test' : 'Commercial Stress Test',
                 '−20% sales & +15% higher costs',
               ],
               [
@@ -4396,7 +4409,8 @@ export function FocusModuleJView({
         {/* Corporate & IP Readiness Pill Strip */}
         <div className="mt-5">
           <div className="text-xs font-semibold text-slate-700">
-            Legal entity &amp; IP assignment posture (for grant contract sign-off)
+            Legal entity &amp; IP assignment posture
+            {isGrantTrackPlan ? ' (for grant contract sign-off)' : ''}
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {(
@@ -4859,7 +4873,7 @@ export function FocusModuleJView({
                   </tr>
                   <tr>
                     <td className="py-1.5 font-sans text-slate-600">
-                      Team Salaries, Drawings &amp; Employer PRSI/NIC
+                      Team Salaries, Drawings &amp; {isVatRegion ? 'Employer PRSI/NIC' : 'Employer Payroll Taxes'}
                     </td>
                     <td className="text-right text-slate-600">
                       {money(-y[0].payroll)}
@@ -5655,7 +5669,9 @@ export function FocusModuleJView({
           }}
           className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 py-3.5 text-sm font-semibold text-white hover:bg-emerald-800"
         >
-          Continue to Grants &amp; Funding
+          {isGrantTrackPlan
+            ? 'Continue to Grants & Funding'
+            : 'Continue to Business Setup'}
           <ArrowRight className="h-4 w-4" />
         </button>
 

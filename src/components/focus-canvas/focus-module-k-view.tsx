@@ -1490,6 +1490,32 @@ export function FocusModuleKView({
     </div>
   );
 
+  const isCommercialOnlyTrack =
+    (plan.hqCountryCode !== 'IE' && plan.hqCountryCode !== 'GB') ||
+    plan.fundingTrackMode === 'COMMERCIAL_ONLY';
+
+  if (isCommercialOnlyTrack) {
+    return (
+      <div className="mx-auto max-w-2xl px-6 py-12">
+        <div className="rounded-2xl border border-line bg-white p-8 shadow-xs space-y-5">
+          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
+            <Building2 className="h-3.5 w-3.5" />
+            Commercial &amp; Self-Funded Track ({plan.hqCountryCode || 'Global'})
+          </div>
+          <h2 className="text-xl font-bold tracking-tight text-slate-900">
+            Commercial Funding &amp; Capital Plan
+          </h2>
+          <p className="text-sm leading-relaxed text-slate-600">
+            Your venture is configured for the commercial, bootstrapped, and investor-ready track in{' '}
+            <strong>{plan.hqCountryCode || 'your market'}</strong>. Your funding sources, runway,
+            and 36-month cashflow are managed directly in <strong>Finance</strong> and compiled into
+            your <strong>Business Plan</strong>.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   /* =========================================================
      STEP 0: ELIGIBILITY (3 Fast Net-New Questions)
      ========================================================= */

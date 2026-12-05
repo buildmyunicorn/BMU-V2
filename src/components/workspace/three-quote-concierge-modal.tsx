@@ -217,6 +217,15 @@ export function ThreeQuoteConciergeModal({
 
   useEffect(() => {
     if (!isOpen) return;
+    if (initialFounderContact?.name && !founderName) {
+      setFounderName(initialFounderContact.name);
+    }
+    if (initialFounderContact?.email && !founderEmail) {
+      setFounderEmail(initialFounderContact.email);
+    }
+    if (!founderCompany) {
+      setFounderCompany(initialFounderContact?.companyName || planTitle || '');
+    }
     if (sourceModule === 'MOD_E_OPERATIONS') {
       setRfpCategory('EQUIPMENT_SUPPLIER');
       if (initialEquipmentName) {

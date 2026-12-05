@@ -3231,12 +3231,16 @@ export function FocusModuleEView({
                               : 'border-line bg-surface text-slate-700'
                           }`}
                         >
-                          <option value="GRANT_50_MATCH">
-                            50% Grant match
-                          </option>
+                          {selectedCountry === 'IE' || selectedCountry === 'GB' ? (
+                            <option value="GRANT_50_MATCH">
+                              50% Grant match
+                            </option>
+                          ) : null}
                           <option value="OWN_FUNDS_100">100% Own funds</option>
                           <option value="STARTUP_LOAN_FINANCE">
-                            Start Up Loan / lease
+                            {selectedCountry === 'IE' || selectedCountry === 'GB'
+                              ? 'Start Up Loan / lease'
+                              : 'Equipment financing / lease'}
                           </option>
                           <option value="OTHER">Other</option>
                         </select>
@@ -3263,7 +3267,9 @@ export function FocusModuleEView({
                             Fixtures / packaging
                           </option>
                           <option value="IT_LAPTOP_MOBILE_DEVICE">
-                            Laptop / phone (no grant)
+                            {selectedCountry === 'IE' || selectedCountry === 'GB'
+                              ? 'Laptop / phone (no grant)'
+                              : 'Laptop / phone / IT gear'}
                           </option>
                           <option value="OTHER">Other</option>
                         </select>

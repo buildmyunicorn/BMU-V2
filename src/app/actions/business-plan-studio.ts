@@ -256,14 +256,18 @@ export async function auditBusinessPlanVersionAction(input: {
     };
   }
 
-  const compilerMode =
-    input.archetype === 'COMMERCIAL_BANK_LOAN' || input.archetype === 'UK_START_UP_LOANS_WORKBOOK'
+  const isGrantCountry =
+    input.hqCountryCode === 'IE' || input.hqCountryCode === 'GB';
+  const compilerMode = !isGrantCountry
+    ? 'STANDARD_COMMERCIAL_PLAN'
+    : input.archetype === 'COMMERCIAL_BANK_LOAN' ||
+        input.archetype === 'UK_START_UP_LOANS_WORKBOOK'
       ? 'UK_START_UP_LOANS_WORKBOOK'
       : input.archetype === 'UK_INNOVATE_UK_9Q'
         ? 'UK_INNOVATE_UK_9Q'
-        : input.archetype === 'INVESTOR_ANGEL_MEMO'
-          ? 'STANDARD_COMMERCIAL_PLAN'
-          : 'IE_LEO_OFFICIAL_FORM';
+        : input.archetype === 'IE_LEO_OFFICIAL_GRANT'
+          ? 'IE_LEO_OFFICIAL_FORM'
+          : 'STANDARD_COMMERCIAL_PLAN';
 
   return await generateModuleLStep2AuditViaRouter({
     planTitle: input.planTitle,

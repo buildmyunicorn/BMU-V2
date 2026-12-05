@@ -33,8 +33,26 @@ export interface ModuleLBriefExportData {
 
 export function buildModuleLStandaloneHtmlDocument(data: ModuleLBriefExportData): string {
   const isUK = data.hqCountryCode === 'GB';
-  const currencySymbol = isUK ? '£' : '€';
-  const compilerMode = data.step1Mode?.compilerMode || (isUK ? 'UK_INNOVATE_UK_9Q' : 'IE_LEO_OFFICIAL_FORM');
+  const isIE = data.hqCountryCode === 'IE';
+  const currencySymbol =
+    data.baseCurrency === 'GBP'
+      ? '£'
+      : data.baseCurrency === 'USD'
+        ? '$'
+        : data.baseCurrency === 'AUD'
+          ? 'A$'
+          : data.baseCurrency === 'CAD'
+            ? 'C$'
+            : isUK
+              ? '£'
+              : '€';
+  const compilerMode =
+    data.step1Mode?.compilerMode ||
+    (isUK
+      ? 'UK_INNOVATE_UK_9Q'
+      : isIE
+        ? 'IE_LEO_OFFICIAL_FORM'
+        : 'STANDARD_COMMERCIAL_PLAN');
   const compilerModeLabel = formatCompilerModeLabel(
     compilerMode,
     data.step1Mode?.otherCompilerModeText

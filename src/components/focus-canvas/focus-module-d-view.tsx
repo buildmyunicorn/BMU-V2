@@ -3511,7 +3511,9 @@ export function FocusModuleDView({
                 className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:opacity-50"
               >
                 <Send className="h-4 w-4" />
-                Get 3 quotes for me
+                {selectedCountry === 'IE' || selectedCountry === 'GB'
+                  ? 'Get 3 quotes for me'
+                  : 'Request vendor quotes'}
               </button>
             </div>
           </aside>
@@ -4024,7 +4026,10 @@ export function FocusModuleDView({
           initialWorkPackages={sowData.quotedDeliverables}
           initialFounderContact={{
             name: sowContactName.trim() || founderName,
-            email: sowContactEmail.trim() || undefined,
+            email:
+              sowContactEmail.trim() ||
+              plan.moduleGData?.step2?.officialBusinessEmail ||
+              undefined,
             phone: sowContactPhone.trim() || undefined,
             companyName: sowContactCompany.trim() || plan.title,
           }}

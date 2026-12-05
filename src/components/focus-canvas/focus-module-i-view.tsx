@@ -3734,8 +3734,8 @@ export function FocusModuleIView({
                 }`}
               >
                 {paidAdsOptedOut
-                  ? '✓ €0 Ads (100% Free)'
-                  : 'Spend €0 on Ads'}
+                  ? `✓ ${currency === 'GBP' ? '£' : currency === 'USD' ? '$' : '€'}0 Ads (100% Free)`
+                  : `Spend ${currency === 'GBP' ? '£' : currency === 'USD' ? '$' : '€'}0 on Ads`}
               </button>
             </div>
             {!paidAdsOptedOut ? (
