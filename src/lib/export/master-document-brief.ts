@@ -340,6 +340,20 @@ export interface MasterDocumentVerifiedFacts {
     annualGrossSalary: number;
     employmentType: string;
   }>;
+  equitySplitSummary: {
+    hasConfiguredSplit: boolean;
+    optionPoolPercent: number;
+    allocatedToHiresPercent: number;
+    remainingUnassignedPoolPercent: number;
+    vestingScheduleLabel: string;
+    allocations: Array<{
+      name: string;
+      roleTitle: string;
+      dayOnePercent: number;
+      fullyDilutedPercent: number;
+    }>;
+    rationaleNotes: string;
+  };
   executiveTeamCapabilityNarrative: string;
 
   // Module G Facts (Launchpad & Operations Readiness Hub)
@@ -1064,6 +1078,11 @@ export function extractMasterDocumentVerifiedFacts(
       ? modF.promoterProfiles.otherTeamStructurePostureText.trim()
       : TEAM_POSTURE_READER_LABELS[rawTeamPosture] || teamStructureLabel || '';
 
+  const equitySplit = modF?.equitySplitData;
+  const equityAllocMap = new Map(
+    (equitySplit?.allocations || []).map((a) => [a.memberId, a])
+  );
+
   const teamMemberSummaries = teamMembers.map((m) => {
     const hoursFromCommitment =
       m.weeklyCommitment === 'FULL_TIME_40H_PLUS'
@@ -1073,16 +1092,66 @@ export function extractMasterDocumentVerifiedFacts(
           : m.weeklyCommitment === 'EVENING_WEEKEND_10_TO_15H'
             ? 12
             : 5;
+    const alloc = equityAllocMap.get(m.id);
     return {
       name: m.fullName?.trim() || 'Founder',
       roleTitle: m.jobTitle?.trim() || 'Co-Founder',
-      equityPercent: Number(m.equitySharePercent) || 0,
+      equityPercent: alloc
+        ? alloc.fullyDilutedPercent
+        : Number(m.equitySharePercent) || 0,
       weeklyHours: hoursFromCommitment,
       bio150Words: sanitizeSurveyTerminologyForReader(
         m.compiled150WordNarrative?.trim() || ''
       ),
     };
   });
+
+  const allocatedToHiresPercent =
+    Math.round(
+      hiringRoles.reduce(
+        (sum, r) => sum + (Number(r.equityGrantPercent) || 0),
+        0
+      ) * 10
+    ) / 10;
+  const optionPoolPercent =
+    typeof equitySplit?.optionPoolPercent === 'number'
+      ? equitySplit.optionPoolPercent
+      : 0;
+  const VESTING_LABELS: Record<string, string> = {
+    STANDARD_4YR_1YR_CLIFF: '4-Year Vesting + 1-Year Cliff',
+    MILESTONE_TRANCHES: 'Milestone-Based Vesting',
+    NO_VESTING: 'No Vesting (Immediate Ownership)',
+  };
+  const vestingScheduleLabel =
+    equitySplit?.vestingSchedule === 'OTHER' && equitySplit.customVestingText?.trim()
+      ? equitySplit.customVestingText.trim()
+      : (equitySplit?.vestingSchedule &&
+          VESTING_LABELS[equitySplit.vestingSchedule]) ||
+        '4-Year Vesting + 1-Year Cliff';
+
+  const equitySplitSummary = {
+    hasConfiguredSplit: Boolean(
+      equitySplit &&
+        ((equitySplit.allocations && equitySplit.allocations.length > 0) ||
+          equitySplit.lastSavedAt)
+    ),
+    optionPoolPercent,
+    allocatedToHiresPercent,
+    remainingUnassignedPoolPercent: Math.max(
+      0,
+      Math.round((optionPoolPercent - allocatedToHiresPercent) * 10) / 10
+    ),
+    vestingScheduleLabel,
+    allocations: (equitySplit?.allocations || []).map((a) => ({
+      name: a.name,
+      roleTitle: a.roleTitle || 'Co-Founder',
+      dayOnePercent: a.dayOnePercent,
+      fullyDilutedPercent: a.fullyDilutedPercent,
+    })),
+    rationaleNotes: sanitizeSurveyTerminologyForReader(
+      equitySplit?.equityRationaleNotes?.trim() || ''
+    ),
+  };
 
   const hatsAssignedCount = hatAssignments.filter(
     (h) =>
@@ -1472,6 +1541,7 @@ export function extractMasterDocumentVerifiedFacts(
     alignmentResponsesCount: modF?.step4AlignmentData?.responses?.length ?? 0,
     plannedHiresCount: hiringRoles.length,
     plannedHiresSummaries,
+    equitySplitSummary,
     executiveTeamCapabilityNarrative,
 
     // Module G Returned Facts
@@ -1759,7 +1829,7 @@ export function buildGroundedPlanFactPackString(
       .map((m) => `${m.name} (${m.roleTitle}, ${m.equityPercent}% equity)`)
       .join('; ');
     lines.push(
-      `TEAM_HEADCOUNT: ${f.teamStructurePostureLabel || `${f.teamMembersCount} promoter(s)`}${memberBios ? ` [${memberBios}]` : ''} | HatsAssigned=${f.hatsAssignedCount}/7 | NetSurvivalBudget=${formatPlanCurrency(f.monthlyNetSurvivalBurnTotal, f.currency)}/mo | PlannedHires=${f.plannedHiresCount}${f.plannedHiresSummaries.length > 0 ? ` (${f.plannedHiresSummaries.map((h) => `${h.roleTitle} ${h.targetQuarter} @ ${formatPlanCurrency(h.annualGrossSalary, f.currency)}/yr`).join(', ')})` : ' (Founder-led Year 1)'}`
+      `TEAM_HEADCOUNT: ${f.teamStructurePostureLabel || `${f.teamMembersCount} promoter(s)`}${memberBios ? ` [${memberBios}]` : ''} | HatsAssigned=${f.hatsAssignedCount}/7 | NetSurvivalBudget=${formatPlanCurrency(f.monthlyNetSurvivalBurnTotal, f.currency)}/mo | CapTable=${f.equitySplitSummary.hasConfiguredSplit ? `${f.equitySplitSummary.optionPoolPercent}% FutureHirePool (${f.equitySplitSummary.remainingUnassignedPoolPercent}% unassigned), ${f.equitySplitSummary.vestingScheduleLabel}` : 'Not configured'} | PlannedHires=${f.plannedHiresCount}${f.plannedHiresSummaries.length > 0 ? ` (${f.plannedHiresSummaries.map((h) => `${h.roleTitle} ${h.targetQuarter} @ ${formatPlanCurrency(h.annualGrossSalary, f.currency)}/yr`).join(', ')})` : ' (Founder-led Year 1)'}`
     );
   }
   if (f.hasModuleG) {
@@ -2556,6 +2626,21 @@ export function buildMasterDocumentMarkdown(
             ),
           ]
         : []),
+      ...(facts.equitySplitSummary.hasConfiguredSplit
+        ? [
+            '',
+            '### Cap Table, Vesting & Unassigned Future Hire Pool',
+            `- **Vesting Schedule:** ${facts.equitySplitSummary.vestingScheduleLabel}`,
+            `- **Future Hire Option Pool:** ${facts.equitySplitSummary.optionPoolPercent.toFixed(1)}% reserved (${facts.equitySplitSummary.allocatedToHiresPercent.toFixed(1)}% assigned to planned hires, ${facts.equitySplitSummary.remainingUnassignedPoolPercent.toFixed(1)}% remaining unassigned)`,
+            ...facts.equitySplitSummary.allocations.map(
+              (a) =>
+                `- **${a.name} (${a.roleTitle}):** ${a.dayOnePercent.toFixed(1)}% Day-1 Issued · ${a.fullyDilutedPercent.toFixed(1)}% Fully Diluted`
+            ),
+            ...(facts.equitySplitSummary.rationaleNotes
+              ? [`- **Cap Table Notes:** ${facts.equitySplitSummary.rationaleNotes}`]
+              : []),
+          ]
+        : []),
       ...(facts.plannedHiresSummaries.length > 0
         ? [
             '',
@@ -3333,6 +3418,44 @@ export function buildMasterDocumentStandaloneHtml(
                     </tr>`
                     )
                     .join('')}
+                </tbody>
+              </table>`
+            : ''
+        }
+        ${
+          facts.equitySplitSummary.hasConfiguredSplit
+            ? `<div class="box" style="margin-bottom: 12px;">
+                <div class="box-label">Cap Table, Vesting &amp; Unassigned Future Hire Option Pool</div>
+                <div class="box-value">
+                  <strong>Vesting Schedule:</strong> ${escapeDocumentHtml(facts.equitySplitSummary.vestingScheduleLabel)}<br/>
+                  <strong>Future Hire Option Pool:</strong> ${facts.equitySplitSummary.optionPoolPercent.toFixed(1)}% reserved (${facts.equitySplitSummary.allocatedToHiresPercent.toFixed(1)}% allocated to planned hires · ${facts.equitySplitSummary.remainingUnassignedPoolPercent.toFixed(1)}% unassigned for future hires)
+                  ${facts.equitySplitSummary.rationaleNotes ? `<br/><strong>Notes:</strong> ${escapeDocumentHtml(facts.equitySplitSummary.rationaleNotes)}` : ''}
+                </div>
+              </div>
+              <table class="doc-table" style="margin-bottom: 12px;">
+                <thead>
+                  <tr>
+                    <th>Shareholder / Pool</th>
+                    <th>Day-1 Issued %</th>
+                    <th>Fully Diluted %</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${facts.equitySplitSummary.allocations
+                    .map(
+                      (a) => `
+                    <tr>
+                      <td><strong>${escapeDocumentHtml(a.name)}</strong> (${escapeDocumentHtml(a.roleTitle)})</td>
+                      <td>${a.dayOnePercent.toFixed(1)}%</td>
+                      <td><strong>${a.fullyDilutedPercent.toFixed(1)}%</strong></td>
+                    </tr>`
+                    )
+                    .join('')}
+                  <tr>
+                    <td><strong>Unassigned Future Hire &amp; Advisor Option Pool</strong></td>
+                    <td>—</td>
+                    <td><strong>${facts.equitySplitSummary.optionPoolPercent.toFixed(1)}%</strong></td>
+                  </tr>
                 </tbody>
               </table>`
             : ''

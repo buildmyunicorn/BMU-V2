@@ -1679,11 +1679,51 @@ export interface TeamBlindSpotAuditBriefData {
   aiEngineUsed?: 'gemini-2.5-flash' | 'smart-synthesizer';
 }
 
+export type OptionPoolPreset = '0' | '5' | '10' | '15' | 'OTHER';
+
+export type VestingScheduleChoice =
+  | 'STANDARD_4YR_1YR_CLIFF'
+  | 'MILESTONE_TRANCHES'
+  | 'NO_VESTING'
+  | 'OTHER';
+
+export interface EquitySplitFounderAllocation {
+  memberId: string;
+  name: string;
+  roleTitle?: string;
+  /** Day-1 legal shareholding % at CRO / Companies House (sums to 100.0% across founders) */
+  dayOnePercent: number;
+  /** Fully-diluted % after carving out the Unassigned Future Hire Option Pool (founders + pool = 100.0%) */
+  fullyDilutedPercent: number;
+}
+
+export interface EquitySplitStepData {
+  /** Factor weights (0-4) keyed by factorId */
+  weights: Record<string, number>;
+  /** Raw scores keyed by factorId -> memberId -> value */
+  scores: Record<string, Record<string, number>>;
+  customFactorEnabled: boolean;
+  customFactorLabel: string;
+  /** Future Hire & Advisor Option Pool preset */
+  optionPoolPreset: OptionPoolPreset;
+  /** Actual option pool % reserved (0-30), used whether preset or OTHER */
+  optionPoolPercent: number;
+  /** Vesting schedule choice */
+  vestingSchedule: VestingScheduleChoice;
+  customVestingText?: string;
+  /** Calculated founder allocations (persisted for Brief, Hiring Plan & Master Document) */
+  allocations: EquitySplitFounderAllocation[];
+  /** Optional founder rationale / notes for Shareholders Agreement */
+  equityRationaleNotes?: string;
+  lastSavedAt?: string;
+}
+
 export interface SavedModuleFData {
   promoterProfiles?: PromoterProfilesStep1Data;
   step2RoleMatrixData?: RoleMatrixStep2Data;
   step3SurvivalBudgetData?: SurvivalBudgetStep3Data;
   step4AlignmentData?: CoFounderAlignmentStep4Data;
+  equitySplitData?: EquitySplitStepData;
   step5HiringPlanData?: HiringPlanStep5Data;
   step6BlindSpotAuditData?: TeamBlindSpotAuditBriefData;
   completionPercentage?: number;

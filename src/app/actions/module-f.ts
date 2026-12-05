@@ -14,6 +14,7 @@ import type {
   RoleMatrixStep2Data,
   SurvivalBudgetStep3Data,
   CoFounderAlignmentStep4Data,
+  EquitySplitStepData,
   HiringPlanStep5Data,
   SavedModuleFData,
 } from '@/lib/auth/session-store';
@@ -584,7 +585,116 @@ export async function saveModuleFStep4AlignmentAction(input: {
 }
 
 /**
- * Persists Module F Step 5 (3-Year Hiring Plan & Sweat Equity Architecture) to `plan_modules_data`.
+ * Persists Module F Step 5 (Equity Split, Vesting & Future Hire Option Pool) to `plan_modules_data`
+ * and synchronizes `promoterProfiles.teamMembers[].equitySharePercent`.
+ */
+export async function saveModuleFEquitySplitAction(input: {
+  planId: string;
+  equitySplit: EquitySplitStepData;
+  completionPercentage?: number;
+}): Promise<{ ok: boolean; persistedToCloudSql: boolean }> {
+  if (!UUID_REGEX.test(input.planId)) {
+    return { ok: true, persistedToCloudSql: false };
+  }
+
+  const authCheck = await verifyActiveSessionAndPlanOwnership(input.planId, {
+    requiredModule: 'MOD_F_COFOUNDER_TEAM',
+    requireWrite: true,
+  });
+  if (!authCheck.authorized) {
+    return { ok: false, persistedToCloudSql: false };
+  }
+
+  try {
+    await ensureModuleFEnumInPostgres();
+
+    const existingMod = await db
+      .select()
+      .from(planModulesData)
+      .where(
+        and(
+          eq(planModulesData.planId, input.planId),
+          eq(planModulesData.moduleCode, 'MOD_F_COFOUNDER_TEAM')
+        )
+      )
+      .limit(1);
+
+    const existingPayload = (existingMod[0]?.structuredInputsJsonb ??
+      {}) as SavedModuleFData;
+
+    const nowIso = new Date().toISOString();
+    const allocMap = new Map(
+      (input.equitySplit.allocations || []).map((a) => [a.memberId, a])
+    );
+
+    const syncedPromoterProfiles = existingPayload.promoterProfiles
+      ? {
+          ...existingPayload.promoterProfiles,
+          teamMembers: (existingPayload.promoterProfiles.teamMembers || []).map(
+            (m) => {
+              const alloc = allocMap.get(m.id);
+              return alloc
+                ? { ...m, equitySharePercent: alloc.fullyDilutedPercent }
+                : m;
+            }
+          ),
+        }
+      : existingPayload.promoterProfiles;
+
+    const updatedPayload: SavedModuleFData = {
+      ...existingPayload,
+      promoterProfiles: syncedPromoterProfiles,
+      equitySplitData: {
+        ...input.equitySplit,
+        lastSavedAt: nowIso,
+      },
+      lastSavedAt: nowIso,
+    };
+
+    const nextProgress = Math.max(
+      existingMod[0]?.completionPercentage ?? 0,
+      input.completionPercentage ?? 82
+    );
+
+    if (existingMod.length > 0) {
+      await db
+        .update(planModulesData)
+        .set({
+          structuredInputsJsonb: updatedPayload,
+          completionPercentage: nextProgress,
+          updatedAt: new Date(),
+        })
+        .where(eq(planModulesData.id, existingMod[0].id));
+    } else {
+      await db.insert(planModulesData).values({
+        planId: input.planId,
+        moduleCode: 'MOD_F_COFOUNDER_TEAM',
+        structuredInputsJsonb: updatedPayload,
+        aiThingsToConsiderJsonb: [],
+        completionPercentage: nextProgress,
+      });
+    }
+
+    await db
+      .update(startupPlans)
+      .set({
+        currentModuleStep: 'MOD_F_STEP_5_EQUITY',
+        updatedAt: new Date(),
+      })
+      .where(eq(startupPlans.id, input.planId));
+
+    return { ok: true, persistedToCloudSql: true };
+  } catch (err) {
+    console.warn(
+      '[SPF Module F] Could not persist Step 5 Equity Split to Cloud SQL:',
+      err instanceof Error ? err.message : err
+    );
+    return { ok: true, persistedToCloudSql: false };
+  }
+}
+
+/**
+ * Persists Module F Step 6 (3-Year Hiring Plan & Sweat Equity Architecture) to `plan_modules_data`.
  */
 export async function saveModuleFStep5HiringPlanAction(input: {
   planId: string;

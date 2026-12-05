@@ -267,6 +267,7 @@ import {
   saveModuleFStep2RoleMatrixAction,
   saveModuleFStep3SurvivalBudgetAction,
   saveModuleFStep4AlignmentAction,
+  saveModuleFEquitySplitAction,
   saveModuleFStep5HiringPlanAction,
   saveModuleFStep6BlindSpotAuditAction,
   parkModuleFOpenQuestionAction,
@@ -1496,6 +1497,10 @@ export default function WorkspacePage() {
                       step4AlignmentData: pickNewerBySavedAt(
                         localPlan.moduleFData?.step4AlignmentData,
                         dbPlan.moduleFData?.step4AlignmentData
+                      ),
+                      equitySplitData: pickNewerBySavedAt(
+                        localPlan.moduleFData?.equitySplitData,
+                        dbPlan.moduleFData?.equitySplitData
                       ),
                       step5HiringPlanData: pickNewerBySavedAt(
                         localPlan.moduleFData?.step5HiringPlanData,
@@ -6899,6 +6904,14 @@ export default function WorkspacePage() {
             label: isModFCoFounder ? 'Alignment' : 'Guardrails',
             done: step4ModFScore > 0,
           },
+          {
+            id: 'equity',
+            label: 'Equity & Pool',
+            done: Boolean(
+              currentPlan.moduleFData?.equitySplitData?.lastSavedAt ||
+                (currentPlan.moduleFData?.equitySplitData?.allocations?.length ?? 0) > 0
+            ),
+          },
           { id: 'hiring', label: 'Hiring', done: step5ModFScore > 0 },
           { id: 'blindspots', label: 'Blind spots', done: step6ModFScore > 0 },
           { id: 'brief', label: 'Brief', done: step6ModFScore > 0 },
@@ -8264,6 +8277,60 @@ export default function WorkspacePage() {
                   };
                   saveBmuSession(updated);
                   return updated;
+                });
+              });
+            }}
+            onSaveEquitySplit={async (equityData, progress = 82) => {
+              return runWithAutosaveTracking(async () => {
+                const allocMap = new Map(
+                  (equityData.allocations || []).map((a) => [a.memberId, a])
+                );
+                setSession((prev) => {
+                  const updated: BmuLocalSession = {
+                    ...prev,
+                    plans: prev.plans.map((p) => {
+                      if (p.id !== currentPlan.id) return p;
+                      const syncedPromoterProfiles = p.moduleFData?.promoterProfiles
+                        ? {
+                            ...p.moduleFData.promoterProfiles,
+                            teamMembers: (
+                              p.moduleFData.promoterProfiles.teamMembers || []
+                            ).map((m) => {
+                              const alloc = allocMap.get(m.id);
+                              return alloc
+                                ? { ...m, equitySharePercent: alloc.fullyDilutedPercent }
+                                : m;
+                            }),
+                          }
+                        : p.moduleFData?.promoterProfiles;
+
+                      return {
+                        ...p,
+                        currentModuleStep: 'MOD_F_STEP_5_EQUITY',
+                        moduleFData: {
+                          ...(p.moduleFData || {}),
+                          promoterProfiles: syncedPromoterProfiles,
+                          equitySplitData: {
+                            ...equityData,
+                            lastSavedAt: new Date().toISOString(),
+                          },
+                          completionPercentage: Math.max(
+                            p.moduleFData?.completionPercentage || 0,
+                            progress
+                          ),
+                          lastSavedAt: new Date().toISOString(),
+                        },
+                      };
+                    }),
+                  };
+                  saveBmuSession(updated);
+                  return updated;
+                });
+
+                await saveModuleFEquitySplitAction({
+                  planId: currentPlan.id,
+                  equitySplit: equityData,
+                  completionPercentage: progress,
                 });
               });
             }}

@@ -157,6 +157,31 @@ export function CohortStartupMasterDocumentView({
         facts: cleanFacts([
           ['Team Structure', facts.teamStructurePostureLabel],
           ['Promoters Logged', `${facts.teamMembersCount} members`],
+          [
+            'Founder Equity Split',
+            facts.equitySplitSummary.hasConfiguredSplit &&
+            facts.equitySplitSummary.allocations.length > 0
+              ? facts.equitySplitSummary.allocations
+                  .map(
+                    (a) =>
+                      `${a.name} ${a.fullyDilutedPercent.toFixed(1)}% FD (${a.dayOnePercent.toFixed(1)}% Day-1)`
+                  )
+                  .join(' · ')
+              : undefined,
+          ],
+          [
+            'Cap Table & Pool',
+            facts.equitySplitSummary.hasConfiguredSplit
+              ? `${facts.equitySplitSummary.optionPoolPercent.toFixed(1)}% Future Hire Pool (${facts.equitySplitSummary.remainingUnassignedPoolPercent.toFixed(1)}% unassigned) · ${facts.equitySplitSummary.vestingScheduleLabel}`
+              : undefined,
+          ],
+          [
+            'Cap Table Notes',
+            facts.equitySplitSummary.hasConfiguredSplit &&
+            facts.equitySplitSummary.rationaleNotes?.trim()
+              ? facts.equitySplitSummary.rationaleNotes.trim()
+              : undefined,
+          ],
           ['Planned Hires (3-Yr)', `${facts.plannedHiresCount} roles`],
           ['Monthly Survival Burn', facts.monthlyNetSurvivalBurnTotal > 0 ? money(facts.monthlyNetSurvivalBurnTotal) : undefined],
           [

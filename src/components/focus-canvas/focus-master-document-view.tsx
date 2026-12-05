@@ -310,6 +310,31 @@ export function FocusMasterDocumentView({
         facts: [
           ['Team structure', facts.teamStructurePostureLabel],
           ['Founders & roles', facts.teamMembersCount > 0 ? `${facts.teamMembersCount} members (${facts.teamMemberSummaries.map((m) => m.name).slice(0, 3).join(', ')})` : ''],
+          [
+            'Founder equity split',
+            facts.equitySplitSummary.hasConfiguredSplit &&
+            facts.equitySplitSummary.allocations.length > 0
+              ? facts.equitySplitSummary.allocations
+                  .map(
+                    (a) =>
+                      `${a.name} ${a.fullyDilutedPercent.toFixed(1)}% FD (${a.dayOnePercent.toFixed(1)}% Day-1)`
+                  )
+                  .join(' · ')
+              : '',
+          ],
+          [
+            'Cap table & pool',
+            facts.equitySplitSummary.hasConfiguredSplit
+              ? `${facts.equitySplitSummary.optionPoolPercent.toFixed(1)}% Future Hire Pool (${facts.equitySplitSummary.remainingUnassignedPoolPercent.toFixed(1)}% unassigned) · ${facts.equitySplitSummary.vestingScheduleLabel}`
+              : '',
+          ],
+          [
+            'Cap table notes',
+            facts.equitySplitSummary.hasConfiguredSplit &&
+            facts.equitySplitSummary.rationaleNotes?.trim()
+              ? facts.equitySplitSummary.rationaleNotes.trim()
+              : '',
+          ],
           ['Personal survival burn', facts.monthlyNetSurvivalBurnTotal > 0 ? `${formatPlanCurrency(facts.monthlyNetSurvivalBurnTotal, currency)}/mo` : ''],
           ['Planned hires', facts.plannedHiresCount > 0 ? `${facts.plannedHiresCount} roles scheduled` : ''],
         ].filter(([, v]) => Boolean(v && v.trim())) as Array<[string, string]>,

@@ -2259,6 +2259,76 @@ export function MasterDocumentWorkspace({
             </div>
           )}
 
+          {facts.equitySplitSummary.hasConfiguredSplit && (
+            <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/40 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-900">
+                    Cap Table, Vesting &amp; Unassigned Future Hire Option Pool
+                  </h4>
+                  <p className="mt-0.5 text-xs text-slate-700">
+                    <strong>{facts.equitySplitSummary.vestingScheduleLabel}</strong> ·{' '}
+                    <span className="font-mono font-semibold tabular-nums">
+                      {facts.equitySplitSummary.optionPoolPercent.toFixed(1)}%
+                    </span>{' '}
+                    Future Hire Pool reserved (
+                    <span className="font-mono tabular-nums">
+                      {facts.equitySplitSummary.allocatedToHiresPercent.toFixed(1)}%
+                    </span>{' '}
+                    assigned to planned hires ·{' '}
+                    <span className="font-mono font-semibold tabular-nums text-emerald-800">
+                      {facts.equitySplitSummary.remainingUnassignedPoolPercent.toFixed(1)}% unassigned
+                    </span>
+                    )
+                  </p>
+                </div>
+              </div>
+              <div className="mt-3 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+                <table className="w-full min-w-[460px] border-collapse text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                      <th className="px-3.5 py-2">Shareholder / Pool</th>
+                      <th className="px-3.5 py-2 text-right">Day-1 Issued</th>
+                      <th className="px-3.5 py-2 text-right">Fully Diluted</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200">
+                    {facts.equitySplitSummary.allocations.map((a, idx) => (
+                      <tr key={`${a.name}-${idx}`} className="bg-white">
+                        <td className="px-3.5 py-2 font-semibold text-slate-900">
+                          {a.name}{' '}
+                          <span className="font-normal text-slate-500">({a.roleTitle})</span>
+                        </td>
+                        <td className="px-3.5 py-2 text-right font-mono tabular-nums text-slate-600">
+                          {a.dayOnePercent.toFixed(1)}%
+                        </td>
+                        <td className="px-3.5 py-2 text-right font-mono font-semibold tabular-nums text-slate-900">
+                          {a.fullyDilutedPercent.toFixed(1)}%
+                        </td>
+                      </tr>
+                    ))}
+                    <tr className="bg-emerald-50/50">
+                      <td className="px-3.5 py-2 font-semibold text-emerald-900">
+                        Unassigned Future Hire &amp; Advisor Option Pool
+                      </td>
+                      <td className="px-3.5 py-2 text-right font-mono tabular-nums text-slate-400">
+                        —
+                      </td>
+                      <td className="px-3.5 py-2 text-right font-mono font-semibold tabular-nums text-emerald-800">
+                        {facts.equitySplitSummary.optionPoolPercent.toFixed(1)}%
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              {facts.equitySplitSummary.rationaleNotes && (
+                <p className="mt-2.5 text-xs text-slate-600">
+                  <strong>Cap Table Notes:</strong> {facts.equitySplitSummary.rationaleNotes}
+                </p>
+              )}
+            </div>
+          )}
+
           {facts.plannedHiresSummaries.length > 0 && (
             <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200">
               <table className="w-full min-w-[600px] border-collapse text-left text-xs">

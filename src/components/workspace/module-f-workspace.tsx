@@ -56,6 +56,11 @@ import {
   scrollAndHighlightElement,
 } from '@/components/workspace/field-park-button';
 import {
+  ModuleFEquitySplitStep,
+  buildAutoSeededEquitySplitData,
+  getVestingScheduleLabel,
+} from '@/components/workspace/module-f-equity-split-step';
+import {
   parseCvAndDraftPromoterBioAction,
   generateRoleMatrixSummaryAction,
   generateHiringStrategySummaryAction,
@@ -106,6 +111,7 @@ import type {
   AwkwardQuestionAnswerItem,
   FounderAlignmentResponseItem,
   CoFounderAlignmentStep4Data,
+  EquitySplitStepData,
   HiringPostureType,
   RoleDepartmentType,
   EmploymentModeType,
@@ -137,6 +143,10 @@ export interface ModuleFWorkspaceProps {
   ) => Promise<void>;
   onSaveStep4Alignment?: (
     data: CoFounderAlignmentStep4Data,
+    progress?: number
+  ) => Promise<void>;
+  onSaveEquitySplit?: (
+    data: EquitySplitStepData,
     progress?: number
   ) => Promise<void>;
   onSaveStep5HiringPlan?: (
@@ -2316,6 +2326,7 @@ export function ModuleFWorkspace({
   onSaveStep2RoleMatrix,
   onSaveStep3SurvivalBudget,
   onSaveStep4Alignment,
+  onSaveEquitySplit,
   onSaveStep5HiringPlan,
   onSaveBriefOverview,
   userId,
@@ -2465,7 +2476,18 @@ export function ModuleFWorkspace({
     return map;
   });
 
-  // Step 5 State (3-Year Hiring Plan, Headcount Roadmap & Sweat Equity Architecture)
+  // Step 5 State (Equity Split, Vesting & Future Hire Option Pool)
+  const [equitySplitData, setEquitySplitData] = useState<EquitySplitStepData>(() =>
+    buildAutoSeededEquitySplitData({
+      step1Data,
+      step2Data,
+      step3Data,
+      existing: plan.moduleFData?.equitySplitData,
+    })
+  );
+  const [isSavingEquitySplit, setIsSavingEquitySplit] = useState(false);
+
+  // Step 6 State (3-Year Hiring Plan, Headcount Roadmap & Sweat Equity Architecture)
   const [step5Data, setStep5Data] = useState<HiringPlanStep5Data>(() =>
     buildDefaultStep5DataForPlan(plan, selectedCountry, step1Data.teamMembers)
   );
@@ -2774,6 +2796,18 @@ export function ModuleFWorkspace({
     step5Data.roles.length >= 1 &&
     step5Data.roles.every((r) => r.title.trim().length > 0);
 
+  const equitySplitComplete = Boolean(
+    equitySplitData.lastSavedAt ||
+      (equitySplitData.allocations && equitySplitData.allocations.length > 0)
+  );
+
+  const allocatedToHiresPercent = Math.round(
+    step5Data.roles.reduce((sum, r) => sum + (Number(r.equityGrantPercent) || 0), 0) * 10
+  ) / 10;
+  const plannedEquityHiresCount = step5Data.roles.filter(
+    (r) => (Number(r.equityGrantPercent) || 0) > 0
+  ).length;
+
   const moduleFReadinessSteps = [
     {
       stepNum: 1,
@@ -2816,6 +2850,14 @@ export function ModuleFWorkspace({
     },
     {
       stepNum: 5,
+      title: 'Equity Split & Option Pool',
+      isComplete: equitySplitComplete,
+      summary: equitySplitComplete
+        ? `${equitySplitData.optionPoolPercent.toFixed(1)}% Future Hire Pool • ${getVestingScheduleLabel(equitySplitData)}`
+        : 'Weighted founder split, 4-year vesting & unassigned future-hire pool',
+    },
+    {
+      stepNum: 6,
       title: '3-Year Hiring Plan',
       isComplete: step5Complete,
       summary: step5Complete
@@ -2825,21 +2867,69 @@ export function ModuleFWorkspace({
         : 'Headcount roadmap & Employer PRSI/NIC preview',
     },
     {
-      stepNum: 6,
+      stepNum: 7,
       title: 'Team, Governance & Hiring Brief',
       isComplete:
         step6Data.executiveTeamCapabilityNarrative.trim().length > 30 ||
         Boolean(step6Data.readinessConfidence),
-      summary: 'Module F Executive Brief, Blind-Spot Audit & Grant Dossier',
+      summary: 'Module F Executive Brief, Cap Table, Blind-Spot Audit & Grant Dossier',
     },
   ];
 
   const completedModuleFCoreStepsCount = moduleFReadinessSteps
-    .slice(0, 5)
+    .slice(0, 6)
     .filter((s) => s.isComplete).length;
   const totalModuleFProgress = Math.round(
-    (completedModuleFCoreStepsCount / 5) * 100
+    (completedModuleFCoreStepsCount / 6) * 100
   );
+
+  // Step 5 Handler (Equity Split, Vesting & Future Hire Pool)
+  async function handleSaveEquitySplit(
+    nextEquityData: EquitySplitStepData,
+    advanceToStep6 = false
+  ) {
+    if (isVaultReadonly) return;
+    try {
+      setIsSavingEquitySplit(true);
+      const stamped: EquitySplitStepData = {
+        ...nextEquityData,
+        lastSavedAt: new Date().toISOString(),
+      };
+      setEquitySplitData(stamped);
+
+      // Sync founder equitySharePercent locally in Step 1 state
+      const allocMap = new Map(
+        (stamped.allocations || []).map((a) => [a.memberId, a])
+      );
+      setStep1Data((prev) => ({
+        ...prev,
+        teamMembers: prev.teamMembers.map((m) => {
+          const alloc = allocMap.get(m.id);
+          return alloc ? { ...m, equitySharePercent: alloc.fullyDilutedPercent } : m;
+        }),
+      }));
+
+      if (onSaveEquitySplit) {
+        await onSaveEquitySplit(stamped, 82);
+      }
+
+      setSaveBanner(
+        '✅ Saved Module F Step 5 (Equity Split, Vesting & Future Hire Option Pool) — synced to Team Brief & Master Document!'
+      );
+      setTimeout(() => setSaveBanner(null), 5000);
+
+      if (advanceToStep6) {
+        setOpenStep(6);
+        setTimeout(() => {
+          document
+            .getElementById('module-f-step-6')
+            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 60);
+      }
+    } finally {
+      setIsSavingEquitySplit(false);
+    }
+  }
 
   // Step 2 Handlers
   async function handleSaveStep2(options?: { silent?: boolean }) {
@@ -3502,13 +3592,23 @@ export function ModuleFWorkspace({
     lines.push('## 4. Corporate Governance & Founder Alignment');
     lines.push(step6Data.governanceAndVestingNarrative || '4-year reverse-vesting schedule with 12-month cliff and deadlock dispute resolution agreed.');
     lines.push('');
-    lines.push('## 5. 3-Year Headcount Roadmap & Grant Salary Subsidy');
+    lines.push('## 5. Cap Table, Vesting & Unassigned Future Hire Option Pool');
+    lines.push(`- **Vesting Schedule:** ${getVestingScheduleLabel(equitySplitData)}`);
+    lines.push(`- **Unassigned Future Hire Option Pool:** ${equitySplitData.optionPoolPercent.toFixed(1)}% reserved (${allocatedToHiresPercent.toFixed(1)}% committed to planned hires, ${Math.max(0, equitySplitData.optionPoolPercent - allocatedToHiresPercent).toFixed(1)}% remaining unassigned)`);
+    equitySplitData.allocations.forEach((a) => {
+      lines.push(`- **${a.name}${a.roleTitle ? ` (${a.roleTitle})` : ''}:** ${a.dayOnePercent.toFixed(1)}% Day-1 Issued · ${a.fullyDilutedPercent.toFixed(1)}% Fully Diluted`);
+    });
+    if (equitySplitData.equityRationaleNotes?.trim()) {
+      lines.push(`- **Cap Table Notes:** ${equitySplitData.equityRationaleNotes.trim()}`);
+    }
+    lines.push('');
+    lines.push('## 6. 3-Year Headcount Roadmap & Grant Salary Subsidy');
     lines.push(step6Data.talentRetentionAndHiringNarrative || '3-year headcount plan active.');
     lines.push(`- **Year 1:** ${calculateFteForRoles(step5RolesYear1)} FTEs | Cash Burn: ${formatPlanCurrency(y1Stats.totalCashBurn, isGb ? 'GBP' : 'EUR')}`);
     lines.push(`- **Year 2:** ${calculateFteForRoles(step5RolesYear2)} FTEs | Cash Burn: ${formatPlanCurrency(y2Stats.totalCashBurn, isGb ? 'GBP' : 'EUR')}`);
     lines.push(`- **Year 3:** ${calculateFteForRoles(step5RolesYear3)} FTEs | Cash Burn: ${formatPlanCurrency(y3Stats.totalCashBurn, isGb ? 'GBP' : 'EUR')}`);
     lines.push('');
-    lines.push('## 6. Blind-Spot Audit & Risk Mitigations');
+    lines.push('## 7. Blind-Spot Audit & Risk Mitigations');
     step6Data.blindSpots.forEach((b, idx) => {
       lines.push(`### ${idx + 1}. [${b.severity}] ${b.title}`);
       lines.push(`- **Why It Matters:** ${b.whyItMatters}`);
@@ -4077,7 +4177,7 @@ export function ModuleFWorkspace({
         </div>
 
         {/* 6-Step Accordion Navigation Strip */}
-        <div className="mt-5 grid grid-cols-2 gap-2 border-t border-slate-800 pt-4 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="mt-5 grid grid-cols-2 gap-2 border-t border-slate-800 pt-4 sm:grid-cols-4 lg:grid-cols-7">
           {[
             {
               step: 'Step 1',
@@ -4111,19 +4211,26 @@ export function ModuleFWorkspace({
             },
             {
               step: 'Step 5',
-              title: '3-Year Hiring Plan',
-              targetId: 'module-f-step-5',
+              title: 'Equity & Option Pool',
+              targetId: 'mod-f-step-5',
               stepNum: 5,
               done: moduleFReadinessSteps[4]?.isComplete ?? false,
             },
             {
-              step: 'Overview',
-              title: 'Team & Governance Brief',
+              step: 'Step 6',
+              title: '3-Year Hiring Plan',
               targetId: 'module-f-step-6',
               stepNum: 6,
+              done: moduleFReadinessSteps[5]?.isComplete ?? false,
+            },
+            {
+              step: 'Overview',
+              title: 'Team & Governance Brief',
+              targetId: 'module-f-step-7',
+              stepNum: 7,
               done:
-                completedModuleFCoreStepsCount === 5 ||
-                (moduleFReadinessSteps[5]?.isComplete ?? false),
+                completedModuleFCoreStepsCount === 6 ||
+                (moduleFReadinessSteps[6]?.isComplete ?? false),
             },
           ].map((item, idx, arr) => {
             const firstIncompleteIdx = arr.findIndex((s) => !s.done);
@@ -4165,7 +4272,7 @@ export function ModuleFWorkspace({
                     <Check className="h-3.5 w-3.5 text-emerald-400" />
                   ) : (
                     <span className="text-[10px] text-slate-300/70">
-                      {item.stepNum === 6 ? 'Summary' : 'In Progress'}
+                      {item.stepNum === 7 ? 'Summary' : 'In Progress'}
                     </span>
                   )}
                 </div>
@@ -8323,7 +8430,7 @@ export function ModuleFWorkspace({
                     }}
                     className="text-xs border-slate-200 text-emerald-800 hover:bg-emerald-50"
                   >
-                    Next: 3-Year Hiring Plan
+                    Next: Equity Split &amp; Option Pool
                     <ArrowRight className="ml-1 h-3.5 w-3.5" />
                   </Button>
                 </div>
@@ -8334,13 +8441,34 @@ export function ModuleFWorkspace({
       </div>
 
       {/* ========================================================================= */}
-      {/* 6. STEP 5: 3-YEAR JOB CREATION PLAN, HEADCOUNT & SWEAT EQUITY ARCHITECTURE */}
+      {/* 5. STEP 5: EQUITY SPLIT, VESTING & UNASSIGNED FUTURE HIRE OPTION POOL     */}
       {/* ========================================================================= */}
-      <div id="module-f-step-5" className="scroll-mt-24">
-        {openStep !== 'ALL' && openStep !== 5 ? (
-          // COLLAPSED STEP 5 CARD
+      <ModuleFEquitySplitStep
+        openStep={openStep}
+        setOpenStep={setOpenStep}
+        isComplete={equitySplitComplete}
+        isVaultReadonly={isVaultReadonly}
+        isSaving={isSavingEquitySplit}
+        hqCountryCode={selectedCountry}
+        currencySymbol={isGb ? '£' : '€'}
+        step1Data={step1Data}
+        step2Data={step2Data}
+        step3Data={step3Data}
+        allocatedToHiresPercent={allocatedToHiresPercent}
+        plannedEquityHiresCount={plannedEquityHiresCount}
+        data={equitySplitData}
+        onChange={setEquitySplitData}
+        onSave={handleSaveEquitySplit}
+      />
+
+      {/* ========================================================================= */}
+      {/* 6. STEP 6: 3-YEAR JOB CREATION PLAN, HEADCOUNT & SWEAT EQUITY ARCHITECTURE */}
+      {/* ========================================================================= */}
+      <div id="module-f-step-6" className="scroll-mt-24">
+        {openStep !== 'ALL' && openStep !== 6 ? (
+          // COLLAPSED STEP 6 CARD
           <div
-            onClick={() => setOpenStep(5)}
+            onClick={() => setOpenStep(6)}
             className="group flex cursor-pointer items-center justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition-all hover:border-emerald-300 hover:shadow-sm"
           >
             <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -8351,12 +8479,12 @@ export function ModuleFWorkspace({
                     : 'bg-slate-900 text-white'
                 }`}
               >
-                {step5Complete ? <Check className="h-4 w-4" /> : '5'}
+                {step5Complete ? <Check className="h-4 w-4" /> : '6'}
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="truncate text-sm font-bold text-slate-900 group-hover:text-emerald-800">
-                    Step 5: 3-Year Job Creation, Headcount &amp; Sweat Equity Architecture
+                    Step 6: 3-Year Job Creation, Headcount &amp; Sweat Equity Architecture
                   </h3>
                   <Badge
                     variant={step5Complete ? 'default' : 'outline'}
@@ -8405,12 +8533,12 @@ export function ModuleFWorkspace({
                         : 'bg-slate-900 text-white'
                     }`}
                   >
-                    {step5Complete ? <Check className="h-4 w-4" /> : '5'}
+                    {step5Complete ? <Check className="h-4 w-4" /> : '6'}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <CardTitle className="text-base font-bold text-slate-900">
-                        Step 5: 3-Year Job Creation Plan, Headcount &amp; Sweat Equity Architecture
+                        Step 6: 3-Year Job Creation Plan, Headcount &amp; Sweat Equity Architecture
                       </CardTitle>
                       <Badge
                         variant={step5Complete ? 'default' : 'outline'}
@@ -8573,6 +8701,67 @@ export function ModuleFWorkspace({
                 >
                   Keep Year 1 Lean ({formatPlanCurrency(0, plan.baseCurrency)} External Hires)
                 </Button>
+              </div>
+
+              {/* Future Hire Option Pool Budget Bar (synced with Step 5) */}
+              <div
+                className={`rounded-xl border p-3.5 text-xs ${
+                  allocatedToHiresPercent > equitySplitData.optionPoolPercent
+                    ? 'border-amber-300 bg-amber-50/80 text-amber-950'
+                    : 'border-emerald-200 bg-emerald-50/50 text-slate-800'
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 font-semibold">
+                    {allocatedToHiresPercent > equitySplitData.optionPoolPercent ? (
+                      <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" />
+                    ) : (
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-700" />
+                    )}
+                    <span>
+                      Future Hire Option Pool Budget:{' '}
+                      <span className="font-mono tabular-nums">
+                        {allocatedToHiresPercent.toFixed(1)}%
+                      </span>{' '}
+                      allocated of{' '}
+                      <span className="font-mono tabular-nums">
+                        {equitySplitData.optionPoolPercent.toFixed(1)}%
+                      </span>{' '}
+                      reserved in Step 5
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setOpenStep(5)}
+                    className="font-semibold text-emerald-800 underline-offset-2 hover:underline"
+                  >
+                    Adjust pool in Step 5 →
+                  </button>
+                </div>
+                <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/90 ring-1 ring-slate-200">
+                  <div
+                    className={`h-full transition-all ${
+                      allocatedToHiresPercent > equitySplitData.optionPoolPercent
+                        ? 'bg-amber-500'
+                        : 'bg-emerald-600'
+                    }`}
+                    style={{
+                      width: `${Math.min(
+                        100,
+                        equitySplitData.optionPoolPercent > 0
+                          ? (allocatedToHiresPercent / equitySplitData.optionPoolPercent) * 100
+                          : allocatedToHiresPercent > 0
+                            ? 100
+                            : 0
+                      )}%`,
+                    }}
+                  />
+                </div>
+                <p className="mt-1.5 text-[11px] text-slate-600">
+                  {allocatedToHiresPercent > equitySplitData.optionPoolPercent
+                    ? `Over-allocated by ${(allocatedToHiresPercent - equitySplitData.optionPoolPercent).toFixed(1)}%. Increase your Step 5 Future Hire Pool or reduce equity grants on individual roles below.`
+                    : `${Math.max(0, equitySplitData.optionPoolPercent - allocatedToHiresPercent).toFixed(1)}% remains unassigned for future hires and advisors (so founders keep shares available without re-splitting equity later).`}
+                </p>
               </div>
 
               {/* ------------------------------------------------------------- */}
@@ -9667,14 +9856,14 @@ export function ModuleFWorkspace({
                     ) : (
                       <Save className="mr-1 h-3.5 w-3.5" />
                     )}
-                    Save Step 5
+                    Save Step 6
                   </Button>
                   <Button
                     type="button"
                     variant="outline"
                     onClick={() => {
                       handleSaveStep5();
-                      setOpenStep(6);
+                      setOpenStep(7);
                     }}
                     className="text-xs border-slate-200 text-emerald-800 hover:bg-emerald-50"
                   >
@@ -9691,17 +9880,17 @@ export function ModuleFWorkspace({
       {/* =================================================================== */}
       {/* OVERVIEW: TEAM, GOVERNANCE & HIRING BRIEF (MODULE F OVERVIEW)         */}
       {/* =================================================================== */}
-      <div id="module-f-step-6" className="scroll-mt-24">
-        {openStep !== 'ALL' && openStep !== 6 ? (
+      <div id="module-f-step-7" className="scroll-mt-24">
+        {openStep !== 'ALL' && openStep !== 7 ? (
           <div
-            onClick={() => setOpenStep(6)}
+            onClick={() => setOpenStep(7)}
             className="group cursor-pointer rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition-all hover:border-emerald-300 hover:shadow-sm"
           >
             <div className="flex items-center justify-between gap-3">
               <div className="flex min-w-0 flex-1 items-center gap-3">
                 <div
                   className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
-                    completedModuleFCoreStepsCount === 5
+                    completedModuleFCoreStepsCount === 6
                       ? 'bg-emerald-600 text-white'
                       : 'bg-slate-900 text-white'
                   }`}
@@ -9715,17 +9904,17 @@ export function ModuleFWorkspace({
                     </h2>
                     <Badge
                       variant={
-                        completedModuleFCoreStepsCount === 5
+                        completedModuleFCoreStepsCount === 6
                           ? 'default'
                           : 'outline'
                       }
                       className={`shrink-0 text-[10px] font-medium ${
-                        completedModuleFCoreStepsCount === 5
+                        completedModuleFCoreStepsCount === 6
                           ? 'border-emerald-300 bg-emerald-100 text-emerald-800'
                           : 'border-slate-300 text-slate-600'
                       }`}
                     >
-                      {completedModuleFCoreStepsCount}/5 Sections Ready
+                      {completedModuleFCoreStepsCount}/6 Sections Ready
                     </Badge>
                     <Badge variant="outline" className="border-slate-200 bg-emerald-50 text-[10px] text-emerald-800 shrink-0 font-medium">
                       LEO Appendix D &amp; Innovate UK Q8 Compliant
@@ -9743,7 +9932,7 @@ export function ModuleFWorkspace({
                   variant="ghost"
                   className="h-8 shrink-0 px-2.5 text-xs font-medium text-emerald-700 group-hover:bg-emerald-50"
                 >
-                  <span>{completedModuleFCoreStepsCount === 5 ? 'Open Overview' : 'Review Overview'}</span>
+                  <span>{completedModuleFCoreStepsCount === 6 ? 'Open Overview' : 'Review Overview'}</span>
                   <ChevronDown className="ml-1 h-3.5 w-3.5" />
                 </Button>
               </div>
@@ -9756,7 +9945,7 @@ export function ModuleFWorkspace({
                 <div className="flex items-start gap-3 min-w-0 flex-1">
                   <div
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
-                      completedModuleFCoreStepsCount === 5
+                      completedModuleFCoreStepsCount === 6
                         ? 'bg-emerald-600 text-white'
                         : 'bg-slate-900 text-white'
                     }`}
@@ -9773,17 +9962,17 @@ export function ModuleFWorkspace({
                       </Badge>
                       <Badge
                         variant={
-                          completedModuleFCoreStepsCount === 5
+                          completedModuleFCoreStepsCount === 6
                             ? 'default'
                             : 'outline'
                         }
                         className={`text-[10px] shrink-0 font-medium ${
-                          completedModuleFCoreStepsCount === 5
+                          completedModuleFCoreStepsCount === 6
                             ? 'border-emerald-300 bg-emerald-100 text-emerald-800'
                             : 'border-slate-300 text-slate-600'
                         }`}
                       >
-                        {completedModuleFCoreStepsCount}/5 Core Sections Ready
+                        {completedModuleFCoreStepsCount}/6 Core Sections Ready
                       </Badge>
                     </div>
                     <CardDescription className="mt-1 text-xs text-slate-600">
@@ -9950,14 +10139,37 @@ export function ModuleFWorkspace({
                     </span>
                   </div>
 
-                  {/* Pillar 5: 3-Year Headcount & Payroll */}
+                  {/* Pillar 5: Equity Split, Vesting & Future Hire Pool */}
                   <div
                     onClick={() => setOpenStep(5)}
-                    className="cursor-pointer rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs transition hover:border-emerald-300 hover:shadow-xs sm:col-span-2 lg:col-span-2"
+                    className="cursor-pointer rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs transition hover:border-emerald-300 hover:shadow-xs"
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-slate-900">
-                        5. 3-Year Headcount &amp; Grant Salary Roadmap
+                        5. Equity Split, Vesting &amp; Future Hire Pool
+                      </span>
+                      {equitySplitComplete ? (
+                        <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                      ) : (
+                        <AlertTriangle className="h-4 w-4 text-amber-500" />
+                      )}
+                    </div>
+                    <p className="mt-1 text-[11px] text-slate-600">
+                      {equitySplitData.optionPoolPercent.toFixed(1)}% Future Hire Pool ({Math.max(0, equitySplitData.optionPoolPercent - allocatedToHiresPercent).toFixed(1)}% unassigned) • {getVestingScheduleLabel(equitySplitData)}
+                    </p>
+                    <span className="mt-2 inline-block text-[10px] font-bold text-emerald-700">
+                      Edit Cap Table &amp; Pool →
+                    </span>
+                  </div>
+
+                  {/* Pillar 6: 3-Year Headcount & Payroll */}
+                  <div
+                    onClick={() => setOpenStep(6)}
+                    className="cursor-pointer rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs transition hover:border-emerald-300 hover:shadow-xs"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-bold text-slate-900">
+                        6. 3-Year Headcount &amp; Grant Salary Roadmap
                       </span>
                       {step5Complete ? (
                         <CheckCircle2 className="h-4 w-4 text-emerald-600" />
@@ -9973,6 +10185,72 @@ export function ModuleFWorkspace({
                     </span>
                   </div>
                 </div>
+
+                {/* Cap Table & Future Hire Option Pool Snapshot in Brief */}
+                {equitySplitData.allocations.length > 0 && (
+                  <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h4 className="text-xs font-bold text-slate-900">
+                          Cap Table, Vesting &amp; Unassigned Future Hire Pool
+                        </h4>
+                        <p className="text-[11px] text-slate-600">
+                          Vesting: <strong>{getVestingScheduleLabel(equitySplitData)}</strong> · Pool Reserved:{' '}
+                          <strong className="font-mono tabular-nums">{equitySplitData.optionPoolPercent.toFixed(1)}%</strong>{' '}
+                          ({allocatedToHiresPercent.toFixed(1)}% assigned to planned hires,{' '}
+                          {Math.max(0, equitySplitData.optionPoolPercent - allocatedToHiresPercent).toFixed(1)}% unassigned)
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setOpenStep(5)}
+                        className="text-[11px] font-semibold text-emerald-800 hover:underline"
+                      >
+                        Edit in Step 5 →
+                      </button>
+                    </div>
+                    <div className="mt-3 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+                      <table className="w-full min-w-[420px] text-left text-xs">
+                        <thead>
+                          <tr className="border-b border-slate-200 bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                            <th className="px-3 py-2">Shareholder / Pool</th>
+                            <th className="px-3 py-2 text-right">Day 1 Issued</th>
+                            <th className="px-3 py-2 text-right">Fully Diluted</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {equitySplitData.allocations.map((a) => (
+                            <tr key={a.memberId}>
+                              <td className="px-3 py-2 font-medium text-slate-900">
+                                {a.name} {a.roleTitle ? <span className="text-slate-500">({a.roleTitle})</span> : null}
+                              </td>
+                              <td className="px-3 py-2 text-right font-mono tabular-nums text-slate-600">
+                                {a.dayOnePercent.toFixed(1)}%
+                              </td>
+                              <td className="px-3 py-2 text-right font-mono font-semibold tabular-nums text-slate-900">
+                                {a.fullyDilutedPercent.toFixed(1)}%
+                              </td>
+                            </tr>
+                          ))}
+                          <tr className="bg-emerald-50/40">
+                            <td className="px-3 py-2 font-semibold text-emerald-900">
+                              Future Hire &amp; Advisor Option Pool (Unassigned Reserve)
+                            </td>
+                            <td className="px-3 py-2 text-right font-mono tabular-nums text-slate-400">—</td>
+                            <td className="px-3 py-2 text-right font-mono font-semibold tabular-nums text-emerald-800">
+                              {equitySplitData.optionPoolPercent.toFixed(1)}%
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    {equitySplitData.equityRationaleNotes?.trim() && (
+                      <p className="mt-2.5 text-[11px] text-slate-600">
+                        <strong>Cap Table Notes:</strong> {equitySplitData.equityRationaleNotes.trim()}
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
 
               {/* ============================================================= */}
@@ -10434,10 +10712,10 @@ export function ModuleFWorkspace({
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => setOpenStep(5)}
+                  onClick={() => setOpenStep(6)}
                   className="text-xs"
                 >
-                  &larr; Back to Step 5 (Hiring Plan)
+                  &larr; Back to Step 6 (Hiring Plan)
                 </Button>
 
                 <div className="flex items-center gap-2">

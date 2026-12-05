@@ -55,6 +55,9 @@ import type {
   AwkwardQuestionCategory,
   AwkwardQuestionKey,
   CoFounderAlignmentStep4Data,
+  EquitySplitStepData,
+  OptionPoolPreset,
+  VestingScheduleChoice,
   CompensationModelType,
   EmploymentModeType,
   ExternalAdvisorItem,
@@ -78,6 +81,19 @@ import type {
   TeamStructurePostureType,
   TeamWeeklyCommitmentType,
 } from '@/lib/auth/session-store';
+import {
+  buildAutoSeededEquitySplitData,
+  computeFullyDilutedAllocations,
+  getEligibleFounders,
+  getVestingScheduleLabel,
+} from '@/components/workspace/module-f-equity-split-step';
+import {
+  CUSTOM_FACTOR_ID,
+  EQUITY_FACTORS,
+  WEIGHT_LABELS,
+  calculateEquitySplit,
+  vestedAtMonth,
+} from '@/lib/equity/equity-split';
 import {
   BlindSpotTriageDeck,
   FocusCards,
@@ -829,7 +845,7 @@ export interface FocusModuleFViewProps {
   isVaultReadonly: boolean;
   founderName: string;
   founderEmail: string;
-  stepIndex: number; // 0 People | 1 7 Hats | 2 Survival | 3 Guardrails/Alignment | 4 Hiring | 5 Blind spots | 6 Brief
+  stepIndex: number; // 0 People | 1 7 Hats | 2 Survival | 3 Guardrails/Alignment | 4 Equity & Pool | 5 Hiring | 6 Blind spots | 7 Brief
   onStepChange: (idx: number) => void;
 
   onSaveStep1PromoterProfiles?: (
@@ -846,6 +862,10 @@ export interface FocusModuleFViewProps {
   ) => Promise<void> | void;
   onSaveStep4Alignment?: (
     data: CoFounderAlignmentStep4Data,
+    progress?: number
+  ) => Promise<void> | void;
+  onSaveEquitySplit?: (
+    data: EquitySplitStepData,
     progress?: number
   ) => Promise<void> | void;
   onSaveStep5HiringPlan?: (
@@ -874,6 +894,7 @@ export function FocusModuleFView({
   onSaveStep2RoleMatrix,
   onSaveStep3SurvivalBudget,
   onSaveStep4Alignment,
+  onSaveEquitySplit,
   onSaveStep5HiringPlan,
   onSaveStep6BlindSpotAudit,
   onParkOpenQuestion,
@@ -886,6 +907,7 @@ export function FocusModuleFView({
 
   const [qIndex, setQIndex] = useFocusQuestionIndex(stepIndex);
   const [isSaving, setIsSaving] = useState(false);
+  const [isSavingEquity, setIsSavingEquity] = useState(false);
 
   /* =========================================================
      STEP 0 STATE: PEOPLE, PHOTOS & CV EXTRACTION
@@ -1143,6 +1165,41 @@ export function FocusModuleFView({
   );
   const [plannedRoles, setPlannedRoles] = useState<PlannedRoleItem[]>(
     savedS5?.roles || []
+  );
+
+  // Step 4 (Index 4) State: Equity Split, Vesting & Unassigned Future Hire Option Pool
+  const [equitySplitData, setEquitySplitData] = useState<EquitySplitStepData>(() =>
+    buildAutoSeededEquitySplitData({
+      step1Data: {
+        teamStructurePosture: posture,
+        otherTeamStructurePostureText: otherPostureText,
+        teamMembers,
+        executiveTeamCapabilityNarrative: '',
+      },
+      step2Data: {
+        hatAssignments,
+        advisors: [],
+        executiveDivisionSummary: '',
+      },
+      step3Data: {
+        currencyCode: currency,
+        founderBudgets: syncedBudgets,
+      },
+      existing: plan.moduleFData?.equitySplitData,
+    })
+  );
+
+  const allocatedToHiresPercent = useMemo(
+    () =>
+      Math.round(
+        plannedRoles.reduce((sum, r) => sum + (Number(r.equityGrantPercent) || 0), 0) *
+          10
+      ) / 10,
+    [plannedRoles]
+  );
+  const plannedEquityHiresCount = useMemo(
+    () => plannedRoles.filter((r) => (Number(r.equityGrantPercent) || 0) > 0).length,
+    [plannedRoles]
   );
   const [contractorY1, setContractorY1] = useState<number>(
     savedS5?.contractorBudgetYear1 ?? 0
@@ -1433,7 +1490,7 @@ export function FocusModuleFView({
       else if (stepIndex === 1) void persistStep1Hats();
       else if (stepIndex === 2) void persistStep2Survival();
       else if (stepIndex === 3) void persistStep3Alignment();
-      else if (stepIndex === 4) void persistStep4Hiring();
+      else if (stepIndex === 5) void persistStep4Hiring();
     }, 1500);
     return () => {
       if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
@@ -3867,9 +3924,763 @@ export function FocusModuleFView({
   }
 
   /* =========================================================
-     STEP 4: 3-YEAR HIRING & TRUE EMPLOYER COST (IE / UK / OTHER)
+     STEP 4 (Index 4): EQUITY SPLIT, VESTING & FUTURE HIRE POOL
+     (One question per page via FocusSplitLayout)
      ========================================================= */
   if (stepIndex === 4) {
+    const step1Snapshot: PromoterProfilesStep1Data = {
+      teamStructurePosture: posture,
+      otherTeamStructurePostureText: otherPostureText,
+      teamMembers,
+      executiveTeamCapabilityNarrative: '',
+    };
+    const step2Snapshot: RoleMatrixStep2Data = {
+      hatAssignments,
+      advisors: [],
+      executiveDivisionSummary: '',
+    };
+    const step3Snapshot: SurvivalBudgetStep3Data = {
+      currencyCode: currency,
+      founderBudgets: syncedBudgets,
+    };
+
+    const eligibleFounders = getEligibleFounders(step1Snapshot);
+    const isSoloEquity = eligibleFounders.length <= 1;
+    const eqRegion: 'IE' | 'GB' | 'OTHER' =
+      selectedCountry === 'IE'
+        ? 'IE'
+        : selectedCountry === 'GB'
+          ? 'GB'
+          : 'OTHER';
+
+    const eqCalcResult = isSoloEquity
+      ? null
+      : calculateEquitySplit({
+          founders: eligibleFounders.map((m, i) => ({
+            id: m.id,
+            name: m.fullName?.trim() || `Founder ${i + 1}`,
+          })),
+          weights: equitySplitData.weights,
+          scores: equitySplitData.scores,
+          customFactorEnabled: equitySplitData.customFactorEnabled,
+          customFactorLabel: equitySplitData.customFactorLabel,
+          region: eqRegion,
+          regionOther: eqRegion === 'OTHER' ? selectedCountry : '',
+        });
+
+    const liveAllocations =
+      eligibleFounders.length === 0
+        ? []
+        : isSoloEquity
+          ? computeFullyDilutedAllocations(
+              [
+                {
+                  memberId: eligibleFounders[0].id,
+                  name: eligibleFounders[0].fullName?.trim() || 'Lead Founder',
+                  roleTitle:
+                    eligibleFounders[0].jobTitle?.trim() || 'Founder & CEO',
+                  dayOnePercent: 100,
+                },
+              ],
+              equitySplitData.optionPoolPercent
+            )
+          : computeFullyDilutedAllocations(
+              (eqCalcResult?.founders || []).map((r) => {
+                const m = eligibleFounders.find((f) => f.id === r.founderId);
+                return {
+                  memberId: r.founderId,
+                  name: r.name,
+                  roleTitle: m?.jobTitle?.trim() || 'Co-Founder',
+                  dayOnePercent: r.percent,
+                };
+              }),
+              equitySplitData.optionPoolPercent
+            );
+
+    const totalEqQ = isSoloEquity ? 2 : 3;
+    const safeEqQ = Math.min(qIndex, totalEqQ - 1);
+    const remainingUnassigned =
+      Math.round((equitySplitData.optionPoolPercent - allocatedToHiresPercent) * 10) /
+      10;
+    const isPoolOver = allocatedToHiresPercent > equitySplitData.optionPoolPercent;
+
+    const eqColors = [
+      { bar: 'bg-emerald-700', dot: 'bg-emerald-700' },
+      { bar: 'bg-slate-900', dot: 'bg-slate-900' },
+      { bar: 'bg-emerald-500', dot: 'bg-emerald-500' },
+      { bar: 'bg-slate-500', dot: 'bg-slate-500' },
+      { bar: 'bg-emerald-300', dot: 'bg-emerald-300' },
+    ];
+
+    const persistEquityStep = async () => {
+      if (isVaultReadonly) return;
+      const stamped: EquitySplitStepData = {
+        ...equitySplitData,
+        allocations: liveAllocations,
+        lastSavedAt: new Date().toISOString(),
+      };
+      setEquitySplitData(stamped);
+      const allocMap = new Map(
+        stamped.allocations.map((a) => [a.memberId, a])
+      );
+      setTeamMembers((prev) =>
+        prev.map((m) => {
+          const alloc = allocMap.get(m.id);
+          return alloc
+            ? { ...m, equitySharePercent: alloc.fullyDilutedPercent }
+            : m;
+        })
+      );
+      await onSaveEquitySplit?.(stamped, 82);
+    };
+
+    // Q0: Unassigned Future Hire Option Pool
+    const eqLeftPool = (
+      <>
+        <FocusHeading
+          title="How much equity should stay unassigned for future hires?"
+          subtitle="Reserving a Future Hire Option Pool lets you attract key engineers, commercial hires, or advisors later without renegotiating founder shares."
+        />
+
+        <FocusCards<OptionPoolPreset>
+          selected={equitySplitData.optionPoolPreset}
+          onSelect={(val: OptionPoolPreset) => {
+            const presetPct =
+              val === 'OTHER'
+                ? equitySplitData.optionPoolPreset === 'OTHER'
+                  ? equitySplitData.optionPoolPercent
+                  : 12
+                : Number(val);
+            setEquitySplitData((prev) => ({
+              ...prev,
+              optionPoolPreset: val,
+              optionPoolPercent: presetPct,
+            }));
+          }}
+          otherValue={
+            equitySplitData.optionPoolPreset === 'OTHER'
+              ? String(equitySplitData.optionPoolPercent)
+              : ''
+          }
+          onOtherChange={(raw) => {
+            const parsed = Math.max(0, Math.min(30, Number(raw) || 0));
+            setEquitySplitData((prev) => ({
+              ...prev,
+              optionPoolPreset: 'OTHER',
+              optionPoolPercent: parsed,
+            }));
+          }}
+          otherPlaceholder="Enter custom pool % (e.g. 12)"
+          disabled={isVaultReadonly}
+          cols={2}
+          options={[
+            {
+              value: '10',
+              label: '10% — Standard Startup Pool (Recommended)',
+              subtitle: 'Seed-stage standard. Investors almost always expect a 10% option pool.',
+              icon: <Users className="h-5 w-5" />,
+            },
+            {
+              value: '5',
+              label: '5% — Lean / Advisors',
+              subtitle: 'Covers 1–2 strategic advisors (0.5%–1%) and a first key hire.',
+              icon: <UserPlus className="h-5 w-5" />,
+            },
+            {
+              value: '15',
+              label: '15% — Senior Tech / Deep-Tech',
+              subtitle: 'Best if recruiting a founding CTO, VP Sales, or multiple senior engineers.',
+              icon: <Briefcase className="h-5 w-5" />,
+            },
+            {
+              value: '0',
+              label: '0% — No Pool',
+              subtitle: 'All equity stays with founders. Best only if you never plan equity hires.',
+              icon: <User className="h-5 w-5" />,
+            },
+            {
+              value: 'OTHER',
+              label: 'Other %',
+              subtitle: 'Set your own custom unassigned future-hire reserve (0%–30%).',
+              icon: <MoreHorizontal className="h-5 w-5" />,
+            },
+          ]}
+        />
+
+        <FocusHelpChips
+          why={
+            <>
+              On Day 1 at {eqRegion === 'GB' ? 'Companies House' : 'the CRO'},
+              founders hold 100% of <em>issued</em> shares. In your
+              Shareholders&apos; Agreement you reserve an{' '}
+              <strong>Unallocated Option Pool</strong> (granted via{' '}
+              {eqRegion === 'GB' ? 'UK EMI' : 'IE KEEP / ESOP'} only as hires
+              join and vest), keeping shares available without re-splitting
+              founder equity later.
+            </>
+          }
+          example="A 2-founder team splits 55/45 on Day 1 and reserves a 10% Future Hire Pool → Fully-diluted cap table: Founder A 49.5%, Founder B 40.5%, Unassigned Pool 10.0%."
+          onParkQuestion={onParkOpenQuestion}
+          parkQuestionText="Confirm target Future Hire Option Pool % (5%–15%) with solicitor / advisor before incorporation"
+          disabled={isVaultReadonly}
+        />
+      </>
+    );
+
+    // Q1 (co-founders only): Weighted Founder Contribution Split
+    const activeEqFactors = equitySplitData.customFactorEnabled
+      ? [
+          ...EQUITY_FACTORS,
+          {
+            id: CUSTOM_FACTOR_ID,
+            label:
+              equitySplitData.customFactorLabel.trim() || 'Other contribution',
+            kind: 'RATING' as const,
+            defaultWeight: 2,
+            hint: 'Pre-existing IP, patents, premises, or a key customer contract.',
+          },
+        ]
+      : EQUITY_FACTORS;
+
+    const eqLeftWeights = (
+      <>
+        <FocusHeading
+          title="How should the remaining equity be split between co-founders?"
+          subtitle={`Weigh what each founder will contribute from here on. Co-founders split the remaining ${(100 - equitySplitData.optionPoolPercent).toFixed(1)}% after your Future Hire Pool.`}
+        />
+
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={isVaultReadonly}
+            onClick={() =>
+              setEquitySplitData(
+                buildAutoSeededEquitySplitData({
+                  step1Data: step1Snapshot,
+                  step2Data: step2Snapshot,
+                  step3Data: step3Snapshot,
+                  existing: { ...equitySplitData, scores: {} },
+                })
+              )
+            }
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:border-emerald-700 hover:text-emerald-800"
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5 text-emerald-700" />
+            Auto-fill from People, 7 Hats &amp; Survival
+          </button>
+        </div>
+
+        <div className="space-y-3">
+          {activeEqFactors.map((factor) => {
+            const weight = equitySplitData.weights[factor.id] ?? 0;
+            const disabledFactor = weight === 0;
+            return (
+              <div
+                key={factor.id}
+                className={`rounded-2xl border border-line p-4 transition ${
+                  disabledFactor ? 'bg-surface/70' : 'bg-white'
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex min-w-0 flex-1 items-center gap-2">
+                    {factor.id === CUSTOM_FACTOR_ID ? (
+                      <input
+                        type="text"
+                        disabled={isVaultReadonly}
+                        value={equitySplitData.customFactorLabel}
+                        onChange={(e) =>
+                          setEquitySplitData((prev) => ({
+                            ...prev,
+                            customFactorLabel: e.target.value.slice(0, 60),
+                          }))
+                        }
+                        placeholder="Name your factor (e.g. Owns patent)"
+                        className="h-8 min-w-0 flex-1 rounded-lg border border-line px-2.5 text-base font-medium text-slate-900 outline-none focus:border-emerald-700 sm:text-xs"
+                      />
+                    ) : (
+                      <span className="text-sm font-semibold text-slate-900">
+                        {factor.label}
+                      </span>
+                    )}
+                    {factor.id === CUSTOM_FACTOR_ID && (
+                      <button
+                        type="button"
+                        disabled={isVaultReadonly}
+                        onClick={() =>
+                          setEquitySplitData((prev) => ({
+                            ...prev,
+                            customFactorEnabled: false,
+                          }))
+                        }
+                        className="rounded p-1 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                        aria-label="Remove custom factor"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap gap-1">
+                    {WEIGHT_LABELS.map((w) => (
+                      <button
+                        key={w.value}
+                        type="button"
+                        disabled={isVaultReadonly}
+                        onClick={() =>
+                          setEquitySplitData((prev) => ({
+                            ...prev,
+                            weights: { ...prev.weights, [factor.id]: w.value },
+                          }))
+                        }
+                        className={`rounded-lg px-2 py-1 text-[11px] font-medium transition ${
+                          weight === w.value
+                            ? w.value === 0
+                              ? 'bg-slate-300 text-slate-800'
+                              : 'bg-emerald-700 text-white'
+                            : 'bg-surface text-slate-600 hover:bg-slate-200/70'
+                        }`}
+                      >
+                        {w.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {!disabledFactor && (
+                  <div className="mt-3 space-y-2.5">
+                    {eligibleFounders.map((founder, idx) => {
+                      const val =
+                        equitySplitData.scores[factor.id]?.[founder.id] ?? 0;
+                      return (
+                        <div
+                          key={founder.id}
+                          className="grid grid-cols-1 gap-1 sm:grid-cols-[120px_1fr] sm:items-center sm:gap-3"
+                        >
+                          <div className="flex items-center gap-2 text-xs text-slate-700">
+                            <span
+                              className={`h-2 w-2 shrink-0 rounded-full ${
+                                eqColors[idx % eqColors.length].dot
+                              }`}
+                            />
+                            <span className="truncate font-medium">
+                              {founder.fullName?.trim() || `Founder ${idx + 1}`}
+                            </span>
+                          </div>
+                          {factor.kind === 'CASH' ? (
+                            <div className="relative">
+                              <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">
+                                {currencySym}
+                              </span>
+                              <input
+                                type="number"
+                                min={0}
+                                step={500}
+                                disabled={isVaultReadonly}
+                                value={val || ''}
+                                placeholder="0"
+                                onChange={(e) =>
+                                  setEquitySplitData((prev) => ({
+                                    ...prev,
+                                    scores: {
+                                      ...prev.scores,
+                                      [factor.id]: {
+                                        ...(prev.scores[factor.id] || {}),
+                                        [founder.id]: Math.max(
+                                          0,
+                                          Number(e.target.value) || 0
+                                        ),
+                                      },
+                                    },
+                                  }))
+                                }
+                                className="h-8 w-full rounded-lg border border-line pl-6 pr-2.5 font-mono text-base tabular-nums outline-none focus:border-emerald-700 sm:text-xs"
+                              />
+                            </div>
+                          ) : (
+                            <div className="flex items-center gap-3">
+                              <input
+                                type="range"
+                                disabled={isVaultReadonly}
+                                min={0}
+                                max={factor.kind === 'HOURS' ? 80 : 10}
+                                step={factor.kind === 'HOURS' ? 5 : 1}
+                                value={val}
+                                onChange={(e) =>
+                                  setEquitySplitData((prev) => ({
+                                    ...prev,
+                                    scores: {
+                                      ...prev.scores,
+                                      [factor.id]: {
+                                        ...(prev.scores[factor.id] || {}),
+                                        [founder.id]: Number(e.target.value),
+                                      },
+                                    },
+                                  }))
+                                }
+                                className="h-2 min-w-0 flex-1 cursor-pointer accent-emerald-700"
+                              />
+                              <span className="w-14 shrink-0 text-right font-mono text-xs tabular-nums text-slate-900">
+                                {factor.kind === 'HOURS'
+                                  ? `${val} h/wk`
+                                  : `${val}/10`}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+
+          {!equitySplitData.customFactorEnabled && (
+            <button
+              type="button"
+              disabled={isVaultReadonly}
+              onClick={() =>
+                setEquitySplitData((prev) => ({
+                  ...prev,
+                  customFactorEnabled: true,
+                }))
+              }
+              className="inline-flex items-center gap-1.5 rounded-xl border border-dashed border-slate-300 px-3 py-2 text-xs font-medium text-slate-700 transition hover:border-emerald-700 hover:text-emerald-800"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Other: add your own factor
+            </button>
+          )}
+        </div>
+      </>
+    );
+
+    // Final Q: Vesting Schedule & Cap Table Notes
+    const eqLeftVesting = (
+      <>
+        <FocusHeading
+          title="How should founder &amp; early-hire shares vest over time?"
+          subtitle="Vesting ensures nobody walks away with a large stake if they leave in Year 1."
+        />
+
+        <FocusCards<VestingScheduleChoice>
+          selected={equitySplitData.vestingSchedule}
+          onSelect={(val: VestingScheduleChoice) =>
+            setEquitySplitData((prev) => ({ ...prev, vestingSchedule: val }))
+          }
+          otherValue={equitySplitData.customVestingText || ''}
+          onOtherChange={(val) =>
+            setEquitySplitData((prev) => ({
+              ...prev,
+              vestingSchedule: 'OTHER',
+              customVestingText: val.slice(0, 140),
+            }))
+          }
+          otherPlaceholder="e.g. 3-year vesting with a 6-month cliff"
+          disabled={isVaultReadonly}
+          cols={2}
+          options={[
+            {
+              value: 'STANDARD_4YR_1YR_CLIFF',
+              label: '4-Year Vesting + 1-Year Cliff (Recommended)',
+              subtitle: '0% in Year 1, 25% at Month 12, then monthly over Years 2–4.',
+              icon: <Lock className="h-5 w-5" />,
+            },
+            {
+              value: 'MILESTONE_TRANCHES',
+              label: 'Milestone-Based Vesting',
+              subtitle: 'Shares unlock on MVP launch, first revenue, or going full-time.',
+              icon: <TrendingUp className="h-5 w-5" />,
+            },
+            {
+              value: 'NO_VESTING',
+              label: 'No Vesting',
+              subtitle: 'Immediate ownership (not recommended for co-founders).',
+              icon: <Unlock className="h-5 w-5" />,
+            },
+            {
+              value: 'OTHER',
+              label: 'Other Schedule',
+              subtitle: 'Specify custom vesting period, cliff, or reverse-vesting terms.',
+              icon: <MoreHorizontal className="h-5 w-5" />,
+            },
+          ]}
+        />
+
+        <div className="mt-6">
+          <label
+            htmlFor="focus-equity-notes"
+            className="block text-xs font-semibold text-slate-700"
+          >
+            Shareholders&apos; Agreement &amp; Cap Table Notes (optional)
+          </label>
+          <textarea
+            id="focus-equity-notes"
+            rows={3}
+            disabled={isVaultReadonly}
+            value={equitySplitData.equityRationaleNotes || ''}
+            onChange={(e) =>
+              setEquitySplitData((prev) => ({
+                ...prev,
+                equityRationaleNotes: e.target.value,
+              }))
+            }
+            placeholder="e.g. Founder cash treated as a director's loan; 10% KEEP/EMI pool reserved for Y1–Y2 hires."
+            className="mt-2 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base text-slate-900 outline-none focus:border-emerald-700 sm:text-sm"
+          />
+        </div>
+
+        <FocusHelpChips
+          why="Without a 1-year cliff and good-leaver / bad-leaver terms, a departing founder can hold 'dead equity' that makes your company uninvestable."
+          example="Standard IE/UK founder Shareholders' Agreement: 4-year monthly reverse vesting, 12-month cliff, bad leavers buy back at nominal value."
+          onParkQuestion={onParkOpenQuestion}
+          parkQuestionText="Draft 4-year vesting & good/bad leaver clauses with a solicitor"
+          disabled={isVaultReadonly}
+        />
+      </>
+    );
+
+    // Live Right-Hand Cap Table Preview (matches Idea / Market / Survival styling)
+    const activeInsights = [
+      ...(equitySplitData.optionPoolPercent === 0
+        ? [
+            {
+              tone: 'warn' as const,
+              title: '0% Future Hire Pool',
+              body: 'Consider keeping 5%–10% unassigned if you plan equity hires or advisors in Step 6.',
+            },
+          ]
+        : []),
+      ...(equitySplitData.vestingSchedule === 'NO_VESTING' && !isSoloEquity
+        ? [
+            {
+              tone: 'warn' as const,
+              title: 'No Vesting Selected',
+              body: 'Investors flag unvested co-founder shares as dead-equity risk.',
+            },
+          ]
+        : []),
+      ...(eqCalcResult?.insights || []).slice(0, 2),
+    ];
+
+    const eqRightPanel = (
+      <div className="space-y-4">
+        {/* Main Cap Table Card */}
+        <div className="rounded-2xl border border-line bg-white p-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              Fully-diluted cap table
+            </span>
+            <span className="rounded-full bg-surface px-2.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-slate-600">
+              100.0%
+            </span>
+          </div>
+
+          <div className="mt-3 flex h-3 w-full overflow-hidden rounded-full bg-surface">
+            {liveAllocations.map((a, idx) => (
+              <div
+                key={a.memberId}
+                className={`${eqColors[idx % eqColors.length].bar} h-full transition-all duration-300`}
+                style={{ width: `${a.fullyDilutedPercent}%` }}
+              />
+            ))}
+            {equitySplitData.optionPoolPercent > 0 && (
+              <div
+                className="h-full bg-amber-400 transition-all duration-300"
+                style={{ width: `${equitySplitData.optionPoolPercent}%` }}
+              />
+            )}
+          </div>
+
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[260px] text-xs">
+              <thead>
+                <tr className="border-b border-line text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  <th className="py-2 pr-2 text-left">Holder</th>
+                  <th className="py-2 px-2 text-right">Day-1 Issued</th>
+                  <th className="py-2 pl-2 text-right text-emerald-800">
+                    Fully Diluted
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {liveAllocations.map((a, idx) => (
+                  <tr key={a.memberId}>
+                    <td className="py-2.5 pr-2">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`h-2.5 w-2.5 shrink-0 rounded-full ${
+                            eqColors[idx % eqColors.length].dot
+                          }`}
+                        />
+                        <span className="truncate font-medium text-slate-900">
+                          {a.name}
+                        </span>
+                      </div>
+                    </td>
+                    <td className="py-2.5 px-2 text-right font-mono tabular-nums text-slate-500">
+                      {a.dayOnePercent.toFixed(1)}%
+                    </td>
+                    <td className="py-2.5 pl-2 text-right font-mono text-sm font-semibold tabular-nums text-slate-900">
+                      {a.fullyDilutedPercent.toFixed(1)}%
+                    </td>
+                  </tr>
+                ))}
+                <tr className="bg-amber-50/40">
+                  <td className="py-2.5 pr-2">
+                    <div className="flex items-center gap-2">
+                      <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-amber-400" />
+                      <span className="truncate font-medium text-slate-900">
+                        Future Hire Pool (Unassigned)
+                      </span>
+                    </div>
+                  </td>
+                  <td className="py-2.5 px-2 text-right font-mono tabular-nums text-slate-400">
+                    —
+                  </td>
+                  <td className="py-2.5 pl-2 text-right font-mono text-sm font-semibold tabular-nums text-amber-800">
+                    {equitySplitData.optionPoolPercent.toFixed(1)}%
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p className="mt-3 text-[11px] leading-relaxed text-slate-500">
+            <strong>Day-1 Issued</strong> is filed at{' '}
+            {eqRegion === 'GB' ? 'Companies House' : 'the CRO'}.{' '}
+            <strong>Fully Diluted</strong> includes your{' '}
+            {equitySplitData.optionPoolPercent.toFixed(1)}% Future Hire Pool.
+          </p>
+        </div>
+
+        {/* Hiring Pool Sync Pill */}
+        <div
+          className={`rounded-2xl border p-4 text-xs ${
+            isPoolOver
+              ? 'border-amber-300 bg-amber-50/80 text-amber-950'
+              : 'border-line bg-white text-slate-700'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2 font-semibold text-slate-900">
+            <span>Future hire pool headroom</span>
+            <span className="font-mono tabular-nums text-emerald-800">
+              {Math.max(0, remainingUnassigned).toFixed(1)}% unassigned
+            </span>
+          </div>
+          <p className="mt-1 text-[11px] text-slate-500">
+            {isPoolOver
+              ? `Hiring Plan currently assigns ${allocatedToHiresPercent.toFixed(1)}% (over your ${equitySplitData.optionPoolPercent.toFixed(1)}% pool).`
+              : `${allocatedToHiresPercent.toFixed(1)}% assigned in Hiring Plan · ${Math.max(0, remainingUnassigned).toFixed(1)}% still available for future hires.`}
+          </p>
+        </div>
+
+        {/* Vesting Schedule Preview */}
+        {equitySplitData.vestingSchedule === 'STANDARD_4YR_1YR_CLIFF' &&
+          liveAllocations.length > 0 && (
+            <div className="rounded-2xl border border-line bg-white p-5">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                4-year vesting · 1-year cliff
+              </div>
+              <div className="mt-3 overflow-x-auto">
+                <table className="w-full min-w-[260px] text-xs">
+                  <thead>
+                    <tr className="border-b border-line text-[10px] text-slate-400">
+                      <th className="py-1.5 pr-2 text-left font-medium">Founder</th>
+                      <th className="py-1.5 px-2 text-right font-medium">11 mo</th>
+                      <th className="py-1.5 px-2 text-right font-medium">Yr 1</th>
+                      <th className="py-1.5 px-2 text-right font-medium">Yr 2</th>
+                      <th className="py-1.5 pl-2 text-right font-medium">Yr 4</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {liveAllocations.map((a) => (
+                      <tr key={a.memberId}>
+                        <td className="max-w-[100px] truncate py-2 pr-2 font-medium text-slate-800">
+                          {a.name}
+                        </td>
+                        <td className="py-2 px-2 text-right font-mono tabular-nums text-slate-400">
+                          0.0%
+                        </td>
+                        <td className="py-2 px-2 text-right font-mono tabular-nums text-slate-600">
+                          {vestedAtMonth(a.fullyDilutedPercent, 12).toFixed(1)}%
+                        </td>
+                        <td className="py-2 px-2 text-right font-mono tabular-nums text-slate-600">
+                          {vestedAtMonth(a.fullyDilutedPercent, 24).toFixed(1)}%
+                        </td>
+                        <td className="py-2 pl-2 text-right font-mono font-semibold tabular-nums text-slate-900">
+                          {a.fullyDilutedPercent.toFixed(1)}%
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+        {/* Active Governance Notes (only shown when non-empty) */}
+        {activeInsights.length > 0 && (
+          <div className="rounded-2xl border border-line bg-white p-5">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              Things to consider
+            </div>
+            <div className="mt-2.5 space-y-2">
+              {activeInsights.map((ins) => (
+                <p key={ins.title} className="text-xs leading-relaxed text-slate-600">
+                  <strong className="text-slate-900">{ins.title}:</strong>{' '}
+                  {ins.body}
+                </p>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+
+    const activeEqLeft =
+      safeEqQ === 0
+        ? eqLeftPool
+        : !isSoloEquity && safeEqQ === 1
+          ? eqLeftWeights
+          : eqLeftVesting;
+
+    return (
+      <FocusSplitLayout
+        stepLabel="Equity & Pool"
+        questionIndex={safeEqQ}
+        totalQuestions={totalEqQ}
+        canGoBack={true}
+        nextLabel={safeEqQ < totalEqQ - 1 ? 'Next' : 'Next: Hiring'}
+        isSaving={isSavingEquity}
+        onBack={() => {
+          if (safeEqQ > 0) setQIndex(safeEqQ - 1);
+          else onStepChange(3);
+        }}
+        onNext={async () => {
+          if (safeEqQ < totalEqQ - 1) {
+            setQIndex(safeEqQ + 1);
+          } else {
+            setIsSavingEquity(true);
+            try {
+              await persistEquityStep();
+            } finally {
+              setIsSavingEquity(false);
+            }
+            onStepChange(5);
+          }
+        }}
+        leftContent={activeEqLeft}
+        rightContent={eqRightPanel}
+        rightTitle="Cap table"
+      />
+    );
+  }
+
+  /* =========================================================
+     STEP 5 (Index 5): 3-YEAR HIRING & TRUE EMPLOYER COST (IE / UK / OTHER)
+     ========================================================= */
+  if (stepIndex === 5) {
     const sample100k = computeEmployerOnCostForAnnualSalary(
       100000,
       selectedCountry
@@ -3982,6 +4793,41 @@ export function FocusModuleFView({
           title="How do you plan to grow your team over Years 1 to 3?"
           subtitle="Pick your primary hiring approach — you will schedule exact roles and freelance budgets next."
         />
+
+        {/* Future Hire Option Pool Budget Bar (synced with Equity & Pool step) */}
+        <div
+          className={`mb-5 rounded-xl border p-3.5 text-xs ${
+            allocatedToHiresPercent > equitySplitData.optionPoolPercent
+              ? 'border-amber-300 bg-amber-50/80 text-amber-950'
+              : 'border-emerald-200 bg-emerald-50/50 text-slate-800'
+          }`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-semibold">
+              Future Hire Option Pool:{' '}
+              <span className="font-mono tabular-nums">
+                {allocatedToHiresPercent.toFixed(1)}%
+              </span>{' '}
+              allocated of{' '}
+              <span className="font-mono tabular-nums">
+                {equitySplitData.optionPoolPercent.toFixed(1)}%
+              </span>{' '}
+              reserved
+            </span>
+            <button
+              type="button"
+              onClick={() => onStepChange(4)}
+              className="font-semibold text-emerald-800 hover:underline"
+            >
+              Adjust pool →
+            </button>
+          </div>
+          <p className="mt-1 text-[11px] text-slate-600">
+            {allocatedToHiresPercent > equitySplitData.optionPoolPercent
+              ? `Over-allocated by ${(allocatedToHiresPercent - equitySplitData.optionPoolPercent).toFixed(1)}%. Increase your reserved pool or trim equity grants on roles.`
+              : `${Math.max(0, equitySplitData.optionPoolPercent - allocatedToHiresPercent).toFixed(1)}% remains unassigned for future hires and advisors.`}
+          </p>
+        </div>
 
         <FocusCards<HiringPostureType>
           selected={hiringPosture}
@@ -4682,7 +5528,7 @@ export function FocusModuleFView({
         isSaving={isSaving}
         onBack={() => {
           if (safeHireQ > 0) setQIndex(safeHireQ - 1);
-          else onStepChange(3);
+          else onStepChange(4);
         }}
         onNext={async () => {
           if (safeHireQ < 2) {
@@ -4694,7 +5540,7 @@ export function FocusModuleFView({
             } finally {
               setIsSaving(false);
             }
-            onStepChange(5);
+            onStepChange(6);
           }
         }}
         leftContent={
@@ -4740,10 +5586,22 @@ export function FocusModuleFView({
           ? 'Employer payroll taxes and statutory pension add 12%–18% on top of gross salaries — make sure Pricing revenue stays ahead of each hiring quarter.'
           : 'Irish LEO Priming Grants and UK growth grants prioritise net new job creation — add planned Year 1–3 roles if applying.',
       onFixNow: () => {
-        onStepChange(4);
+        onStepChange(5);
         setQIndex(1);
       },
     },
+    ...(equitySplitData.optionPoolPercent === 0
+      ? [
+          {
+            id: 'f-no-option-pool',
+            tag: 'Cap Table',
+            title: '0% unassigned option pool reserved for future hires',
+            description:
+              'If you plan to bring on a key engineer, commercial hire, or advisor using equity later, reserving 5%–10% now avoids renegotiating founder dilution down the line.',
+            onFixNow: () => onStepChange(4),
+          },
+        ]
+      : []),
     {
       id: 'f-gaps-continuity',
       tag: isCoFounderMode ? 'Governance' : 'Continuity',
@@ -4772,7 +5630,7 @@ export function FocusModuleFView({
     },
   ];
 
-  if (stepIndex === 5) {
+  if (stepIndex === 6) {
     const buildStep6AuditPayload = (
       decisionsMap: Record<string, BlindSpotTriageDecision>
     ) => {
@@ -4859,14 +5717,14 @@ export function FocusModuleFView({
               completionPercentage: 100,
             });
           }
-          onStepChange(6);
+          onStepChange(7);
         }}
         disabled={isVaultReadonly}
       />
     );
   }
 
-  // STEP 6: COMPLETE TEAM, GOVERNANCE & 3-YEAR HIRING BRIEF
+  // STEP 7: COMPLETE TEAM, GOVERNANCE & 3-YEAR HIRING BRIEF
   const totalSurvivalMonthly = syncedBudgets.reduce(
     (s, b) => s + computeNetMonthlySurvivalForFounder(b),
     0
@@ -5042,6 +5900,88 @@ export function FocusModuleFView({
 
           {/* 1. Promoters, Commitments, CVs & Photos */}
           <section className="mt-8 border-t border-slate-100 pt-6">
+            {/* Cap Table, Vesting & Unassigned Future Hire Pool */}
+            {(equitySplitData.allocations.length > 0 || equitySplitData.optionPoolPercent > 0) && (
+              <div className="avoid-break-inside mb-6 rounded-xl border border-emerald-200 bg-emerald-50/40 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-[11px] font-bold uppercase tracking-wider text-emerald-900">
+                      Cap Table, Vesting &amp; Unassigned Future Hire Option Pool
+                    </h3>
+                    <p className="mt-0.5 text-xs text-slate-700">
+                      <strong>{getVestingScheduleLabel(equitySplitData)}</strong> ·{' '}
+                      <span className="font-mono font-semibold tabular-nums">
+                        {equitySplitData.optionPoolPercent.toFixed(1)}%
+                      </span>{' '}
+                      Future Hire Pool reserved (
+                      <span className="font-mono tabular-nums">
+                        {allocatedToHiresPercent.toFixed(1)}%
+                      </span>{' '}
+                      committed to planned hires ·{' '}
+                      <span className="font-mono font-semibold tabular-nums text-emerald-800">
+                        {Math.max(0, equitySplitData.optionPoolPercent - allocatedToHiresPercent).toFixed(1)}% unassigned
+                      </span>
+                      )
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onStepChange(4)}
+                    className="text-xs font-semibold text-emerald-800 hover:underline print:hidden"
+                  >
+                    Edit split →
+                  </button>
+                </div>
+                {equitySplitData.allocations.length > 0 && (
+                  <div className="mt-3 overflow-x-auto rounded-lg border border-slate-200 bg-white">
+                    <table className="w-full min-w-[380px] text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-slate-200 bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                          <th className="px-3 py-2">Shareholder / Pool</th>
+                          <th className="px-3 py-2 text-right">Day-1 Issued</th>
+                          <th className="px-3 py-2 text-right">Fully Diluted</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {equitySplitData.allocations.map((a) => (
+                          <tr key={a.memberId}>
+                            <td className="px-3 py-2 font-medium text-slate-900">
+                              {a.name}{' '}
+                              {a.roleTitle ? (
+                                <span className="text-slate-500">({a.roleTitle})</span>
+                              ) : null}
+                            </td>
+                            <td className="px-3 py-2 text-right font-mono tabular-nums text-slate-600">
+                              {a.dayOnePercent.toFixed(1)}%
+                            </td>
+                            <td className="px-3 py-2 text-right font-mono font-semibold tabular-nums text-slate-900">
+                              {a.fullyDilutedPercent.toFixed(1)}%
+                            </td>
+                          </tr>
+                        ))}
+                        <tr className="bg-emerald-50/50">
+                          <td className="px-3 py-2 font-semibold text-emerald-900">
+                            Unassigned Future Hire &amp; Advisor Option Pool
+                          </td>
+                          <td className="px-3 py-2 text-right font-mono tabular-nums text-slate-400">
+                            —
+                          </td>
+                          <td className="px-3 py-2 text-right font-mono font-semibold tabular-nums text-emerald-800">
+                            {equitySplitData.optionPoolPercent.toFixed(1)}%
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+                {equitySplitData.equityRationaleNotes?.trim() && (
+                  <p className="mt-2 text-xs text-slate-600">
+                    <strong>Notes:</strong> {equitySplitData.equityRationaleNotes.trim()}
+                  </p>
+                )}
+              </div>
+            )}
+
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                 1 · Promoters &amp; 150-word bios
@@ -5352,6 +6292,7 @@ export function FocusModuleFView({
             '7 Hats',
             'Survival',
             isCoFounderMode ? 'Alignment' : 'Guardrails',
+            'Equity & Pool',
             'Hiring',
             'Blind spots',
           ].map((l, idx) => (
