@@ -520,6 +520,74 @@ export default function MediaKitClientPage() {
                 showDownloadActions={true}
               />
             </div>
+
+            <div className="space-y-4">
+              <div className="flex items-baseline justify-between gap-2">
+                <h3 className="text-base font-semibold text-slate-900">
+                  Feature Spotlight: Mom Test Surveys &amp; Waitlist (0:53)
+                </h3>
+                <span className="text-xs font-medium text-emerald-800">
+                  Short social &amp; partner cut
+                </span>
+              </div>
+              <ProductDemoPlayer
+                variant="surveys"
+                quality="web"
+                showChapters={false}
+                showDownloadActions={true}
+              />
+            </div>
+
+            <div className="space-y-4">
+              <div className="flex items-baseline justify-between gap-2">
+                <h3 className="text-base font-semibold text-slate-900">
+                  Feature Spotlight: 12 Awkward Co-Founder Questions (0:49)
+                </h3>
+                <span className="text-xs font-medium text-emerald-800">
+                  Alignment &amp; equity split cut
+                </span>
+              </div>
+              <ProductDemoPlayer
+                variant="cofounders"
+                quality="web"
+                showChapters={false}
+                showDownloadActions={true}
+              />
+            </div>
+
+            <div className="space-y-4">
+              <div className="flex items-baseline justify-between gap-2">
+                <h3 className="text-base font-semibold text-slate-900">
+                  Team Lab: Idea Shootout &amp; Live Canvas Board (1:12)
+                </h3>
+                <span className="text-xs font-medium text-emerald-800">
+                  Accelerators &amp; universities cut
+                </span>
+              </div>
+              <ProductDemoPlayer
+                variant="teamlab"
+                quality="web"
+                showChapters={false}
+                showDownloadActions={true}
+              />
+            </div>
+
+            <div className="space-y-4">
+              <div className="flex items-baseline justify-between gap-2">
+                <h3 className="text-base font-semibold text-slate-900">
+                  Feature Spotlight: Ask My Startup AI (0:50)
+                </h3>
+                <span className="text-xs font-medium text-emerald-800">
+                  5 expert lenses cut
+                </span>
+              </div>
+              <ProductDemoPlayer
+                variant="ask"
+                quality="web"
+                showChapters={false}
+                showDownloadActions={true}
+              />
+            </div>
           </div>
         </section>
 

@@ -130,6 +130,7 @@ export function MarketingHeader({
     if (activeProp) return activeProp;
     if (pathname.startsWith('/grants')) return 'grants';
     if (pathname === '/cohorts') return 'cohorts';
+    if (pathname === '/demo' || pathname === '/cohorts/demo') return 'demo';
     if (pathname.startsWith('/tools')) return 'tools';
     return '';
   })();
@@ -151,6 +152,12 @@ export function MarketingHeader({
       key: 'cohorts',
       label: 'Cohorts',
       href: '/cohorts',
+      isAnchor: false,
+    },
+    {
+      key: 'demo',
+      label: 'Demos',
+      href: '/demo',
       isAnchor: false,
     },
     {

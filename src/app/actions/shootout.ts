@@ -180,12 +180,225 @@ function broadcastShootout(shareToken: string) {
   broadcastBmcBoardUpdate(`shootout:${shareToken}`);
 }
 
+function buildWorkshopDemoShootoutSnapshot(
+  phase: ShootoutPhase
+): ShootoutRoomSnapshot {
+  const nowIso = new Date().toISOString();
+  const revealed = phase === 'REVEALED';
+  const participants: ShootoutParticipantDto[] = [
+    {
+      id: 'demo-p1',
+      displayName: 'Aoife (Facilitator)',
+      colourKey: 'mint',
+      isOwner: true,
+      isMentor: false,
+      hasPitched: true,
+      scoredIdeasCount: 3,
+      requiredScoresCount: 3,
+      ballotComplete: true,
+    },
+    {
+      id: 'demo-p2',
+      displayName: 'Sam',
+      colourKey: 'canary',
+      isOwner: false,
+      isMentor: false,
+      hasPitched: true,
+      scoredIdeasCount: 3,
+      requiredScoresCount: 3,
+      ballotComplete: true,
+    },
+    {
+      id: 'demo-p3',
+      displayName: 'Maya',
+      colourKey: 'sky',
+      isOwner: false,
+      isMentor: false,
+      hasPitched: true,
+      scoredIdeasCount: 3,
+      requiredScoresCount: 3,
+      ballotComplete: true,
+    },
+    {
+      id: 'demo-p4',
+      displayName: 'Ronan',
+      colourKey: 'coral',
+      isOwner: false,
+      isMentor: false,
+      hasPitched: true,
+      scoredIdeasCount: 3,
+      requiredScoresCount: 3,
+      ballotComplete: true,
+    },
+    {
+      id: 'demo-p5',
+      displayName: 'Dr. Niamh (Mentor)',
+      colourKey: 'mentor',
+      isOwner: false,
+      isMentor: true,
+      hasPitched: false,
+      scoredIdeasCount: 4,
+      requiredScoresCount: 4,
+      ballotComplete: true,
+    },
+  ];
+
+  const ideas: ShootoutIdeaDto[] = [
+    {
+      id: 'demo-idea-1',
+      title: 'CampusGrid Solar',
+      pitchText:
+        'AI battery scheduling for university & commercial rooftops that cuts peak tariff bills by 28% with zero hardware swap.',
+      mentorNote:
+        'Strongest commercial pain + immediate campus pilot access with Facilities.',
+      mentorAuthorName: 'Dr. Niamh (Mentor)',
+      isOwnPitch: false,
+      pitcherName: revealed ? 'Sam' : null,
+      pitcherColourKey: revealed ? 'canary' : null,
+      myScore: { painScore: 5, accessScore: 5, speedScore: 4, excitementScore: 5 },
+      revealedStats: revealed
+        ? {
+            convictionPercent: 93,
+            votersCount: 4,
+            avgPain: 4.8,
+            avgAccess: 4.5,
+            avgSpeed: 4.3,
+            avgExcitement: 4.9,
+            ballots: [
+              { participantId: 'demo-p1', displayName: 'Aoife', colourKey: 'mint', painScore: 5, accessScore: 5, speedScore: 4, excitementScore: 5, totalOutOf20: 19 },
+              { participantId: 'demo-p3', displayName: 'Maya', colourKey: 'sky', painScore: 5, accessScore: 4, speedScore: 5, excitementScore: 5, totalOutOf20: 19 },
+              { participantId: 'demo-p4', displayName: 'Ronan', colourKey: 'coral', painScore: 4, accessScore: 5, speedScore: 4, excitementScore: 5, totalOutOf20: 18 },
+            ],
+            maxSpread: null,
+          }
+        : null,
+      createdAtIso: nowIso,
+    },
+    {
+      id: 'demo-idea-2',
+      title: 'MediTrack ColdChain',
+      pitchText:
+        'Low-cost cellular temperature tags alerting biobanks and clinics before dry-ice shipments spoil in transit.',
+      mentorNote: 'High urgency in pharma logistics; hardware certification adds 4–6 months.',
+      mentorAuthorName: 'Dr. Niamh (Mentor)',
+      isOwnPitch: false,
+      pitcherName: revealed ? 'Maya' : null,
+      pitcherColourKey: revealed ? 'sky' : null,
+      myScore: { painScore: 5, accessScore: 4, speedScore: 3, excitementScore: 4 },
+      revealedStats: revealed
+        ? {
+            convictionPercent: 81,
+            votersCount: 4,
+            avgPain: 4.8,
+            avgAccess: 3.8,
+            avgSpeed: 3.2,
+            avgExcitement: 4.4,
+            ballots: [
+              { participantId: 'demo-p1', displayName: 'Aoife', colourKey: 'mint', painScore: 5, accessScore: 4, speedScore: 3, excitementScore: 4, totalOutOf20: 16 },
+              { participantId: 'demo-p2', displayName: 'Sam', colourKey: 'canary', painScore: 5, accessScore: 4, speedScore: 3, excitementScore: 5, totalOutOf20: 17 },
+            ],
+            maxSpread: null,
+          }
+        : null,
+      createdAtIso: nowIso,
+    },
+    {
+      id: 'demo-idea-3',
+      title: 'CrateSwap Packaging',
+      pitchText:
+        'Reusable returnable delivery crates for local farm-to-cafe food distributors replacing single-use cardboard.',
+      mentorNote: null,
+      mentorAuthorName: null,
+      isOwnPitch: false,
+      pitcherName: revealed ? 'Ronan' : null,
+      pitcherColourKey: revealed ? 'coral' : null,
+      myScore: { painScore: 4, accessScore: 4, speedScore: 4, excitementScore: 3 },
+      revealedStats: revealed
+        ? {
+            convictionPercent: 72,
+            votersCount: 4,
+            avgPain: 3.8,
+            avgAccess: 4.0,
+            avgSpeed: 3.8,
+            avgExcitement: 3.5,
+            ballots: [
+              { participantId: 'demo-p1', displayName: 'Aoife', colourKey: 'mint', painScore: 4, accessScore: 4, speedScore: 4, excitementScore: 3, totalOutOf20: 15 },
+            ],
+            maxSpread: null,
+          }
+        : null,
+      createdAtIso: nowIso,
+    },
+    {
+      id: 'demo-idea-4',
+      title: 'RentEase Deposit AI',
+      pitchText:
+        'Timestamped move-in inspection app that resolves student & landlord deposit disputes in 5 minutes.',
+      mentorNote: null,
+      mentorAuthorName: null,
+      isOwnPitch: true,
+      pitcherName: revealed ? 'Aoife (Facilitator)' : null,
+      pitcherColourKey: revealed ? 'mint' : null,
+      myScore: null,
+      revealedStats: revealed
+        ? {
+            convictionPercent: 66,
+            votersCount: 3,
+            avgPain: 4.0,
+            avgAccess: 3.3,
+            avgSpeed: 3.7,
+            avgExcitement: 3.2,
+            ballots: [
+              { participantId: 'demo-p2', displayName: 'Sam', colourKey: 'canary', painScore: 4, accessScore: 3, speedScore: 4, excitementScore: 3, totalOutOf20: 14 },
+            ],
+            maxSpread: null,
+          }
+        : null,
+      createdAtIso: nowIso,
+    },
+  ];
+
+  return {
+    board: {
+      id: 'demo-shootout-workshop',
+      planId: 'plan-demo-workshop',
+      planTitle: 'Harbour Hub — Week 1 Workshop',
+      title: 'Week 1 Idea Shootout',
+      shareToken: revealed ? 'workshop-demo-revealed' : 'workshop-demo',
+      phase,
+      isLocked: false,
+      cohortInfo: {
+        cohortId: 'harbour-demo',
+        cohortName: 'Harbour Innovation Hub — Spring 2026',
+        organizationName: 'Harbour Innovation Hub',
+      },
+      updatedAtIso: nowIso,
+    },
+    participants,
+    ideas,
+    ballotsCompletedCount: 5,
+    totalVotersCount: 5,
+    viewer: {
+      role: 'OWNER',
+      participant: participants[0],
+      hasPitchedOwnIdea: true,
+      canManageBoardSettings: true,
+    },
+  };
+}
+
 async function resolveShootoutRoomByShareToken(shareToken: string): Promise<{
   ok: boolean;
   error?: string;
   snapshot?: ShootoutRoomSnapshot;
 }> {
   const cleanToken = sanitizeText(shareToken, 80);
+  if (cleanToken === 'workshop-demo') {
+    return { ok: true, snapshot: buildWorkshopDemoShootoutSnapshot('BLIND') };
+  }
+  if (cleanToken === 'workshop-demo-revealed') {
+    return { ok: true, snapshot: buildWorkshopDemoShootoutSnapshot('REVEALED') };
+  }
   if (!cleanToken) {
     return { ok: false, error: 'Invalid shootout link.' };
   }

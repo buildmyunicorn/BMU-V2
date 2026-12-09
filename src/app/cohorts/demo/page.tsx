@@ -1,48 +1,96 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
-import { BrandLogo } from '@/components/ui/brand-logo';
+import {
+  MarketingHeader,
+  MarketingFooter,
+} from '@/components/marketing/marketing-layout-nav';
 import { ProductDemoPlayer } from '@/components/marketing/product-demo-player';
 
 export const metadata: Metadata = {
   title: 'Cohort Director Demo — Institutional Command Center | Startup Preflight',
   description:
     'Watch a 2.5-minute live walkthrough of the Startup Preflight Cohort Admin Panel: instant founder onboarding, early-warning filters, live Master Documents, private mentor notes, milestone approvals, and CSV board reporting.',
+  keywords: [
+    'accelerator cohort management software',
+    'university incubator platform',
+    'startup cohort tracking dashboard',
+    'New Frontiers cohort software',
+    'LEO enterprise program software',
+    'UK Growth Hub startup portal',
+  ],
+  alternates: {
+    canonical: 'https://startuppreflight.com/cohorts/demo',
+  },
   openGraph: {
+    type: 'website',
+    url: 'https://startuppreflight.com/cohorts/demo',
+    siteName: 'Startup Preflight',
     title: 'Startup Preflight for Cohorts — Director Command Center Walkthrough',
     description:
       'See how accelerators, university incubators, LEOs, New Frontiers, and UK Growth Hubs run investor and grant-ready founder batches from one live portal.',
-    images: ['/videos/startup-preflight-cohorts-demo-poster.png'],
+    images: [
+      {
+        url: 'https://startuppreflight.com/videos/startup-preflight-cohorts-demo-poster.png',
+        width: 1920,
+        height: 1080,
+        alt: 'Startup Preflight Cohort Director Command Center Demo',
+      },
+    ],
   },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Startup Preflight for Cohorts — Director Command Center Walkthrough',
+    description:
+      'Live walkthrough of cohort onboarding, early-warning filters, 12-chapter Master Documents, mentor notes, milestone gates, and CSV reporting.',
+    images: [
+      'https://startuppreflight.com/videos/startup-preflight-cohorts-demo-poster.png',
+    ],
+  },
+};
+
+const COHORT_DEMO_JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'VideoObject',
+  name: 'Startup Preflight for Cohorts — Institutional Director Command Center Walkthrough',
+  description:
+    'A 2.5-minute walkthrough showing how accelerators, university incubators, Local Enterprise Offices, New Frontiers, and UK Growth Hubs manage founder batches, review live Master Documents, approve milestone gates, and export board reports.',
+  thumbnailUrl: [
+    'https://startuppreflight.com/videos/startup-preflight-cohorts-demo-poster.png',
+  ],
+  uploadDate: '2026-12-09T12:00:00Z',
+  duration: 'PT2M53S',
+  contentUrl:
+    'https://startuppreflight.com/videos/startup-preflight-cohorts-demo-1080p.mp4',
+  embedUrl: 'https://startuppreflight.com/cohorts/demo',
+  publisher: {
+    '@type': 'Organization',
+    name: 'Startup Preflight',
+    url: 'https://startuppreflight.com',
+  },
+  hasPart: [
+    { '@type': 'Clip', name: 'Overview', startOffset: 0, endOffset: 25, url: 'https://startuppreflight.com/cohorts/demo' },
+    { '@type': 'Clip', name: 'Cohort Onboarding & KPIs', startOffset: 25, endOffset: 47, url: 'https://startuppreflight.com/cohorts/demo' },
+    { '@type': 'Clip', name: 'Live Roster & Early-Warning Filters', startOffset: 47, endOffset: 73, url: 'https://startuppreflight.com/cohorts/demo' },
+    { '@type': 'Clip', name: '12-Chapter Startup Master Document', startOffset: 73, endOffset: 97, url: 'https://startuppreflight.com/cohorts/demo' },
+    { '@type': 'Clip', name: 'Private Mentor Notes & Staff Invites', startOffset: 97, endOffset: 118, url: 'https://startuppreflight.com/cohorts/demo' },
+    { '@type': 'Clip', name: 'Milestone Gates & Approvals', startOffset: 118, endOffset: 140, url: 'https://startuppreflight.com/cohorts/demo' },
+    { '@type': 'Clip', name: 'Board & Funder CSV Export', startOffset: 140, endOffset: 173, url: 'https://startuppreflight.com/cohorts/demo' },
+  ],
 };
 
 export default function CohortDemoPage() {
   return (
-    <div className="min-h-screen bg-white text-slate-900">
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-xs">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4 sm:px-8">
-          <Link href="/" className="flex items-center gap-2">
-            <BrandLogo size="sm" />
-          </Link>
-          <div className="flex items-center gap-3">
-            <Link
-              href="/cohorts"
-              className="hidden text-sm font-medium text-slate-600 transition hover:text-slate-900 sm:inline-block"
-            >
-              Cohorts Overview
-            </Link>
-            <Link
-              href="/cohorts#enquire"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 sm:text-sm"
-            >
-              Enquire About a Cohort
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-        </div>
-      </header>
+    <div className="flex min-h-screen flex-col bg-white text-slate-900">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(COHORT_DEMO_JSON_LD),
+        }}
+      />
+      <MarketingHeader active="demo" />
 
-      <main className="mx-auto max-w-5xl px-5 py-12 sm:px-8 sm:py-16">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-12 sm:px-8 sm:py-16">
         <div className="max-w-2xl">
           <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
             Institutional Cohort Portal · 2 min 53 sec
@@ -116,6 +164,7 @@ export default function CohortDemoPage() {
           </Link>
         </div>
       </main>
+      <MarketingFooter />
     </div>
   );
 }

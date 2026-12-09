@@ -29,8 +29,32 @@ export const COHORT_VIDEO_CHAPTERS: DemoChapter[] = [
   { label: 'CSV Board Export', timeLabel: '2:20', seconds: 140 },
 ];
 
+export const SURVEYS_VIDEO_CHAPTERS: DemoChapter[] = [
+  { label: 'Overview', timeLabel: '0:00', seconds: 0 },
+  { label: 'Mom Test Builder & QR', timeLabel: '0:11', seconds: 11 },
+  { label: 'Live Proof & Waitlist', timeLabel: '0:28', seconds: 28 },
+];
+
+export const COFOUNDERS_VIDEO_CHAPTERS: DemoChapter[] = [
+  { label: 'Overview', timeLabel: '0:00', seconds: 0 },
+  { label: '7 Hats & Runway', timeLabel: '0:10', seconds: 10 },
+  { label: '12 Awkward Questions & Equity', timeLabel: '0:23', seconds: 23 },
+];
+
+export const TEAMLAB_VIDEO_CHAPTERS: DemoChapter[] = [
+  { label: 'QR Workshop Join', timeLabel: '0:00', seconds: 0 },
+  { label: 'Blind Idea Shootout', timeLabel: '0:22', seconds: 22 },
+  { label: 'Live Team Canvas', timeLabel: '0:44', seconds: 44 },
+];
+
+export const ASK_VIDEO_CHAPTERS: DemoChapter[] = [
+  { label: 'Overview', timeLabel: '0:00', seconds: 0 },
+  { label: '5 Expert Lenses', timeLabel: '0:11', seconds: 11 },
+  { label: 'Grounded Answers', timeLabel: '0:23', seconds: 23 },
+];
+
 interface ProductDemoPlayerProps {
-  variant?: 'founder' | 'cohorts';
+  variant?: 'founder' | 'cohorts' | 'surveys' | 'cofounders' | 'teamlab' | 'ask';
   /** Use full 1080p source on dedicated /demo pages, or fast-start web source on landing pages */
   quality?: 'web' | 'hd';
   showChapters?: boolean;
@@ -48,43 +72,129 @@ export function ProductDemoPlayer({
   const [activeChapterIdx, setActiveChapterIdx] = useState<number>(0);
 
   const isCohorts = variant === 'cohorts';
-  const chapters = isCohorts ? COHORT_VIDEO_CHAPTERS : DEMO_VIDEO_CHAPTERS;
+  const isSurveys = variant === 'surveys';
+  const isCofounders = variant === 'cofounders';
+  const isTeamLab = variant === 'teamlab';
+  const isAsk = variant === 'ask';
+  const chapters = isCohorts
+    ? COHORT_VIDEO_CHAPTERS
+    : isSurveys
+      ? SURVEYS_VIDEO_CHAPTERS
+      : isCofounders
+        ? COFOUNDERS_VIDEO_CHAPTERS
+        : isTeamLab
+          ? TEAMLAB_VIDEO_CHAPTERS
+          : isAsk
+            ? ASK_VIDEO_CHAPTERS
+            : DEMO_VIDEO_CHAPTERS;
 
   const videoSrc = isCohorts
     ? quality === 'hd'
       ? '/videos/startup-preflight-cohorts-demo-1080p.mp4'
       : '/videos/startup-preflight-cohorts-demo-web.mp4'
-    : quality === 'hd'
-      ? '/videos/startup-preflight-demo-1080p.mp4'
-      : '/videos/startup-preflight-demo-web.mp4';
+    : isSurveys
+      ? quality === 'hd'
+        ? '/videos/startup-preflight-surveys-demo-1080p.mp4'
+        : '/videos/startup-preflight-surveys-demo-web.mp4'
+      : isCofounders
+        ? quality === 'hd'
+          ? '/videos/startup-preflight-cofounders-demo-1080p.mp4'
+          : '/videos/startup-preflight-cofounders-demo-web.mp4'
+        : isTeamLab
+          ? quality === 'hd'
+            ? '/videos/startup-preflight-teamlab-demo-1080p.mp4'
+            : '/videos/startup-preflight-teamlab-demo-web.mp4'
+          : isAsk
+            ? quality === 'hd'
+              ? '/videos/startup-preflight-ask-demo-1080p.mp4'
+              : '/videos/startup-preflight-ask-demo-web.mp4'
+            : quality === 'hd'
+              ? '/videos/startup-preflight-demo-1080p.mp4'
+              : '/videos/startup-preflight-demo-web.mp4';
 
   const posterSrc = isCohorts
     ? '/videos/startup-preflight-cohorts-demo-poster.png'
-    : '/videos/startup-preflight-demo-poster.png';
+    : isSurveys
+      ? '/videos/startup-preflight-surveys-demo-poster.png'
+      : isCofounders
+        ? '/videos/startup-preflight-cofounders-demo-poster.png'
+        : isTeamLab
+          ? '/videos/startup-preflight-teamlab-demo-poster.png'
+          : isAsk
+            ? '/videos/startup-preflight-ask-demo-poster.png'
+            : '/videos/startup-preflight-demo-poster.png';
 
   const vttSrc = isCohorts
     ? '/videos/startup-preflight-cohorts-demo.vtt'
-    : '/videos/startup-preflight-demo.vtt';
+    : isSurveys
+      ? '/videos/startup-preflight-surveys-demo.vtt'
+      : isCofounders
+        ? '/videos/startup-preflight-cofounders-demo.vtt'
+        : isTeamLab
+          ? '/videos/startup-preflight-teamlab-demo.vtt'
+          : isAsk
+            ? '/videos/startup-preflight-ask-demo.vtt'
+            : '/videos/startup-preflight-demo.vtt';
 
   const downloadMp4Href = isCohorts
     ? '/videos/startup-preflight-cohorts-demo-1080p.mp4'
-    : '/videos/startup-preflight-demo-1080p.mp4';
+    : isSurveys
+      ? '/videos/startup-preflight-surveys-demo-1080p.mp4'
+      : isCofounders
+        ? '/videos/startup-preflight-cofounders-demo-1080p.mp4'
+        : isTeamLab
+          ? '/videos/startup-preflight-teamlab-demo-1080p.mp4'
+          : isAsk
+            ? '/videos/startup-preflight-ask-demo-1080p.mp4'
+            : '/videos/startup-preflight-demo-1080p.mp4';
 
   const downloadMp4Name = isCohorts
     ? 'Startup-Preflight-Cohorts-Demo-1080p.mp4'
-    : 'Startup-Preflight-Demo-1080p.mp4';
+    : isSurveys
+      ? 'Startup-Preflight-Surveys-Spotlight-1080p.mp4'
+      : isCofounders
+        ? 'Startup-Preflight-CoFounders-Spotlight-1080p.mp4'
+        : isTeamLab
+          ? 'Startup-Preflight-TeamLab-Spotlight-1080p.mp4'
+          : isAsk
+            ? 'Startup-Preflight-AskMyStartup-Spotlight-1080p.mp4'
+            : 'Startup-Preflight-Demo-1080p.mp4';
 
   const downloadSrtHref = isCohorts
     ? '/videos/startup-preflight-cohorts-demo.srt'
-    : '/videos/startup-preflight-demo.srt';
+    : isSurveys
+      ? '/videos/startup-preflight-surveys-demo.srt'
+      : isCofounders
+        ? '/videos/startup-preflight-cofounders-demo.srt'
+        : isTeamLab
+          ? '/videos/startup-preflight-teamlab-demo.srt'
+          : isAsk
+            ? '/videos/startup-preflight-ask-demo.srt'
+            : '/videos/startup-preflight-demo.srt';
 
   const downloadSrtName = isCohorts
     ? 'Startup-Preflight-Cohorts-Demo.srt'
-    : 'Startup-Preflight-Demo.srt';
+    : isSurveys
+      ? 'Startup-Preflight-Surveys-Spotlight.srt'
+      : isCofounders
+        ? 'Startup-Preflight-CoFounders-Spotlight.srt'
+        : isTeamLab
+          ? 'Startup-Preflight-TeamLab-Spotlight.srt'
+          : isAsk
+            ? 'Startup-Preflight-AskMyStartup-Spotlight.srt'
+            : 'Startup-Preflight-Demo.srt';
 
   const durationLabel = isCohorts
     ? 'Watch 2:53 cohort portal walkthrough'
-    : 'Watch 2:43 product walkthrough';
+    : isSurveys
+      ? 'Watch 0:53 Mom Test & waitlist spotlight'
+      : isCofounders
+        ? 'Watch 0:49 co-founder alignment & equity spotlight'
+        : isTeamLab
+          ? 'Watch 1:12 Team Lab workshop spotlight'
+          : isAsk
+            ? 'Watch 0:50 Ask My Startup AI spotlight'
+            : 'Watch 2:43 product walkthrough';
 
   const handlePlayClick = () => {
     setHasStarted(true);

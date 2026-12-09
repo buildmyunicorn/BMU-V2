@@ -148,12 +148,98 @@ function sanitizeShortText(raw: string | undefined, maxLen: number): string {
  * 3. Signed `spf_bmc_seats_v1` guest cookie matching an existing non-mentor participant -> `TEAMMATE`
  * 4. Otherwise -> `UNCLAIMED_GUEST` (prompts Join & Colour Picker modal)
  */
+function buildWorkshopDemoBmcSnapshot(): BmcBoardRoomSnapshot {
+  const nowIso = new Date().toISOString();
+  const participants: BmcParticipantDto[] = [
+    { id: 'bmc-p1', displayName: 'Aoife', colourKey: 'mint', isOwner: true, isMentor: false, lastSeenAtIso: nowIso },
+    { id: 'bmc-p2', displayName: 'Sam', colourKey: 'canary', isOwner: false, isMentor: false, lastSeenAtIso: nowIso },
+    { id: 'bmc-p3', displayName: 'Maya', colourKey: 'sky', isOwner: false, isMentor: false, lastSeenAtIso: nowIso },
+    { id: 'bmc-p4', displayName: 'Ronan', colourKey: 'coral', isOwner: false, isMentor: false, lastSeenAtIso: nowIso },
+    { id: 'bmc-p5', displayName: 'Dr. Niamh (Mentor)', colourKey: 'mentor', isOwner: false, isMentor: true, lastSeenAtIso: nowIso },
+  ];
+
+  const mkNote = (
+    id: string,
+    participantIdx: number,
+    blockKey: BmcBlockKey,
+    content: string,
+    votesCount: number,
+    tiltAngle: number
+  ): BmcStickyNoteDto => {
+    const p = participants[participantIdx];
+    return {
+      id,
+      participantId: p.id,
+      authorName: p.displayName,
+      colourKey: p.colourKey,
+      isMentorNote: p.isMentor,
+      isAddressed: false,
+      blockKey,
+      content,
+      votesCount,
+      voterParticipantIds: [],
+      downvotesCount: 0,
+      downvoterParticipantIds: [],
+      version: 1,
+      tiltAngle,
+      createdAtIso: nowIso,
+      updatedAtIso: nowIso,
+    };
+  };
+
+  const notes: BmcStickyNoteDto[] = [
+    mkNote('n1', 1, 'segments', 'University Estates & Campus Facilities Directors (IE & UK)', 4, -1),
+    mkNote('n2', 2, 'segments', 'Commercial solar installers managing 50kW–500kW sites', 3, 1),
+    mkNote('n3', 0, 'value', 'Cut peak commercial electricity bills by 28% with zero hardware replacement', 5, -1),
+    mkNote('n4', 1, 'value', 'Automated grid-tariff forecasting + 1-click ESG carbon reporting', 3, 1),
+    mkNote('n5', 4, 'value', 'Mentor Note: Lead with ROI payback (< 3 months) in your Facilities Director pitch!', 4, 0),
+    mkNote('n6', 2, 'channels', 'Direct pilot via University Sustainability Office + GreenTech Demo Day', 3, -1),
+    mkNote('n7', 3, 'channels', 'Channel partnerships with regional commercial PV installers', 2, 1),
+    mkNote('n8', 0, 'relationships', 'Quarterly savings review + automated monthly bill-reduction digest', 2, 0),
+    mkNote('n9', 1, 'revenue', '€490/mo per building SaaS license + 10% verified savings share', 4, -1),
+    mkNote('n10', 4, 'revenue', 'Mentor Note: Validate €490/mo flat fee vs. savings-share in Module C surveys.', 3, 1),
+    mkNote('n11', 3, 'activities', 'Inverter API integration, tariff forecasting model, onboarding', 2, -1),
+    mkNote('n12', 2, 'resources', 'Live energy telemetry dataset + founding ML & electrical engineering team', 3, 1),
+    mkNote('n13', 0, 'partners', 'Local Enterprise Office, SEAI energy auditors, regional solar EPCs', 2, 0),
+    mkNote('n14', 3, 'costs', 'Cloud telemetry hosting, inverter API compliance, 2 founding salaries', 2, -1),
+  ];
+
+  return {
+    board: {
+      id: 'demo-bmc-workshop',
+      planId: 'plan-demo-workshop',
+      planTitle: 'CampusGrid Solar',
+      title: 'CampusGrid Solar — Live Team Canvas',
+      shareToken: 'workshop-demo',
+      isLocked: false,
+      summaryJson: null,
+      cohortInfo: {
+        cohortId: 'harbour-demo',
+        cohortName: 'Harbour Innovation Hub — Spring 2026',
+        organizationName: 'Harbour Innovation Hub',
+      },
+      updatedAtIso: nowIso,
+    },
+    participants,
+    notes,
+    viewer: {
+      role: 'OWNER',
+      participant: participants[0],
+      canSynthesizeBrief: true,
+      canManageBoardSettings: true,
+    },
+  };
+}
+
 async function resolveBoardAndViewerByShareToken(shareToken: string): Promise<{
   ok: boolean;
   error?: string;
   snapshot?: BmcBoardRoomSnapshot;
 }> {
   const cleanToken = sanitizeShortText(shareToken, 80);
+  if (cleanToken === 'workshop-demo') {
+    return { ok: true, snapshot: buildWorkshopDemoBmcSnapshot() };
+  }
   if (!cleanToken) {
     return { ok: false, error: 'Invalid board link.' };
   }

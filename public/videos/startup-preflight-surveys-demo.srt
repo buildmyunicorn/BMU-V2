@@ -1,0 +1,51 @@
+1
+00:00:00,350 --> 00:00:04,993
+Before you spend months building a product nobody wants, prove people
+
+2
+00:00:04,993 --> 00:00:09,636
+will actually pay for it. Here's how customer validation works inside
+
+3
+00:00:09,636 --> 00:00:10,480
+Startup Preflight.
+
+4
+00:00:11,080 --> 00:00:15,464
+Start in the Survey Studio. In two minutes, the platform drafts
+
+5
+00:00:15,464 --> 00:00:19,848
+bias-free Mom Test questions that ask about past spending and real
+
+6
+00:00:19,848 --> 00:00:24,232
+workflow friction — not polite compliments — and publishes a hosted
+
+7
+00:00:24,232 --> 00:00:27,420
+survey and waitlist page with a QR code.
+
+8
+00:00:27,970 --> 00:00:32,713
+As answers roll in, you see live demand scores, willingness to
+
+9
+00:00:32,713 --> 00:00:37,456
+pay, and real customer quotes in one place, alongside your one-on-one
+
+10
+00:00:37,456 --> 00:00:42,199
+interview notes and waitlist leads ready to convert into early pilot
+
+11
+00:00:42,199 --> 00:00:42,630
+customers.
+
+12
+00:00:43,180 --> 00:00:48,272
+Every insight links straight into your pricing and business plan. Validate
+
+13
+00:00:48,272 --> 00:00:51,050
+your next idea free at startuppreflight.com.
