@@ -33,3 +33,5 @@ codebase.txt
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+marketing/demo-video/

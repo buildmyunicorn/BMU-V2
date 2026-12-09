@@ -13,5 +13,6 @@ dist
 backups
 backups/
 design-demos/
+marketing/demo-video/
 codebase.txt
 *.sql

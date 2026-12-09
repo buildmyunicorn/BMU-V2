@@ -95,6 +95,38 @@ export function CohortPortalDashboard({
 
   // Team & Mentors modal state
   const [showTeamModal, setShowTeamModal] = useState(false);
+
+  // Milestone Gate modal state
+  const [showMilestoneModal, setShowMilestoneModal] = useState(false);
+  const [milestoneGates, setMilestoneGates] = useState<
+    Array<{
+      id: string;
+      label: string;
+      requiredProgressPercent: number;
+      requiredModules: string[];
+    }>
+  >(() => [
+    {
+      id: 'gate-primary',
+      label:
+        data.cohort.milestoneConfig?.rewardLabel ||
+        '$25,000 Cloud Credits & Grant Panel Fast-Track',
+      requiredProgressPercent:
+        data.cohort.milestoneConfig?.requiredProgressPercent || 65,
+      requiredModules: data.cohort.milestoneConfig?.requiredModules || [
+        'MOD_A_IDEATION',
+        'MOD_B_MARKET',
+        'MOD_C_SURVEYS',
+      ],
+    },
+  ]);
+  const [newGateLabel, setNewGateLabel] = useState('');
+  const [newGatePercent, setNewGatePercent] = useState<number>(40);
+  const [newGateModules, setNewGateModules] = useState<string[]>([
+    'MOD_A_IDEATION',
+    'MOD_B_MARKET',
+    'MOD_C_SURVEYS',
+  ]);
   const [teamMembers, setTeamMembers] = useState(data.staff || []);
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteName, setInviteName] = useState('');
@@ -536,6 +568,18 @@ export function CohortPortalDashboard({
               </span>
               <span className="font-semibold text-emerald-700">
                 {copiedInvite ? '✓' : 'Copy'}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowMilestoneModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-surface"
+            >
+              <Gift className="h-3.5 w-3.5 text-emerald-700" />
+              <span className="hidden sm:inline">Milestones</span>
+              <span className="font-mono tabular-nums text-slate-500">
+                ({milestoneGates.length})
               </span>
             </button>
 
@@ -1280,6 +1324,175 @@ export function CohortPortalDashboard({
                     <UserPlus className="h-3.5 w-3.5" />
                   )}
                   Send Invite
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MILESTONE GATE CONFIGURATION MODAL */}
+      {showMilestoneModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-base font-bold text-slate-900">
+                  Cohort Milestone Tracker &amp; Gates
+                </h2>
+                <p className="mt-1 text-xs text-slate-500">
+                  Set progress checkpoints that notify directors and unlock
+                  in-person reviews, partner credits, or grant panel sign-offs.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowMilestoneModal(false)}
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Active Gates List */}
+            <div className="mt-5 space-y-2">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                Active Cohort Checkpoints ({milestoneGates.length})
+              </div>
+              {milestoneGates.map((gate) => (
+                <div
+                  key={gate.id}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/60 px-3.5 py-2.5"
+                >
+                  <div className="min-w-0">
+                    <div className="truncate text-xs font-semibold text-slate-900">
+                      {gate.label}
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-slate-600">
+                      Triggers at{' '}
+                      <span className="font-mono font-semibold text-emerald-800">
+                        {gate.requiredProgressPercent}%
+                      </span>{' '}
+                      completion · {gate.requiredModules.length} core modules
+                    </div>
+                  </div>
+                  <span className="shrink-0 rounded-full border border-emerald-300 bg-white px-2.5 py-0.5 font-mono text-[11px] font-bold text-emerald-800">
+                    {gate.requiredProgressPercent}%
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            {/* Create New Milestone Gate Form */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const label = newGateLabel.trim() || 'In-Person Review';
+                setMilestoneGates((prev) => [
+                  {
+                    id: `gate-${Date.now()}`,
+                    label,
+                    requiredProgressPercent: newGatePercent,
+                    requiredModules: newGateModules,
+                  },
+                  ...prev,
+                ]);
+                setNewGateLabel('');
+                triggerNotify(
+                  'success',
+                  `Milestone gate saved: ${newGatePercent}% — ${label}`
+                );
+              }}
+              className="mt-5 space-y-3.5 border-t border-slate-100 pt-4"
+            >
+              <div className="text-xs font-semibold text-slate-900">
+                Create New Milestone Gate
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-[1fr_140px]">
+                <div>
+                  <label className="mb-1 block text-[11px] font-medium text-slate-600">
+                    Milestone / Checkpoint Name
+                  </label>
+                  <input
+                    type="text"
+                    value={newGateLabel}
+                    onChange={(e) => setNewGateLabel(e.target.value)}
+                    placeholder="e.g. In-Person Review Session"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 focus:border-emerald-500 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[11px] font-medium text-slate-600">
+                    Required Progress
+                  </label>
+                  <select
+                    value={newGatePercent}
+                    onChange={(e) => setNewGatePercent(Number(e.target.value))}
+                    className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2 font-mono text-xs font-semibold text-slate-900 focus:border-emerald-500 focus:outline-none"
+                  >
+                    <option value={25}>25%</option>
+                    <option value={40}>40%</option>
+                    <option value={50}>50%</option>
+                    <option value={65}>65%</option>
+                    <option value={80}>80%</option>
+                    <option value={100}>100%</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <div className="mb-1.5 text-[11px] font-medium text-slate-600">
+                  Required Core Modules
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    { key: 'MOD_A_IDEATION', label: 'Mod A · Idea' },
+                    { key: 'MOD_B_MARKET', label: 'Mod B · Market' },
+                    { key: 'MOD_C_SURVEYS', label: 'Mod C · Surveys' },
+                    { key: 'MOD_D_PRODUCT', label: 'Mod D · Product' },
+                    { key: 'MOD_F_TEAM', label: 'Mod F · Team' },
+                  ].map((mod) => {
+                    const active = newGateModules.includes(mod.key);
+                    return (
+                      <button
+                        key={mod.key}
+                        type="button"
+                        onClick={() =>
+                          setNewGateModules((prev) =>
+                            active
+                              ? prev.filter((k) => k !== mod.key)
+                              : [...prev, mod.key]
+                          )
+                        }
+                        className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
+                          active
+                            ? 'border-emerald-600 bg-emerald-50 text-emerald-900'
+                            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                        }`}
+                      >
+                        {active ? '✓ ' : ''}
+                        {mod.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowMilestoneModal(false)}
+                  className="rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                >
+                  Done
+                </button>
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white transition hover:bg-emerald-800"
+                >
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  Save Milestone Gate
                 </button>
               </div>
             </form>

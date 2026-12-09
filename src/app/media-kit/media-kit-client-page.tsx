@@ -21,6 +21,7 @@ import {
   EditorialRule,
   EditorialSectionHeading,
 } from '@/components/marketing/editorial-kit';
+import { ProductDemoPlayer } from '@/components/marketing/product-demo-player';
 import {
   FocusBreakevenPreview,
   FocusSurveyPreview,
@@ -462,6 +463,63 @@ export default function MediaKitClientPage() {
                 </div>
               </div>
             ))}
+          </div>
+        </section>
+
+        <EditorialRule />
+
+        {/* DEMO VIDEOS */}
+        <section id="demo-videos" className={`${FC_CONTAINER} py-20`}>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <EditorialSectionHeading
+              title="Product & cohort demo videos"
+              subtitle="Ready-to-embed walkthroughs for press, partner marketplaces, and institutional evaluations."
+            />
+            <span className="text-sm text-slate-500">
+              <span className="fc-num">1920 × 1080</span> MP4 · SRT
+            </span>
+          </div>
+
+          <div className="mt-10 grid gap-10 lg:grid-cols-2">
+            <div className="space-y-4">
+              <div className="flex items-baseline justify-between gap-2">
+                <h3 className="text-base font-semibold text-slate-900">
+                  Founder Platform Walkthrough
+                </h3>
+                <Link
+                  href="/demo"
+                  className="text-xs font-medium text-emerald-800 hover:underline"
+                >
+                  Open watch page →
+                </Link>
+              </div>
+              <ProductDemoPlayer
+                variant="founder"
+                quality="web"
+                showChapters={false}
+                showDownloadActions={true}
+              />
+            </div>
+
+            <div className="space-y-4">
+              <div className="flex items-baseline justify-between gap-2">
+                <h3 className="text-base font-semibold text-slate-900">
+                  Cohort Director Command Center
+                </h3>
+                <Link
+                  href="/cohorts/demo"
+                  className="text-xs font-medium text-emerald-800 hover:underline"
+                >
+                  Open watch page →
+                </Link>
+              </div>
+              <ProductDemoPlayer
+                variant="cohorts"
+                quality="web"
+                showChapters={false}
+                showDownloadActions={true}
+              />
+            </div>
           </div>
         </section>
 

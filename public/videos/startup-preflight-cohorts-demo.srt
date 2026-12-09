@@ -1,0 +1,155 @@
+1
+00:00:00,400 --> 00:00:05,244
+Running a startup accelerator, university incubator, or enterprise program usually comes
+
+2
+00:00:05,244 --> 00:00:10,088
+with the same hidden headache. You're managing twenty or fifty founders
+
+3
+00:00:10,088 --> 00:00:14,932
+across mismatched Word documents, broken spreadsheets, and endless email threads, and
+
+4
+00:00:14,932 --> 00:00:19,776
+you often don't see who's falling behind until Demo Day is
+
+5
+00:00:19,776 --> 00:00:24,620
+weeks away. That's why we built the Startup Preflight Cohort Command
+
+6
+00:00:24,620 --> 00:00:25,060
+Center.
+
+7
+00:00:25,810 --> 00:00:30,758
+Onboarding an entire cohort takes less than a minute. Share one
+
+8
+00:00:30,758 --> 00:00:35,705
+cohort invite code or magic link, and every founder joins pre-configured
+
+9
+00:00:35,705 --> 00:00:40,653
+for your program, automatically stepping through the same twelve-module journey from
+
+10
+00:00:40,653 --> 00:00:45,600
+raw idea and customer validation to three-year financials and a complete
+
+11
+00:00:45,600 --> 00:00:46,500
+business plan.
+
+12
+00:00:47,150 --> 00:00:51,517
+Instead of chasing status updates on Slack or email, your entire
+
+13
+00:00:51,517 --> 00:00:55,885
+cohort lives in one real-time dashboard. See exactly which module every
+
+14
+00:00:55,885 --> 00:01:00,252
+startup is working on, track completion at a glance, and filter
+
+15
+00:01:00,252 --> 00:01:04,619
+by Needs Attention to spot stalled founders in Week Two, not
+
+16
+00:01:04,619 --> 00:01:08,987
+Week Ten. Switch to Grant Ready to immediately see which ventures
+
+17
+00:01:08,987 --> 00:01:12,560
+are prepared for investor pitches or public funding panels.
+
+18
+00:01:13,210 --> 00:01:18,395
+Before a mentoring session or panel review, there's no digging through
+
+19
+00:01:18,395 --> 00:01:23,581
+inbox attachments. Click any startup to open their live Master Document
+
+20
+00:01:23,581 --> 00:01:28,766
+— a single, structured brief pulling together their concept canvas, verified
+
+21
+00:01:28,766 --> 00:01:33,952
+customer survey proof, three-year financial projections, and grant readiness. Every mentor
+
+22
+00:01:33,952 --> 00:01:36,780
+walks into every check-in completely prepared.
+
+23
+00:01:37,430 --> 00:01:42,079
+Keep your entire mentoring team aligned with private mentor notes attached
+
+24
+00:01:42,079 --> 00:01:46,728
+to each startup, visible only to your staff, never to founders.
+
+25
+00:01:46,728 --> 00:01:51,378
+You can invite program directors, external mentors, and grant assessors into
+
+26
+00:01:51,378 --> 00:01:56,027
+the portal with one-click magic links, so feedback and check-in history
+
+27
+00:01:56,027 --> 00:01:58,140
+stay in one shared workspace.
+
+28
+00:01:58,790 --> 00:02:03,632
+Want to tie program perks, cloud credits, or grant sign-offs to
+
+29
+00:02:03,632 --> 00:02:08,475
+real founder progress? The built-in milestone tracker notifies you the moment
+
+30
+00:02:08,475 --> 00:02:13,317
+a team completes their validation and planning checkpoints. Review their work
+
+31
+00:02:13,317 --> 00:02:18,159
+and approve milestones in one click, automatically notifying the founder and
+
+32
+00:02:18,159 --> 00:02:19,480
+logging the approval.
+
+33
+00:02:20,130 --> 00:02:24,855
+When it's time to report back to university leadership, sponsors, or
+
+34
+00:02:24,855 --> 00:02:29,580
+funding agencies — whether you're running an international accelerator, a Local
+
+35
+00:02:29,580 --> 00:02:34,305
+Enterprise Office program, New Frontiers, or a UK Growth Hub —
+
+36
+00:02:34,305 --> 00:02:39,030
+export your full cohort progress roster to CSV in a single
+
+37
+00:02:39,030 --> 00:02:39,460
+click.
+
+38
+00:02:40,110 --> 00:02:45,896
+Spend less time chasing documents and more time mentoring great founders.
+
+39
+00:02:45,896 --> 00:02:50,630
+Book a cohort walkthrough today at startuppreflight.com/cohorts.

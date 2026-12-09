@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { ArrowRight, Check, Loader2, AlertCircle } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowRight, Play, Check, Loader2, AlertCircle } from 'lucide-react';
+import { ProductDemoPlayer } from '@/components/marketing/product-demo-player';
 import {
   MarketingHeader,
   MarketingFooter,
@@ -178,10 +180,13 @@ export function CohortsPageClient() {
                 <ArrowRight className="h-4 w-4" />
               </a>
               <a
-                href="#team-lab"
-                className="inline-flex items-center justify-center px-2 py-3 text-sm font-medium text-slate-700 transition hover:text-slate-900"
+                href="#demo"
+                className="inline-flex items-center justify-center gap-2 px-2 py-3 text-sm font-medium text-slate-700 transition hover:text-emerald-800"
               >
-                See Team Lab
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">
+                  <Play className="ml-0.5 h-3 w-3 fill-current" />
+                </span>
+                Watch 2.5-min demo
               </a>
             </div>
             <p className="mt-8 text-sm text-slate-400">
@@ -236,6 +241,32 @@ export function CohortsPageClient() {
                 </p>
               </div>
             ))}
+          </div>
+        </section>
+
+        <EditorialRule />
+
+        {/* 2.5 COHORT DIRECTOR DEMO VIDEO */}
+        <section id="demo" className={`${FC_CONTAINER} py-20 sm:py-24`}>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <EditorialSectionHeading
+              title="Watch the Cohort Command Center in action."
+              subtitle="A 2.5-minute walkthrough of live roster filters, Master Documents, private mentor notes, milestone approvals, and CSV reporting."
+            />
+            <Link
+              href="/cohorts/demo"
+              className="self-start text-sm font-medium text-emerald-800 hover:underline sm:self-auto"
+            >
+              Open full demo page →
+            </Link>
+          </div>
+          <div className="mt-10">
+            <ProductDemoPlayer
+              variant="cohorts"
+              quality="web"
+              showChapters={true}
+              showDownloadActions={false}
+            />
           </div>
         </section>
 

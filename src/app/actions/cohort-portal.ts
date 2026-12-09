@@ -411,6 +411,99 @@ const SAMPLE_STARTUPS: CohortPortalStartup[] = [
   },
 ];
 
+const HARBOUR_DEMO_STAFF = [
+  {
+    id: 'staff-harbour-1',
+    name: 'Niamh Gallagher',
+    email: 'niamh@harbourhub.io',
+    role: 'DIRECTOR' as const,
+    status: 'ACTIVE' as const,
+    lastActiveAt: new Date(Date.now() - 2 * 3600000).toISOString(),
+  },
+  {
+    id: 'staff-harbour-2',
+    name: 'Owen McCarthy',
+    email: 'owen@harbourhub.io',
+    role: 'MENTOR' as const,
+    status: 'ACTIVE' as const,
+    lastActiveAt: new Date(Date.now() - 5 * 3600000).toISOString(),
+  },
+  {
+    id: 'staff-harbour-3',
+    name: 'Priya Nair',
+    email: 'priya@atlanticventures.co.uk',
+    role: 'MENTOR' as const,
+    status: 'ACTIVE' as const,
+    lastActiveAt: new Date(Date.now() - 18 * 3600000).toISOString(),
+  },
+];
+
+function buildHarbourDemoCohortData(): CohortPortalData {
+  const finalStartups = SAMPLE_STARTUPS;
+  const totalCount = finalStartups.length;
+  const avgProgress =
+    totalCount > 0
+      ? Math.round(
+          finalStartups.reduce((sum, s) => sum + s.overallProgress, 0) / totalCount
+        )
+      : 0;
+  const grantReadyCount = finalStartups.filter((s) => s.overallProgress >= 80).length;
+  const customerSignalsTotal = finalStartups.reduce(
+    (sum, s) => sum + s.surveyResponsesCount,
+    0
+  );
+  const milestoneClaimsPendingCount = finalStartups.filter(
+    (s) => s.milestoneStatus === 'CLAIMED_PARTNER_NOTIFIED'
+  ).length;
+  const milestoneClaimsApprovedCount = finalStartups.filter(
+    (s) => s.milestoneStatus === 'REWARD_ACTIVATED'
+  ).length;
+  const attentionNeededCount = finalStartups.filter(
+    (s) => s.status === 'NEEDS_ATTENTION'
+  ).length;
+
+  return {
+    cohort: {
+      id: 'harbour-demo',
+      name: 'Harbour Innovation Hub — Spring 2026',
+      organizationName: 'Harbour Innovation Hub',
+      partnerLogoUrl: null,
+      intakeType: 'FIXED_BATCH',
+      inviteCode: 'HARBOUR26',
+      maxSeats: 25,
+      seatsUsed: totalCount,
+      accessDurationMonths: 6,
+      milestoneConfig: {
+        requiredProgressPercent: 65,
+        requiredModules: [
+          'MOD_A_IDEATION',
+          'MOD_B_MARKET',
+          'MOD_C_SURVEYS',
+          'MOD_D_PRODUCT',
+          'MOD_F_TEAM',
+        ],
+        requireOfficialDomain: true,
+        requireWorkEmail: true,
+        rewardLabel: '$25,000 Cloud Credits & Grant Panel Fast-Track',
+      },
+      createdAt: new Date(Date.now() - 35 * 86400000).toISOString(),
+    },
+    staff: HARBOUR_DEMO_STAFF,
+    startups: finalStartups,
+    sampleStartups: finalStartups,
+    aggregates: {
+      totalStartups: totalCount,
+      averageBatchProgress: avgProgress,
+      grantReadyCount,
+      customerSignalsTotal,
+      milestoneClaimsPendingCount,
+      milestoneClaimsApprovedCount,
+      attentionNeededCount,
+    },
+    isSampleData: false,
+  };
+}
+
 /**
  * Fetch Cohort Portal Data for Lead Directors & Mentors
  */
@@ -421,13 +514,21 @@ export async function getCohortPortalDataAction(cohortIdOrCode: string): Promise
   isAuthorized?: boolean;
 }> {
   try {
+    const cleanInput = (cohortIdOrCode || '').trim();
+
+    if (cleanInput.toLowerCase() === 'harbour-demo') {
+      return {
+        success: true,
+        isAuthorized: true,
+        data: buildHarbourDemoCohortData(),
+      };
+    }
+
     await ensureDatabaseSchemaSynced();
 
     const founderSession = await getVerifiedActiveFounderFromCookie();
     const adminSession = await requireVerifiedSuperAdminSession();
     const isSuperAdmin = Boolean(adminSession && adminSession.role === 'SUPER_ADMIN');
-
-    const cleanInput = (cohortIdOrCode || '').trim();
 
     // 1. Locate Cohort by UUID or Invite Code
     let cohortRecord: any = null;
@@ -915,6 +1016,10 @@ export async function updateCohortStartupMentorNoteAction(params: {
     const { planId, mentorNote } = params;
     if (!planId) return { success: false, error: 'Missing plan ID' };
 
+    if (planId.startsWith('sample-')) {
+      return { success: true };
+    }
+
     await ensureDatabaseSchemaSynced();
 
     const founderSession = await getVerifiedActiveFounderFromCookie();
@@ -1003,6 +1108,10 @@ export async function reviewCohortMilestoneClaimAction(params: {
   try {
     const { planId, decision, approvalNotes } = params;
     if (!planId) return { success: false, error: 'Missing plan ID' };
+
+    if (planId.startsWith('sample-')) {
+      return { success: true };
+    }
 
     await ensureDatabaseSchemaSynced();
 
@@ -1723,13 +1832,64 @@ export async function getCohortStartupMasterDocumentAction(params: {
       return { success: false, error: 'Missing cohort or plan ID.' };
     }
 
+    const cleanCohort = cohortIdOrCode.trim();
+    if (cleanCohort.toLowerCase() === 'harbour-demo' || planId.startsWith('sample-')) {
+      const cleanPlanId = planId.replace(/-pivot$/, '');
+      const sample = SAMPLE_STARTUPS.find((s) => s.id === cleanPlanId) || SAMPLE_STARTUPS[0];
+      const isPivotSelected = planId.endsWith('-pivot');
+      const demoData = buildDemoStartupMasterDoc(sample, isPivotSelected);
+      const founderPlans: CohortFounderPlanSummary[] = [
+        {
+          id: sample.id,
+          title: sample.name,
+          oneLiner: sample.oneLiner,
+          overallProgress: sample.overallProgress,
+          isCurrent: !isPivotSelected,
+          isPivot: false,
+          createdAt: sample.createdAt,
+        },
+        {
+          id: `${sample.id}-pivot`,
+          title: `${sample.name} (Enterprise Pivot)`,
+          oneLiner: `B2B Enterprise & Export licensing variant of ${sample.name}.`,
+          overallProgress: Math.min(100, Math.max(45, sample.overallProgress - 18)),
+          isCurrent: isPivotSelected,
+          isPivot: true,
+          createdAt: new Date(Date.now() - 8 * 86400000).toISOString(),
+        },
+      ];
+      return {
+        success: true,
+        isAuthorized: true,
+        data: {
+          cohort: {
+            id: 'harbour-demo',
+            name: 'Harbour Innovation Hub — Spring 2026',
+            organizationName: 'Harbour Innovation Hub',
+            partnerLogoUrl: null,
+            inviteCode: 'HARBOUR26',
+            milestoneConfig: {
+              requiredProgressPercent: 65,
+              rewardLabel: '$25,000 Cloud Credits & Grant Panel Fast-Track',
+            },
+          },
+          startup: sample,
+          founderPlans,
+          plan: demoData.plan,
+          facts: demoData.facts,
+          story: demoData.story,
+          founderName: sample.founders,
+          founderEmail: sample.founderEmail,
+          mentorNotes: sample.mentorNotes,
+        },
+      };
+    }
+
     await ensureDatabaseSchemaSynced();
 
     const founderSession = await getVerifiedActiveFounderFromCookie();
     const adminSession = await requireVerifiedSuperAdminSession();
     const isSuperAdmin = Boolean(adminSession && adminSession.role === 'SUPER_ADMIN');
-
-    const cleanCohort = cohortIdOrCode.trim();
 
     // 1. Locate Cohort Record
     let cohortRecord: any = null;
